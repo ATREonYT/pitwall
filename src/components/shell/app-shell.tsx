@@ -1,54 +1,54 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { AppSidebar } from "@/components/shell/app-sidebar";
+import { BottomBar } from "@/components/shell/bottom-bar";
+import type { UserSummary } from "@/components/shell/nav-user";
+import type { TeamSwitcherProps } from "@/components/shell/team-switcher";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Wordmark } from "@/components/ui/wordmark";
 import { messages } from "@/lib/messages";
-import type { MemberRole } from "@/lib/db/schema";
-import { BottomBar } from "./bottom-bar";
-import { Rail } from "./rail";
-import { TopBar, type TeamSummary } from "./top-bar";
 
-export interface AppShellProps {
-  team: TeamSummary & { role: MemberRole };
-  teams: TeamSummary[];
+export interface AppShellProps extends TeamSwitcherProps {
+  user: UserSummary;
   children: ReactNode;
 }
 
-/** Product shell: left rail on ≥1024px, bottom bar on phones, sticky top bar, main content (SPEC §3). */
-export function AppShell({ team, teams, children }: AppShellProps) {
+/**
+ * Product shell on the shadcn sidebar block: collapsible icon sidebar from 768px up, a bottom
+ * bar with a More sheet below that, and a slim header (SPEC §3, adapted to the template).
+ */
+export function AppShell({ team, teams, user, children }: AppShellProps) {
   const pathname = usePathname();
-  const [railExpanded, setRailExpanded] = useState(true);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const toggleRail = useCallback(() => setRailExpanded((expanded) => !expanded), []);
-  const toggleMore = useCallback(() => setMoreOpen((open) => !open), []);
-  const closeMore = useCallback(() => setMoreOpen(false), []);
-
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMoreOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [moreOpen]);
-
   return (
-    <div className="min-h-dvh lg:flex">
+    <SidebarProvider>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink"
+        className="bg-primary text-primary-foreground sr-only rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60"
       >
         {messages.nav.skipToContent}
       </a>
-      <Rail pathname={pathname} expanded={railExpanded} onToggle={toggleRail} />
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <TopBar team={team} teams={teams} />
-        <main id="main" className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <AppSidebar team={team} teams={teams} user={user} />
+      <SidebarInset>
+        <header className="bg-background/85 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-sm md:h-12">
+          <SidebarTrigger className="-ml-1 hidden md:inline-flex" aria-label={messages.nav.toggleSidebar} />
+          <Separator orientation="vertical" className="mr-2 hidden data-[orientation=vertical]:h-4 md:block" />
+          <Wordmark className="md:hidden" />
+          <div className="ml-auto flex items-center gap-2 md:hidden">
+            <Badge variant="outline" data-testid="active-team-mobile">
+              {team.name}
+            </Badge>
+          </div>
+        </header>
+        {/* SidebarInset is the <main> landmark; this wrapper is the skip-link target and phone padding. */}
+        <div id="main" className="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
           {children}
-        </main>
-      </div>
-      <BottomBar pathname={pathname} moreOpen={moreOpen} onMoreToggle={toggleMore} onNavigate={closeMore} />
-    </div>
+        </div>
+      </SidebarInset>
+      <BottomBar pathname={pathname} className="md:hidden" />
+    </SidebarProvider>
   );
 }

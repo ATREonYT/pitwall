@@ -10,12 +10,30 @@ function trackErrors(page: Page): string[] {
   return errors;
 }
 
-test("the landing stub renders without console errors", async ({ page }) => {
+test("the landing page renders its sections without console errors", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/team chaos/i);
-  await expect(page.getByRole("link", { name: "Open the app" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Join the beta" }).first()).toBeVisible();
+  for (const id of ["points", "modules", "ai", "sponsors", "faq", "beta"]) {
+    await expect(page.locator(`#${id}`)).toBeAttached();
+  }
+  await expect(page.getByRole("table", { name: "Example season timing board" })).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("the beta form validates and submits", async ({ page }) => {
+  await page.goto("/#beta");
+  const form = page.getByTestId("beta-form");
+  await form.getByLabel("Email").fill("not-an-email");
+  await form.getByLabel("Team name").fill("Team Playwright");
+  await form.getByRole("button", { name: "Request an invite" }).click();
+  await expect(form.getByRole("alert")).toContainText("Check the highlighted fields");
+
+  await form.getByLabel("Email").fill(`beta+${Date.now()}@example.com`);
+  await form.getByLabel("Country").selectOption("IL");
+  await form.getByRole("button", { name: "Request an invite" }).click();
+  await expect(page.locator("#beta").getByRole("status")).toContainText("You're on the list");
 });
 
 test.describe("signed in with a team (needs pnpm supabase:start)", () => {
@@ -35,30 +53,31 @@ test.describe("signed in with a team (needs pnpm supabase:start)", () => {
     const errors = trackErrors(page);
     await page.goto("/app/plan");
     await expect(page.getByRole("heading", { level: 1, name: "Plan" })).toBeVisible();
-    await expect(page.getByTestId("active-team")).toHaveText(/shell team/i);
 
-    const rail = page.getByTestId("rail");
+    const sidebar = page.getByTestId("app-sidebar");
     const bar = page.getByTestId("bottom-bar");
 
     if (testInfo.project.name === "phone") {
       await expect(bar).toBeVisible();
-      await expect(rail).toBeHidden();
+      await expect(sidebar).toBeHidden();
+      await expect(page.getByTestId("active-team-mobile")).toHaveText(/shell team/i);
       await expect(bar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
 
       await bar.getByRole("button", { name: "More" }).click();
-      const sheet = page.getByRole("region", { name: "More sections" });
+      const sheet = page.getByRole("dialog", { name: "More sections" });
       await expect(sheet).toBeVisible();
       await sheet.getByRole("link", { name: "Money" }).click();
       await expect(page).toHaveURL(/\/app\/money$/);
       await expect(sheet).toBeHidden();
     } else {
-      await expect(rail).toBeVisible();
+      await expect(sidebar).toBeVisible();
       await expect(bar).toBeHidden();
-      await expect(rail.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByTestId("active-team")).toHaveText(/shell team/i);
+      await expect(sidebar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
 
-      await rail.getByRole("link", { name: "Car" }).click();
+      await sidebar.getByRole("link", { name: "Car" }).click();
       await expect(page).toHaveURL(/\/app\/car$/);
-      await expect(rail.getByRole("link", { name: "Car" })).toHaveAttribute("aria-current", "page");
+      await expect(sidebar.getByRole("link", { name: "Car" })).toHaveAttribute("aria-current", "page");
     }
 
     expect(errors, errors.join("\n")).toEqual([]);

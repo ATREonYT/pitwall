@@ -3,8 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { createTeamAction, type FormState } from "@/app/(app)/onboarding/actions";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { messages } from "@/lib/messages";
 import type { RegionOption } from "@/lib/regions";
 
@@ -26,43 +27,48 @@ export function CreateTeamForm({ regions, defaultSeason }: CreateTeamFormProps) 
   }, []);
 
   return (
-    <form action={action} className="mt-5 flex flex-col gap-4">
-      <Field label={t.name} htmlFor="team-name">
-        <Input id="team-name" name="name" defaultValue={state.fields?.name} maxLength={80} autoComplete="organization" required />
-      </Field>
-      <Field label={t.country} htmlFor="team-country">
-        <Select id="team-country" name="country" defaultValue={state.fields?.country ?? ""} required>
-          <option value="" disabled>
-            {t.countryPlaceholder}
-          </option>
-          {regions.map((region) => (
-            <option key={region.code} value={region.code}>
-              {region.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label={t.class} htmlFor="team-class">
-        <Select id="team-class" name="class" defaultValue={state.fields?.class ?? "professional"} required>
-          {CLASSES.map((value) => (
-            <option key={value} value={value}>
-              {t.classes[value]}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label={t.season} htmlFor="team-season" hint={t.seasonHint}>
-        <Input id="team-season" name="seasonLabel" defaultValue={state.fields?.seasonLabel ?? defaultSeason} maxLength={20} className="num" required />
-      </Field>
-      <input type="hidden" name="timezone" value={timezone} />
-      {state.error ? (
-        <p role="alert" className="text-14 text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      <Button type="submit" disabled={pending}>
-        {t.submit}
-      </Button>
+    <form action={action}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="team-name">{t.name}</FieldLabel>
+          <Input id="team-name" name="name" defaultValue={state.fields?.name} maxLength={80} autoComplete="organization" required />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="team-country">{t.country}</FieldLabel>
+          <NativeSelect id="team-country" name="country" defaultValue={state.fields?.country ?? ""} required>
+            <NativeSelectOption value="" disabled>
+              {t.countryPlaceholder}
+            </NativeSelectOption>
+            {regions.map((region) => (
+              <NativeSelectOption key={region.code} value={region.code}>
+                {region.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="team-class">{t.class}</FieldLabel>
+          <NativeSelect id="team-class" name="class" defaultValue={state.fields?.class ?? "professional"} required>
+            {CLASSES.map((value) => (
+              <NativeSelectOption key={value} value={value}>
+                {t.classes[value]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="team-season">{t.season}</FieldLabel>
+          <Input id="team-season" name="seasonLabel" defaultValue={state.fields?.seasonLabel ?? defaultSeason} maxLength={20} className="num" required />
+          <FieldDescription>{t.seasonHint}</FieldDescription>
+        </Field>
+        <input type="hidden" name="timezone" value={timezone} />
+        {state.error ? <FieldError>{state.error}</FieldError> : null}
+        <Field>
+          <Button type="submit" disabled={pending}>
+            {t.submit}
+          </Button>
+        </Field>
+      </FieldGroup>
     </form>
   );
 }

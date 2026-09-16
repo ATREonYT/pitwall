@@ -1,5 +1,7 @@
 # Pit Wall — Design System
 
+> **Update, 16 Sep 2026 (Alex's decision):** the product is built on templates, not on the bespoke rules below. The app uses shadcn/ui components and blocks; the public site uses the open-source Launch UI sections. The tokens in §1, the fonts in §2 and the copy rules in §6 still apply and are mapped onto the templates' theme variables in `src/app/globals.css`. Where §3 to §5 and §7 conflict with the templates' own conventions (radius, shadows, glows, gradients, animated reveals), the template wins. See `docs/DECISIONS.md`.
+
 The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one accent used for state. Reference: `docs/reference/landing-prototype.html` (marketing) and formula1.com live timing (density). If a choice is not covered here, pick the quieter option.
 
 ## 1. Tokens (CSS variables → Tailwind theme)

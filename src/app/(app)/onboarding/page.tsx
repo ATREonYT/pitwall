@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CreateTeamForm } from "@/components/onboarding/create-team-form";
 import { JoinTeamForm } from "@/components/onboarding/join-team-form";
-import { buttonClasses } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Wordmark } from "@/components/ui/wordmark";
 import { messages } from "@/lib/messages";
 import { regionOptions } from "@/lib/regions";
@@ -20,33 +21,41 @@ export default async function OnboardingPage() {
   const regions = regionOptions();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-270 flex-col px-4 py-6 lg:px-5">
-      <div className="flex items-center justify-between">
+    <div className="bg-background flex min-h-svh flex-col items-center gap-10 p-6 md:p-10">
+      <div className="flex w-full max-w-4xl items-center justify-between">
         <Wordmark href={active ? "/app/today" : "/"} />
         {active ? (
-          <Link href="/app/today" className={buttonClasses("ghost", "compact")}>
-            {t.backToApp}
-          </Link>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/app/today">{t.backToApp}</Link>
+          </Button>
         ) : null}
       </div>
-      <section className="py-12">
-        <h1 className="text-36 lg:text-48">{t.title}</h1>
-        <p className="mt-3 max-w-[60ch] text-16 text-muted">{t.lede}</p>
-        <div className="mt-8 grid gap-px border border-line bg-line lg:grid-cols-2">
-          <section aria-labelledby="join-title" className="bg-bg p-5">
-            <h2 id="join-title" className="text-22">
-              {t.join.title}
-            </h2>
-            <JoinTeamForm />
-          </section>
-          <section aria-labelledby="create-title" className="bg-bg p-5">
-            <h2 id="create-title" className="text-22">
-              {t.create.title}
-            </h2>
-            <CreateTeamForm regions={regions} defaultSeason={defaultSeasonLabel(new Date())} />
-          </section>
+      <div className="flex w-full max-w-4xl flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-4xl md:text-5xl">{t.title}</h1>
+          <p className="text-muted-foreground max-w-[60ch]">{t.lede}</p>
         </div>
-      </section>
-    </main>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-display text-2xl">{t.join.title}</CardTitle>
+              <CardDescription>{t.join.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <JoinTeamForm />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-display text-2xl">{t.create.title}</CardTitle>
+              <CardDescription>{t.create.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CreateTeamForm regions={regions} defaultSeason={defaultSeasonLabel(new Date())} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }

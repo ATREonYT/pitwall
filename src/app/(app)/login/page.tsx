@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
+import { FieldDescription } from "@/components/ui/field";
 import { Wordmark } from "@/components/ui/wordmark";
 import { safeNext } from "@/lib/auth/next";
 import { enabledOAuthProviders } from "@/lib/auth/providers";
-import { fill, messages } from "@/lib/messages";
+import { messages } from "@/lib/messages";
 
 const t = messages.auth;
 
@@ -20,24 +21,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const [legalMiddle, legalAfter] = (legalRest ?? "").split("{privacy}");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-105 flex-col px-4 py-6">
-      <Wordmark href="/" />
-      <section className="flex flex-1 flex-col justify-center py-12">
-        <h1 className="text-36">{t.title}</h1>
-        <p className="mt-3 text-16 text-muted">{t.lede}</p>
+    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <Wordmark href="/" className="self-center" />
+        <h1 className="sr-only">{t.title}</h1>
         <LoginForm next={next} providers={enabledOAuthProviders()} initialError={initialError} />
-        <p className="mt-8 text-12 text-muted">
-          {fill(t.age, { app: messages.app.name })} {legalBefore}
-          <Link href="/terms" className="underline underline-offset-2 hover:text-ink">
-            {t.terms}
-          </Link>
+        <FieldDescription className="px-6 text-center">
+          {legalBefore}
+          <Link href="/terms">{t.terms}</Link>
           {legalMiddle}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">
-            {t.privacy}
-          </Link>
+          <Link href="/privacy">{t.privacy}</Link>
           {legalAfter}
-        </p>
-      </section>
-    </main>
+        </FieldDescription>
+      </div>
+    </div>
   );
 }

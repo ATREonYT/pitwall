@@ -143,3 +143,15 @@ export type Member = typeof members.$inferSelect;
 export type Invite = typeof invites.$inferSelect;
 export type MemberRole = (typeof memberRole.enumValues)[number];
 export type TeamClass = (typeof teamClass.enumValues)[number];
+
+/** Beta sign-ups from the public site (SPEC §4.10). RLS on, no policies: only the server's admin connection writes. */
+export const betaRequests = pgTable("beta_requests", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  teamName: text("team_name").notNull(),
+  country: text("country").notNull(),
+  message: text("message"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}).enableRLS();
+
+export type BetaRequest = typeof betaRequests.$inferSelect;

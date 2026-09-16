@@ -1,129 +1,219 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
-  Pit Wall tokens. Source of truth: docs/DESIGN.md §1–3.
-  Tailwind's default palette, shadows, radii, fonts and type scale are cleared on purpose
-  (CLAUDE.md rule 4): only the tokens below exist as utilities.
+  Theme: shadcn/ui semantic variables (the app template) plus the Launch UI additions
+  (the marketing template), filled with the Pit Wall brand: near-black ground, marshal
+  yellow as the primary colour, Barlow for text, Barlow Condensed for display headings,
+  JetBrains Mono for numbers. The product is dark-only, so the values live on :root and
+  <html> carries the "dark" class for the templates' dark: variants.
 */
-@theme {
-  --color-*: initial;
-  --shadow-*: initial;
-  --inset-shadow-*: initial;
-  --drop-shadow-*: initial;
-  --text-shadow-*: initial;
-  --radius-*: initial;
-  --text-*: initial;
-  --font-*: initial;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Product UI (dark only) */
-  --color-bg: #0b0d10;
-  --color-bg-2: #12161b;
-  --color-panel: #181d23;
-  --color-line: #262d35;
-  --color-ink: #f2f4f6;
-  --color-muted: #8f99a3;
-  --color-accent: #f2c230;
-  --color-accent-hover: #ffd24a;
-  --color-accent-ink: #141207;
-  --color-ok: #3dd68c;
-  --color-warn: #f2c230;
-  --color-danger: #e0342a;
-  --color-danger-dim: #3a1512;
-  --color-ok-dim: #12301f;
-  --color-warn-dim: #3a2c0a;
+@theme inline {
+  /* Colors */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-light: var(--light);
+  --color-light-foreground: var(--light-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* Status colours (DESIGN.md): pass, warning, penalty */
+  --color-ok: var(--ok);
+  --color-ok-dim: var(--ok-dim);
+  --color-warn: var(--warn);
+  --color-warn-dim: var(--warn-dim);
+  --color-danger: var(--danger);
+  --color-danger-dim: var(--danger-dim);
 
-  /* Marketing light sections */
-  --color-paper: #e8eae6;
-  --color-paper-2: #dde0db;
-  --color-paper-ink: #14181d;
-  --color-paper-muted: #565e66;
-  --color-paper-line: #c9cdc6;
-  --color-accent-on-paper: #8a6a00;
+  /* Fonts (next/font sets the variables on <html>) */
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-heading: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  /* Radius: 3px buttons, 4px panels, circles for avatars. Nothing larger. */
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-full: 9999px;
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 
-  /* Type scale (DESIGN.md §2) plus 11 for mono labels and 15 for buttons and chat (DESIGN.md §4) */
-  --text-11: 0.6875rem;
-  --text-11--line-height: 1rem;
-  --text-12: 0.75rem;
-  --text-12--line-height: 1rem;
-  --text-14: 0.875rem;
-  --text-14--line-height: 1.25rem;
-  --text-15: 0.9375rem;
-  --text-15--line-height: 1.375rem;
-  --text-16: 1rem;
-  --text-16--line-height: 1.5rem;
-  --text-18: 1.125rem;
-  --text-18--line-height: 1.625rem;
-  --text-22: 1.375rem;
-  --text-22--line-height: 1.75rem;
-  --text-28: 1.75rem;
-  --text-28--line-height: 1.05;
-  --text-36: 2.25rem;
-  --text-36--line-height: 1;
-  --text-48: 3rem;
-  --text-48--line-height: 0.95;
-  --text-64: 4rem;
-  --text-64--line-height: 0.95;
+  /* Layout */
+  --spacing-container: 1280px;
+  --spacing-container-lg: 1536px;
+  --breakpoint-xs: 30rem;
 
-  --tracking-display: 0.005em;
-  --tracking-button: 0.06em;
-  --tracking-label: 0.1em;
+  /* Shadows */
+  --shadow-md: 0 4px 6px -1px var(--shadow), 0 2px 4px -2px var(--shadow);
+  --shadow-xl: 0 20px 25px -5px var(--shadow), 0 8px 10px -6px var(--shadow);
+  --shadow-2xl: 0 25px 50px -12px var(--shadow);
+  --shadow-mockup: -12px 16px 48px var(--shadow-strong);
 
-  /* Motion: 150–250 ms ease-out for state changes (DESIGN.md §5) */
-  --ease-ui: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Separators */
+  --line-width: 1px;
+
+  /* Animations */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-appear: appear 0.6s forwards ease-out;
+  --animate-appear-zoom: appear-zoom 0.6s forwards ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes appear {
+    0% {
+      opacity: 0;
+      transform: translateY(1rem);
+      filter: blur(0.5rem);
+    }
+    50% {
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+  @keyframes appear-zoom {
+    0% {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
-/* Font stacks point at the next/font variables set on <html> */
-@theme inline {
-  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
-  --font-body: var(--font-barlow), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+:root {
+  /* Brand (DESIGN.md tokens) */
+  --brand: #f2c230;
+  --brand-foreground: #ffd24a;
+  --light: #f2f4f6;
+  --light-foreground: #f2f4f6;
+
+  /* shadcn/ui semantic colours */
+  --background: #0b0d10;
+  --foreground: #f2f4f6;
+  --card: #12161b;
+  --card-foreground: #f2f4f6;
+  --popover: #181d23;
+  --popover-foreground: #f2f4f6;
+  --primary: #f2c230;
+  --primary-foreground: #141207;
+  --secondary: #181d23;
+  --secondary-foreground: #f2f4f6;
+  --muted: #181d23;
+  --muted-foreground: #8f99a3;
+  --accent: #262d35;
+  --accent-foreground: #f2f4f6;
+  --destructive: #e0342a;
+  --destructive-foreground: #f2f4f6;
+  --border: #262d35;
+  --input: #262d35;
+  --ring: #f2c230;
+  --chart-1: #f2c230;
+  --chart-2: #3dd68c;
+  --chart-3: #8f99a3;
+  --chart-4: #e0342a;
+  --chart-5: #ffd24a;
+  --radius: 0.5rem;
+  --sidebar: #12161b;
+  --sidebar-foreground: #f2f4f6;
+  --sidebar-primary: #f2c230;
+  --sidebar-primary-foreground: #141207;
+  --sidebar-accent: #181d23;
+  --sidebar-accent-foreground: #f2f4f6;
+  --sidebar-border: #262d35;
+  --sidebar-ring: #f2c230;
+
+  /* Status */
+  --ok: #3dd68c;
+  --ok-dim: #12301f;
+  --warn: #f2c230;
+  --warn-dim: #3a2c0a;
+  --danger: #e0342a;
+  --danger-dim: #3a1512;
+
+  /* Marketing light sections (DESIGN.md), kept for later use */
+  --paper: #e8eae6;
+  --paper-2: #dde0db;
+  --paper-ink: #14181d;
+  --paper-muted: #565e66;
+  --paper-line: #c9cdc6;
+  --accent-on-paper: #8a6a00;
+
+  /* Shadows */
+  --shadow: #00000040;
+  --shadow-strong: #00000088;
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
+  * {
+    @apply border-border;
   }
-
   html {
-    background-color: var(--color-bg);
+    color-scheme: dark;
+    background-color: var(--background);
   }
-
   body {
+    @apply bg-background text-foreground font-sans antialiased;
     min-height: 100dvh;
-    background-color: var(--color-bg);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-size: 1rem;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
   }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-display);
-    line-height: 1;
-    text-wrap: balance;
-  }
-
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-accent-ink);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -136,13 +226,23 @@
   }
 }
 
-/* Mono label: 11px uppercase, .1em tracking, tabular numbers (DESIGN.md §2) */
+/* Display headings: Barlow Condensed, uppercase, tight (the racing voice on top of the template) */
+@utility font-display {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Mono label: 11px uppercase, .1em tracking, tabular numbers */
 @utility label-mono {
   font-family: var(--font-mono);
-  font-size: var(--text-11);
+  font-size: 0.6875rem;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -155,4 +255,68 @@
 /* Bottom safe area on phones with a home indicator */
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Launch UI: glass surfaces */
+@utility glass-1 {
+  @apply border-border from-card/80 to-card/40 dark:border-border/10 dark:border-b-border/5 dark:border-t-border/20 dark:from-card/5 dark:to-card/0 border bg-linear-to-b;
+}
+@utility glass-2 {
+  @apply border-border from-card/100 to-card/80 dark:border-border/10 dark:border-b-border/5 dark:border-t-border/20 dark:from-card/10 dark:to-card/5 border bg-linear-to-b;
+}
+@utility glass-3 {
+  @apply border-border from-card/30 to-card/20 dark:border-border/10 dark:border-t-border/20 dark:border-b-border/5 dark:from-primary/5 dark:to-primary/2 border bg-linear-to-b;
+}
+@utility glass-4 {
+  @apply border-border border-b-input/90 from-card/60 to-card/20 dark:border-border/10 dark:border-t-border/30 dark:from-primary/10 dark:to-primary/5 border bg-linear-to-b dark:border-b-0;
+}
+@utility glass-5 {
+  @apply border-border border-b-input from-card/100 to-card/20 dark:border-border/10 dark:border-t-border/30 dark:from-primary/15 dark:to-primary/5 border bg-linear-to-b dark:border-b-0;
+}
+
+/* Launch UI: fade masks */
+@utility fade-x {
+  mask-image: linear-gradient(to right, transparent 0%, black 25%, black 75%, transparent 100%);
+}
+@utility fade-y {
+  mask-image: linear-gradient(to top, transparent 0%, black 25%, black 75%, transparent 100%);
+}
+@utility fade-top {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
+}
+@utility fade-bottom {
+  mask-image: linear-gradient(to top, transparent 0%, black 35%);
+}
+@utility fade-top-lg {
+  mask-image: linear-gradient(to bottom, transparent 15%, black 100%);
+}
+@utility fade-bottom-lg {
+  mask-image: linear-gradient(to top, transparent 15%, black 100%);
+}
+@utility fade-left {
+  mask-image: linear-gradient(to right, transparent 0%, black 35%);
+}
+@utility fade-right {
+  mask-image: linear-gradient(to left, transparent 0%, black 35%);
+}
+
+/* Launch UI: hairlines */
+@utility line-y {
+  @apply border-border dark:border-border/10;
+  border-width: 0 var(--line-width, 0);
+}
+@utility line-x {
+  @apply border-border dark:border-border/10;
+  border-width: var(--line-width, 0) 0;
+}
+@utility line-b {
+  @apply border-border dark:border-border/10;
+  border-width: 0 0 var(--line-width, 0);
+}
+@utility line-t {
+  @apply border-border dark:border-border/10;
+  border-width: var(--line-width, 0) 0;
+}
+@utility line-dashed {
+  @apply border-dashed;
 }

@@ -23,7 +23,7 @@ test.describe("with a local Supabase (pnpm supabase:start)", () => {
     expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     await page.getByRole("link", { name: "Go to Today" }).click();
     await expect(page).toHaveURL(/\/app\/today$/);
-    await expect(page.getByTestId("active-team")).toHaveText(/team playwright/i);
+    await expect(page.getByTestId(page.viewportSize()!.width < 768 ? "active-team-mobile" : "active-team")).toHaveText(/team playwright/i);
 
     // Teammate in a second browser context.
     const context = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
@@ -33,7 +33,7 @@ test.describe("with a local Supabase (pnpm supabase:start)", () => {
     await member.getByLabel("Invite code").fill(code.toLowerCase());
     await member.getByRole("button", { name: "Join team" }).click();
     await expect(member).toHaveURL(/\/app\/today$/);
-    await expect(member.getByTestId("active-team")).toHaveText(/team playwright/i);
+    await expect(member.getByTestId(page.viewportSize()!.width < 768 ? "active-team-mobile" : "active-team")).toHaveText(/team playwright/i);
 
     // Back where they were going, now that they have a team.
     await member.goto("/app/plan");

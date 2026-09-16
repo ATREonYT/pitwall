@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { InviteCodeCard } from "@/components/onboarding/invite-code-card";
-import { buttonClasses } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import { messages } from "@/lib/messages";
 import { requireUser } from "@/lib/supabase/server";
@@ -19,19 +19,20 @@ export default async function InvitePage() {
   if (!active) redirect("/onboarding");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-270 flex-col px-4 py-6 lg:px-5">
-      <Wordmark href="/app/today" />
-      <section className="max-w-[60ch] py-12">
-        <p className="label-mono text-muted">{active.team.name}</p>
-        <h1 className="mt-2 text-36 lg:text-48">{t.title}</h1>
-        <p className="mt-3 text-16 text-muted">{t.lede}</p>
-        <InviteCodeCard code={active.team.inviteCode} teamName={active.team.name} />
-        <div className="mt-8">
-          <Link href="/app/today" className={buttonClasses("primary")}>
-            {t.continue}
-          </Link>
+    <div className="bg-background flex min-h-svh flex-col items-center gap-10 p-6 md:p-10">
+      <div className="flex w-full max-w-md items-center justify-between">
+        <Wordmark href="/app/today" />
+      </div>
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className="label-mono text-muted-foreground">{active.team.name}</p>
+          <h1 className="font-display text-4xl">{t.title}</h1>
         </div>
-      </section>
-    </main>
+        <InviteCodeCard code={active.team.inviteCode} teamName={active.team.name} />
+        <Button size="lg" asChild>
+          <Link href="/app/today">{t.continue}</Link>
+        </Button>
+      </div>
+    </div>
   );
 }

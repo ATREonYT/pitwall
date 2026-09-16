@@ -10,10 +10,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const active = await getActiveTeam(user.id);
   if (!active) redirect("/onboarding");
 
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const name = [meta.full_name, meta.name].find((value): value is string => typeof value === "string" && value.trim() !== "");
+
   return (
     <AppShell
       team={{ id: active.team.id, name: active.team.name, role: active.role }}
       teams={active.memberships.map(({ team }) => ({ id: team.id, name: team.name }))}
+      user={{ name: name ?? user.email?.split("@")[0] ?? "", email: user.email ?? "", avatarUrl: typeof meta.avatar_url === "string" ? meta.avatar_url : null }}
     >
       {children}
     </AppShell>

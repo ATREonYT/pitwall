@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { fill, messages } from "@/lib/messages";
 
 const t = messages.onboarding.invite;
@@ -40,14 +41,21 @@ export function InviteCodeCard({ code, teamName }: InviteCodeCardProps) {
   }
 
   return (
-    <div className="mt-8 rounded-md border border-line bg-panel p-5">
-      <p className="label-mono text-muted">{t.code}</p>
-      <p data-testid="invite-code" className="num mt-2 text-48 font-bold tracking-[0.18em] text-ink">
-        {code}
-      </p>
-      <Button variant="ghost" className="mt-5" onClick={share} aria-live="polite">
-        {copied ? t.copied : canShare ? t.share : t.copy}
-      </Button>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardDescription className="label-mono">{t.code}</CardDescription>
+        <CardTitle data-testid="invite-code" className="num text-5xl font-bold tracking-[0.18em]">
+          {code}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-muted-foreground text-sm">{t.lede}</p>
+      </CardContent>
+      <CardFooter>
+        <Button variant="outline" onClick={share} aria-live="polite">
+          {copied ? t.copied : canShare ? t.share : t.copy}
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { messages } from "@/lib/messages";
 
-/** Chequered flag, 22×14, drawn as rects so it is a pattern rather than a gradient. */
+/** Chequered flag, 22×14, drawn as rects. */
 export function Flag({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 22 14" width={22} height={14} aria-hidden="true" fill="currentColor" className={className}>
@@ -23,9 +23,9 @@ export interface WordmarkProps {
 
 export function Wordmark({ href = "/app/today", compact = false, className }: WordmarkProps) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5 text-ink", className)}>
+    <Link href={href} className={cn("text-foreground inline-flex items-center gap-2.5", className)}>
       <Flag className="shrink-0" />
-      <span className={cn("font-display text-22 font-extrabold uppercase leading-none tracking-button", compact && "sr-only")}>
+      <span className={cn("font-display text-xl leading-none font-extrabold tracking-[0.06em]", compact && "sr-only")}>
         {messages.app.name}
       </span>
     </Link>

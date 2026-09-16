@@ -1,14 +1,20 @@
-import { PanelHeader } from "@/components/ui/panel-header";
+import { Inbox } from "lucide-react";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
-/** Empty product screen: panel header, display heading, one muted sentence (DESIGN.md §4, empty state). */
+/** Empty product screen: display heading plus the template's empty state. */
 export function Screen({ title, empty }: { title: string; empty: string }) {
   return (
-    <>
-      <PanelHeader label={title} />
-      <section className="px-4 py-6 lg:px-5 lg:py-8">
-        <h1 className="text-28 lg:text-36">{title}</h1>
-        <p className="mt-3 max-w-[65ch] text-16 text-muted">{empty}</p>
-      </section>
-    </>
+    <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <h1 className="font-display text-3xl md:text-4xl">{title}</h1>
+      <Empty className="border border-dashed">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Inbox />
+          </EmptyMedia>
+          <EmptyTitle>{title}</EmptyTitle>
+          <EmptyDescription>{empty}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    </div>
   );
 }

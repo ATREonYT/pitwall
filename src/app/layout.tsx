@@ -6,7 +6,7 @@ import { messages } from "@/lib/messages";
 
 const barlow = Barlow({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-barlow",
   display: "swap",
 });
@@ -42,9 +42,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Dark only: the "dark" class drives the templates' dark: variants (see globals.css). */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      className={`dark ${barlow.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable}`}
+      style={{ colorScheme: "dark" }}
+    >
       <body>{children}</body>
     </html>
   );

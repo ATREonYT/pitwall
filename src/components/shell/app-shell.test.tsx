@@ -30,49 +30,45 @@ vi.mock("next/link", () => ({
 
 const team = { id: "11111111-1111-4111-8111-111111111111", name: "Team Alpha", role: "manager" as const };
 const otherTeam = { id: "22222222-2222-4222-8222-222222222222", name: "Team Beta" };
+const user = { name: "Alice Manager", email: "alice@example.com", avatarUrl: null };
 
 function renderShell(teams: { id: string; name: string }[] = [team]) {
   return render(
-    <AppShell team={team} teams={teams}>
+    <AppShell team={team} teams={teams} user={user}>
       <p>content</p>
     </AppShell>,
   );
 }
 
 describe("AppShell", () => {
-  it("marks the current section in both navigations and renders the page", () => {
+  it("marks the current section in the sidebar and the bottom bar, and renders the page", () => {
     renderShell();
-    const rail = within(screen.getByTestId("rail"));
+    const sidebar = within(screen.getByTestId("app-sidebar"));
     const bar = within(screen.getByTestId("bottom-bar"));
 
-    expect(rail.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
-    expect(rail.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
+    expect(sidebar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
+    expect(sidebar.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
+    expect(sidebar.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      expect.arrayContaining(["Today", "Plan", "Car", "Money", "Portfolio", "Chat", "Team", "Settings"]),
+    );
     expect(bar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("main")).toHaveTextContent("content");
   });
 
-  it("shows the active team, and a switcher only when there is a choice", () => {
-    renderShell();
-    expect(screen.getByTestId("active-team")).toHaveTextContent("Team Alpha");
-    expect(screen.queryByRole("combobox", { name: "Switch team" })).toBeNull();
-  });
-
-  it("offers a switcher for members of several teams", () => {
+  it("shows the active team and the signed-in user in the sidebar", () => {
     renderShell([team, otherTeam]);
-    const switcher = screen.getByRole("combobox", { name: "Switch team" });
-    expect(switcher).toHaveValue(team.id);
-    expect(within(switcher).getAllByRole("option").map((option) => option.textContent)).toEqual(["Team Alpha", "Team Beta"]);
+    expect(screen.getByTestId("active-team")).toHaveTextContent("Team Alpha");
+    expect(screen.getByRole("button", { name: "Switch team" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Account menu" })).toHaveTextContent("alice@example.com");
   });
 
-  it("opens More with the four secondary sections and closes it on navigation", () => {
+  it("opens More on the bottom bar with the four secondary sections and closes it on navigation", () => {
     renderShell();
     const more = screen.getByRole("button", { name: "More" });
-    const sheet = screen.getByTestId("more-sheet");
+    expect(screen.queryByRole("dialog")).toBeNull();
 
-    expect(sheet).not.toBeVisible();
     fireEvent.click(more);
-    expect(more).toHaveAttribute("aria-expanded", "true");
-    expect(sheet).toBeVisible();
+    const sheet = screen.getByRole("dialog", { name: "More sections" });
     expect(within(sheet).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
       "Money",
       "Portfolio",
@@ -81,26 +77,6 @@ describe("AppShell", () => {
     ]);
 
     fireEvent.click(within(sheet).getByRole("link", { name: "Team" }));
-    expect(sheet).not.toBeVisible();
-    expect(more).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("closes More on Escape", () => {
-    renderShell();
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
-    const sheet = screen.getByRole("region", { name: "More sections" });
-    expect(sheet).toBeVisible();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(sheet).not.toBeVisible();
-  });
-
-  it("collapses and expands the rail while keeping labels for screen readers", () => {
-    renderShell();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse navigation" }));
-    const expand = screen.getByRole("button", { name: "Expand navigation" });
-    expect(expand).toHaveAttribute("aria-expanded", "false");
-    expect(within(screen.getByTestId("rail")).getByRole("link", { name: "Settings" })).toBeInTheDocument();
-    fireEvent.click(expand);
-    expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
