@@ -1,0 +1,351 @@
+<title>Pit Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0B0D10; --bg2:#12161B; --panel:#181D23; --line:#262D35; --ink:#F2F4F6; --muted:#8F99A3;
+  --yellow:#F2C230; --yellow-ink:#141207; --red:#E0342A; --red-dim:#3A1512; --green:#3DD68C;
+  --paper:#E8EAE6; --paper2:#DDE0DB; --paper-ink:#14181D; --paper-muted:#565E66; --paper-line:#C9CDC6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:.95;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.005em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px}
+/* progress + nav */
+#prog{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0;background:var(--yellow);z-index:50;transition:width .1s linear}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(11,13,16,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:.06em}
+.logo i{width:22px;height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 5.5px,transparent 5.5px 11px),repeating-linear-gradient(90deg,transparent 0 5.5px,var(--ink) 5.5px 11px);background-size:100% 50%;background-repeat:no-repeat;background-position:0 0,0 100%}
+.btn{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;padding:12px 22px;border-radius:3px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.y{background:var(--yellow);color:var(--yellow-ink)}
+.btn.y:hover{background:#FFD24A}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.g:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+nav .btn{padding:8px 16px;font-size:.95rem}
+/* hero */
+.hero{padding-block:48px 56px;border-bottom:1px solid var(--line);background:
+ radial-gradient(1200px 500px at 50% -10%,#1A2029 0%,transparent 70%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:1fr;gap:36px}
+.gantry{display:flex;flex-direction:column;align-items:center;gap:0}
+.gantry .bar{width:min(100%,520px);height:10px;background:#20262E;border-radius:2px;border:1px solid var(--line)}
+.lights{display:flex;gap:clamp(10px,3vw,26px);margin-top:-2px}
+.col{display:flex;flex-direction:column;gap:8px;padding:10px 8px 12px;background:#0E1114;border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.lamp{width:clamp(28px,7vw,54px);aspect-ratio:1;border-radius:50%;background:var(--red-dim);border:2px solid #2A1614;transition:background .12s,box-shadow .12s}
+.col.on .lamp{background:var(--red);box-shadow:0 0 18px 4px rgba(224,52,42,.55),inset 0 -4px 8px rgba(0,0,0,.35)}
+.status{margin-top:16px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:14px;align-items:center}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status.go{color:var(--green)}
+.status.go .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+.replay{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:3px;cursor:pointer}
+.replay:hover{color:var(--ink);border-color:var(--ink)}
+.hero h1{font-size:clamp(3.2rem,11vw,7.5rem);font-weight:800;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p.lede{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:56ch;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta small{color:var(--muted);font-size:.85rem}
+/* timing strip */
+.strip{margin-top:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.strip .row{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+.strip .row:last-child{border-bottom:0}
+.strip .pos{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:.8rem}
+.strip .name{font-weight:600}
+.strip .name small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.strip .t{font-family:"JetBrains Mono",monospace;font-size:.85rem}
+.strip .gap{font-family:"JetBrains Mono",monospace;font-size:.8rem;padding:2px 8px;border-radius:3px}
+.gap.ok{background:#12301F;color:var(--green)}
+.gap.warn{background:#3A2C0A;color:var(--yellow)}
+.gap.bad{background:var(--red-dim);color:#FF8A80}
+.strip .head{background:#0E1114;font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:560px){.strip .row{grid-template-columns:36px 1fr auto}.strip .t{display:none}}
+/* sections */
+section{padding-block:72px}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--yellow)}
+h2{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:800;max-width:20ch}
+.sub{color:var(--muted);max-width:60ch;font-size:1.05rem;margin:14px 0 0}
+/* light sections */
+.light{background:var(--paper);color:var(--paper-ink)}
+.light .eyebrow{color:#8A6A00}
+.light .eyebrow::before{background:#8A6A00}
+.light .sub{color:var(--paper-muted)}
+/* penalties */
+.pen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--paper-line);border:1px solid var(--paper-line);margin-top:36px}
+.pen div{background:var(--paper);padding:22px 20px}
+.pen .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:2.8rem;line-height:1;color:var(--red)}
+.pen .n.gold{color:#8A6A00}
+.pen .l{font-weight:600;margin-top:6px}
+.pen .d{font-size:.9rem;color:var(--paper-muted);margin-top:2px}
+/* modules */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:36px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 18px 20px;position:relative;overflow:hidden}
+.mod::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
+.mod:hover::after{background:var(--yellow)}
+.mod .k{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mod h3{font-size:1.5rem;margin:6px 0 8px}
+.mod p{margin:0;color:var(--muted);font-size:.95rem}
+/* spec demo */
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px;align-items:start}
+@media (max-width:720px){.demo{grid-template-columns:1fr}}
+.card{background:var(--paper2);border:1px solid var(--paper-line);border-radius:6px;padding:20px}
+.card label{display:block;font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-muted);margin:12px 0 6px}
+.card label:first-child{margin-top:0}
+.card input{width:100%;font:1.3rem "JetBrains Mono",monospace;padding:10px 12px;border:1px solid var(--paper-line);border-radius:4px;background:#fff;color:var(--paper-ink)}
+.card input:focus-visible{outline:2px solid #8A6A00;outline-offset:1px}
+.res{display:grid;gap:10px}
+.res .r{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--paper-line);border-radius:4px;background:#fff}
+.res .r b{font-weight:600}
+.res .r small{display:block;color:var(--paper-muted);font-size:.8rem}
+.res .v{font-family:"JetBrains Mono",monospace;font-weight:700;padding:4px 10px;border-radius:3px}
+.v.pass{background:#DDF3E6;color:#1C6B3E}
+.v.fail{background:#FBE1DE;color:#A8261C}
+.res .tot{font-family:"Barlow Condensed",sans-serif;font-size:2rem;font-weight:800;text-align:right;margin-top:6px}
+/* ai */
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;margin-top:36px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:.85rem}
+.log .lh{padding:10px 14px;background:#0E1114;font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.log .lr{padding:12px 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.log .lr span:first-child{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:.75rem}
+.log .lr b{color:var(--yellow);font-weight:500}
+ul.plain{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+ul.plain li{padding-left:26px;position:relative;color:var(--muted)}
+ul.plain li::before{content:"";position:absolute;left:0;top:.6em;width:14px;height:2px;background:var(--yellow)}
+ul.plain li b{color:var(--ink);font-weight:600}
+/* sponsor */
+.spon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:36px}
+.spon div{border:1px solid var(--paper-line);border-radius:6px;padding:20px;background:#fff}
+.spon .k{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--paper-muted)}
+.spon h3{font-size:1.5rem;margin:6px 0 8px}
+.spon p{margin:0;color:var(--paper-muted);font-size:.95rem}
+/* footer cta */
+.final{padding-block:88px;text-align:left;border-top:1px solid var(--line)}
+.final h2{max-width:16ch}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.82rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+/* reveal: transform only, always visible */
+.rv{transform:translateY(14px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv{transform:none;transition:none}
+  html{scroll-behavior:auto}
+  .lamp{transition:none}
+}
+</style>
+
+<div id="prog" aria-hidden="true"></div>
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="Pit Wall home"><i aria-hidden="true"></i><b>PIT WALL</b></a>
+  <a class="btn y" href="#beta">Get the beta</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="gantry" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="lights" id="lights">
+        <div class="col"><div class="lamp"></div><div class="lamp"></div></div>
+        <div class="col"><div class="lamp"></div><div class="lamp"></div></div>
+        <div class="col"><div class="lamp"></div><div class="lamp"></div></div>
+        <div class="col"><div class="lamp"></div><div class="lamp"></div></div>
+        <div class="col"><div class="lamp"></div><div class="lamp"></div></div>
+      </div>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText">Formation lap</span><button class="replay" id="replay" type="button" hidden>Replay</button></div>
+    </div>
+    <div>
+      <h1>Lights out on <em>team chaos.</em></h1>
+      <p class="lede">Pit Wall is the team workspace built for STEM Racing. Plan the season backwards from your deadline, keep every build decision as you make it, and walk into judging with the project management portfolio already written.</p>
+      <div class="cta">
+        <a class="btn y" href="#beta">Join the beta</a>
+        <a class="btn g" href="#modules">See what's inside</a>
+        <small>Free for teams · iOS, Android and web</small>
+      </div>
+      <div class="strip" role="table" aria-label="Example season timing board">
+        <div class="row head" role="row"><span>Pos</span><span>Milestone</span><span>Due</span><span>Status</span></div>
+        <div class="row" role="row"><span class="pos">01</span><span class="name">CAD freeze<small>Design engineer</small></span><span class="t">12 Nov</span><span class="gap ok">DONE</span></div>
+        <div class="row" role="row"><span class="pos">02</span><span class="name">CNC booked<small>Manufacturing</small></span><span class="t">19 Nov</span><span class="gap warn">+2 DAYS</span></div>
+        <div class="row" role="row"><span class="pos">03</span><span class="name">Portfolio draft<small>Unassigned</small></span><span class="t">28 Nov</span><span class="gap bad">NO OWNER</span></div>
+        <div class="row" role="row"><span class="pos">04</span><span class="name">Digital submission<small>Team manager · late = −20 pts</small></span><span class="t">2 Dec</span><span class="gap ok mono" id="tminus">T−19 DAYS</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="light" id="why">
+  <div class="wrap">
+    <div class="eyebrow">Where points go missing</div>
+    <h2 class="rv">The season is a race against the calendar</h2>
+    <p class="sub rv">Judges score organisation directly, and every other category punishes a late, rushed build. These are the numbers from the World Finals regulations.</p>
+    <div class="pen rv">
+      <div><div class="n gold">90</div><div class="l">Project management points</div><div class="d">Judged on a 7-page portfolio: charter, Gantt, RACI, risks, status reports</div></div>
+      <div><div class="n">−20</div><div class="l">Late digital submission</div><div class="d">One missed upload deadline</div></div>
+      <div><div class="n">−10 / g</div><div class="l">Under minimum weight</div><div class="d">48.0 g minimum, checked at scrutineering</div></div>
+      <div><div class="n">−5 / mm</div><div class="l">Out of width or height spec</div><div class="d">Width 65–85 mm, height ≤ 65 mm</div></div>
+      <div><div class="n gold">1,000</div><div class="l">Total points available</div><div class="d">Racing is only 250 of them</div></div>
+      <div><div class="n">5</div><div class="l">Apps a typical team juggles</div><div class="d">WhatsApp, Discord, Drive, Excel, Instagram</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <div class="eyebrow">What's inside</div>
+    <h2 class="rv">One pit wall for the whole team</h2>
+    <p class="sub rv">Every screen answers one question. Students open it for thirty seconds a day; the manager opens it to see the whole season.</p>
+    <div class="mods rv">
+      <div class="mod"><div class="k">Plan</div><h3>Season planner</h3><p>Pick your event and class; get milestones planned backwards with buffers and a critical path. "CNC must start by 12 Jan."</p></div>
+      <div class="mod"><div class="k">Today</div><h3>My next three tasks</h3><p>Small tasks, clear owners, what you're blocking. Ticking one off feels instant, even on school Wi-Fi.</p></div>
+      <div class="mod"><div class="k">Car</div><h3>Design log</h3><p>Every version with CAD link, CFD drag, mass and best time. Compare two, record the decision and why.</p></div>
+      <div class="mod"><div class="k">Car</div><h3>Spec check</h3><p>Type in your measurements, see pass/fail and the penalty points at stake before the scrutineers do.</p></div>
+      <div class="mod"><div class="k">Car</div><h3>Workshop</h3><p>Book the CNC and printer. Log toolpath versions, errors and fixes so next year's team doesn't repeat them.</p></div>
+      <div class="mod"><div class="k">Money</div><h3>Sponsors &amp; budget</h3><p>Pipeline from prospect to paid, what each sponsor is owed, planned versus actual spend, fundraising progress.</p></div>
+      <div class="mod"><div class="k">Portfolio</div><h3>Evidence all season</h3><p>Photos, notes and decisions tagged to portfolio sections. Export the Gantt, RACI and risk register as PDF.</p></div>
+      <div class="mod"><div class="k">Team</div><h3>Handbook &amp; handover</h3><p>CNC settings, supplier contacts, lessons learned. Start next season from this one.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="spec">
+  <div class="wrap">
+    <div class="eyebrow">Try it</div>
+    <h2 class="rv">Scrutineer your car before they do</h2>
+    <p class="sub rv">Enter your measurements. Rules and penalties below are from the World Finals 2026 technical regulations; national rules are loaded per country in the app.</p>
+    <div class="demo rv">
+      <div class="card">
+        <label for="mass">Mass (g) · minimum 48.0</label><input id="mass" type="number" step="0.1" value="47.2" inputmode="decimal">
+        <label for="width">Width (mm) · 65–85</label><input id="width" type="number" step="0.1" value="78" inputmode="decimal">
+        <label for="height">Height (mm) · maximum 65</label><input id="height" type="number" step="0.1" value="66.5" inputmode="decimal">
+        <label for="wb">Wheelbase (mm) · 120–140</label><input id="wb" type="number" step="0.1" value="132" inputmode="decimal">
+      </div>
+      <div>
+        <div class="res" id="res"></div>
+        <div class="tot" id="tot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <div class="eyebrow">AI, done properly</div>
+    <h2 class="rv">A race engineer, not a ghost-writer</h2>
+    <div class="two">
+      <div class="rv">
+        <p class="sub">STEM Racing rules require judged work to be created by the team, and some countries already demand an AI-use log in every portfolio. So Pit Wall's AI coaches, warns and summarises, and never writes what you submit.</p>
+        <ul class="plain">
+          <li><b>Warns early.</b> "Your CNC booking is after the buffer ends."</li>
+          <li><b>Drafts the boring bit.</b> Weekly check-ins become a status-report draft you edit.</li>
+          <li><b>Reads your data.</b> Upload track times, get the trend explained.</li>
+          <li><b>Reviews against the criteria.</b> "No evidence of risk monitoring yet."</li>
+          <li><b>Logs everything.</b> Every call is recorded and exportable in the official log format.</li>
+        </ul>
+      </div>
+      <div class="log rv" aria-label="Example AI-use log">
+        <div class="lh">AI-use log · auto-generated</div>
+        <div class="lr"><span>14 Nov 19:42</span><span><b>Status report draft</b> from 4 check-ins · used: edited by Maya · checked: Dan</span></div>
+        <div class="lr"><span>16 Nov 08:10</span><span><b>Risk warning</b> CNC slot after buffer · used: task created · checked: Maya</span></div>
+        <div class="lr"><span>21 Nov 17:03</span><span><b>Test data summary</b> 12 runs, v3 vs v4 · used: informed decision · checked: Omer</span></div>
+        <div class="lr"><span>—</span><span>Portfolio text generation · <b>not available</b></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="sponsor">
+  <div class="wrap">
+    <div class="eyebrow">Free for teams</div>
+    <h2 class="rv">Put us on the car, not on your budget</h2>
+    <p class="sub rv">Pit Wall works like your other sponsors. Teams get everything free; in return we're your software partner on the pit display, portfolio and Instagram, which counts toward your Enterprise score.</p>
+    <div class="spon rv">
+      <div><div class="k">Teams</div><h3>Free, always</h3><p>Every module, every export, every member. No card required.</p></div>
+      <div><div class="k">Schools &amp; organisers</div><h3>Teacher dashboard</h3><p>Read-only progress across all your teams, weekly digest, AI logs in one place.</p></div>
+      <div><div class="k">Partners</div><h3>Reach every team</h3><p>Suppliers and software partners appear where teams plan, not in ads they scroll past.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="beta">
+  <div class="wrap">
+    <div class="eyebrow">Beta · 2026–27 season</div>
+    <h2 class="rv">Start your season on the front row</h2>
+    <p class="sub rv">We're onboarding a small number of teams for this season's regionals and nationals. Built by a competitor who had the same problem.</p>
+    <div class="cta rv" style="margin-top:26px">
+      <a class="btn y" href="mailto:hello@example.com?subject=Pit%20Wall%20beta">Request an invite</a>
+      <a class="btn g" href="#top">Back to the top</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>© 2026 Pit Wall. Not affiliated with Formula 1® or STEM Racing.</span>
+  <span>Privacy · Terms · Contact</span>
+</div></footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // lights-out sequence
+  var cols = Array.prototype.slice.call(document.querySelectorAll('#lights .col'));
+  var status = document.getElementById('status'), statusText = document.getElementById('statusText'), replay = document.getElementById('replay');
+  var timers = [];
+  function clear(){ timers.forEach(clearTimeout); timers = []; }
+  function run(){
+    clear();
+    cols.forEach(function(c){ c.classList.remove('on'); });
+    status.classList.remove('go'); statusText.textContent = 'Formation lap'; replay.hidden = true;
+    if (reduce){ status.classList.add('go'); statusText.textContent = "Lights out, and away we go"; return; }
+    var t = 600;
+    cols.forEach(function(c,i){ timers.push(setTimeout(function(){ c.classList.add('on'); statusText.textContent = 'Light ' + (i+1) + ' of 5'; }, t + i*900)); });
+    var hold = t + 5*900 + 400 + Math.round(Math.random()*900);
+    timers.push(setTimeout(function(){
+      cols.forEach(function(c){ c.classList.remove('on'); });
+      status.classList.add('go'); statusText.textContent = "Lights out, and away we go";
+      replay.hidden = false;
+    }, hold));
+  }
+  replay.addEventListener('click', run);
+  run();
+  // scroll progress
+  var prog = document.getElementById('prog');
+  function onScroll(){ var h = document.documentElement; var p = h.scrollTop / (h.scrollHeight - h.clientHeight); prog.style.width = (p*100).toFixed(2) + '%'; }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  // reveal (transform only)
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el){ io.observe(el); });
+  } else { rv.forEach(function(el){ el.classList.add('in'); }); }
+  // T-minus (example deadline 2 Dec 2026)
+  var dl = new Date('2026-12-02T23:00:00Z'); var days = Math.max(0, Math.ceil((dl - new Date())/864e5));
+  var tm = document.getElementById('tminus'); if (tm) tm.textContent = 'T−' + days + ' DAYS';
+  // spec check
+  var rules = [
+    {id:'mass', label:'Mass', unit:'g', min:48.0, max:null, pen:10, per:'g', fmt:function(v){return v.toFixed(1)+' g';}},
+    {id:'width', label:'Width', unit:'mm', min:65, max:85, pen:5, per:'mm', fmt:function(v){return v.toFixed(1)+' mm';}},
+    {id:'height', label:'Height', unit:'mm', min:null, max:65, pen:5, per:'mm', fmt:function(v){return v.toFixed(1)+' mm';}},
+    {id:'wb', label:'Wheelbase', unit:'mm', min:120, max:140, pen:5, per:'mm', fmt:function(v){return v.toFixed(1)+' mm';}}
+  ];
+  var res = document.getElementById('res'), tot = document.getElementById('tot');
+  function calc(){
+    var total = 0, html = '';
+    rules.forEach(function(r){
+      var v = parseFloat(document.getElementById(r.id).value); if (isNaN(v)) v = 0;
+      var over = 0, why = 'Within spec';
+      if (r.min !== null && v < r.min){ over = r.min - v; why = r.fmt(over) + ' under the ' + r.fmt(r.min) + ' minimum'; }
+      if (r.max !== null && v > r.max){ over = v - r.max; why = r.fmt(over) + ' over the ' + r.fmt(r.max) + ' maximum'; }
+      var p = Math.ceil(over * 10) / 10 * r.pen; p = Math.round(p*10)/10; total += p;
+      html += '<div class="r"><span><b>' + r.label + '</b><small>' + why + '</small></span><span class="v ' + (p>0?'fail':'pass') + '">' + (p>0 ? '−' + p + ' pts' : 'PASS') + '</span></div>';
+    });
+    res.innerHTML = html;
+    tot.textContent = total > 0 ? 'Penalty if raced: −' + (Math.round(total*10)/10) + ' points' : 'Clean sheet: 0 penalty points';
+    tot.style.color = total > 0 ? '#A8261C' : '#1C6B3E';
+  }
+  rules.forEach(function(r){ document.getElementById(r.id).addEventListener('input', calc); });
+  calc();
+})();
+</script>

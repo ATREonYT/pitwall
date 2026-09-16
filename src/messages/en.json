@@ -1,0 +1,44 @@
+{
+  "app": {
+    "name": "Pit Wall",
+    "tagline": "The team workspace for STEM Racing seasons."
+  },
+  "nav": {
+    "today": "Today",
+    "plan": "Plan",
+    "car": "Car",
+    "money": "Money",
+    "portfolio": "Portfolio",
+    "chat": "Chat",
+    "team": "Team",
+    "settings": "Settings",
+    "more": "More",
+    "main": "Main",
+    "moreSheet": "More sections",
+    "closeMore": "Close",
+    "expandRail": "Expand navigation",
+    "collapseRail": "Collapse navigation",
+    "skipToContent": "Skip to content"
+  },
+  "topbar": {
+    "teamSwitcher": "Active team",
+    "noTeam": "No team"
+  },
+  "screens": {
+    "today": { "title": "Today", "empty": "Nothing to do yet. Your season plan will fill this in." },
+    "plan": { "title": "Plan", "empty": "No plan yet. Season setup comes next." },
+    "car": { "title": "Car", "empty": "No car versions yet." },
+    "money": { "title": "Money", "empty": "No sponsors or budget lines yet." },
+    "portfolio": { "title": "Portfolio", "empty": "No evidence collected yet." },
+    "chat": { "title": "Chat", "empty": "No channels yet." },
+    "team": { "title": "Team", "empty": "No members yet." },
+    "settings": { "title": "Settings", "empty": "Nothing to change yet." }
+  },
+  "marketing": {
+    "headline": "Lights out on",
+    "headlineAccent": "team chaos.",
+    "lede": "Pit Wall is the team workspace built for STEM Racing. Plan the season backwards from your deadline, keep every build decision as you make it, and walk into judging with the project management portfolio already written.",
+    "cta": "Open the app",
+    "disclaimer": "Not affiliated with Formula 1® or STEM Racing."
+  }
+}

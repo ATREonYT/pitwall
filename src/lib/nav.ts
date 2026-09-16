@@ -1,0 +1,42 @@
+/**
+ * Product navigation (SPEC §3). Pure data so the shell and its tests share one source.
+ */
+export type NavKey = "today" | "plan" | "car" | "money" | "portfolio" | "chat" | "team" | "settings";
+
+export interface NavItem {
+  key: NavKey;
+  href: `/app/${NavKey}`;
+}
+
+/** Every section in IA order. The desktop rail shows all of them. */
+export const RAIL_ITEMS: readonly NavItem[] = [
+  { key: "today", href: "/app/today" },
+  { key: "plan", href: "/app/plan" },
+  { key: "car", href: "/app/car" },
+  { key: "money", href: "/app/money" },
+  { key: "portfolio", href: "/app/portfolio" },
+  { key: "chat", href: "/app/chat" },
+  { key: "team", href: "/app/team" },
+  { key: "settings", href: "/app/settings" },
+];
+
+/** Phone bottom bar: four direct slots; the fifth is "More" (SPEC §3). */
+export const BAR_KEYS = ["today", "plan", "car", "chat"] as const satisfies readonly NavKey[];
+
+/** Sections behind "More" on phones. */
+export const MORE_KEYS = ["money", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
+
+const BY_KEY = Object.fromEntries(RAIL_ITEMS.map((item) => [item.key, item])) as Record<NavKey, NavItem>;
+
+export const BAR_ITEMS: readonly NavItem[] = BAR_KEYS.map((key) => BY_KEY[key]);
+export const MORE_ITEMS: readonly NavItem[] = MORE_KEYS.map((key) => BY_KEY[key]);
+
+/** True when `pathname` is the section itself or anything under it. */
+export function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The section that owns `pathname`, or null outside the product. */
+export function activeKey(pathname: string): NavKey | null {
+  return RAIL_ITEMS.find((item) => isActive(pathname, item.href))?.key ?? null;
+}

@@ -1,0 +1,59 @@
+# CLAUDE.md — Pit Wall
+
+You are building **Pit Wall**, a team workspace for STEM Racing (formerly F1 in Schools) teams.
+Read `docs/SPEC.md` and `docs/DESIGN.md` fully before writing any code. They are the source of truth.
+If something is not in the spec, do not invent it: ask, or leave a `TODO(spec)` comment and move on.
+
+## Ground rules
+
+1. **Never guess features.** Every screen, table, and AI feature is specified in `docs/SPEC.md` with acceptance criteria. Build to the criteria. If a criterion is ambiguous, ask one precise question and wait.
+2. **Work in the ticket order** in `docs/SPEC.md` §12. Do not start a ticket whose dependencies are unfinished. One ticket per PR/commit group.
+3. **Definition of done** for every ticket: acceptance criteria pass, `pnpm typecheck && pnpm lint && pnpm test` pass, no console errors in the browser, works at 390px width and 1280px width, dark theme (the product is dark-only, see DESIGN.md).
+4. **Design is not optional.** Use the tokens in `docs/DESIGN.md`. No Tailwind default palette colours, no rounded-2xl cards, no gradients, no emoji in UI, no placeholder illustrations. `docs/reference/landing-prototype.html` is the visual reference for the marketing page.
+5. **AI never writes submitted work.** See SPEC §9. AI outputs are labelled drafts, every call is logged to `ai_log`, and nothing AI-generated flows into a portfolio export automatically.
+6. **Minors use this product.** No analytics SDKs, no third-party trackers, no ad pixels. Collect only what SPEC §10 lists. Never send raw chat messages to an AI model; send summaries built server-side.
+7. **Security defaults.** All data access goes through Supabase with Row-Level Security; policies are in `supabase/migrations`. The browser never holds an AI API key; AI calls go through `app/api/ai/*` route handlers.
+8. **Keep it fast.** Task tick, chat send, and board drag must feel instant (optimistic updates). 3D viewer loads lazily and never blocks the page.
+
+## Stack (fixed — do not substitute)
+
+- Next.js 15 (App Router, TypeScript, `src/` dir), React 19, pnpm
+- Tailwind CSS 4 with tokens from `docs/DESIGN.md` mapped to CSS variables; shadcn/ui only for primitives (dialog, popover, dropdown), restyled to tokens
+- Supabase: Postgres, Auth (magic link + Google + Apple), Storage, Realtime; `supabase` CLI with local dev via Docker
+- Drizzle ORM for typed queries against the Supabase Postgres; migrations via Supabase SQL files
+- TanStack Query for server state; Zustand for small client state
+- 3D: `three`, `@react-three/fiber`, `@react-three/drei`; `occt-import-js` (WASM) in a Web Worker for STEP → mesh
+- Charts/Gantt: hand-drawn SVG components (no chart library)
+- PDF export: `@react-pdf/renderer` on a route handler
+- AI: Vercel AI SDK with the Anthropic provider (default model: cheapest current Claude Haiku-class; upgrade per-feature only where SPEC says)
+- Motion: `motion` (Framer Motion) for UI; GSAP only on the marketing page for the lights sequence
+- Tests: Vitest + Testing Library; Playwright for 5 smoke flows listed in SPEC §12
+- Hosting: Vercel; Supabase cloud (EU region)
+
+## Repo layout
+
+```
+src/app/(marketing)/           landing page, privacy, terms
+src/app/(app)/app/...          the product (auth required)
+src/app/api/ai/*               AI route handlers (server only)
+src/app/api/export/*           PDF export route handlers
+src/components/ui/*            primitives
+src/components/<feature>/*     feature components (plan, board, car, money, portfolio, chat, ai)
+src/lib/db/*                   drizzle schema + queries
+src/lib/planner/*              pure season-planner logic (unit tested)
+src/lib/spec/*                 spec rules per year (JSON) + evaluator (unit tested)
+src/lib/cad/*                  loaders, STEP worker, version diff
+src/workers/*                  web workers
+supabase/migrations/*          SQL, incl. RLS policies
+docs/                          SPEC.md, DESIGN.md, reference/
+```
+
+## Commands
+
+`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm e2e` · `pnpm supabase:start` · `pnpm supabase:reset` · `pnpm db:generate`
+
+## Before you start each session
+
+1. Read the ticket in SPEC §12 you are on; restate its acceptance criteria in your first message.
+2. Check `docs/DECISIONS.md` (create it if missing) and append any decision you make that the spec did not cover, with date and reason.
+3. Do not refactor unrelated code. Do not add dependencies not listed above without asking.
