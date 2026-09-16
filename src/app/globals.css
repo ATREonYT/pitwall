@@ -87,6 +87,7 @@
   --animate-accordion-up: accordion-up 0.2s ease-out;
   --animate-appear: appear 0.6s forwards ease-out;
   --animate-appear-zoom: appear-zoom 0.6s forwards ease-out;
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
 
   @keyframes accordion-down {
     from {
@@ -127,6 +128,14 @@
     100% {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
     }
   }
 }
@@ -319,4 +328,34 @@
 }
 @utility line-dashed {
   @apply border-dashed;
+}
+
+/* Scroll reveal: elements start visible (no JS, no reveal), hide once observed, then slide in */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Outlined display type for kinetic strips */
+@utility text-outline-brand {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--brand);
+}
+@utility text-outline-ink {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--foreground);
 }

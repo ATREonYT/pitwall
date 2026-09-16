@@ -1,32 +1,32 @@
-import { Section } from "@/components/marketing/ui/section";
+import { Reveal } from "@/components/marketing/ui/reveal";
 import { TierColumn } from "@/components/marketing/ui/tier-column";
 import { messages } from "@/lib/messages";
 
 const t = messages.marketing.tiers;
-const VARIANTS = ["glow-brand", "default", "glow"] as const;
 
+/** Full-bleed brand panel: the high-contrast block. */
 export function Tiers() {
   return (
-    <Section id="sponsors">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-12">
-        <div className="flex flex-col items-center gap-4 px-4 text-center">
-          <p className="label-mono text-brand">{t.eyebrow}</p>
-          <h2 className="font-display max-w-[20ch] text-4xl sm:text-6xl">{t.title}</h2>
-          <p className="text-muted-foreground max-w-[60ch] text-balance sm:text-lg">{t.lede}</p>
-        </div>
-        <div className="max-w-container mx-auto grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="sponsors" className="bg-brand text-primary-foreground line-b px-4 py-16 sm:py-24 md:py-32">
+      <div className="max-w-container mx-auto flex flex-col gap-12 lg:gap-16">
+        <Reveal className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div className="flex flex-col gap-4">
+            <p className="label-mono text-primary-foreground/70">{t.eyebrow}</p>
+            <h2 className="font-display text-[clamp(3.5rem,11vw,9rem)] leading-[0.88]">{t.big}</h2>
+          </div>
+          <div className="flex flex-col gap-3 lg:justify-self-end">
+            <p className="font-display text-2xl sm:text-3xl">{t.title}</p>
+            <p className="text-primary-foreground/80 max-w-[52ch] text-balance sm:text-lg">{t.lede}</p>
+          </div>
+        </Reveal>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {t.items.map((item, index) => (
-            <TierColumn
-              key={item.title}
-              kicker={item.kicker}
-              title={item.title}
-              description={item.description}
-              features={item.features}
-              variant={VARIANTS[index] ?? "default"}
-            />
+            <Reveal key={item.title} delay={index * 80} className="flex">
+              <TierColumn variant="inverse" className="w-full" kicker={item.kicker} title={item.title} description={item.description} features={item.features} />
+            </Reveal>
           ))}
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

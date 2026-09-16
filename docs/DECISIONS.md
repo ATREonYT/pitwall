@@ -45,3 +45,26 @@ Choices the spec did not cover, appended as they are made. Format: date · ticke
 - **What survived from DESIGN.md.** The colour tokens (mapped onto `--background`, `--primary`, `--sidebar` and friends), the three fonts, dark-only, the copy rules, no emoji. Display headings keep Barlow Condensed uppercase through the `font-display` utility. Dropped: the 4px radius cap, the no-shadow and no-gradient rules, hand-drawn icons (lucide now), and the prototype's light paper sections. The design-rules test was narrowed accordingly and exempts vendored code from the palette check.
 - **Dependencies added for the templates:** radix-ui, class-variance-authority, clsx, tailwind-merge, lucide-react, sonner, tw-animate-css. Motion (Framer) and GSAP from the original stack are not needed by the templates and were not added.
 - **Breakpoints.** The shadcn sidebar treats widths under 768px as mobile, so the phone bottom bar now hides at 768px rather than the spec's 1024px, to avoid showing both at once.
+
+## Landing design pass (editorial sports-studio direction)
+
+Alex asked for the landing page to take inspiration from graphichunters.com, a sports-only creative studio.
+The site itself is not reachable from the build sandbox, so the pass works from how their identity is
+described: experimental oversized typography, "motion and heat", structured grids with bold asymmetric
+forms, large high-contrast panels, a disciplined typographic system.
+
+- **Type does the work.** Hero and section headlines use the condensed display face at viewport-scaled
+  sizes (`clamp`), the penalty numbers become an editorial list of oversized figures, and the footer ends
+  on a wordmark that spans the page. No new fonts.
+- **Drawn UI, not photos.** The module grid is a bento layout whose tiles carry small SVG fragments of the
+  product's own screens (Gantt, tasks, versions, spec check, workshop grid, budget bar, evidence tiles,
+  handbook lines). They are decorative (`aria-hidden`) and use only theme colours, so they stay in step
+  with the brand and cost nothing to load.
+- **One high-contrast block.** The sponsorship section is a full-bleed brand-yellow panel with black type;
+  the tier column gets an `inverse` variant for it. The floating navbar's backdrop was darkened so it
+  stays readable over that panel.
+- **Motion, but polite.** A CSS-only marquee strip (solid band plus an outlined strip running the other
+  way), a scroll progress line, and a small `Reveal` wrapper that slides sections in on first view.
+  Content is server-rendered visible; elements are only hidden after mount, and everything is disabled
+  under `prefers-reduced-motion`. No animation library was added.
+- **Copy rules unchanged.** All new strings live in `src/messages/en.json`; no exclamation marks, no emoji.

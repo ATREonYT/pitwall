@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/ui/wordmark";
-import { Footer, FooterBottom, FooterColumn, FooterContent } from "@/components/marketing/ui/footer";
+import { Flag } from "@/components/ui/wordmark";
 import { siteConfig } from "@/config/site";
 import { messages } from "@/lib/messages";
 
 const t = messages.marketing;
 
+/** Big-type footer: links first, then the wordmark filling the width, then the small print. */
 export function MarketingFooter() {
   const columns = [
     {
@@ -25,39 +25,46 @@ export function MarketingFooter() {
     },
     {
       title: t.footer.contact,
-      links: [{ text: t.footer.beta, href: siteConfig.links.beta }],
+      links: [
+        { text: t.footer.beta, href: siteConfig.links.beta },
+        { text: t.nav.signIn, href: siteConfig.links.login },
+      ],
     },
   ];
   return (
-    <footer className="bg-background w-full px-4">
-      <div className="max-w-container mx-auto">
-        <Footer>
-          <FooterContent>
-            <FooterColumn className="col-span-2 sm:col-span-3 md:col-span-2">
-              <Wordmark href="/" />
-              <p className="text-muted-foreground max-w-[32ch] text-sm">{siteConfig.description}</p>
-            </FooterColumn>
-            {columns.map((column) => (
-              <FooterColumn key={column.title}>
-                <h3 className="text-md pt-1 font-semibold">{column.title}</h3>
-                {column.links.map((link) =>
-                  link.href.startsWith("#") ? (
-                    <a key={link.href} href={link.href} className="text-muted-foreground hover:text-foreground text-sm">
-                      {link.text}
-                    </a>
-                  ) : (
-                    <Link key={link.href} href={link.href} className="text-muted-foreground hover:text-foreground text-sm">
-                      {link.text}
-                    </Link>
-                  ),
-                )}
-              </FooterColumn>
-            ))}
-          </FooterContent>
-          <FooterBottom>
-            <div>{t.footer.copyright}</div>
-          </FooterBottom>
-        </Footer>
+    <footer className="bg-background w-full overflow-hidden px-4 pt-16 pb-6">
+      <div className="max-w-container mx-auto flex flex-col gap-12">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
+            <Flag className="text-brand w-7" />
+            <p className="text-muted-foreground max-w-[28ch] text-sm">{t.footer.tagline}</p>
+          </div>
+          {columns.map((column) => (
+            <div key={column.title} className="flex flex-col gap-3">
+              <h3 className="label-mono text-muted-foreground">{column.title}</h3>
+              {column.links.map((link) =>
+                link.href.startsWith("#") ? (
+                  <a key={link.href + link.text} href={link.href} className="text-foreground/80 hover:text-foreground text-sm">
+                    {link.text}
+                  </a>
+                ) : (
+                  <Link key={link.href + link.text} href={link.href} className="text-foreground/80 hover:text-foreground text-sm">
+                    {link.text}
+                  </Link>
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+        <p aria-hidden="true" className="font-display text-foreground/90 -mb-[0.12em] text-[clamp(4.5rem,23vw,20rem)] leading-[0.85] tracking-[-0.02em] select-none">
+          {messages.app.name}
+        </p>
+        <div className="text-muted-foreground flex flex-col items-start justify-between gap-2 border-t pt-4 text-xs sm:flex-row sm:items-center">
+          <span>{t.footer.copyright}</span>
+          <a href="#top" className="hover:text-foreground">
+            {t.footer.backToTop}
+          </a>
+        </div>
       </div>
     </footer>
   );
