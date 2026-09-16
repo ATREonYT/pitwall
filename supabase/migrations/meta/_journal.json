@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789575890262,
+      "tag": "20260916162450_rls_helpers",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789575891980,
+      "tag": "20260916162451_core_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789575893620,
+      "tag": "20260916162453_auth_profile_and_rpc",
+      "breakpoints": true
+    }
+  ]
+}

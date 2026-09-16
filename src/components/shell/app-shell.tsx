@@ -3,12 +3,19 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { messages } from "@/lib/messages";
+import type { MemberRole } from "@/lib/db/schema";
 import { BottomBar } from "./bottom-bar";
 import { Rail } from "./rail";
-import { TopBar } from "./top-bar";
+import { TopBar, type TeamSummary } from "./top-bar";
+
+export interface AppShellProps {
+  team: TeamSummary & { role: MemberRole };
+  teams: TeamSummary[];
+  children: ReactNode;
+}
 
 /** Product shell: left rail on ≥1024px, bottom bar on phones, sticky top bar, main content (SPEC §3). */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ team, teams, children }: AppShellProps) {
   const pathname = usePathname();
   const [railExpanded, setRailExpanded] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -36,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <Rail pathname={pathname} expanded={railExpanded} onToggle={toggleRail} />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar team={team} teams={teams} />
         <main id="main" className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
           {children}
         </main>

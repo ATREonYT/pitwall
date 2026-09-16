@@ -22,7 +22,78 @@
   },
   "topbar": {
     "teamSwitcher": "Active team",
-    "noTeam": "No team"
+    "switch": "Switch team"
+  },
+  "auth": {
+    "title": "Sign in",
+    "lede": "We email you a link. No password to remember.",
+    "email": "Email",
+    "emailPlaceholder": "you@school.example",
+    "send": "Email me a link",
+    "sending": "Sending",
+    "sentTitle": "Check your inbox",
+    "sentBody": "We sent a sign-in link to {email}. It works once and expires in an hour.",
+    "useAnother": "Use a different email",
+    "or": "or",
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "age": "You need to be 13 or older to use {app}.",
+    "legal": "By continuing you agree to the {terms} and the {privacy}.",
+    "terms": "terms",
+    "privacy": "privacy policy",
+    "signOut": "Sign out",
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "rateLimit": "Too many links requested. Wait a minute and try again.",
+      "generic": "Could not send the link. Check the address and try again.",
+      "callback": "That sign-in link did not work. Ask for a new one."
+    }
+  },
+  "onboarding": {
+    "title": "Create or join a team",
+    "lede": "Join with the six-character code from your team manager, or start a new team.",
+    "backToApp": "Back to Today",
+    "join": {
+      "title": "Join a team",
+      "code": "Invite code",
+      "placeholder": "ABC123",
+      "submit": "Join team",
+      "invalid": "Codes are six letters or digits.",
+      "notFound": "No team has that code. Check it with your manager."
+    },
+    "create": {
+      "title": "Create a team",
+      "name": "Team name",
+      "country": "Country",
+      "countryPlaceholder": "Choose a country",
+      "class": "Class",
+      "classes": {
+        "entry": "Entry",
+        "development": "Development",
+        "professional": "Professional"
+      },
+      "season": "Season",
+      "seasonHint": "For example 2026-27",
+      "submit": "Create team",
+      "invalid": "Check the highlighted fields."
+    },
+    "invite": {
+      "title": "Invite your team",
+      "lede": "Share this code. Anyone who joins with it becomes a member; you can change roles on the Team screen.",
+      "code": "Invite code",
+      "share": "Share code",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "continue": "Go to Today",
+      "shareText": "Join {team} on {app} with the invite code {code}: {url}"
+    },
+    "errors": {
+      "notSignedIn": "You are signed out. Sign in again.",
+      "generic": "Could not save that. Try again."
+    }
+  },
+  "settings": {
+    "signedInAs": "Signed in as"
   },
   "screens": {
     "today": { "title": "Today", "empty": "Nothing to do yet. Your season plan will fill this in." },

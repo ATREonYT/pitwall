@@ -5,7 +5,8 @@ const baseURL = `http://localhost:${port}`;
 
 /**
  * Smoke flows run at the two widths every ticket must work at (CLAUDE.md, definition of done):
- * a 390px phone and a 1280px laptop.
+ * a 390px phone and a 1280px laptop. Flows that need Supabase skip themselves unless
+ * `pnpm supabase:start` is running; the placeholders below keep the rest runnable anywhere.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -32,5 +33,10 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder-anon-key",
+      DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+    },
   },
 });

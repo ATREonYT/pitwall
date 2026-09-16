@@ -20,6 +20,23 @@ pnpm test         # Vitest unit tests
 pnpm e2e          # Playwright smoke flows (starts the dev server itself)
 ```
 
-`supabase:start`, `supabase:reset` and `db:generate` are added in T2.
+## Local setup
 
-Requires Node 22 and pnpm 10. Playwright is pinned to 1.56; run `pnpm exec playwright install chromium` once on a new machine.
+1. Install Node 22, pnpm 10 and Docker Desktop.
+2. `pnpm install`
+3. `pnpm supabase:start` starts Postgres, Auth, the API and Mailpit in Docker. The first run downloads the images. It prints the API URL, the anon key and the service_role key.
+4. Copy `.env.example` to `.env.local` and paste those values in. The local `DATABASE_URL` in the example is already right.
+5. `pnpm supabase:reset` applies every migration in `supabase/migrations`.
+6. `pnpm dev`, then open http://localhost:3000/login. Sign-in emails land in Mailpit at http://127.0.0.1:54324.
+
+`pnpm supabase:stop` shuts the stack down. `pnpm exec supabase status` prints the keys again.
+
+## Database changes
+
+Edit `src/lib/db/schema.ts` (tables and row-level security policies), then `pnpm db:generate --name=<what_changed>`. Functions, triggers and grants go in a hand-written file from `pnpm db:generate:custom --name=<what_changed>`. `pnpm supabase:reset` applies the result locally.
+
+The RLS test suite runs when `TEST_DATABASE_URL` points at a superuser connection, for example the local one from `.env.example`. It creates and drops its own database.
+
+## Playwright
+
+Playwright is pinned to 1.56; run `pnpm exec playwright install chromium` once on a new machine. Flows that need Supabase skip themselves unless `pnpm supabase:start` is running.

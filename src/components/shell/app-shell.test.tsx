@@ -5,6 +5,11 @@ import { AppShell } from "@/components/shell/app-shell";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/app/plan",
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
+vi.mock("@/app/(app)/app/actions", () => ({
+  switchTeamAction: vi.fn(async () => undefined),
 }));
 
 // Plain anchors stand in for next/link so clicks do not ask jsdom to navigate.
@@ -23,9 +28,12 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-function renderShell() {
+const team = { id: "11111111-1111-4111-8111-111111111111", name: "Team Alpha", role: "manager" as const };
+const otherTeam = { id: "22222222-2222-4222-8222-222222222222", name: "Team Beta" };
+
+function renderShell(teams: { id: string; name: string }[] = [team]) {
   return render(
-    <AppShell>
+    <AppShell team={team} teams={teams}>
       <p>content</p>
     </AppShell>,
   );
@@ -41,6 +49,19 @@ describe("AppShell", () => {
     expect(rail.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
     expect(bar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("main")).toHaveTextContent("content");
+  });
+
+  it("shows the active team, and a switcher only when there is a choice", () => {
+    renderShell();
+    expect(screen.getByTestId("active-team")).toHaveTextContent("Team Alpha");
+    expect(screen.queryByRole("combobox", { name: "Switch team" })).toBeNull();
+  });
+
+  it("offers a switcher for members of several teams", () => {
+    renderShell([team, otherTeam]);
+    const switcher = screen.getByRole("combobox", { name: "Switch team" });
+    expect(switcher).toHaveValue(team.id);
+    expect(within(switcher).getAllByRole("option").map((option) => option.textContent)).toEqual(["Team Alpha", "Team Beta"]);
   });
 
   it("opens More with the four secondary sections and closes it on navigation", () => {

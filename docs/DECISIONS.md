@@ -18,3 +18,22 @@ Choices the spec did not cover, appended as they are made. Format: date · ticke
 - **Wordmark.** The prototype draws its chequered flag with CSS repeating gradients; it is redrawn as an SVG so the "no gradients" rule holds literally.
 - **Auth.** `/app/*` is open until T2 adds Supabase auth and the redirect to `/login` (SPEC §4.1).
 - **Branching.** One branch per ticket named `claude/t<n>-<slug>`, merged into `main` by Alex. No direct pushes to `main`.
+
+## 2026-09-16 · T2
+
+- **Data access.** Server code uses Drizzle inside `withUser(userId, fn)`, a transaction that switches to the `authenticated` role with the user's id in `request.jwt.claims`. Every row-level security policy therefore applies to Drizzle queries exactly as it does through Supabase's API. `getAdminDb()` bypasses RLS and is reserved for trusted server work. supabase-js handles auth now and realtime and storage later.
+- **Migrations pipeline.** `pnpm db:generate` runs drizzle-kit into `supabase/migrations` with timestamp prefixes, so the Supabase CLI applies them in order. Policies are declared in `src/lib/db/schema.ts`; functions, the profile trigger and grants are custom migrations. Order: RLS helper predicates, then tables and policies, then grants and RPC.
+- **RLS predicates are SECURITY DEFINER functions.** A policy on `members` that queried `members` directly would recurse; `is_member`, `is_manager` and `shares_team_with` run as the owner and pin `search_path`.
+- **Team creation and joining are database functions** (`create_team`, `join_team`) so the team row and the membership row land in one transaction and the invite code lookup never exposes other teams.
+- **Invite codes.** Six characters from a 32-character alphabet without 0, O, 1 and I, generated with `random()`; regeneration arrives in T11. The join form normalises spaces, dashes and case.
+- **Email links use a token hash.** Sign-in emails point at `/auth/confirm?token_hash=…` (custom templates in `supabase/templates`), which works when the link is opened on a different device from the one that asked for it. OAuth goes through `/auth/callback` with a PKCE code. The same two templates must be pasted into the cloud project's Auth settings.
+- **Where you were going.** The login form stores the intended path in a `pw_next` cookie because email links cannot carry it; the confirm route reads and clears it.
+- **Active team lives in the `pw_team` cookie**, set by the create, join and switch actions and validated against memberships on every read. The top bar shows a switcher only when the user belongs to several teams.
+- **OAuth buttons are hidden** until `NEXT_PUBLIC_AUTH_PROVIDERS` lists them, because Google needs a Cloud OAuth client and Apple needs a developer account (O5) that Alex must set up in Supabase first.
+- **Onboarding order in T2 is create, then invite.** Season setup (T4) will be inserted between them. The invite step shows the code with Web Share and a clipboard fallback; the teacher email field arrives in T11.
+- **Sign out sits on the Settings screen** until T11 designs Settings properly.
+- **Countries come from ICU.** The country select is derived from `Intl.DisplayNames` region names at render time rather than a hand-maintained list; pseudo-regions (EU, UN, ZZ, QO and the pseudo-locales) are filtered out.
+- **Season label default assumes a September start.** TODO(spec): confirm per ruleset.
+- **No self-leave.** The spec gives managers the power to remove members; a member leaving on their own is not specified and is left out. TODO(spec).
+- **RLS tests need a real Postgres.** `src/lib/db/rls.test.ts` runs only with `TEST_DATABASE_URL` set. It creates a throw-away database, applies a small stub of Supabase's `auth` schema, then every migration, and exercises the policies as four users and the anon role.
+- **The sandbox cannot run `supabase start`** (container image downloads are blocked), so the login round trip is verified on Alex's machine through the Playwright flow, which skips itself when Supabase is not running.
