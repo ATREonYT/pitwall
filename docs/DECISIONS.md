@@ -68,3 +68,29 @@ forms, large high-contrast panels, a disciplined typographic system.
   Content is server-rendered visible; elements are only hidden after mount, and everything is disabled
   under `prefers-reduced-motion`. No animation library was added.
 - **Copy rules unchanged.** All new strings live in `src/messages/en.json`; no exclamation marks, no emoji.
+
+## Landing, second pass: media first (graphichunters.com as the reference)
+
+The reference site could not be opened from the build sandbox, so the first pass worked from adjectives
+and missed. Search results gave hard facts instead: the current GRAPHICHUNTERS® site is warm near-black
+`#242021` with a burnt orange `#DE5126`, tagged Clean, Typography, Photo & Video and Microinteractions,
+opens on "We are always hunting the next…", and was built by Dennis Snellenberg (huge type over
+full-bleed media, smooth motion). Its earlier version was `#0A0A0A` with lime `#9BFA00`.
+
+What that changed:
+
+- **Media carries the page.** The hero is a full-viewport canvas of airflow around a CO2 car, particle
+  trails coloured on a heat ramp (yellow, orange, red), with the headline laid over it. The lights and
+  timing board moved into a wide showreel panel under the hero. The module tiles became four large
+  product screens (season plan, spec check, versions, workshop) built in HTML from example data, with the
+  other four modules as a list. Photos were not an option, so the product is the imagery.
+- **One rotating word.** "Built for the next" followed by deadline, CNC slot, scrutineering, portfolio,
+  race day. Screen readers get the whole list once; reduced motion shows the first word.
+- **Heat as a gradient, not a new brand.** `--heat` (orange) sits between the brand yellow and the danger
+  red for the marquee band and the rotating word. The palette stays yellow by default; the orange on warm
+  black look is a token swap and was screenshotted as an alternative for Alex to choose.
+- **Motion budget.** Canvas pauses off-screen and in hidden tabs, capped at 1.5x device pixels; scroll
+  parallax uses CSS scroll-driven animation only where supported; everything is off under
+  `prefers-reduced-motion`. No animation library added.
+- **Copy rules unchanged.** New strings in `src/messages/en.json`, no exclamation marks, no emoji.
+  Example spec values are labelled "Example ruleset" pending O3.

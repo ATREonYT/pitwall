@@ -7,6 +7,7 @@ import { MarqueeStrip } from "@/components/marketing/sections/marquee-strip";
 import { Modules } from "@/components/marketing/sections/modules";
 import { MarketingNavbar } from "@/components/marketing/sections/navbar";
 import { Points } from "@/components/marketing/sections/points";
+import { Showreel } from "@/components/marketing/sections/showreel";
 import { Tiers } from "@/components/marketing/sections/tiers";
 import { LayoutLines } from "@/components/marketing/ui/layout-lines";
 import { ScrollProgress } from "@/components/marketing/ui/scroll-progress";
@@ -19,6 +20,7 @@ export default function LandingPage() {
       <LayoutLines />
       <MarketingNavbar />
       <Hero />
+      <Showreel />
       <MarqueeStrip />
       <Points />
       <Modules />

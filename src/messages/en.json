@@ -182,7 +182,17 @@
           "value": "5",
           "label": "apps a typical team juggles today"
         }
-      ]
+      ],
+      "kicker": "The team workspace for STEM Racing",
+      "headlineLead": "Built for the next",
+      "rotating": [
+        "deadline.",
+        "CNC slot.",
+        "scrutineering.",
+        "portfolio.",
+        "race day."
+      ],
+      "scroll": "See what's inside"
     },
     "lights": {
       "formation": "Formation lap",
@@ -312,7 +322,8 @@
           "description": "CNC settings, supplier contacts, lessons learned. Start next season from this one."
         }
       ],
-      "indexLabel": "Module"
+      "indexLabel": "Module",
+      "moreTitle": "And the rest of the season"
     },
     "ai": {
       "eyebrow": "AI, done properly",
@@ -465,6 +476,196 @@
       "Pass scrutineering before they do",
       "Submit on time",
       "Export the portfolio pack"
-    ]
+    ],
+    "showreel": {
+      "label": "Season timing board · example data",
+      "note": "Lights out at the deadline, not before"
+    },
+    "screens": {
+      "planner": {
+        "title": "Season plan · Nationals 2027",
+        "criticalPath": "Critical path",
+        "buffers": "Buffers on",
+        "milestone": "Milestone",
+        "rows": [
+          {
+            "name": "CAD freeze",
+            "owner": "Design engineer",
+            "start": 2,
+            "span": 4,
+            "label": "CAD v4",
+            "tone": "done"
+          },
+          {
+            "name": "CNC booked",
+            "owner": "Manufacturing",
+            "start": 6,
+            "span": 3,
+            "label": "Body + wings",
+            "tone": "critical"
+          },
+          {
+            "name": "Test runs",
+            "owner": "Test engineer",
+            "start": 8,
+            "span": 3,
+            "label": "18 runs",
+            "tone": "normal"
+          },
+          {
+            "name": "Portfolio draft",
+            "owner": "Unassigned",
+            "start": 7,
+            "span": 5,
+            "label": "7 pages",
+            "tone": "risk"
+          },
+          {
+            "name": "Digital submission",
+            "owner": "Team manager",
+            "start": 13,
+            "span": 1,
+            "label": "",
+            "tone": "milestone"
+          }
+        ],
+        "warning": "CNC must start by 12 Jan or the test window closes"
+      },
+      "spec": {
+        "title": "Spec check · Development class",
+        "ruleset": "Example ruleset",
+        "columns": [
+          "Measurement",
+          "Value",
+          "Rule",
+          "Status"
+        ],
+        "pass": "Pass",
+        "rows": [
+          {
+            "name": "Total length",
+            "value": "210.0 mm",
+            "rule": "170 to 210 mm",
+            "pass": true
+          },
+          {
+            "name": "Body width",
+            "value": "65.0 mm",
+            "rule": "65 to 85 mm",
+            "pass": true
+          },
+          {
+            "name": "Wheel diameter",
+            "value": "26.0 mm",
+            "rule": "26 to 34 mm",
+            "pass": true
+          },
+          {
+            "name": "Mass",
+            "value": "47.2 g",
+            "rule": "48.0 g minimum",
+            "pass": false,
+            "penalty": "Fail −10 pts"
+          },
+          {
+            "name": "Rear wing span",
+            "value": "40.0 mm",
+            "rule": "30 to 45 mm",
+            "pass": true
+          }
+        ],
+        "summary": "4 of 5 pass",
+        "atStake": "−10 pts at stake before Friday"
+      },
+      "versions": {
+        "title": "Car · Versions",
+        "decision": "Keep v4 for CNC",
+        "best": "Best",
+        "trend": "Best time, v1 to v4",
+        "rows": [
+          {
+            "version": "v4",
+            "name": "Front wing +2°",
+            "drag": "0.142 N",
+            "mass": "49.1 g",
+            "time": "1.198 s",
+            "timeValue": 1.198
+          },
+          {
+            "version": "v3",
+            "name": "Slimmer nose",
+            "drag": "0.151 N",
+            "mass": "48.4 g",
+            "time": "1.212 s",
+            "timeValue": 1.212
+          },
+          {
+            "version": "v2",
+            "name": "Rear wheel shroud",
+            "drag": "0.158 N",
+            "mass": "50.2 g",
+            "time": "1.231 s",
+            "timeValue": 1.231
+          },
+          {
+            "version": "v1",
+            "name": "Baseline",
+            "drag": "0.171 N",
+            "mass": "52.0 g",
+            "time": "1.262 s",
+            "timeValue": 1.262
+          }
+        ]
+      },
+      "workshop": {
+        "title": "Workshop · Week 12",
+        "machines": [
+          "CNC router",
+          "3D printer",
+          "Test track"
+        ],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri"
+        ],
+        "bookings": [
+          {
+            "day": 0,
+            "start": 10,
+            "hours": 2,
+            "label": "Wing brackets",
+            "time": "10:00 to 12:00",
+            "tone": "muted"
+          },
+          {
+            "day": 1,
+            "start": 13,
+            "hours": 2,
+            "label": "CNC · body v4",
+            "time": "13:00 to 15:00",
+            "tone": "brand"
+          },
+          {
+            "day": 3,
+            "start": 14,
+            "hours": 2,
+            "label": "Runs 13 to 18",
+            "time": "14:00 to 16:00",
+            "tone": "ok"
+          },
+          {
+            "day": 4,
+            "start": 9,
+            "hours": 1,
+            "label": "Buffer ends",
+            "time": "09:00",
+            "tone": "danger"
+          }
+        ]
+      }
+    }
   }
 }

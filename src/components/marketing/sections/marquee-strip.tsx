@@ -8,7 +8,7 @@ const phrases = messages.marketing.marquee;
 export function MarqueeStrip() {
   return (
     <div aria-hidden="true" className="line-b overflow-hidden">
-      <Marquee duration={38} className="bg-brand text-primary-foreground py-3">
+      <Marquee duration={38} className="bg-heat text-primary-foreground py-3">
         {phrases.map((phrase) => (
           <span key={phrase} className="font-display flex items-center gap-6 pr-6 text-2xl whitespace-nowrap sm:text-3xl">
             {phrase}

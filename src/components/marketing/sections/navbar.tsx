@@ -28,7 +28,7 @@ export function MarketingNavbar() {
             <Wordmark href="/" />
             <nav className="hidden items-center gap-6 md:flex" aria-label={t.menuTitle}>
               {links.map((link) => (
-                <a key={link.href} href={link.href} className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                <a key={link.href} href={link.href} className="label-mono text-muted-foreground hover:text-foreground transition-colors">
                   {link.text}
                 </a>
               ))}
