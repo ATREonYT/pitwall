@@ -2,30 +2,34 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { messages } from "@/lib/messages";
 
-/** Chequered flag, 22×14, drawn as rects. */
-export function Flag({ className }: { className?: string }) {
+/**
+ * The pit board on its pole: the product mark, on a 32-unit grid, drawn in currentColor.
+ * `simple` drops to one slot for sizes under 20 px. Source files live in `public/brand`.
+ */
+const MARK = "M4 2H28V20H10V30H4Z M14 6H24V10H14Z M14 12H21V16H14Z";
+const MARK_SIMPLE = "M4 2H28V20H10V30H4Z M14 8H24V14H14Z";
+
+export function Mark({ className, simple = false }: { className?: string; simple?: boolean }) {
   return (
-    <svg viewBox="0 0 22 14" width={22} height={14} aria-hidden="true" fill="currentColor" className={className}>
-      <rect x="0" y="0" width="5.5" height="7" />
-      <rect x="11" y="0" width="5.5" height="7" />
-      <rect x="5.5" y="7" width="5.5" height="7" />
-      <rect x="16.5" y="7" width="5.5" height="7" />
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" fillRule="evenodd" className={cn("size-8 shrink-0", className)}>
+      <path d={simple ? MARK_SIMPLE : MARK} />
     </svg>
   );
 }
 
 export interface WordmarkProps {
   href?: string;
-  /** Show only the flag; the name stays available to screen readers. */
+  /** Show only the mark; the name stays available to screen readers. */
   compact?: boolean;
   className?: string;
 }
 
+/** Primary lockup: yellow mark, the name in condensed extrabold, mark height matched to the cap height. */
 export function Wordmark({ href = "/app/today", compact = false, className }: WordmarkProps) {
   return (
-    <Link href={href} className={cn("text-foreground inline-flex items-center gap-2.5", className)}>
-      <Flag className="shrink-0" />
-      <span className={cn("font-display text-xl leading-none font-extrabold tracking-[0.06em]", compact && "sr-only")}>
+    <Link href={href} className={cn("text-foreground inline-flex items-center gap-2", className)}>
+      <Mark className="text-brand size-[18px]" />
+      <span className={cn("font-display text-xl leading-none font-extrabold tracking-[0.01em]", compact && "sr-only")}>
         {messages.app.name}
       </span>
     </Link>

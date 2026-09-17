@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flag } from "@/components/ui/wordmark";
+import { Mark } from "@/components/ui/wordmark";
 import { siteConfig } from "@/config/site";
 import { messages } from "@/lib/messages";
 
@@ -36,7 +36,7 @@ export function MarketingFooter() {
       <div className="max-w-container mx-auto flex flex-col gap-12">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
-            <Flag className="text-brand w-7" />
+            <Mark className="text-brand size-7" />
             <p className="text-muted-foreground max-w-[28ch] text-sm">{t.footer.tagline}</p>
           </div>
           {columns.map((column) => (

@@ -1,4 +1,4 @@
-import { Flag } from "@/components/ui/wordmark";
+import { Mark } from "@/components/ui/wordmark";
 import { Marquee } from "@/components/marketing/ui/marquee";
 import { messages } from "@/lib/messages";
 
@@ -12,7 +12,7 @@ export function MarqueeStrip() {
         {phrases.map((phrase) => (
           <span key={phrase} className="font-display flex items-center gap-6 pr-6 text-2xl whitespace-nowrap sm:text-3xl">
             {phrase}
-            <Flag className="w-5 shrink-0" />
+            <Mark className="size-5" />
           </span>
         ))}
       </Marquee>
@@ -20,7 +20,7 @@ export function MarqueeStrip() {
         {phrases.map((phrase) => (
           <span key={phrase} className="font-display text-outline-ink flex items-center gap-6 pr-6 text-2xl whitespace-nowrap opacity-60 sm:text-3xl">
             {phrase}
-            <Flag className="text-foreground w-5 shrink-0 opacity-60" />
+            <Mark className="text-foreground size-5 opacity-60" />
           </span>
         ))}
       </Marquee>

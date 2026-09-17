@@ -94,3 +94,11 @@ What that changed:
   `prefers-reduced-motion`. No animation library added.
 - **Copy rules unchanged.** New strings in `src/messages/en.json`, no exclamation marks, no emoji.
   Example spec values are labelled "Example ruleset" pending O3.
+
+## 2026-09-17 · Logo
+
+- **The mark is a pit board on its pole.** A pit board is the sign the team holds out over the pit wall to talk to the driver (position, gap, box). Drawn on a 32-unit grid: board 24 by 18, pole 6 wide, two message slots 4 tall on a 2-unit gap, every edge on an even unit so it stays sharp at 16 and 32 pixels. It also reads as a flag and as a square-shouldered P. It replaces the chequered flag, which was a cliché.
+- **Built, not generated.** The lockups are real vector outlines of Barlow Condensed ExtraBold (cap height 100 units, mark visible height equal to the cap height, gap 0.34 of the cap height, letter spacing 0.012 em), produced by a script from the typeface, so the SVG files need no font installed. No image generator was used.
+- **Colour rules.** Yellow mark with a white word on dark; all black on yellow or white; a white mono version for one-colour use. Never a gradient, never an outline. Under 20 px the mark drops to one slot (`simple`).
+- **Files.** `public/brand/` holds the SVGs (mark, horizontal and stacked lockups in each colour, favicon, app icons) and PNG exports (512, 192 and 180 icons, a 256 mark) plus the overview sheet. `src/app/icon.svg` is the favicon. The in-app `Mark` component carries the same path data.
+- **Name change safe.** The mark does not depend on the name, so it survives O1.

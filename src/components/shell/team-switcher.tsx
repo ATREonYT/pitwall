@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { switchTeamAction } from "@/app/(app)/app/actions";
-import { Flag } from "@/components/ui/wordmark";
+import { Mark } from "@/components/ui/wordmark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,7 +55,7 @@ export function TeamSwitcher({ team, teams }: TeamSwitcherProps) {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <Flag className="w-4" />
+                <Mark className="size-4" simple />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span data-testid="active-team" className="truncate font-medium">
@@ -76,7 +76,7 @@ export function TeamSwitcher({ team, teams }: TeamSwitcherProps) {
             {teams.map((option) => (
               <DropdownMenuItem key={option.id} onClick={() => choose(option.id)} className="gap-2 p-2">
                 <div className="flex size-6 items-center justify-center rounded-md border">
-                  <Flag className="w-3.5 shrink-0" />
+                  <Mark className="size-3.5" simple />
                 </div>
                 {option.name}
               </DropdownMenuItem>
