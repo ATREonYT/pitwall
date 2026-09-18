@@ -55,12 +55,12 @@
   --color-warn-dim: var(--warn-dim);
   --color-danger: var(--danger);
   --color-danger-dim: var(--danger-dim);
-  --color-heat: var(--heat);
+  --color-signal: var(--signal);
 
   /* Fonts (next/font sets the variables on <html>) */
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
-  --font-heading: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-heading: var(--font-saira), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Radius */
   --radius-sm: calc(var(--radius) - 4px);
@@ -152,54 +152,54 @@
 
 :root {
   /* Brand (DESIGN.md tokens) */
-  --brand: #f2c230;
-  --brand-foreground: #ffd24a;
-  --heat: #ff7a1a;
-  --light: #f2f4f6;
-  --light-foreground: #f2f4f6;
+  --brand: #5B8DEF;
+  --brand-foreground: #8FB3FF;
+  --signal: #4FD1F9;
+  --light: #EEF2F8;
+  --light-foreground: #EEF2F8;
 
   /* shadcn/ui semantic colours */
-  --background: #0b0d10;
-  --foreground: #f2f4f6;
-  --card: #12161b;
-  --card-foreground: #f2f4f6;
-  --popover: #181d23;
-  --popover-foreground: #f2f4f6;
-  --primary: #f2c230;
-  --primary-foreground: #141207;
-  --secondary: #181d23;
-  --secondary-foreground: #f2f4f6;
-  --muted: #181d23;
-  --muted-foreground: #8f99a3;
-  --accent: #262d35;
-  --accent-foreground: #f2f4f6;
-  --destructive: #e0342a;
-  --destructive-foreground: #f2f4f6;
-  --border: #262d35;
-  --input: #262d35;
-  --ring: #f2c230;
+  --background: #0B0F17;
+  --foreground: #E9EDF4;
+  --card: #111622;
+  --card-foreground: #E9EDF4;
+  --popover: #161C2A;
+  --popover-foreground: #E9EDF4;
+  --primary: #5B8DEF;
+  --primary-foreground: #07101F;
+  --secondary: #161C2A;
+  --secondary-foreground: #E9EDF4;
+  --muted: #161C2A;
+  --muted-foreground: #8B95A7;
+  --accent: #1D2536;
+  --accent-foreground: #E9EDF4;
+  --destructive: #F0564A;
+  --destructive-foreground: #E9EDF4;
+  --border: #222B3B;
+  --input: #222B3B;
+  --ring: #5B8DEF;
   --chart-1: #f2c230;
   --chart-2: #3dd68c;
   --chart-3: #8f99a3;
   --chart-4: #e0342a;
   --chart-5: #ffd24a;
-  --radius: 0.5rem;
-  --sidebar: #12161b;
-  --sidebar-foreground: #f2f4f6;
-  --sidebar-primary: #f2c230;
-  --sidebar-primary-foreground: #141207;
-  --sidebar-accent: #181d23;
-  --sidebar-accent-foreground: #f2f4f6;
-  --sidebar-border: #262d35;
-  --sidebar-ring: #f2c230;
+  --radius: 0.875rem;
+  --sidebar: #070A10;
+  --sidebar-foreground: #E9EDF4;
+  --sidebar-primary: #5B8DEF;
+  --sidebar-primary-foreground: #07101F;
+  --sidebar-accent: #161C2A;
+  --sidebar-accent-foreground: #E9EDF4;
+  --sidebar-border: #1B2230;
+  --sidebar-ring: #5B8DEF;
 
   /* Status */
-  --ok: #3dd68c;
-  --ok-dim: #12301f;
-  --warn: #f2c230;
-  --warn-dim: #3a2c0a;
-  --danger: #e0342a;
-  --danger-dim: #3a1512;
+  --ok: #3FCF8E;
+  --ok-dim: #0F2E22;
+  --warn: #F2B84B;
+  --warn-dim: #3A2C10;
+  --danger: #F0564A;
+  --danger-dim: #3A1614;
 
   /* Marketing light sections (DESIGN.md), kept for later use */
   --paper: #e8eae6;
@@ -250,8 +250,7 @@
 @utility font-display {
   font-family: var(--font-heading);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.025em;
   line-height: 1;
   text-wrap: balance;
 }
@@ -371,15 +370,25 @@
   -webkit-text-stroke: 1px var(--foreground);
 }
 
-/* Heat: the brand yellow running into orange and red */
-@utility bg-heat {
-  background-image: linear-gradient(90deg, var(--brand) 0%, var(--heat) 55%, var(--danger) 100%);
+/* Signal: the brand blue running into cyan */
+@utility bg-signal {
+  background-image: linear-gradient(90deg, var(--brand) 0%, var(--signal) 100%);
 }
-@utility text-heat {
-  background-image: linear-gradient(90deg, var(--brand) 0%, var(--heat) 60%, var(--danger) 100%);
+@utility text-signal {
+  background-image: linear-gradient(90deg, var(--brand-foreground) 0%, var(--signal) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+/* Ambient dot grid that fades out towards the edges */
+@utility dot-grid {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 80%);
+}
+/* Soft blue glow for hero media */
+@utility glow-brand {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 25%, transparent), 0 30px 120px -20px color-mix(in oklab, var(--brand) 45%, transparent);
 }
 
 /* Hero: let the type sit on the visual */

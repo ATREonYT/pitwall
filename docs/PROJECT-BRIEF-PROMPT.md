@@ -2,7 +2,7 @@
 
 Copy everything in this file into the first message of a conversation with an AI assistant, or hand it to a collaborator. It explains what the project is, what has been decided, what exists today, and the rules any work has to respect. Everything below is decided unless it is marked **OPEN**.
 
-Last updated: 17 September 2026. Owner: Alex (GitHub `ATREonYT`). Repository: `ATREonYT/pitwall` (private).
+Last updated: 18 September 2026. Owner: Alex (GitHub `ATREonYT`). Repository: `ATREonYT/pitwall` (private).
 
 ---
 
@@ -229,13 +229,21 @@ The rule: a row is readable or writable only by members of that row's team, with
 
 ## 11. Design
 
-**Brand:** dark only. Background near-black `#0B0D10`, raised surfaces `#12161B` and `#181D23`, hairlines `#262D35`, text `#F2F4F6`, muted text `#8F99A3`, one accent, marshal yellow `#F2C230`, with black text on it. Status colours: green `#3DD68C` for pass and done, red `#E0342A` only for start lights and penalties, yellow for warnings. Fonts: **Barlow Condensed** for headings (uppercase), **Barlow** for body, **JetBrains Mono** for every number, code, timestamp and label.
+**Brand (since 18 Sep 2026):** dark only, softer on the eyes. Deep navy `#0B0F17`, cards `#111622`, hairlines `#222B3B`, text `#E9EDF4`, muted `#8B95A7`, one accent blue `#5B8DEF` (as text `#8FB3FF`), cyan `#4FD1F9` only at the end of the brand gradient. Green `#3FCF8E` for pass and done, amber `#F2B84B` for warnings, red `#F0564A` for penalties and overdue. Radius 14 px base; cards and product windows 24 px; pill buttons on the public site. Fonts: **Geist Sans** for UI and body, **Saira Bold** for display lines (sentence case, tight tracking), **Geist Mono** for every number, code, timestamp and label.
 
-**Voice:** write like a teammate. "Book the CNC before your buffer runs out", not "Streamline your workflow". Buttons say what happens ("Build my season", "Save scrutineering record"). No exclamation marks. No emoji. Racing vocabulary when it is accurate (scrutineering, parc fermé), never as decoration. Every user-facing string lives in `src/messages/en.json`.
+**Voice:** write like a teammate. One line per section on the public site; the product screens do the explaining. Buttons say what happens ("Build my season", "Save scrutineering record"). No exclamation marks. No emoji. Every user-facing string lives in `src/messages/en.json`.
 
-**Templates (Alex's decision, 16 Sep 2026):** the app is built on shadcn/ui components and its sidebar and login blocks; the public site on Launch UI (open source, MIT). Both are vendored into the repo and re-themed with the brand tokens. This replaced the bespoke design rules in `docs/DESIGN.md` sections 3 to 5 and 7 (radius cap, no shadows, no gradients, hand-drawn icons). Tokens, fonts, dark-only and the copy rules still apply.
+**Never name the competition or the motorsport in the product** (landing page, app, emails). Say "school racing teams", "your season", "scrutineering", "the digital deadline". The product is independent and unaffiliated; a unit test fails the build if a string names them.
 
-**Landing page direction (current):** Alex asked for the landing page to take inspiration from graphichunters.com, a sports-only creative studio. The current build (branch `claude/landing-heat`) is media-first: a full-viewport hero with a live canvas of airflow around a CO2 car drawn as particle trails on a heat ramp (yellow to orange to red), a headline "Built for the next" followed by a rotating word (deadline, CNC slot, scrutineering, portfolio, race day), the start lights and timing board as a wide showreel panel, a heat-gradient marquee, the penalty numbers as an oversized editorial list, four large product screens (season plan, spec check, versions, workshop) built in HTML from example data, a full-bleed yellow sponsorship block, and a footer wordmark spanning the page. Motion is CSS and canvas only, pauses off-screen, and is disabled under reduced-motion. **OPEN:** palette. The reference studio uses burnt orange `#DE5126` on warm near-black `#242021`; both that and the yellow brand were screenshotted for Alex to choose. The choice is a token swap.
+**Logo:** the pit board mark (a pit board on its pole, two message slots, 32-unit grid) in blue, with lockups in Saira Bold. Files in `public/brand`.
+
+**Motion:** the `motion` library for reveals, staggers, hover lifts, layout moves and counters; a canvas wind-tunnel flow behind the hero; everything off under reduced motion.
+
+**Templates:** the app is built on shadcn/ui components (inset sidebar, cards, dialogs); the public site on the same primitives. Where the old bespoke rules in `docs/DESIGN.md` sections 3 to 5 and 7 conflict with this, this wins. The living direction doc is `docs/DIRECTION.md`.
+
+**Landing page (current):** pill navbar; a hero with "Less chasing." / "More making.", two buttons and the live Today screen inside a product window over the flow field; three product shots (season plan, versions, spec check) with one line each; the AI log panel; three free tiers; the beta form; a quiet footer with a giant faint wordmark.
+
+**Workspace (current):** inset rounded shell with a collapsible sidebar, a floating pill bottom bar on phones, and a Today screen with example data (countdown, my next three tasks with an animated tick, you're blocking, weekly check-in, warnings, unread chat). Other screens are empty states until their tickets.
 
 ---
 

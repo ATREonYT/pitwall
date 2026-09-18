@@ -102,3 +102,13 @@ What that changed:
 - **Colour rules.** Yellow mark with a white word on dark; all black on yellow or white; a white mono version for one-colour use. Never a gradient, never an outline. Under 20 px the mark drops to one slot (`simple`).
 - **Files.** `public/brand/` holds the SVGs (mark, horizontal and stacked lockups in each colour, favicon, app icons) and PNG exports (512, 192 and 180 icons, a 256 mark) plus the overview sheet. `src/app/icon.svg` is the favicon. The in-app `Mark` component carries the same path data.
 - **Name change safe.** The mark does not depend on the name, so it survives O1.
+
+## 2026-09-18 · Blue foundation (Alex's brief)
+
+- **Palette, radius, type.** Yellow on cool black gave way to blue on deep navy, 14 px base radius, Geist Sans and Geist Mono (from the `geist` package) with Saira Bold for display. DESIGN.md §1 and `globals.css` carry the values; the design-rules test still ties them together. Reason: Alex wants it softer on the eyes, rounder and more premium.
+- **Motion library.** `motion` (Framer Motion, listed in CLAUDE.md's stack) is now in use for reveals, staggers, lifts, layout animation and counters. GSAP remains unused.
+- **No competition names in the product.** Alex's rule: the product is for school racing teams but is independent, so no user-facing string names the competition or the motorsport. `src/messages/names.test.ts` fails the build if one appears. The footer says "Independent project. Not affiliated with any competition organiser."
+- **Landing is show, don't tell.** One line per section and the product itself on screen. The hero embeds the real Today screen inside a product window; the penalty list, marquees, timing board, FAQ and drawn tiles were removed. They live in git history if a demo wants them back.
+- **Today ships early with example data.** The Today screen (SPEC §4.2) exists now as pure presentation with an example loader, marked "Example data" in the UI, so the landing page can show the product and the workspace has a face. T4 and T5 replace the loader with real queries; the components take typed data and an `onDone` hook for persistence. This is a deliberate step ahead of ticket order at Alex's request.
+- **Workspace shell.** The shadcn sidebar's `inset` variant gives the rounded main panel; the phone bar became a floating pill. Test ids and roles are unchanged.
+- **Direction lives in `docs/DIRECTION.md`**, updated at the end of every design session.

@@ -13,12 +13,12 @@ function trackErrors(page: Page): string[] {
 test("the landing page renders its sections without console errors", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/built for the next/i);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/less chasing/i);
   await expect(page.getByRole("link", { name: "Join the beta" }).first()).toBeVisible();
-  for (const id of ["points", "modules", "ai", "sponsors", "faq", "beta"]) {
+  for (const id of ["product", "ai", "sponsors", "beta"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
-  await expect(page.getByRole("table", { name: "Example season timing board" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "My next three tasks" })).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

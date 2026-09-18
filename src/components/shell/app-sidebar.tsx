@@ -29,7 +29,7 @@ export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, T
 export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
   return (
-    <Sidebar collapsible="icon" data-testid="app-sidebar" {...props}>
+    <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
       <SidebarHeader>
         <TeamSwitcher team={team} teams={teams} />
       </SidebarHeader>

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** Shared chrome for the product screens shown on the landing page. */
 export function ScreenFrame({ title, meta, children, className }: { title: string; meta?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("bg-card text-card-foreground flex w-full min-w-0 flex-col overflow-hidden rounded-xl border", className)}>
+    <div className={cn("bg-card text-card-foreground flex w-full min-w-0 flex-col overflow-hidden rounded-3xl border", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b px-4 py-2.5">
         <span className="label-mono text-muted-foreground">{title}</span>
         {meta ? <span className="label-mono text-muted-foreground flex flex-wrap items-center gap-2">{meta}</span> : null}

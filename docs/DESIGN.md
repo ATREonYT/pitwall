@@ -6,27 +6,26 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 ## 1. Tokens (CSS variables → Tailwind theme)
 
+> **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy, the radius grew to 14 px base, and the type changed to Geist (UI), Saira (display) and Geist Mono (numbers). Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
+
 ### Product UI (dark only)
 ```
---bg          #0B0D10   page ground
---bg-2        #12161B   raised areas, rail, sticky bars
---panel       #181D23   cards, panels, composer
---line        #262D35   all hairlines
---ink         #F2F4F6   primary text
---muted       #8F99A3   secondary text, labels
---accent      #F2C230   marshal yellow: CTAs, "new", selection, progress
---accent-ink  #141207   text on accent
---ok          #3DD68C   pass, done, online
---warn        #F2C230   (same as accent; warnings use the amber tint below on light surfaces)
---danger      #E0342A   penalties, overdue, start lights
---danger-dim  #3A1512   danger tint
---ok-dim      #12301F   ok tint
---warn-dim    #3A2C0A   warn tint
-```
-### Marketing light sections
-```
---paper       #E8EAE6   --paper-2 #DDE0DB   --paper-ink #14181D   --paper-muted #565E66   --paper-line #C9CDC6
---accent-on-paper #8A6A00
+--background  #0B0F17   page ground (the inset workspace panel)
+--sidebar     #070A10   sidebar and the frame around the inset panel
+--card        #111622   cards, panels
+--popover     #161C2A   menus, raised panels, muted surfaces
+--accent      #1D2536   hover surfaces
+--border      #222B3B   all hairlines (sidebar hairlines #1B2230)
+--foreground  #E9EDF4   primary text
+--muted-fg    #8B95A7   secondary text, labels
+--brand       #5B8DEF   the accent: CTAs, selection, progress, "new"
+--brand-fg    #8FB3FF   accent as text on dark
+--signal      #4FD1F9   cyan end of the brand gradient, sparingly
+--primary-fg  #07101F   text on the accent
+--ok          #3FCF8E   pass, done, online          dim #0F2E22
+--warn        #F2B84B   warnings                    dim #3A2C10
+--danger      #F0564A   penalties, overdue, late    dim #3A1614
+--light       #EEF2F8   the one light surface (glass highlights)
 ```
 Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in components; only tokens.
 

@@ -9,8 +9,7 @@ import { messages } from "@/lib/messages";
 import { BAR_ITEMS, MORE_ITEMS, MORE_KEYS, activeKey, isActive, type NavItem, type NavKey } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-const itemClasses =
-  "flex h-full w-full flex-col items-center justify-center gap-1 border-t-2 transition-colors duration-150 text-muted-foreground";
+const itemClasses = "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-150 text-muted-foreground";
 
 /** Phone navigation: Today · Plan · Car · Chat · More, 56px plus the safe area (SPEC §3). More opens a sheet. */
 export function BottomBar({ pathname, className }: { pathname: string; className?: string }) {
@@ -38,7 +37,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
                     onClick={() => setMoreOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "bg-card hover:bg-accent flex h-14 items-center gap-3 rounded-lg border px-4 text-base font-medium",
+                      "bg-card hover:bg-accent flex h-14 items-center gap-3 rounded-2xl border px-4 text-base font-medium",
                       active ? "text-primary border-primary/50" : "text-foreground",
                     )}
                   >
@@ -54,9 +53,9 @@ export function BottomBar({ pathname, className }: { pathname: string; className
       <nav
         aria-label={t.main}
         data-testid="bottom-bar"
-        className={cn("bg-sidebar border-sidebar-border pb-safe fixed inset-x-0 bottom-0 z-40 border-t", className)}
+        className={cn("pb-safe fixed inset-x-3 bottom-3 z-40", className)}
       >
-        <ul className="grid h-14 grid-cols-5">
+        <ul className="bg-sidebar/90 border-sidebar-border grid h-16 grid-cols-5 rounded-full border p-1.5 shadow-xl backdrop-blur-xl">
           {BAR_ITEMS.map((item) => (
             <li key={item.key}>
               <BarLink item={item} active={isActive(pathname, item.href)} />
@@ -68,7 +67,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className={cn(itemClasses, moreOpen || moreHoldsCurrent ? "border-primary text-primary" : "border-transparent")}
+              className={cn(itemClasses, (moreOpen || moreHoldsCurrent) && "bg-sidebar-accent text-primary")}
             >
               <MoreHorizontal className="size-5" />
               <span className="label-mono">{t.more}</span>
@@ -86,7 +85,7 @@ function BarLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn(itemClasses, active ? "border-primary text-primary" : "border-transparent")}
+      className={cn(itemClasses, active && "bg-sidebar-accent text-primary")}
     >
       <Icon className="size-5" />
       <span className="label-mono">{messages.nav[item.key]}</span>

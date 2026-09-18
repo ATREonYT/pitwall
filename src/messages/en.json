@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Pit Wall",
-    "tagline": "The team workspace for STEM Racing seasons."
+    "tagline": "The team workspace for school racing seasons."
   },
   "nav": {
     "today": "Today",
@@ -113,7 +113,46 @@
   "screens": {
     "today": {
       "title": "Today",
-      "empty": "Nothing to do yet. Your season plan will fill this in."
+      "empty": "Nothing to do yet. Your season plan will fill this in.",
+      "example": "Example data",
+      "exampleNote": "Real tasks arrive with season setup.",
+      "countdown": {
+        "event": "Next event",
+        "deadline": "Digital deadline",
+        "days": "days",
+        "unit": "T minus"
+      },
+      "tasks": {
+        "title": "My next three tasks",
+        "subtitle": "Tick one and the next one steps up.",
+        "done": "Done",
+        "allDone": "Nothing left on your list. Check the board for more.",
+        "estimate": "min",
+        "dueIn": "Due in {days} days",
+        "dueTomorrow": "Due tomorrow",
+        "dueToday": "Due today"
+      },
+      "blocking": {
+        "title": "You're blocking",
+        "waitsOn": "waits on",
+        "empty": "Nobody is waiting on you."
+      },
+      "checkin": {
+        "title": "Weekly check-in",
+        "body": "Done, doing, stuck. Three lines, one minute.",
+        "action": "Start check-in",
+        "week": "Week {week}"
+      },
+      "warnings": {
+        "title": "Warnings",
+        "turn": "Turn into task"
+      },
+      "chat": {
+        "title": "Chat",
+        "unread": "{count} unread",
+        "latest": "Latest mention",
+        "open": "Open chat"
+      }
     },
     "plan": {
       "title": "Plan",
@@ -146,211 +185,41 @@
   },
   "marketing": {
     "nav": {
-      "inside": "What's inside",
-      "points": "Points",
+      "product": "Product",
       "ai": "AI",
-      "sponsors": "Sponsors",
+      "free": "Free for teams",
       "signIn": "Sign in",
       "beta": "Join the beta",
-      "menu": "Open menu",
-      "menuTitle": "Menu"
+      "menu": "Menu",
+      "menuTitle": "Site menu"
     },
     "hero": {
-      "badge": "Beta · 2026–27 season",
-      "badgeLink": "Request an invite",
-      "headline": "Lights out on",
-      "headlineAccent": "team chaos.",
-      "lede": "Pit Wall is the team workspace built for STEM Racing. Plan the season backwards from your deadline, keep every build decision as you make it, and walk into judging with the project management portfolio already written.",
+      "kicker": "For school racing teams",
+      "headline": "Less chasing.",
+      "headlineAccent": "More making.",
       "primary": "Join the beta",
-      "secondary": "See what's inside",
-      "note": "Free for teams · phone and laptop",
-      "meta": [
-        "Team workspace",
-        "STEM Racing",
-        "Beta 2026–27"
-      ],
-      "facts": [
-        {
-          "value": "1,000",
-          "label": "points available at a World Final"
-        },
-        {
-          "value": "250",
-          "label": "of them for racing. The rest is judged."
-        },
-        {
-          "value": "5",
-          "label": "apps a typical team juggles today"
-        }
-      ],
-      "kicker": "The team workspace for STEM Racing",
-      "headlineLead": "Built for the next",
-      "rotating": [
-        "deadline.",
-        "CNC slot.",
-        "scrutineering.",
-        "portfolio.",
-        "race day."
-      ],
-      "scroll": "See what's inside"
+      "secondary": "See the workspace",
+      "preview": "Today · Falcon Racing"
     },
-    "lights": {
-      "formation": "Formation lap",
-      "light": "Light {n} of 5",
-      "go": "Lights out, and away we go",
-      "replay": "Replay"
-    },
-    "board": {
-      "label": "Example season timing board",
-      "pos": "Pos",
-      "milestone": "Milestone",
-      "due": "Due",
-      "status": "Status",
-      "rows": [
-        {
-          "name": "CAD freeze",
-          "owner": "Design engineer",
-          "due": "12 Nov",
-          "status": "Done",
-          "tone": "ok"
-        },
-        {
-          "name": "CNC booked",
-          "owner": "Manufacturing",
-          "due": "19 Nov",
-          "status": "+2 days",
-          "tone": "warn"
-        },
-        {
-          "name": "Portfolio draft",
-          "owner": "Unassigned",
-          "due": "28 Nov",
-          "status": "No owner",
-          "tone": "danger"
-        },
-        {
-          "name": "Digital submission",
-          "owner": "Team manager · late = −20 pts",
-          "due": "2 Dec",
-          "status": "T−{days} days",
-          "tone": "ok"
-        }
-      ]
-    },
-    "points": {
-      "eyebrow": "Where points go missing",
-      "title": "The season is a race against the calendar",
-      "lede": "Judges score organisation directly, and every other category punishes a late, rushed build. These are the numbers from the World Finals regulations.",
-      "items": [
-        {
-          "label": "judged on",
-          "value": "90",
-          "suffix": "",
-          "description": "project management points, from a seven-page portfolio"
-        },
-        {
-          "label": "one missed upload",
-          "value": "−20",
-          "suffix": "",
-          "description": "points for a late digital submission"
-        },
-        {
-          "label": "every gram under 48.0 g",
-          "value": "−10",
-          "suffix": "/ g",
-          "description": "checked at scrutineering"
-        },
-        {
-          "label": "out of width or height spec",
-          "value": "−5",
-          "suffix": "/ mm",
-          "description": "width 65 to 85 mm, height up to 65 mm"
-        }
-      ]
-    },
-    "modules": {
-      "eyebrow": "What's inside",
-      "title": "One pit wall for the whole team",
-      "lede": "Every screen answers one question. Students open it for thirty seconds a day; the manager opens it to see the whole season.",
-      "items": [
+    "product": {
+      "shots": [
         {
           "key": "plan",
-          "kicker": "Plan",
-          "title": "Season planner",
-          "description": "Pick your event and class; get milestones planned backwards with buffers and a critical path. \"CNC must start by 12 Jan.\""
+          "line": "Your season, planned backwards."
         },
         {
-          "key": "today",
-          "kicker": "Today",
-          "title": "My next three tasks",
-          "description": "Small tasks, clear owners, what you're blocking. Ticking one off feels instant, even on school Wi-Fi."
-        },
-        {
-          "key": "log",
-          "kicker": "Car",
-          "title": "Design log",
-          "description": "Every version with CAD link, CFD drag, mass and best time. Compare two, record the decision and why."
+          "key": "car",
+          "line": "Every version of the car, on record."
         },
         {
           "key": "spec",
-          "kicker": "Car",
-          "title": "Spec check",
-          "description": "Type in your measurements, see pass/fail and the penalty points at stake before the scrutineers do."
-        },
-        {
-          "key": "workshop",
-          "kicker": "Car",
-          "title": "Workshop",
-          "description": "Book the CNC and printer. Log toolpath versions, errors and fixes so next year's team doesn't repeat them."
-        },
-        {
-          "key": "money",
-          "kicker": "Money",
-          "title": "Sponsors and budget",
-          "description": "Pipeline from prospect to paid, what each sponsor is owed, planned versus actual spend, fundraising progress."
-        },
-        {
-          "key": "evidence",
-          "kicker": "Portfolio",
-          "title": "Evidence all season",
-          "description": "Photos, notes and decisions tagged to portfolio sections. Export the Gantt, RACI and risk register as PDF."
-        },
-        {
-          "key": "handbook",
-          "kicker": "Team",
-          "title": "Handbook and handover",
-          "description": "CNC settings, supplier contacts, lessons learned. Start next season from this one."
+          "line": "Pass scrutineering before they do."
         }
-      ],
-      "indexLabel": "Module",
-      "moreTitle": "And the rest of the season"
+      ]
     },
     "ai": {
-      "eyebrow": "AI, done properly",
-      "title": "A race engineer, not a ghost-writer",
-      "lede": "STEM Racing rules require judged work to be created by the team, and some countries already demand an AI-use log in every portfolio. So Pit Wall's AI coaches, warns and summarises, and never writes what you submit.",
-      "bullets": [
-        {
-          "title": "Warns early.",
-          "body": "\"Your CNC booking is after the buffer ends.\""
-        },
-        {
-          "title": "Drafts the boring bit.",
-          "body": "Weekly check-ins become a status-report draft you edit."
-        },
-        {
-          "title": "Reads your data.",
-          "body": "Upload track times, get the trend explained."
-        },
-        {
-          "title": "Reviews against the criteria.",
-          "body": "\"No evidence of risk monitoring yet.\""
-        },
-        {
-          "title": "Logs everything.",
-          "body": "Every call is recorded and exportable in the official log format."
-        }
-      ],
+      "line": "An engineer on the pit wall. Not a ghost-writer.",
+      "note": "Every call is logged. Nothing it writes goes into your submission.",
       "logTitle": "AI-use log · auto-generated",
       "log": [
         {
@@ -376,14 +245,11 @@
       ]
     },
     "tiers": {
-      "eyebrow": "Free for teams",
-      "title": "Put us on the car, not on your budget",
-      "lede": "Pit Wall works like your other sponsors. Teams get everything free; in return we're your software partner on the pit display, portfolio and Instagram, which counts toward your Enterprise score.",
+      "line": "Free for teams.",
       "items": [
         {
           "kicker": "Teams",
           "title": "Free, always",
-          "description": "Every module, every export, every member. No card required.",
           "features": [
             "Season plan, board and workload",
             "3D car versions and spec check",
@@ -393,7 +259,6 @@
         {
           "kicker": "Schools and organisers",
           "title": "Teacher dashboard",
-          "description": "Read-only progress across all your teams, weekly digest, AI logs in one place.",
           "features": [
             "Read-only on plan, car, money and portfolio",
             "Weekly digest by email",
@@ -403,49 +268,15 @@
         {
           "kicker": "Partners",
           "title": "Reach every team",
-          "description": "Suppliers and software partners appear where teams plan, not in ads they scroll past.",
           "features": [
             "Named in the season plan",
             "On the pit display and portfolio",
             "No tracking of students, ever"
           ]
         }
-      ],
-      "big": "Free for teams."
-    },
-    "faq": {
-      "title": "Questions and answers",
-      "items": [
-        {
-          "q": "Does the AI write our portfolio?",
-          "a": "No. It coaches, warns and summarises. It never produces text, CAD, graphics or scripts that go into a judged submission. Every call is logged, and the log exports in the official AI-use format."
-        },
-        {
-          "q": "Which CAD tools work with the 3D viewer?",
-          "a": "Upload GLB or GLTF, STEP, STL or OBJ from any CAD tool, or connect Onshape and pull the latest version in one click. Fusion users export STEP."
-        },
-        {
-          "q": "What does it cost?",
-          "a": "Nothing for teams. Every module, every export, every member."
-        },
-        {
-          "q": "Who can see our chat?",
-          "a": "Only your team. Teachers see the plan, the car, the money and the portfolio, never the chat or private check-in notes."
-        },
-        {
-          "q": "What data do you collect?",
-          "a": "Your email, a display name, an optional avatar and the work itself. No analytics, no trackers, no ad pixels. You need to be 13 or older."
-        },
-        {
-          "q": "Which rules does the spec check use?",
-          "a": "The World Finals 2026 technical regulations first, with national rulesets loaded per country as they are added."
-        }
       ]
     },
     "beta": {
-      "eyebrow": "Beta · 2026–27 season",
-      "title": "Start your season on the front row",
-      "lede": "We're onboarding a small number of teams for this season's regionals and nationals. Built by a competitor who had the same problem.",
       "email": "Email",
       "teamName": "Team name",
       "country": "Country",
@@ -456,7 +287,8 @@
       "successTitle": "You're on the list",
       "successBody": "We'll be in touch before your regional.",
       "error": "Could not send that. Check the fields and try again.",
-      "invalid": "Check the highlighted fields."
+      "invalid": "Check the highlighted fields.",
+      "line": "Start on the front row."
     },
     "footer": {
       "product": "Product",
@@ -465,21 +297,10 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "beta": "Request an invite",
-      "copyright": "© 2026 Pit Wall. Not affiliated with Formula 1® or STEM Racing.",
-      "tagline": "The team workspace for STEM Racing seasons.",
+      "copyright": "© 2026 Pit Wall",
+      "independent": "Independent project. Not affiliated with any competition organiser.",
+      "tagline": "The team workspace for school racing seasons.",
       "backToTop": "Back to top"
-    },
-    "marquee": [
-      "Plan the season backwards",
-      "Book the CNC before the buffer ends",
-      "Log every decision as you make it",
-      "Pass scrutineering before they do",
-      "Submit on time",
-      "Export the portfolio pack"
-    ],
-    "showreel": {
-      "label": "Season timing board · example data",
-      "note": "Lights out at the deadline, not before"
     },
     "screens": {
       "planner": {
@@ -665,6 +486,77 @@
             "tone": "danger"
           }
         ]
+      }
+    }
+  },
+  "demo": {
+    "today": {
+      "team": "Falcon Racing",
+      "event": {
+        "name": "Regional final",
+        "daysOut": 19,
+        "deadlineDaysOut": 12
+      },
+      "week": 38,
+      "tasks": [
+        {
+          "id": "t1",
+          "title": "Book the CNC slot for body v4",
+          "milestone": "Machining",
+          "dueInDays": 1,
+          "estimateMin": 20
+        },
+        {
+          "id": "t2",
+          "title": "Upload the wing bracket STL",
+          "milestone": "CAD freeze",
+          "dueInDays": 2,
+          "estimateMin": 15
+        },
+        {
+          "id": "t3",
+          "title": "Photograph the test rig for evidence",
+          "milestone": "Testing",
+          "dueInDays": 4,
+          "estimateMin": 10
+        },
+        {
+          "id": "t4",
+          "title": "Draft the sponsor thank-you letter",
+          "milestone": "Sponsorship",
+          "dueInDays": 6,
+          "estimateMin": 30
+        },
+        {
+          "id": "t5",
+          "title": "Log the drag numbers for v4",
+          "milestone": "CFD iterations",
+          "dueInDays": 7,
+          "estimateMin": 10
+        }
+      ],
+      "blocking": [
+        {
+          "id": "b1",
+          "title": "Machine the body",
+          "owner": "Noa",
+          "waitsOn": "Book the CNC slot for body v4"
+        }
+      ],
+      "warnings": [
+        {
+          "id": "w1",
+          "text": "CNC booking starts after the machining buffer ends."
+        },
+        {
+          "id": "w2",
+          "text": "Portfolio draft has three tasks with no owner."
+        }
+      ],
+      "chat": {
+        "unread": 7,
+        "channel": "#manufacturing",
+        "latest": "Dan: can someone check the toolpath before Friday?"
       }
     }
   }

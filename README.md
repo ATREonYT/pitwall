@@ -1,6 +1,6 @@
 # Pit Wall
 
-Team workspace for STEM Racing teams: a season plan built backwards from the deadline, a task board, 3D car versions with "what's new", a spec checker, a workshop log, sponsors and budget, portfolio evidence with PDF exports, team chat, and an AI race engineer that never writes submitted work.
+Team workspace for school racing teams: a season plan built backwards from the deadline, a task board, 3D car versions with "what's new", a spec checker, a workshop log, sponsors and budget, portfolio evidence with PDF exports, team chat, and an AI race engineer that never writes submitted work.
 
 Read `CLAUDE.md`, then `docs/SPEC.md` and `docs/DESIGN.md`. They are the source of truth. Choices the spec did not cover are logged in `docs/DECISIONS.md`.
 
