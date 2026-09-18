@@ -562,9 +562,55 @@
       "replies": "{count} replies",
       "linked": {
         "task": "Task",
-        "version": "Version"
+        "version": "Version",
+        "decision": "Decision"
       },
-      "openLinked": "Open"
+      "openLinked": "Open",
+      "commands": {
+        "title": "Commands",
+        "hint": "Type / for commands",
+        "task": {
+          "args": "/task <what needs doing>",
+          "help": "Make a task from this conversation"
+        },
+        "decision": {
+          "args": "/decision <what you decided>",
+          "help": "Record a decision as portfolio evidence"
+        },
+        "version": {
+          "args": "/version <id>",
+          "help": "Link a car version, like v4"
+        },
+        "done": {
+          "args": "/done <key>",
+          "help": "Mark a task finished, like FR-12"
+        },
+        "assign": {
+          "args": "/assign <key> <name>",
+          "help": "Give a task to someone"
+        },
+        "checkin": {
+          "args": "/checkin",
+          "help": "Open your weekly check-in"
+        },
+        "help": {
+          "args": "/help",
+          "help": "List the commands"
+        }
+      },
+      "result": {
+        "taskMade": "{key} created. It is on the board with no owner yet.",
+        "decisionMade": "Decision recorded as evidence.",
+        "versionLinked": "Linked {id}.",
+        "taskDone": "{key} is done.",
+        "assigned": "{key} is now {name}.",
+        "unknown": "No command called {name}. Type /help to see them.",
+        "needsText": "{name} needs something after it.",
+        "noTask": "No task called {key}.",
+        "noVersion": "No version called {id}.",
+        "noMember": "Nobody called {name} on this team.",
+        "helpTitle": "Commands you can use"
+      }
     },
     "team": {
       "title": "Team",
@@ -585,7 +631,14 @@
       "you": "You",
       "tasks": "{count} open tasks",
       "lastCheckin": "Last check-in week {week}",
-      "noCheckin": "No check-in yet"
+      "noCheckin": "No check-in yet",
+      "inviteNote": "Share this with a teammate. It joins them straight to Falcon Racing.",
+      "load": "Load",
+      "openTasks": "Open tasks",
+      "checkedIn": "Last check-in",
+      "handbookNote": "What went wrong and what fixed it, written down as you go.",
+      "aiLogNote": "Every AI call, what it was asked and what it returned.",
+      "copied": "Copied"
     },
     "settings": {
       "title": "Settings",
@@ -611,7 +664,14 @@
       "dangerNote": "Removes your data and turns your messages into Former member.",
       "save": "Save changes",
       "account": "Account",
-      "signedInAs": "Signed in as"
+      "signedInAs": "Signed in as",
+      "notifyNote": {
+        "mentions": "Someone names you, or writes to you directly.",
+        "digest": "One summary on Sunday evening.",
+        "warnings": "Buffers, overloads and missed check-ins."
+      },
+      "profileNote": "How the rest of the team sees you.",
+      "accountNote": "Yours to take back at any time."
     }
   },
   "marketing": {
@@ -622,7 +682,8 @@
       "signIn": "Sign in",
       "beta": "Join the beta",
       "menu": "Menu",
-      "menuTitle": "Site menu"
+      "menuTitle": "Site menu",
+      "workspace": "Workspace"
     },
     "hero": {
       "headline": "Less chasing.",
@@ -631,7 +692,8 @@
       "primary": "Join the beta",
       "preview": "Today · Falcon Racing",
       "kicker": "Student teams. Serious engineering.",
-      "corner": "Design / Build / Race"
+      "corner": "Design / Build / Race",
+      "secondary": "See the workspace"
     },
     "ai": {
       "line": "An engineer on the pit wall. Not a ghost-writer.",
@@ -1018,6 +1080,7 @@
     "timelineBuffer": "Buffer",
     "taskOne": "task",
     "taskMany": "tasks",
-    "openTask": "Open task"
+    "openTask": "Open task",
+    "now": "Now"
   }
 }

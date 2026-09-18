@@ -11,7 +11,7 @@ import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Due } from "@/components/workspace/due";
 import { Gantt, type GanttItem } from "@/components/workspace/gantt";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
+import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -81,7 +81,7 @@ export function PlanScreen() {
         tabIndex={ghost ? undefined : 0}
         onClick={ghost ? undefined : () => open({ kind: "task", id: task.id })}
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "task", id: task.id })) : undefined)}
-        className={cn("row-item bg-panel-raised/0 hover:bg-accent/60 flex cursor-grab items-start gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised", drag?.id === task.id && !ghost && "opacity-30")}
+        className={cn("bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === task.id && !ghost && "opacity-30")}
       >
         <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
           <GripVertical className="size-3.5" />
@@ -176,7 +176,7 @@ export function PlanScreen() {
             const column = tasks.filter((task) => task.status === status);
             return (
               <KanbanColumn key={status} column={status} label={t.board.columns[status]} count={column.length} meta={fill(t.board.hours, { hours: hours(column) })} icon={<StatusIcon status={status} label={w.status[status]} className="size-3.5" />} over={drag?.over === status && drag.from !== status}>
-                {column.length === 0 ? <EmptyRow>{w.none}</EmptyRow> : null}
+                {column.length === 0 ? <p className="text-muted-foreground/60 px-1 py-2 text-xs">{w.none}</p> : null}
                 {column.map((task) => (
                   <Card key={task.id} task={task} status={status} />
                 ))}

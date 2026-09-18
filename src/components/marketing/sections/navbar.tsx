@@ -33,6 +33,9 @@ export function MarketingNavbar() {
               {link.text}
             </a>
           ))}
+          <Link href="/app/today" className="text-muted-foreground hover:text-foreground transition-colors">
+            {t.workspace}
+          </Link>
           <Link href={siteConfig.links.login} className="text-muted-foreground hover:text-foreground transition-colors">
             {t.signIn}
           </Link>
@@ -56,6 +59,9 @@ export function MarketingNavbar() {
                     {link.text}
                   </a>
                 ))}
+                <Link href="/app/today" className="text-muted-foreground hover:text-foreground">
+                  {t.workspace}
+                </Link>
                 <Link href={siteConfig.links.login} className="text-muted-foreground hover:text-foreground">
                   {t.signIn}
                 </Link>

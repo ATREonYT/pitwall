@@ -1,12 +1,42 @@
 import type { Season } from "@/lib/season/types";
 
+const DAY = 86_400_000;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function label(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+
+/**
+ * The example season rides the real calendar: today is today, and the team is in week 6 of 14, so
+ * the timeline, the countdowns and every date on screen stay honest however long this sits unused.
+ */
+function anchor() {
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const mondayOffset = (today.getUTCDay() + 6) % 7;
+  const thisMonday = new Date(today.getTime() - mondayOffset * DAY);
+  return { today, start: new Date(thisMonday.getTime() - 5 * 7 * DAY) };
+}
+
+const ANCHOR = anchor();
+/** A date `days` before today, written the way the product writes dates. */
+const ago = (days: number) => label(new Date(ANCHOR.today.getTime() - days * DAY));
+/** A date `days` after today. */
+const ahead = (days: number) => label(new Date(ANCHOR.today.getTime() + days * DAY));
+
+
 /**
  * The example season: Falcon Racing, week 6 of 14, nineteen days to the regional final. Every id
  * here is referenced somewhere else here, so the screens can link to each other.
  */
 export function exampleSeason(): Season {
   return {
-    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, startDate: "2026-08-31", today: "2026-10-08", week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
+    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, startDate: isoDay(ANCHOR.start), today: isoDay(ANCHOR.today), week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
     me: "u-alex",
     members: [
       { id: "u-alex", name: "Alex", email: "alex@example.com", role: "manager" },
@@ -45,14 +75,14 @@ export function exampleSeason(): Season {
       { id: "t-15", key: "FR-10", title: "Log the drag numbers for v4", description: "", status: "todo", assigneeId: "u-alex", milestoneId: "m-cfd", estimateMin: 10, dueInDays: 7, priority: 1, blockedBy: ["t-3"], idleDays: 1, threadId: null },
     ],
     versions: [
-      { id: "v4", name: "v4-front-wing", byId: "u-noa", date: "12 Sep", source: "onshape", massG: 49.1, dragN: 0.142, bestS: 1.198, decision: "Keep for CNC", why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged.", changelog: "Front wing +2 degrees, nose fillet 3 mm", parts: 14, bboxMm: { length: 210.0, width: 65.0, height: 58.0 }, threadId: "ch-th-v4" },
-      { id: "v3", name: "v3-slim-nose", byId: "u-noa", date: "5 Sep", source: "upload", massG: 48.4, dragN: 0.151, bestS: 1.212, decision: "Superseded", why: "Nose too fragile at the tip; two broke on the rig.", changelog: "Nose narrowed 4 mm", parts: 13, bboxMm: { length: 210.0, width: 65.0, height: 57.0 }, threadId: null },
-      { id: "v2", name: "v2-shroud", byId: "u-dan", date: "29 Aug", source: "upload", massG: 50.2, dragN: 0.158, bestS: 1.231, decision: "Superseded", why: "Shroud adds 1.8 g without enough drag gain.", changelog: "Rear wheel shroud", parts: 15, bboxMm: { length: 210.0, width: 66.0, height: 60.0 }, threadId: null },
-      { id: "v1", name: "v1-baseline", byId: "u-alex", date: "20 Aug", source: "fusion", massG: 52.0, dragN: 0.171, bestS: 1.262, decision: "Baseline", why: "Straight from the template block.", changelog: "Baseline", parts: 11, bboxMm: { length: 210.0, width: 68.0, height: 62.0 }, threadId: null },
+      { id: "v4", name: "v4-front-wing", byId: "u-noa", date: ago(6), source: "onshape", massG: 49.1, dragN: 0.142, bestS: 1.198, decision: "Keep for CNC", why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged.", changelog: "Front wing +2 degrees, nose fillet 3 mm", parts: 14, bboxMm: { length: 210.0, width: 65.0, height: 58.0 }, threadId: "ch-th-v4" },
+      { id: "v3", name: "v3-slim-nose", byId: "u-noa", date: ago(13), source: "upload", massG: 48.4, dragN: 0.151, bestS: 1.212, decision: "Superseded", why: "Nose too fragile at the tip; two broke on the rig.", changelog: "Nose narrowed 4 mm", parts: 13, bboxMm: { length: 210.0, width: 65.0, height: 57.0 }, threadId: null },
+      { id: "v2", name: "v2-shroud", byId: "u-dan", date: ago(20), source: "upload", massG: 50.2, dragN: 0.158, bestS: 1.231, decision: "Superseded", why: "Shroud adds 1.8 g without enough drag gain.", changelog: "Rear wheel shroud", parts: 15, bboxMm: { length: 210.0, width: 66.0, height: 60.0 }, threadId: null },
+      { id: "v1", name: "v1-baseline", byId: "u-alex", date: ago(29), source: "fusion", massG: 52.0, dragN: 0.171, bestS: 1.262, decision: "Baseline", why: "Straight from the template block.", changelog: "Baseline", parts: 11, bboxMm: { length: 210.0, width: 68.0, height: 62.0 }, threadId: null },
     ],
     runs: [
-      { id: "run-3", versionId: "v4", toolpath: "tp-3", machine: "CNC router", result: "failed", error: "Tool broke at the rear wing root", fix: "Slower plunge rate, 0.6 mm stepover", date: "11 Sep" },
-      { id: "run-4", versionId: "v4", toolpath: "tp-4", machine: "CNC router", result: "ok", error: "", fix: "", date: "13 Sep" },
+      { id: "run-3", versionId: "v4", toolpath: "tp-3", machine: "CNC router", result: "failed", error: "Tool broke at the rear wing root", fix: "Slower plunge rate, 0.6 mm stepover", date: ago(7) },
+      { id: "run-4", versionId: "v4", toolpath: "tp-4", machine: "CNC router", result: "ok", error: "", fix: "", date: ago(5) },
     ],
     bookings: [
       { id: "b-1", machine: "3D printer", week: 6, day: 0, startHour: 10, hours: 2, label: "Wing brackets", memberId: "u-dan", versionId: "v4" },
@@ -77,14 +107,14 @@ export function exampleSeason(): Season {
       { key: "other", planned: 100, actual: 42 },
     ],
     evidence: [
-      { id: "e-1", type: "decision", title: "Keep v4 for CNC", section: "design_engineering", when: "12 Sep", byId: "u-alex", linked: { type: "version", id: "v4" } },
-      { id: "e-2", type: "photo", title: "Test rig, run 14", section: "design_engineering", when: "11 Sep", byId: "u-maya", linked: { type: "task", id: "t-4" } },
-      { id: "e-3", type: "note", title: "Toolpath tp-3 failed at the rear wing root", section: "design_engineering", when: "11 Sep", byId: "u-noa", linked: { type: "run", id: "run-3" } },
-      { id: "e-4", type: "file", title: "Sponsor pack v2.pdf", section: "enterprise", when: "9 Sep", byId: "u-maya", linked: { type: "task", id: "t-9" } },
-      { id: "e-5", type: "decision", title: "Weekly check-in, week 5", section: "project_management", when: "8 Sep", byId: "u-alex", linked: { type: "checkin", id: "c-5" } },
-      { id: "e-6", type: "photo", title: "Receipt, balsa blocks", section: "enterprise", when: "6 Sep", byId: "u-dan", linked: { type: "task", id: "t-10" } },
-      { id: "e-7", type: "file", title: "Project charter v1.pdf", section: "project_management", when: "22 Aug", byId: "u-alex", linked: { type: "task", id: "t-8" } },
-      { id: "e-8", type: "decision", title: "Concept B chosen over A", section: "design_engineering", when: "25 Aug", byId: "u-noa", linked: { type: "milestone", id: "m-concept" } },
+      { id: "e-1", type: "decision", title: "Keep v4 for CNC", section: "design_engineering", when: ago(6), byId: "u-alex", linked: { type: "version", id: "v4" } },
+      { id: "e-2", type: "photo", title: "Test rig, run 14", section: "design_engineering", when: ago(7), byId: "u-maya", linked: { type: "task", id: "t-4" } },
+      { id: "e-3", type: "note", title: "Toolpath tp-3 failed at the rear wing root", section: "design_engineering", when: ago(7), byId: "u-noa", linked: { type: "run", id: "run-3" } },
+      { id: "e-4", type: "file", title: "Sponsor pack v2.pdf", section: "enterprise", when: ago(9), byId: "u-maya", linked: { type: "task", id: "t-9" } },
+      { id: "e-5", type: "decision", title: "Weekly check-in, week 5", section: "project_management", when: ago(10), byId: "u-alex", linked: { type: "checkin", id: "c-5" } },
+      { id: "e-6", type: "photo", title: "Receipt, balsa blocks", section: "enterprise", when: ago(12), byId: "u-dan", linked: { type: "task", id: "t-10" } },
+      { id: "e-7", type: "file", title: "Project charter v1.pdf", section: "project_management", when: ago(27), byId: "u-alex", linked: { type: "task", id: "t-8" } },
+      { id: "e-8", type: "decision", title: "Concept B chosen over A", section: "design_engineering", when: ago(24), byId: "u-noa", linked: { type: "milestone", id: "m-concept" } },
     ],
     channels: [
       { id: "ch-general", name: "general", kind: "channel", linked: null, unread: 0 },
@@ -123,15 +153,15 @@ export function exampleSeason(): Season {
       { id: "c-5m", memberId: "u-maya", week: 5, done: "Sponsor pack v2.", doing: "Evidence photos.", stuck: "" },
       { id: "c-3d", memberId: "u-dan", week: 3, done: "Balsa ordered.", doing: "Drag comparison.", stuck: "" },
     ],
-    specRecords: [{ id: "sr-1", versionId: "v3", when: "6 Sep", passed: 9, total: 10, penalty: 10 }],
+    specRecords: [{ id: "sr-1", versionId: "v3", when: ago(12), passed: 9, total: 10, penalty: 10 }],
     portfolios: [
       { key: "pm", section: "project_management", pages: 7, draftPages: 5, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
       { key: "de", section: "design_engineering", pages: 11, draftPages: 8, criteria: [{ title: "Design brief", tag: "brief" }, { title: "Concept sketches", tag: "concepts" }, { title: "CFD iterations", tag: "cfd" }, { title: "Manufacturing plan", tag: "manufacturing" }, { title: "Testing and results", tag: "testing" }, { title: "Regulation compliance", tag: "compliance" }] },
       { key: "en", section: "enterprise", pages: 12, draftPages: 6, criteria: [{ title: "Brand identity", tag: "brand" }, { title: "Sponsorship proposal", tag: "sponsorship" }, { title: "Financial summary", tag: "finance" }, { title: "Marketing plan", tag: "marketing" }, { title: "Pit display", tag: "pit" }] },
     ],
     exports: [
-      { id: "x-1", portfolioKey: "pm", label: "PM draft v2", when: "4 Sep", pages: 5, byId: "u-alex" },
-      { id: "x-2", portfolioKey: "de", label: "D&E draft v1", when: "28 Aug", pages: 6, byId: "u-noa" },
+      { id: "x-1", portfolioKey: "pm", label: "PM draft v2", when: ago(14), pages: 5, byId: "u-alex" },
+      { id: "x-2", portfolioKey: "de", label: "D&E draft v1", when: ago(21), pages: 6, byId: "u-noa" },
     ],
     evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
   };
@@ -143,8 +173,8 @@ export function exampleSettings() {
     name: "Alex",
     email: "alex@example.com",
     blackouts: [
-      { id: "b1", from: "12 Oct", to: "14 Oct", reason: "Maths exam" },
-      { id: "b2", from: "2 Nov", to: "6 Nov", reason: "Mock exams" },
+      { id: "b1", from: ahead(4), to: ahead(6), reason: "Maths exam" },
+      { id: "b2", from: ahead(25), to: ahead(29), reason: "Mock exams" },
     ],
     quiet: { from: "21:00", to: "07:00" },
     notify: { mentions: true, digest: true, warnings: false },

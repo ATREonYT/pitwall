@@ -101,14 +101,14 @@ export function CarPanel() {
 /** Panel five: the white statement, the AI stance in one sentence. */
 export function StancePanel() {
   return (
-    <Panel id="ai" tone="light">
+    <Panel id="ai" tone="dark">
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-16">
         <div className="flex justify-end">
-          <WordReveal text={t.ai.line} className="display-caps text-sidebar max-w-[16ch] text-[clamp(2.5rem,6.5vw,6rem)] lg:text-right" />
+          <WordReveal text={t.ai.line} className="display-caps max-w-[16ch] text-[clamp(2.5rem,6.5vw,6rem)] lg:text-right" />
         </div>
         <Reveal className="max-w-[44ch]">
           <p className="text-2xl leading-snug sm:text-3xl">
-            <span className="text-brand">{t.ai.lead}</span> <span className="text-sidebar/60">{t.ai.rest}</span>
+            <span className="text-brand-foreground">{t.ai.lead}</span> <span className="text-muted-foreground">{t.ai.rest}</span>
           </p>
         </Reveal>
       </div>

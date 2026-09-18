@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { Ribbon } from "@/components/marketing/ribbon";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ export function Hero() {
               </span>
             ))}
           </motion.h1>
-          <motion.div variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
+          <motion.div className="flex flex-wrap items-center gap-3" variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
             <Button size="lg" className="h-13 gap-3 rounded-full pr-2 pl-7 text-[15px]" asChild>
               <a href={siteConfig.links.beta}>
                 {t.primary}
@@ -46,6 +47,12 @@ export function Hero() {
                   <ArrowUpRight className="size-4" />
                 </span>
               </a>
+            </Button>
+            <Button size="lg" variant="outline" className="border-border/70 bg-background/30 h-13 gap-2 rounded-full px-7 text-[15px] backdrop-blur-[2px]" asChild>
+              <Link href="/app/today">
+                {t.secondary}
+                <ArrowRight className="size-4" />
+              </Link>
             </Button>
           </motion.div>
         </motion.div>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Grow } from "@/components/motion/grow";
 import { cn } from "@/lib/utils";
 
 export interface HBarSeries {
@@ -43,7 +44,7 @@ export function HBars({ rows, series, max, format = (v: number) => String(v), cl
               return (
                 <div key={i} className="flex items-center gap-2">
                   <div className="bg-accent/50 h-2 flex-1 rounded-full">
-                    <div className="h-2 rounded-full" style={{ width: `${pct}%`, background: series[i]?.color, minWidth: value > 0 ? 2 : 0 }} title={`${series[i]?.name}: ${format(value)}`} />
+                    <Grow className="h-2 rounded-full" delay={0.06 * index + 0.05 * i} style={{ width: `${pct}%`, background: series[i]?.color, minWidth: value > 0 ? 2 : 0 }} />
                   </div>
                   <span className="num text-muted-foreground w-16 text-right text-xs">{format(value)}</span>
                 </div>

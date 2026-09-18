@@ -2,7 +2,9 @@
 
 import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
-import type { Checkin, Id, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
+import { fill, messages } from "@/lib/messages";
+import { parseCommand, type CommandResult } from "@/lib/season/commands";
+import type { Checkin, Evidence, Id, LinkRef, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -18,7 +20,9 @@ interface SeasonState {
   toggleObligation: (sponsorId: Id, index: number) => void;
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
-  sendMessage: (channelId: Id, body: string) => void;
+  addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null }) => Evidence;
+  /** Sends a message, or runs the slash command it starts with. */
+  sendMessage: (channelId: Id, body: string) => CommandResult;
   markRead: (channelId: Id) => void;
   reset: () => void;
 }
@@ -85,23 +89,87 @@ export const useSeason = create<SeasonState>((set, get) => ({
       return { season: { ...state.season, specRecords: [record, ...state.season.specRecords] } };
     }),
 
+  addEvidence: (input) => {
+    const evidence: Evidence = { id: nextId("e"), when: messages.workspace.today, byId: get().season.me, ...input };
+    set((state) => ({ season: { ...state.season, evidence: [evidence, ...state.season.evidence] } }));
+    return evidence;
+  },
+
   sendMessage: (channelId, body) => {
     const trimmed = body.trim();
-    if (!trimmed) return;
-    const state = get();
-    let card: Message["card"] = null;
-    if (trimmed.startsWith("/task ")) {
-      const title = trimmed.slice(6).trim();
-      if (title) {
-        const channel = state.season.channels.find((entry) => entry.id === channelId);
-        const linkedTask = channel?.linked?.type === "task" ? state.season.tasks.find((task) => task.id === channel.linked?.id) : undefined;
-        const milestoneId = linkedTask?.milestoneId ?? state.season.milestones.find((milestone) => milestone.end >= state.season.team.week)?.id ?? state.season.milestones[0]!.id;
-        const task = get().addTask({ title, milestoneId, assigneeId: null, estimateMin: 30, dueInDays: 7 });
-        card = { type: "task", id: task.id };
-      }
+    if (!trimmed) return { kind: "error", text: "" };
+    const r = messages.screens.chat.result;
+    const post = (text: string, card: Message["card"] = null) => {
+      const message: Message = { id: nextId("msg"), channelId, authorId: get().season.me, when: messages.workspace.now, body: text, card };
+      set((current) => ({ season: { ...current.season, messages: [...current.season.messages, message] } }));
+    };
+
+    const command = parseCommand(trimmed);
+    if (!command) {
+      post(trimmed);
+      return { kind: "sent" };
     }
-    const message: Message = { id: nextId("msg"), channelId, authorId: state.season.me, when: "Now", body: trimmed, card };
-    set((current) => ({ season: { ...current.season, messages: [...current.season.messages, message] } }));
+
+    const season = get().season;
+    const channel = season.channels.find((entry) => entry.id === channelId);
+    const linked = channel?.linked ?? null;
+    const findTask = (key: string) => season.tasks.find((task) => task.key.toLowerCase() === key.toLowerCase());
+
+    switch (command.name) {
+      case "help":
+        return { kind: "help" };
+
+      case "checkin":
+        return { kind: "ui", action: "checkin" };
+
+      case "task": {
+        if (!command.rest) return { kind: "error", text: fill(r.needsText, { name: "/task" }) };
+        const linkedTask = linked?.type === "task" ? season.tasks.find((task) => task.id === linked.id) : undefined;
+        const milestoneId = linkedTask?.milestoneId ?? season.milestones.find((milestone) => milestone.end >= season.team.week)?.id ?? season.milestones[0]!.id;
+        const task = get().addTask({ title: command.rest, milestoneId, assigneeId: null, estimateMin: 30, dueInDays: 7 });
+        post(trimmed, { type: "task", id: task.id });
+        return { kind: "notice", text: fill(r.taskMade, { key: task.key }) };
+      }
+
+      case "decision": {
+        if (!command.rest) return { kind: "error", text: fill(r.needsText, { name: "/decision" }) };
+        const section = linked?.type === "sponsor" ? "enterprise" : linked?.type === "version" || linked?.type === "run" ? "design_engineering" : "project_management";
+        get().addEvidence({ type: "decision", title: command.rest, section, linked });
+        post(trimmed, linked);
+        return { kind: "notice", text: r.decisionMade };
+      }
+
+      case "version": {
+        const id = command.rest.toLowerCase();
+        const version = season.versions.find((entry) => entry.id.toLowerCase() === id || entry.name.toLowerCase() === id);
+        if (!version) return { kind: "error", text: fill(r.noVersion, { id: command.rest || "?" }) };
+        post(trimmed, { type: "version", id: version.id });
+        return { kind: "notice", text: fill(r.versionLinked, { id: version.id }) };
+      }
+
+      case "done": {
+        const task = findTask(command.rest);
+        if (!task) return { kind: "error", text: fill(r.noTask, { key: command.rest || "?" }) };
+        get().completeTask(task.id);
+        post(trimmed, { type: "task", id: task.id });
+        return { kind: "notice", text: fill(r.taskDone, { key: task.key }) };
+      }
+
+      case "assign": {
+        const [key, ...who] = command.rest.split(/\s+/);
+        const task = findTask(key ?? "");
+        if (!task) return { kind: "error", text: fill(r.noTask, { key: key || "?" }) };
+        const name = who.join(" ");
+        const member = season.members.find((entry) => entry.name.toLowerCase() === name.toLowerCase());
+        if (!member) return { kind: "error", text: fill(r.noMember, { name: name || "?" }) };
+        get().assignTask(task.id, member.id);
+        post(trimmed, { type: "task", id: task.id });
+        return { kind: "notice", text: fill(r.assigned, { key: task.key, name: member.name }) };
+      }
+
+      default:
+        return { kind: "error", text: fill(r.unknown, { name: `/${command.name}` }) };
+    }
   },
 
   markRead: (channelId) => set((state) => ({ season: { ...state.season, channels: state.season.channels.map((channel) => (channel.id === channelId ? { ...channel, unread: 0 } : channel)) } })),

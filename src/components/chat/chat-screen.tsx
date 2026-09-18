@@ -3,11 +3,12 @@
 import { ArrowUpRight, Hash, MessageSquareText, SendHorizontal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
+import { COMMANDS, matchCommands, type CommandResult } from "@/lib/season/commands";
 import { memberById, taskById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Channel, Message } from "@/lib/season/types";
@@ -31,6 +32,9 @@ export function ChatScreen() {
   const requested = params.get("channel");
   const [activeId, setActiveId] = useState<string>(requested && season.channels.some((channel) => channel.id === requested) ? requested : "ch-manufacturing");
   const [draft, setDraft] = useState("");
+  const [result, setResult] = useState<CommandResult | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hints = matchCommands(draft);
   const active = season.channels.find((channel) => channel.id === activeId) ?? season.channels[0]!;
   const linked = active.kind === "thread" ? active.linked : null;
 
@@ -118,6 +122,7 @@ export function ChatScreen() {
             {list.map((message, index) => {
               const author = memberById(season, message.authorId);
               const card = message.card?.type === "task" ? taskById(season, message.card.id) : undefined;
+              const versionCard = message.card?.type === "version" ? season.versions.find((entry) => entry.id === message.card?.id) : undefined;
               const compact = grouped(message, index);
               return (
                 <li key={message.id} className={cn("hover:bg-accent/40 group flex gap-3 rounded-lg px-2", compact ? "py-0.5" : "mt-2 py-1")}>
@@ -137,25 +142,88 @@ export function ChatScreen() {
                         <span className="text-muted-foreground">· {t.status[card.status]}</span>
                       </button>
                     ) : null}
+                    {versionCard ? (
+                      <Link href={`/app/car/v/${versionCard.id}`} className="hover:bg-accent/60 border-border/50 mt-1 flex w-fit items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors">
+                        <Pill tone="brand">{versionCard.id}</Pill>
+                        <span>{versionCard.name}</span>
+                        <span className="text-muted-foreground">· {versionCard.decision}</span>
+                      </Link>
+                    ) : null}
                   </div>
                 </li>
               );
             })}
           </ol>
-          <form
-            className="border-border/50 m-1 mt-0 flex items-center gap-2 rounded-lg border px-3 py-1.5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send(active.id, draft);
-              setDraft("");
-            }}
-          >
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={fill(c.composer, { channel: name })} aria-label={fill(c.composer, { channel: name })} className="placeholder:text-muted-foreground h-9 flex-1 bg-transparent text-sm outline-none" />
-            <Button type="submit" size="icon-sm" aria-label={c.send} disabled={!draft.trim()}>
-              <SendHorizontal />
-            </Button>
-          </form>
-          <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[10.5px]">{c.slash}</p>
+          <div className="relative">
+            {hints.length > 0 ? (
+              <div className="bg-popover border-border/60 absolute right-1 bottom-full left-1 z-20 mb-1 overflow-hidden rounded-xl border">
+                <div className="label-mono text-muted-foreground/70 px-3 pt-2 pb-1">{c.commands.title}</div>
+                {hints.map((command) => (
+                  <button
+                    key={command.name}
+                    type="button"
+                    onClick={() => {
+                      setDraft(`/${command.name} `);
+                      inputRef.current?.focus();
+                    }}
+                    className="hover:bg-accent/60 flex w-full items-baseline gap-3 px-3 py-1.5 text-left"
+                  >
+                    <span className="num text-brand-foreground text-xs">{command.args}</span>
+                    <span className="text-muted-foreground truncate text-xs">{command.help}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {result && result.kind !== "sent" ? (
+              <div className={cn("border-border/60 bg-panel-raised mx-1 mb-1 rounded-lg border px-3 py-2 text-xs", result.kind === "error" && "border-danger/40 text-danger")}>
+                {result.kind === "help" ? (
+                  <div className="flex flex-col gap-1">
+                    <span className="label-mono text-muted-foreground">{c.result.helpTitle}</span>
+                    {COMMANDS.map((command) => (
+                      <span key={command.name} className="flex flex-wrap items-baseline gap-2">
+                        <span className="num text-brand-foreground">{command.args}</span>
+                        <span className="text-muted-foreground">{command.help}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : result.kind === "notice" || result.kind === "error" ? (
+                  result.text
+                ) : null}
+              </div>
+            ) : null}
+            <form
+              className="border-border/50 m-1 mt-0 flex items-center gap-2 rounded-lg border px-3 py-1.5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const outcome = send(active.id, draft);
+                if (outcome.kind === "ui") open({ kind: "checkin" });
+                setResult(outcome.kind === "sent" ? null : outcome);
+                if (outcome.kind !== "error") setDraft("");
+              }}
+            >
+              <input
+                ref={inputRef}
+                value={draft}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setResult(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Tab" && hints[0]) {
+                    event.preventDefault();
+                    setDraft(`/${hints[0].name} `);
+                  }
+                }}
+                placeholder={fill(c.composer, { channel: name })}
+                aria-label={fill(c.composer, { channel: name })}
+                className="placeholder:text-muted-foreground h-9 flex-1 bg-transparent text-sm outline-none"
+              />
+              <Button type="submit" size="icon-sm" aria-label={c.send} disabled={!draft.trim()}>
+                <SendHorizontal />
+              </Button>
+            </form>
+          </div>
+          <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[10.5px]">{c.commands.hint}</p>
         </section>
       </div>
     </div>

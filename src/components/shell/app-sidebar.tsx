@@ -7,6 +7,7 @@ import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { NavUser, type UserSummary } from "@/components/shell/nav-user";
 import { TeamSwitcher, type TeamSwitcherProps } from "@/components/shell/team-switcher";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Wordmark } from "@/components/ui/wordmark";
 import { SearchButton } from "@/components/workspace/command-palette";
 import { messages } from "@/lib/messages";
 import { RAIL_ITEMS, isActive } from "@/lib/nav";
@@ -21,6 +22,7 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
       <SidebarHeader className="gap-2">
+        <Wordmark href="/" className="h-8 px-2 group-data-[collapsible=icon]:px-0" />
         <TeamSwitcher team={team} teams={teams} />
         <SearchButton variant="sidebar" />
       </SidebarHeader>

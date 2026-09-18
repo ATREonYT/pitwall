@@ -180,8 +180,11 @@ export function parseShortDate(season: Season, text: string): Date | null {
   if (!match) return null;
   const month = MONTHS.indexOf(match[2]!);
   if (month < 0) return null;
-  const year = Number(season.team.startDate.slice(0, 4));
-  return new Date(Date.UTC(year, month, Number(match[1])));
+  const start = new Date(`${season.team.startDate}T00:00:00Z`);
+  const candidate = new Date(Date.UTC(start.getUTCFullYear(), month, Number(match[1])));
+  // A season can cross New Year, so roll the year forward when the date lands before it started.
+  if (candidate.getTime() < start.getTime() - 31 * DAY) return new Date(Date.UTC(start.getUTCFullYear() + 1, month, Number(match[1])));
+  return candidate;
 }
 
 /** Evidence items per week per portfolio section, for the heat strip. */

@@ -2,11 +2,13 @@
 
 import { GripVertical, Plus, Receipt } from "lucide-react";
 import { HBars } from "@/components/charts/hbars";
+import { Counter } from "@/components/motion/counter";
+import { Grow } from "@/components/motion/grow";
 import { Segmented } from "@/components/charts/segmented";
 import { Button } from "@/components/ui/button";
 import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { EmptyRow, Screen, Section } from "@/components/workspace/row";
+import { Screen, Section } from "@/components/workspace/row";
 import { Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -45,7 +47,7 @@ export function MoneyScreen() {
         tabIndex={ghost ? undefined : 0}
         onClick={ghost ? undefined : () => open({ kind: "sponsor", id: sponsor.id })}
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "sponsor", id: sponsor.id })) : undefined)}
-        className={cn("row-item hover:bg-accent/60 flex cursor-grab items-start gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised", drag?.id === sponsor.id && !ghost && "opacity-30")}
+        className={cn("bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === sponsor.id && !ghost && "opacity-30")}
       >
         <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
           <GripVertical className="size-3.5" />
@@ -81,15 +83,15 @@ export function MoneyScreen() {
        <Screen>
         <div className="flex flex-col gap-2.5 px-1">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="font-display text-[32px] leading-none font-bold text-ok">{money(totals.raised)}</span>
+            <Counter value={totals.raised} format={money} className="font-display text-ok text-[32px] leading-none font-semibold" />
             <span className="num text-muted-foreground text-xs">
               {t.sponsors.received} · <span className="text-foreground">{money(totals.pledged)}</span> {t.sponsors.pledged} · <span className="text-foreground">{money(totals.target)}</span> {t.sponsors.targetWord}
             </span>
             <span className="num text-muted-foreground ml-auto text-xs">{fill(t.sponsors.percent, { percent: Math.round((totals.raised / totals.target) * 100) })}</span>
           </div>
-          <div className="bg-accent/60 relative flex h-2.5 w-full gap-0.5 rounded-[2px]" role="img" aria-label={`${money(totals.raised)} ${t.sponsors.received}, ${money(totals.pledged)} ${t.sponsors.pledged}`}>
-            <span className="bg-ok h-full rounded-l-[2px]" style={{ width: `${(totals.raised / target) * 100}%` }} />
-            <span className="bg-brand/70 hatch h-full" style={{ width: `${(totals.pledged / target) * 100}%` }} />
+          <div className="bg-accent/60 relative flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`${money(totals.raised)} ${t.sponsors.received}, ${money(totals.pledged)} ${t.sponsors.pledged}`}>
+            <Grow className="bg-ok h-full rounded-l-full" delay={0.05} style={{ width: `${(totals.raised / target) * 100}%` }} />
+            <Grow className="bg-brand/70 hatch h-full" delay={0.22} style={{ width: `${(totals.pledged / target) * 100}%` }} />
             <span className="bg-foreground absolute top-[-3px] bottom-[-3px] w-px" style={{ left: `${(totals.target / target) * 100}%` }} aria-hidden="true" />
           </div>
         </div>
@@ -103,7 +105,7 @@ export function MoneyScreen() {
             const sum = sponsors.reduce((total, sponsor) => total + sponsor.amount, 0);
             return (
               <KanbanColumn key={stage} column={stage} label={t.sponsors.stages[stage]} count={sponsors.length} meta={sum ? money(sum) : undefined} tone={stage === "received" ? "ok" : stage === "pledged" ? "brand" : "muted"} over={drag?.over === stage && drag.from !== stage}>
-                {sponsors.length === 0 ? <EmptyRow>{messages.workspace.none}</EmptyRow> : null}
+                {sponsors.length === 0 ? <p className="text-muted-foreground/60 px-1 py-2 text-xs">{messages.workspace.none}</p> : null}
                 {sponsors.map((sponsor) => (
                   <Card key={sponsor.id} sponsor={sponsor} />
                 ))}
@@ -117,7 +119,7 @@ export function MoneyScreen() {
       <ViewTab value="budget">
        <Screen>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-1">
-          <span className="font-display text-[32px] leading-none font-bold">{money(budget.actual)}</span>
+          <Counter value={budget.actual} format={money} className="font-display text-[32px] leading-none font-semibold" />
           <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
           <span className={cn("num ml-auto text-xs", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>
             {t.budget.variance} {money(budget.planned - budget.actual)}
