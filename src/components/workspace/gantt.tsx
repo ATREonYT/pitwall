@@ -48,7 +48,7 @@ const LOAD = 84;
  */
 export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSelect, load, capacity }: { items: GanttItem[]; weeks: number; todayAt: number; weekDate: (week: number) => Date; shortDate: (date: Date) => string; labels: GanttLabels; onSelect?: (id: string) => void; load?: number[]; capacity?: number }) {
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
-  const width = weeks * COL;
+  const width = weeks * COL + 24;
   const rowsHeight = items.length * ROW;
   const height = HEAD + rowsHeight + (load ? LOAD : 0);
   const x = (week: number) => (week - 1) * COL;
@@ -75,10 +75,10 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
 
   return (
     <div className="grid grid-cols-[9rem_1fr] md:grid-cols-[11rem_1fr]">
-      <div className="bg-background border-r">
-        <div className="border-b" style={{ height: HEAD }} />
+      <div className="bg-panel relative z-10">
+        <div style={{ height: HEAD }} />
         {items.map((item) => (
-          <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} onPointerEnter={() => setHover({ id: item.id, x: bar(item).x1, y: HEAD + items.indexOf(item) * ROW })} className={cn("row-hairline hover:bg-accent/40 flex w-full flex-col justify-center px-3 text-left transition-colors md:px-4", hover?.id === item.id && "bg-accent/40")} style={{ height: ROW }}>
+          <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} onPointerEnter={() => setHover({ id: item.id, x: bar(item).x1, y: HEAD + items.indexOf(item) * ROW })} className={cn("row-item hover:bg-accent/50 flex w-full flex-col justify-center px-3 text-left md:px-4", hover?.id === item.id && "bg-accent/50")} style={{ height: ROW }}>
             <span className="truncate text-[13px] font-medium">{item.title}</span>
             <span className="text-muted-foreground truncate text-[11px]">{item.owner}</span>
           </button>
@@ -99,7 +99,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
           {/* week grid */}
           {Array.from({ length: weeks }, (_, i) => i + 1).map((week) => (
             <g key={week}>
-              <line x1={x(week)} x2={x(week)} y1={HEAD - 32} y2={height} className={cn("stroke-hairline", months.some((m) => m.x === x(week) && week > 1) && "stroke-border")} />
+              <line x1={x(week)} x2={x(week)} y1={HEAD - 32} y2={height} className={cn("stroke-hairline/70", months.some((m) => m.x === x(week) && week > 1) && "stroke-hairline")} />
               <text x={x(week) + 6} y={HEAD - 20} className={cn("font-mono text-[10px]", Math.floor(todayAt) === week ? "fill-foreground" : "fill-muted-foreground")}>
                 {labels.week}
                 {week}
@@ -114,9 +114,9 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
               {month.label}
             </text>
           ))}
-          <line x1={0} x2={width} y1={HEAD} y2={HEAD} className="stroke-border" />
+          <line x1={0} x2={width} y1={HEAD} y2={HEAD} className="stroke-hairline" />
           {items.map((_, index) => (
-            <line key={index} x1={0} x2={width} y1={HEAD + (index + 1) * ROW} y2={HEAD + (index + 1) * ROW} className="stroke-hairline" />
+            <line key={index} x1={0} x2={width} y1={HEAD + (index + 1) * ROW} y2={HEAD + (index + 1) * ROW} className="stroke-hairline/60" />
           ))}
           {/* dependency connectors */}
           {items.map((item, index) =>
@@ -161,7 +161,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
           {/* load */}
           {load ? (
             <g>
-              <line x1={0} x2={width} y1={HEAD + rowsHeight} y2={HEAD + rowsHeight} className="stroke-border" />
+              <line x1={0} x2={width} y1={HEAD + rowsHeight} y2={HEAD + rowsHeight} className="stroke-hairline" />
               {load.map((hours, i) => {
                 const h = (hours / loadMax) * (LOAD - 22);
                 const cx = x(i + 1) + COL / 2;
@@ -180,7 +180,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
               {typeof capacity === "number" ? (
                 <g>
                   <line x1={0} x2={width} y1={HEAD + rowsHeight + LOAD - 8 - (capacity / loadMax) * (LOAD - 22)} y2={HEAD + rowsHeight + LOAD - 8 - (capacity / loadMax) * (LOAD - 22)} className="stroke-warn" />
-                  <text x={width - 6} y={HEAD + rowsHeight + LOAD - 12 - (capacity / loadMax) * (LOAD - 22)} textAnchor="end" className="fill-muted-foreground font-mono text-[9px]">
+                  <text x={6} y={HEAD + rowsHeight + LOAD - 12 - (capacity / loadMax) * (LOAD - 22)} className="fill-muted-foreground font-mono text-[9px]">
                     {labels.capacity} {capacity} {labels.hours}
                   </text>
                 </g>

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
-import { EmptyRow, Row, Section } from "@/components/workspace/row";
+import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
 import { Stat, StatStrip } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
@@ -46,6 +46,7 @@ export function VersionDetail({ id }: { id: string }) {
           </>
         }
       />
+      <Screen>
       <StatStrip>
         <Stat label={t.versions.columns.best} value={version.bestS.toFixed(3)} unit="s" tone="brand" />
         <Stat label={t.versions.columns.mass} value={version.massG.toFixed(1)} unit="g" />
@@ -58,7 +59,7 @@ export function VersionDetail({ id }: { id: string }) {
         <Row title={`${version.parts} ${t.detail.parts}`} meta={t.detail.changelog + ": " + version.changelog} />
       </Section>
       <Section label={t.detail.decision}>
-        <div className="row-hairline px-4 py-3 md:px-5">
+        <div className="px-3 py-3">
           <p className="text-[13px] font-medium">{version.decision}</p>
           <p className="text-muted-foreground mt-1 text-[13px]">
             <span className="label-mono mr-2">{t.detail.why}</span>
@@ -88,6 +89,7 @@ export function VersionDetail({ id }: { id: string }) {
           <Row key={message.id} leading={<Who name={memberById(season, message.authorId)?.name ?? "?"} className="size-4 text-[9px]" />} title={<span className="font-normal">{message.body}</span>} trailing={<span className="num text-muted-foreground text-xs">{message.when}</span>} />
         ))}
       </Section>
+      </Screen>
     </div>
   );
 }

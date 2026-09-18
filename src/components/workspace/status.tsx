@@ -40,7 +40,7 @@ export function Pill({ tone = "muted", children, className }: { tone?: "muted" |
     danger: "bg-danger-dim text-danger",
     brand: "bg-brand/15 text-brand-foreground",
   } as const;
-  return <span className={cn("inline-flex h-5 items-center rounded-[3px] px-1.5 font-mono text-[10.5px] font-medium tracking-wide whitespace-nowrap uppercase", tones[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex h-5 items-center rounded-full px-2 font-mono text-[10.5px] font-medium tracking-wide whitespace-nowrap uppercase", tones[tone], className)}>{children}</span>;
 }
 
 /** Three little bars for priority, like a signal meter. */

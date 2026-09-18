@@ -15,9 +15,9 @@ export function ViewTabs({ title, example = true, actions, tabs, defaultValue, c
   const current = params.get("tab");
   const value = tabs.some((tab) => tab.value === current) ? (current as string) : defaultValue;
   const list = (
-    <TabsList variant="line" className="h-8 gap-0">
+    <TabsList className="bg-panel h-9 gap-0.5 rounded-full p-1">
       {tabs.map((tab) => (
-        <TabsTrigger key={tab.value} value={tab.value} className="text-muted-foreground data-[state=active]:text-foreground h-8 rounded-none px-2.5 text-[13px] font-medium after:bg-brand">
+        <TabsTrigger key={tab.value} value={tab.value} className="text-muted-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground h-7 rounded-full px-3 text-[13px] font-medium data-[state=active]:shadow-none">
           {tab.label}
         </TabsTrigger>
       ))}

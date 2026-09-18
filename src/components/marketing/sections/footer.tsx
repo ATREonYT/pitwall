@@ -41,11 +41,14 @@ export function MarketingFooter() {
             </nav>
           ))}
         </div>
-        <p className="text-muted-foreground text-xs">
-          {t.footer.copyright} · {t.footer.independent}
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <p className="text-foreground text-2xl font-medium tracking-[-0.02em] sm:text-3xl">{t.footer.line}</p>
+          <p className="text-muted-foreground max-w-md text-xs">
+            {t.footer.copyright} · {t.footer.independent}
+          </p>
+        </div>
       </div>
-      <p aria-hidden="true" className="display-caps from-foreground to-muted-foreground/40 -mb-[0.16em] bg-linear-to-b bg-clip-text text-center text-[clamp(4rem,16.5vw,15rem)] leading-none whitespace-nowrap text-transparent select-none">
+      <p aria-hidden="true" className="text-brand-foreground/90 -mb-[0.18em] text-center text-[clamp(4rem,17.5vw,16rem)] leading-none font-black tracking-[-0.035em] whitespace-nowrap uppercase italic select-none">
         {messages.app.name}
       </p>
     </footer>

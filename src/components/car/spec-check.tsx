@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Callout } from "@/components/workspace/callout";
-import { Row, Section } from "@/components/workspace/row";
+import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { Stat, StatStrip } from "@/components/workspace/stat";
 import { fill, messages } from "@/lib/messages";
@@ -28,7 +28,7 @@ export function SpecCheck({ version }: { version: Version }) {
   const byKey = new Map(result.results.map((entry) => [entry.key, entry]));
 
   return (
-    <div className="flex flex-col">
+    <Screen>
       {exampleRuleset.unverified ? <Callout tone="warn">{t.ruleset}</Callout> : null}
       <StatStrip>
         <Stat label={fill(t.forVersion, { version: version.name })} value={`${result.passed} / ${result.results.length}`} tone={result.failed === 0 ? "ok" : "default"} />
@@ -39,13 +39,13 @@ export function SpecCheck({ version }: { version: Version }) {
           const entry = byKey.get(rule.key);
           const value = values[rule.key];
           return (
-            <div key={rule.key} className="row-hairline grid grid-cols-[1fr_7rem_auto] items-center gap-3 px-4 py-2 md:grid-cols-[1fr_8rem_10rem_9rem] md:px-5">
+            <div key={rule.key} className="row-item hover:bg-accent/40 grid grid-cols-[1fr_7rem_auto] items-center gap-3 px-3 py-2 md:grid-cols-[1fr_8rem_10rem_9rem]">
               <span className="flex flex-col">
                 <label htmlFor={`spec-${rule.key}`} className="text-[13px] font-medium">{rule.label}</label>
                 <span className="num text-muted-foreground text-xs md:hidden">{describeRule(rule)}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <input id={`spec-${rule.key}`} type="number" step="0.1" inputMode="decimal" value={typeof value === "number" ? value : ""} onChange={(event) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: event.target.value === "" ? undefined : Number(event.target.value) })); }} className={cn("num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && "border-danger/60")} />
+                <input id={`spec-${rule.key}`} type="number" step="0.1" inputMode="decimal" value={typeof value === "number" ? value : ""} onChange={(event) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: event.target.value === "" ? undefined : Number(event.target.value) })); }} className={cn("num focus-visible:border-brand h-8 w-20 border-border/60 rounded-lg border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && "border-danger/60")} />
                 <span className="text-muted-foreground text-xs">{rule.unit}</span>
               </span>
               <span className="num text-muted-foreground hidden text-xs md:block">{describeRule(rule)} · {rule.sourceClause}</span>
@@ -68,12 +68,12 @@ export function SpecCheck({ version }: { version: Version }) {
           <Row key={item} leading={<Checkbox id={`check-${index}`} checked={checklist[index]} onCheckedChange={(next) => setChecklist((current) => current.map((value, i) => (i === index ? next === true : value)))} className="size-4 rounded-[3px]" />} title={<label htmlFor={`check-${index}`} className={cn("cursor-pointer", checklist[index] && "text-muted-foreground line-through")}>{item}</label>} />
         ))}
       </Section>
-      <div className="flex items-center justify-end gap-3 px-4 py-3 md:px-5">
+      <div className="flex items-center justify-end gap-3 px-1">
         {saved ? <span className="text-ok text-xs">{fill(t.saved, { version: version.name })}</span> : null}
         <Button size="sm" onClick={() => { saveSpecRecord(version.id, { passed: result.passed, total: result.results.length, penalty: result.total }); setSaved(true); }}>
           {t.save}
         </Button>
       </div>
-    </div>
+    </Screen>
   );
 }

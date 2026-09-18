@@ -6,7 +6,7 @@ import { Segmented } from "@/components/charts/segmented";
 import { Button } from "@/components/ui/button";
 import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { EmptyRow } from "@/components/workspace/row";
+import { EmptyRow, Screen, Section } from "@/components/workspace/row";
 import { Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -45,7 +45,7 @@ export function MoneyScreen() {
         tabIndex={ghost ? undefined : 0}
         onClick={ghost ? undefined : () => open({ kind: "sponsor", id: sponsor.id })}
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "sponsor", id: sponsor.id })) : undefined)}
-        className={cn("row-hairline hover:bg-accent/40 flex cursor-grab items-start gap-2 px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", drag?.id === sponsor.id && !ghost && "opacity-35")}
+        className={cn("row-item hover:bg-accent/60 flex cursor-grab items-start gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised", drag?.id === sponsor.id && !ghost && "opacity-30")}
       >
         <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
           <GripVertical className="size-3.5" />
@@ -77,8 +77,9 @@ export function MoneyScreen() {
         </Button>
       }
     >
-      <ViewTab value="sponsors" className="flex flex-col">
-        <div className="flex flex-col gap-2 border-b px-4 py-3 md:px-5">
+      <ViewTab value="sponsors">
+       <Screen>
+        <div className="flex flex-col gap-2.5 px-1">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span className="font-display text-[32px] leading-none font-bold text-ok">{money(totals.raised)}</span>
             <span className="num text-muted-foreground text-xs">
@@ -92,9 +93,9 @@ export function MoneyScreen() {
             <span className="bg-foreground absolute top-[-3px] bottom-[-3px] w-px" style={{ left: `${(totals.target / target) * 100}%` }} aria-hidden="true" />
           </div>
         </div>
-        <div className="flex items-center gap-2 border-b px-4 py-1.5 md:px-5">
+        <div className="flex h-6 items-center gap-2 px-1">
           <span className="label-mono text-muted-foreground">{t.sponsors.pipeline}</span>
-          <span className="label-mono text-muted-foreground/70 ml-auto hidden md:inline">{t.sponsors.drag}</span>
+          <span className="label-mono text-muted-foreground/50 ml-auto hidden md:inline">{t.sponsors.drag}</span>
         </div>
         <Kanban>
           {STAGES.map((stage) => {
@@ -111,15 +112,18 @@ export function MoneyScreen() {
           })}
         </Kanban>
         <DragGhost drag={drag}>{dragged ? <Card sponsor={dragged} ghost /> : null}</DragGhost>
+       </Screen>
       </ViewTab>
-      <ViewTab value="budget" className="flex flex-col">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b px-4 py-3 md:px-5">
+      <ViewTab value="budget">
+       <Screen>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-1">
           <span className="font-display text-[32px] leading-none font-bold">{money(budget.actual)}</span>
           <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
           <span className={cn("num ml-auto text-xs", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>
             {t.budget.variance} {money(budget.planned - budget.actual)}
           </span>
         </div>
+        <Section label={t.tabs.budget}>
         <HBars
           rows={season.budget.map((line) => ({ label: t.budget.categories[line.key as keyof typeof t.budget.categories], values: [line.planned, line.actual], note: <span className={cn("num", line.actual > line.planned ? "text-danger" : "text-muted-foreground")}>{line.actual > line.planned ? fill(t.budget.over, { amount: money(line.actual - line.planned) }) : fill(t.budget.left, { amount: money(line.planned - line.actual) })}</span> }))}
           series={[
@@ -128,7 +132,8 @@ export function MoneyScreen() {
           ]}
           format={money}
         />
-        <div className="flex items-center justify-between px-4 py-3 md:px-5">
+        </Section>
+        <div className="flex items-center justify-between px-1">
           <span className="num text-muted-foreground text-xs">
             {t.budget.total}: {money(budget.actual)} / {money(budget.planned)}
           </span>
@@ -137,6 +142,7 @@ export function MoneyScreen() {
             {t.budget.receipt}
           </Button>
         </div>
+       </Screen>
       </ViewTab>
     </ViewTabs>
   );

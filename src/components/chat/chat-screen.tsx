@@ -66,23 +66,23 @@ export function ChatScreen() {
           </Button>
         }
       />
-      <div className="grid flex-1 grid-rows-[auto_1fr] md:grid-cols-[13rem_1fr] md:grid-rows-1">
-        <div className="flex gap-1 overflow-x-auto border-b px-3 py-2 md:hidden">
+      <div className="grid flex-1 grid-rows-[auto_1fr] gap-3 px-4 pb-4 md:grid-cols-[13rem_1fr] md:grid-rows-1 md:px-6 md:pb-5">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 md:hidden">
           {season.channels.map((channel) => (
-            <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("flex h-7 shrink-0 items-center gap-1.5 rounded-sm border px-2.5 text-xs transition-colors", channel.id === active.id ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground")}>
+            <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors", channel.id === active.id ? "border-brand/60 bg-brand/10 text-foreground" : "border-border/50 text-muted-foreground")}>
               {channel.kind === "channel" ? "#" : channel.kind === "thread" ? <MessageSquareText className="size-3" aria-hidden="true" /> : null}
               {channel.name}
               {channel.unread ? <span className="num text-brand-foreground text-[10px]">{channel.unread}</span> : null}
             </button>
           ))}
         </div>
-        <aside className="hidden flex-col md:flex md:border-r">
+        <aside className="bg-panel border-border/50 hidden flex-col rounded-xl border p-1 md:flex">
           {groups.map((group) => (
-            <div key={group.label} className="flex flex-col py-1.5">
-              <span className="label-mono text-muted-foreground px-4 py-1.5">{group.label}</span>
+            <div key={group.label} className="flex flex-col pb-1.5">
+              <span className="label-mono text-muted-foreground/70 px-3 py-1.5">{group.label}</span>
               {group.items.map((channel) => (
-                <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("hover:bg-accent/50 relative flex h-8 w-full items-center gap-2 px-4 text-left text-[13px]", channel.id === active.id ? "bg-accent/60 font-medium" : "text-foreground/80")}>
-                  {channel.id === active.id ? <span className="bg-brand absolute inset-y-1.5 left-0 w-0.5" aria-hidden="true" /> : null}
+                <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("hover:bg-accent/50 row-item relative flex h-8 w-full items-center gap-2 px-3 text-left text-[13px]", channel.id === active.id ? "bg-accent/70 font-medium" : "text-foreground/80")}>
+                  {channel.id === active.id ? <span className="bg-brand absolute inset-y-2 left-0.5 w-0.5 rounded-full" aria-hidden="true" /> : null}
                   <span className="text-muted-foreground flex w-4 justify-center">{channel.kind === "channel" ? <Hash className="size-3.5" /> : channel.kind === "thread" ? <MessageSquareText className="size-3.5" /> : <Who name={channel.name} className="size-4 text-[9px]" />}</span>
                   <span className="flex-1 truncate">{channel.name}</span>
                   {channel.unread ? <span className="num text-brand-foreground text-[11px]">{channel.unread}</span> : null}
@@ -91,8 +91,8 @@ export function ChatScreen() {
             </div>
           ))}
         </aside>
-        <section className="flex min-h-[28rem] flex-col">
-          <div className="flex h-9 items-center gap-3 border-b px-4 text-xs">
+        <section className="bg-panel border-border/50 flex min-h-[28rem] flex-col overflow-hidden rounded-xl border">
+          <div className="flex h-11 items-center gap-3 px-4 text-xs">
             <span className="font-medium">{name}</span>
             {linked && linked.type === "task" ? (
               <button type="button" onClick={() => open({ kind: "task", id: linked.id })} className="text-brand-foreground inline-flex items-center gap-1 hover:underline">
@@ -111,18 +111,16 @@ export function ChatScreen() {
             )}
             <span className="num text-muted-foreground ml-auto">{list.length}</span>
           </div>
-          <ol className="flex flex-1 flex-col px-4 py-2" aria-label={name}>
-            <li className="flex items-center gap-3 py-2">
-              <span className="bg-hairline h-px flex-1" />
-              <span className="label-mono text-muted-foreground">{c.today}</span>
-              <span className="bg-hairline h-px flex-1" />
+          <ol className="flex flex-1 flex-col px-3 py-2" aria-label={name}>
+            <li className="flex items-center justify-center py-2">
+              <span className="bg-accent/70 label-mono text-muted-foreground rounded-full px-2.5 py-1">{c.today}</span>
             </li>
             {list.map((message, index) => {
               const author = memberById(season, message.authorId);
               const card = message.card?.type === "task" ? taskById(season, message.card.id) : undefined;
               const compact = grouped(message, index);
               return (
-                <li key={message.id} className={cn("hover:bg-accent/30 group -mx-2 flex gap-3 rounded-sm px-2", compact ? "py-0.5" : "mt-2 py-1")}>
+                <li key={message.id} className={cn("hover:bg-accent/40 group flex gap-3 rounded-lg px-2", compact ? "py-0.5" : "mt-2 py-1")}>
                   {compact ? <span className="num text-muted-foreground/0 group-hover:text-muted-foreground w-6 shrink-0 pt-1 text-[10px]">{message.when}</span> : <Who name={author?.name ?? "?"} className="mt-0.5 size-6 text-[10px]" />}
                   <div className="flex min-w-0 flex-1 flex-col">
                     {!compact ? (
@@ -133,7 +131,7 @@ export function ChatScreen() {
                     ) : null}
                     <span className={cn("text-[13px] leading-relaxed", message.body.startsWith("/") && "num text-brand-foreground text-xs")}>{message.body}</span>
                     {card ? (
-                      <button type="button" onClick={() => open({ kind: "task", id: card.id })} className="hover:bg-accent/60 mt-1 flex w-fit items-center gap-2 rounded-sm border px-2.5 py-1.5 text-left text-xs transition-colors">
+                      <button type="button" onClick={() => open({ kind: "task", id: card.id })} className="hover:bg-accent/60 border-border/50 mt-1 flex w-fit items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors">
                         <Pill tone="brand">{card.key}</Pill>
                         <span>{card.title}</span>
                         <span className="text-muted-foreground">· {t.status[card.status]}</span>
@@ -145,7 +143,7 @@ export function ChatScreen() {
             })}
           </ol>
           <form
-            className="flex items-center gap-2 border-t px-3 py-2"
+            className="border-border/50 m-1 mt-0 flex items-center gap-2 rounded-lg border px-3 py-1.5"
             onSubmit={(event) => {
               event.preventDefault();
               send(active.id, draft);
@@ -157,7 +155,7 @@ export function ChatScreen() {
               <SendHorizontal />
             </Button>
           </form>
-          <p className="text-muted-foreground border-t px-4 py-1.5 font-mono text-[10.5px]">{c.slash}</p>
+          <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[10.5px]">{c.slash}</p>
         </section>
       </div>
     </div>

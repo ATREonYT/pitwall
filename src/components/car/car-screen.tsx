@@ -6,11 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { SpecCheck } from "@/components/car/spec-check";
 import { LineChart } from "@/components/charts/line-chart";
 import { Button } from "@/components/ui/button";
-import { Row, Section } from "@/components/workspace/row";
+import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
-import { memberById } from "@/lib/season/derive";
+import { addDays, memberById, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Version } from "@/lib/season/types";
 import { replaceQuery } from "@/lib/season/url";
@@ -57,13 +57,15 @@ export function CarScreen() {
         </>
       }
     >
-      <ViewTab value="versions" className="flex flex-col">
-        <div className="grid divide-y border-b md:grid-cols-3 md:divide-x md:divide-y-0">
+      <ViewTab value="versions">
+       <Screen>
+        <div className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3">
           <Trend title={`${t.versions.charts.best} · s`} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
           <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} />
           <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} />
         </div>
-        <div className="text-muted-foreground row-hairline hidden grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] gap-3 px-4 py-2 md:grid md:px-5">
+        <Section label={t.tabs.versions} count={versions.length}>
+        <div className="text-muted-foreground hidden grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] gap-3 px-3 py-2 md:grid">
           <span className="label-mono">{t.versions.columns.name}</span>
           <span className="label-mono">{t.versions.charts.by}</span>
           {(["date", "source", "mass", "drag", "best"] as const).map((column) => (
@@ -73,7 +75,7 @@ export function CarScreen() {
           ))}
         </div>
         {versions.map((version) => (
-          <Link key={version.id} href={`/app/car/v/${version.id}`} className="row-hairline hover:bg-accent/40 grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-2 text-left transition-colors md:grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] md:px-5">
+          <Link key={version.id} href={`/app/car/v/${version.id}`} className="row-item hover:bg-accent/60 grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left md:grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem]">
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-2 text-[13px] font-medium">
                 <span className="num text-brand-foreground">{version.id}</span>
@@ -91,17 +93,20 @@ export function CarScreen() {
             <span className={cn("num text-right text-[13px] font-semibold", version.id === fastest.id && "text-cat-4")}>{version.bestS.toFixed(3)}</span>
           </Link>
         ))}
-        <p className="label-mono text-muted-foreground px-4 py-2 md:px-5">
+        </Section>
+        <p className="label-mono text-muted-foreground/70 px-1">
           {t.versions.charts.lower} · <span className="text-cat-4">{t.versions.best}</span>
         </p>
+       </Screen>
       </ViewTab>
 
-      <ViewTab value="viewer" className="flex flex-col">
-        <div className="grid md:grid-cols-[1fr_18rem]">
-          <div className="bg-sidebar relative flex min-h-80 flex-col border-b md:border-r md:border-b-0">
-            <div className="flex items-center gap-1 border-b px-3 py-1.5">
+      <ViewTab value="viewer">
+       <Screen>
+        <div className="grid gap-4 md:grid-cols-[1fr_18rem]">
+          <div className="bg-panel border-border/50 relative flex min-h-80 flex-col overflow-hidden rounded-xl border">
+            <div className="flex items-center gap-1 px-3 py-2">
               {(["front", "side", "top"] as const).map((preset) => (
-                <button key={preset} type="button" className={cn("h-7 rounded-sm px-2.5 text-xs", preset === "side" ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                <button key={preset} type="button" className={cn("h-7 rounded-full px-3 text-xs", preset === "side" ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
                   {t.viewer.presets[preset]}
                 </button>
               ))}
@@ -113,26 +118,29 @@ export function CarScreen() {
               {t.viewer.arrives}
             </p>
           </div>
-          <div className="flex flex-col">
+          <div className="bg-panel border-border/50 flex flex-col rounded-xl border p-1">
             <Row title={t.viewer.bbox} meta={`${selected.bboxMm.length.toFixed(1)} × ${selected.bboxMm.width.toFixed(1)} × ${selected.bboxMm.height.toFixed(1)} mm`} trailing={<Pill tone="brand">{selected.id}</Pill>} size="tall" />
             <Row title={`${selected.parts} ${t.viewer.parts}`} meta={selected.changelog} size="tall" />
             <Row title={t.viewer.whatsNew} trailing={<Pill>{versions[versions.indexOf(selected) + 1]?.id ?? "—"}</Pill>} />
             <Row title={t.viewer.exploded} />
-            <div className="px-4 py-3 md:px-5">
+            <div className="px-3 py-3">
               <Button size="sm" variant="outline" onClick={() => replaceQuery({ tab: "spec", version: selected.id })}>
                 {t.viewer.send}
               </Button>
             </div>
           </div>
         </div>
+       </Screen>
       </ViewTab>
 
       <ViewTab value="spec">
         <SpecCheck key={selected.id} version={selected} />
       </ViewTab>
 
-      <ViewTab value="workshop" className="flex flex-col">
+      <ViewTab value="workshop">
+       <Screen>
         <Section
+          flush
           label={fill(t.workshop.week, { week: season.team.week })}
           action={
             <div className="flex items-center gap-3">
@@ -152,38 +160,56 @@ export function CarScreen() {
           }
         >
           <div className="overflow-x-auto">
-            <div className="grid min-w-[36rem] grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] text-[11px]">
-              <div className="border-r border-b" />
-              {t.workshop.days.map((day) => (
-                <div key={day} className="label-mono text-muted-foreground border-r border-b py-2 text-center last:border-r-0">
-                  {day}
-                </div>
-              ))}
-              <div className="border-r">
+            <div className="grid min-w-[40rem] grid-cols-[3.25rem_repeat(5,minmax(0,1fr))]">
+              <div />
+              {t.workshop.days.map((day, index) => {
+                const date = addDays(weekStart(season, season.team.week), index);
+                const isToday = shortDate(date) === shortDate(todayDate(season));
+                return (
+                  <div key={day} className={cn("flex flex-col items-center gap-0.5 rounded-t-lg py-2", isToday && "bg-brand/10")}>
+                    <span className={cn("text-[12px] font-medium", isToday ? "text-brand-foreground" : "text-foreground")}>{day}</span>
+                    <span className="num text-muted-foreground/70 text-[11px]">{shortDate(date)}</span>
+                  </div>
+                );
+              })}
+              <div className="pt-1">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="num text-muted-foreground flex h-8 items-start justify-end pr-1.5 pt-0.5 text-[10px]">
-                    {hour}:00
+                  <div key={hour} className="num text-muted-foreground/70 relative h-11 pr-2 text-right text-[11px]">
+                    <span className="absolute -top-1.5 right-2">{hour}:00</span>
                   </div>
                 ))}
               </div>
-              {t.workshop.days.map((day, dayIndex) => (
-                <div key={day} className="relative border-r last:border-r-0" style={{ height: `${HOURS.length * 2}rem` }}>
-                  {HOURS.map((hour) => (
-                    <div key={hour} className="border-hairline h-8 border-b last:border-b-0" />
-                  ))}
-                  {weekBookings
-                    .filter((booking) => booking.day === dayIndex)
-                    .map((booking) => (
-                      <div key={booking.id} className="absolute right-1 left-1 flex flex-col overflow-hidden rounded-[3px] border-l-2 px-1.5 py-1 leading-tight" style={{ top: `${(booking.startHour - HOURS[0]!) * 2}rem`, height: `${booking.hours * 2 - 0.15}rem`, borderColor: MACHINE_COLOURS[booking.machine] ?? "var(--muted-foreground)", background: "color-mix(in oklab, var(--accent) 80%, transparent)" }}>
-                        <span className="truncate font-medium">{booking.label}</span>
-                        <span className="text-muted-foreground truncate">
-                          {booking.machine}
-                          {booking.memberId ? ` · ${memberById(season, booking.memberId)?.name}` : ""}
-                        </span>
-                      </div>
+              {t.workshop.days.map((day, dayIndex) => {
+                const isToday = shortDate(addDays(weekStart(season, season.team.week), dayIndex)) === shortDate(todayDate(season));
+                return (
+                  <div key={day} className={cn("relative pt-1", isToday && "bg-brand/10 rounded-b-lg")} style={{ height: `${HOURS.length * 2.75 + 0.25}rem` }}>
+                    {HOURS.map((hour) => (
+                      <div key={hour} className="border-hairline/60 h-11 border-t first:border-t-0" />
                     ))}
-                </div>
-              ))}
+                    {weekBookings
+                      .filter((booking) => booking.day === dayIndex)
+                      .map((booking) => {
+                        const colour = MACHINE_COLOURS[booking.machine] ?? "var(--muted-foreground)";
+                        return (
+                          <div
+                            key={booking.id}
+                            className="absolute right-1.5 left-1.5 flex flex-col gap-0.5 overflow-hidden rounded-lg border-l-[3px] px-2 py-1.5 leading-tight"
+                            style={{ top: `${(booking.startHour - HOURS[0]!) * 2.75 + 0.25}rem`, height: `${booking.hours * 2.75 - 0.35}rem`, borderColor: colour, background: `color-mix(in oklab, ${colour} 16%, var(--panel))` }}
+                          >
+                            <span className="truncate text-[12.5px] font-medium">{booking.label}</span>
+                            <span className="text-muted-foreground truncate text-[11px]">
+                              {booking.machine}
+                              {booking.memberId ? ` · ${memberById(season, booking.memberId)?.name}` : ""}
+                            </span>
+                            <span className="num text-muted-foreground/70 mt-auto text-[10px]">
+                              {booking.startHour}:00 to {booking.startHour + booking.hours}:00
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </Section>
@@ -212,6 +238,7 @@ export function CarScreen() {
             />
           ))}
         </Section>
+       </Screen>
       </ViewTab>
     </ViewTabs>
   );

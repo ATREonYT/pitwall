@@ -3,34 +3,47 @@
 import { useState } from "react";
 import { ChartTip } from "@/components/charts/tip";
 import { fill, messages } from "@/lib/messages";
-import { addDays, shortDate, todayDate, weekStart } from "@/lib/season/derive";
+import { addDays, monthName, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.today;
 
 /**
- * The season on one line: two countdowns in the display face, then every week as a cell with its
- * milestone ticks, the current week lit. Hover a week for its dates and what is due.
+ * The season on one line: two countdowns, then a week per cell with its milestones marked and the
+ * current week lit. Months are named above so a week number means a date.
  */
 export function SeasonStrip({ className }: { className?: string }) {
   const season = useSeason((state) => state.season);
   const [hover, setHover] = useState<{ week: number; px: number } | null>(null);
   const { team } = season;
   const today = todayDate(season);
-  const eventDate = addDays(today, team.event.daysOut);
-  const deadlineDate = addDays(today, team.event.deadlineDaysOut);
   const weeks = Array.from({ length: team.totalWeeks }, (_, i) => i + 1);
   const dueIn = (week: number) => season.milestones.filter((m) => (m.point ? m.start === week : m.end === week));
+  const months: { week: number; label: string }[] = [];
+  for (const week of weeks) {
+    const label = monthName(weekStart(season, week));
+    if (months.length === 0 || months[months.length - 1]!.label !== label) months.push({ week, label });
+  }
 
   return (
-    <div className={cn("grid gap-4 border-b px-4 py-3 md:grid-cols-[auto_1fr] md:items-end md:gap-8 md:px-5", className)}>
-      <div className="flex gap-6">
-        <Countdown label={`${t.strip.event} · ${team.event.name}`} days={team.event.daysOut} date={shortDate(eventDate)} tone={team.event.daysOut <= 7 ? "danger" : "default"} />
-        <Countdown label={t.strip.deadline} days={team.event.deadlineDaysOut} date={shortDate(deadlineDate)} tone={team.event.deadlineDaysOut <= 7 ? "danger" : "brand"} />
+    <div className={cn("flex flex-col gap-5 md:flex-row md:items-end md:gap-12", className)}>
+      <div className="flex gap-10">
+        <Countdown label={team.event.name} days={team.event.daysOut} date={shortDate(addDays(today, team.event.daysOut))} tone={team.event.daysOut <= 7 ? "danger" : "default"} />
+        <Countdown label={t.strip.deadline} days={team.event.deadlineDaysOut} date={shortDate(addDays(today, team.event.deadlineDaysOut))} tone={team.event.deadlineDaysOut <= 7 ? "danger" : "brand"} />
       </div>
-      <div className="relative min-w-0" onPointerLeave={() => setHover(null)}>
-        <div className="flex items-end gap-0.5" data-strip>
+      <div className="relative min-w-0 flex-1" onPointerLeave={() => setHover(null)}>
+        <div className="mb-1.5 hidden md:flex" data-strip>
+          {weeks.map((week) => {
+            const month = months.find((entry) => entry.week === week);
+            return (
+              <span key={week} className="label-mono text-muted-foreground/70 min-w-0 flex-1 truncate">
+                {month ? month.label : ""}
+              </span>
+            );
+          })}
+        </div>
+        <div className="flex gap-1" data-strip>
           {weeks.map((week) => {
             const due = dueIn(week);
             const state = week < team.week ? "past" : week === team.week ? "now" : "future";
@@ -42,19 +55,14 @@ export function SeasonStrip({ className }: { className?: string }) {
                 aria-label={`${fill(t.strip.week, { week })}: ${due.map((m) => m.title).join(", ") || t.strip.none}`}
                 onPointerEnter={(event) => {
                   const box = event.currentTarget.getBoundingClientRect();
-                  const wrap = event.currentTarget.closest("[data-strip]")?.getBoundingClientRect() ?? box;
+                  const wrap = event.currentTarget.closest("[data-strip]")?.parentElement?.getBoundingClientRect() ?? box;
                   setHover({ week, px: box.left - wrap.left + box.width / 2 });
                 }}
-                onFocus={(event) => {
-                  const box = event.currentTarget.getBoundingClientRect();
-                  const wrap = event.currentTarget.closest("[data-strip]")?.getBoundingClientRect() ?? box;
-                  setHover({ week, px: box.left - wrap.left + box.width / 2 });
-                }}
-                className="group flex min-w-4 flex-1 flex-col items-center gap-1 outline-none"
+                className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className={cn("h-2 w-2 rotate-45 rounded-[1px] transition-colors", due.length === 0 ? "bg-transparent" : critical ? "bg-brand" : "bg-muted-foreground/70")} aria-hidden="true" />
-                <span className={cn("h-2.5 w-full rounded-[1px] transition-colors group-hover:opacity-100 group-focus-visible:ring-2 group-focus-visible:ring-ring", state === "past" ? "bg-brand/35" : state === "now" ? "bg-brand" : "bg-accent")} />
-                <span className={cn("font-mono text-[10px] leading-none", state === "now" ? "text-foreground" : "text-muted-foreground")}>{week}</span>
+                <span className={cn("h-7 w-full rounded-md transition-colors", state === "past" ? "bg-brand/25" : state === "now" ? "bg-brand" : "bg-accent/70", "group-hover:brightness-125")} />
+                <span className={cn("num text-[10px] leading-none", state === "now" ? "text-foreground" : "text-muted-foreground/70")}>{week}</span>
+                <span className={cn("h-1 w-1 rounded-full", due.length === 0 ? "bg-transparent" : critical ? "bg-brand-foreground" : "bg-muted-foreground")} aria-hidden="true" />
               </button>
             );
           })}
@@ -62,9 +70,9 @@ export function SeasonStrip({ className }: { className?: string }) {
         {hover ? (
           <ChartTip
             x={hover.px}
-            y={-4}
-            width={800}
-            title={`${fill(t.strip.week, { week: hover.week })} · ${fill(t.strip.weekOf, { from: shortDate(weekStart(season, hover.week)), to: shortDate(addDays(weekStart(season, hover.week), 6)) })}${hover.week === team.week ? ` · ${t.strip.now}` : ""}`}
+            y={-6}
+            width={900}
+            title={`${fill(t.strip.week, { week: hover.week })} · ${shortDate(weekStart(season, hover.week))}${hover.week === team.week ? ` · ${t.strip.now}` : ""}`}
             rows={dueIn(hover.week).length ? dueIn(hover.week).map((m) => ({ label: m.ownerRole, value: m.title, color: m.critical ? "var(--brand)" : "var(--muted-foreground)" })) : [{ label: "", value: t.strip.none }]}
             className="-translate-y-full"
           />
@@ -76,10 +84,13 @@ export function SeasonStrip({ className }: { className?: string }) {
 
 function Countdown({ label, days, date, tone }: { label: string; days: number; date: string; tone: "default" | "danger" | "brand" }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("font-display text-[40px] leading-none font-bold tracking-tight", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>T−{days}</span>
-      <span className="num text-muted-foreground text-xs">{date}</span>
+      <span className={cn("font-display text-[38px] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>
+        {days}
+        <span className="text-muted-foreground ml-1.5 text-base font-normal">days</span>
+      </span>
+      <span className="num text-muted-foreground/70 text-xs">{date}</span>
     </div>
   );
 }

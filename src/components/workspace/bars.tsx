@@ -35,7 +35,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
         const total = sum(row.tasks);
         const over = row.id !== "unassigned" && total > limit;
         return (
-          <div key={row.id} className="row-hairline grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 px-4 py-2.5 md:grid-cols-[11rem_1fr_4rem] md:px-5">
+          <div key={row.id} className="row-item hover:bg-accent/40 grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 px-3 py-2.5 md:grid-cols-[11rem_1fr_4rem]">
             <div className="flex min-w-0 items-center gap-2">
               {row.id === "unassigned" ? <span className="border-muted-foreground/60 inline-flex size-5 shrink-0 rounded-full border border-dashed" aria-hidden="true" /> : <Who name={row.name} />}
               <div className="min-w-0">
@@ -57,7 +57,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
                       const wrap = event.currentTarget.closest("[data-workload]")?.getBoundingClientRect() ?? box;
                       setHover({ rowId: row.id, task, px: box.left - wrap.left + box.width / 2, py: box.top - wrap.top });
                     }}
-                    className={cn("h-3.5 rounded-[2px] transition-opacity", row.id === "unassigned" ? "bg-muted-foreground/60" : over ? "bg-danger" : "bg-cat-1", hover?.task.id === task.id ? "opacity-100" : "opacity-85")}
+                    className={cn("h-3.5 rounded-full transition-opacity", row.id === "unassigned" ? "bg-muted-foreground/60" : over ? "bg-danger" : "bg-cat-1", hover?.task.id === task.id ? "opacity-100" : "opacity-85")}
                     style={{ width: `${(task.hours / max) * 100}%`, minWidth: 6 }}
                   />
                 ))}
@@ -68,7 +68,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
           </div>
         );
       })}
-      <div className="text-muted-foreground flex items-center gap-2 px-4 py-2 text-[11px] md:px-5">
+      <div className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-[11px]">
         <span className="bg-warn inline-block h-3 w-px" aria-hidden="true" />
         {labels.limit(limit)}
       </div>

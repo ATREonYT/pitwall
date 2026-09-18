@@ -11,7 +11,7 @@ import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Due } from "@/components/workspace/due";
 import { Gantt, type GanttItem } from "@/components/workspace/gantt";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { EmptyRow, Row, Section } from "@/components/workspace/row";
+import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -81,7 +81,7 @@ export function PlanScreen() {
         tabIndex={ghost ? undefined : 0}
         onClick={ghost ? undefined : () => open({ kind: "task", id: task.id })}
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "task", id: task.id })) : undefined)}
-        className={cn("row-hairline hover:bg-accent/40 flex cursor-grab items-start gap-2 px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", drag?.id === task.id && !ghost && "opacity-35")}
+        className={cn("row-item bg-panel-raised/0 hover:bg-accent/60 flex cursor-grab items-start gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised", drag?.id === task.id && !ghost && "opacity-30")}
       >
         <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
           <GripVertical className="size-3.5" />
@@ -94,7 +94,7 @@ export function PlanScreen() {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <Due days={task.dueInDays} />
+          <Due days={task.dueInDays} done={task.status === "done"} />
           {owner ? <Who name={owner.name} /> : <Pill tone="warn">{w.unassigned}</Pill>}
         </div>
       </div>
@@ -113,8 +113,9 @@ export function PlanScreen() {
         </Button>
       }
     >
-      <ViewTab value="timeline" className="flex flex-col">
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2 text-[11px] md:px-5">
+      <ViewTab value="timeline">
+       <Screen>
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px]">
           <span className="flex items-center gap-1.5"><span className="border-brand-foreground inline-block h-2.5 w-4 rounded-[2px] border" /> {t.timeline.legend.critical}</span>
           <span className="flex items-center gap-1.5"><span className="bg-brand/85 inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.progress}</span>
           <span className="flex items-center gap-1.5"><span className="hatch inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.buffer}</span>
@@ -122,6 +123,7 @@ export function PlanScreen() {
           <span className="flex items-center gap-1.5"><span className="bg-warn inline-block h-px w-4" /> {t.timeline.capacity}</span>
           <span className="ml-auto hidden md:inline">{t.timeline.open}</span>
         </div>
+        <div className="bg-panel border-border/50 overflow-hidden rounded-xl border">
         <Gantt
           items={items}
           weeks={season.team.totalWeeks}
@@ -145,16 +147,19 @@ export function PlanScreen() {
           }}
           onSelect={(id) => open({ kind: "milestone", id })}
         />
+        </div>
+       </Screen>
       </ViewTab>
 
-      <ViewTab value="board" className="flex flex-col">
-        <div className="flex items-center gap-1 border-b px-3 py-1.5 md:px-4">
+      <ViewTab value="board">
+       <Screen>
+        <div className="flex items-center gap-1.5 px-1">
           {(["all", "mine", "unassigned"] as const).map((key) => (
-            <button key={key} type="button" onClick={() => replaceQuery({ filter: key === "all" ? null : key })} className={cn("h-7 rounded-sm px-2.5 text-xs transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            <button key={key} type="button" onClick={() => replaceQuery({ filter: key === "all" ? null : key })} className={cn("h-7 rounded-full px-3 text-xs transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
               {t.board.filters[key]}
             </button>
           ))}
-          <select value={milestoneFilter} onChange={(event) => setMilestoneFilter(event.target.value)} aria-label={t.board.milestone} className="text-muted-foreground hover:text-foreground focus-visible:border-brand ml-1 h-7 max-w-40 rounded-sm border bg-transparent px-2 text-xs outline-none">
+          <select value={milestoneFilter} onChange={(event) => setMilestoneFilter(event.target.value)} aria-label={t.board.milestone} className="text-muted-foreground hover:text-foreground focus-visible:border-brand border-border/60 ml-1 h-7 max-w-40 rounded-full border bg-transparent px-2.5 text-xs outline-none">
             <option value="all" className="bg-popover">
               {t.board.allMilestones}
             </option>
@@ -180,13 +185,12 @@ export function PlanScreen() {
           })}
         </Kanban>
         <DragGhost drag={drag}>{dragged ? <Card task={dragged} status={dragged.status} ghost /> : null}</DragGhost>
+       </Screen>
       </ViewTab>
 
       <ViewTab value="workload">
-        <div className="text-muted-foreground flex items-center gap-2 border-b px-4 py-2 text-xs md:px-5">
-          <span className="font-medium">{t.workload.next}</span>
-          <span>· {t.workload.limitNote}</span>
-        </div>
+       <Screen>
+        <Section label={t.workload.next} action={<span className="text-muted-foreground text-xs">{t.workload.limitNote}</span>}>
         <WorkloadBars
           rows={load.rows.map((row) => ({
             id: row.member.id,
@@ -207,16 +211,19 @@ export function PlanScreen() {
           }}
           onSelectTask={(id) => open({ kind: "task", id })}
         />
+        </Section>
+       </Screen>
       </ViewTab>
 
-      <ViewTab value="risks" className="flex flex-col">
+      <ViewTab value="risks">
+       <Screen>
         <Section label={t.risks.matrix}>
-          <div className="px-4 py-3 md:px-5">
+          <div className="px-3 py-3">
             <Matrix items={season.risks.map((risk, index) => ({ id: risk.id, key: fill(t.risks.key, { n: index + 1 }), title: risk.title, x: risk.probability, y: risk.impact }))} xLabel={t.risks.probability} yLabel={t.risks.impact} className="max-w-xl" />
           </div>
         </Section>
         <Section label={t.risks.register} count={season.risks.length}>
-          <div className="text-muted-foreground row-hairline hidden grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] gap-3 px-4 py-2 md:grid md:px-5">
+          <div className="text-muted-foreground hidden grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] gap-3 px-3 py-2 md:grid">
             <span className="label-mono">#</span>
             {(["title", "impact", "probability", "score", "response", "owner", "status"] as const).map((column) => (
               <span key={column} className={cn("label-mono", column !== "title" && column !== "response" && "text-right")}>
@@ -227,7 +234,7 @@ export function PlanScreen() {
           {season.risks.map((risk, index) => {
             const score = risk.impact * risk.probability;
             return (
-              <div key={risk.id} className="row-hairline grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-4 py-2.5 text-[13px] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] md:px-5">
+              <div key={risk.id} className="row-item hover:bg-accent/40 grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-3 py-2.5 text-[13px] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem]">
                 <span className="num text-muted-foreground text-xs">{fill(t.risks.key, { n: index + 1 })}</span>
                 <span className="truncate font-medium">{risk.title}</span>
                 <span className="num hidden text-right md:block">{risk.impact}</span>
@@ -260,6 +267,7 @@ export function PlanScreen() {
             />
           ))}
         </Section>
+       </Screen>
       </ViewTab>
     </ViewTabs>
   );

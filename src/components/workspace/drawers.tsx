@@ -23,7 +23,7 @@ const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
 /** Label/value line inside a drawer. */
 function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="row-hairline flex min-h-10 items-center gap-4 px-5 py-2 text-[13px]">
+    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[13px]">
       <span className="text-muted-foreground w-24 shrink-0">{label}</span>
       <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
     </div>
@@ -93,7 +93,7 @@ function TaskDrawer({ id }: { id: Id }) {
         ) : null}
       </Line>
       <Line label={t.task.due}>
-        <Due days={task.dueInDays} className="text-[13px]" />
+        <Due days={task.dueInDays} done={task.status === "done"} className="text-[13px]" />
       </Line>
       <Line label={t.task.estimate}>
         <span className="num">{task.estimateMin} min</span>
@@ -115,11 +115,11 @@ function TaskDrawer({ id }: { id: Id }) {
           </div>
         </Line>
       ) : null}
-      <div className="row-hairline px-5 py-3">
+      <div className="row-item px-5 py-3">
         <div className="label-mono text-muted-foreground mb-1.5">{t.task.description}</div>
         <p className={cn("text-[13px] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.noDescription}</p>
       </div>
-      <div className="row-hairline flex items-center justify-between px-5 py-3">
+      <div className="row-item flex items-center justify-between px-5 py-3">
         <span className="text-[13px]">
           <span className="label-mono text-muted-foreground mr-2">{t.thread}</span>
           {thread ? <span className="text-xs">{fill(t.task.inThread, { name: thread.name })} <span className="num text-muted-foreground">· {threadCount}</span></span> : <span className="text-muted-foreground text-xs">{t.noThread}</span>}
@@ -193,7 +193,7 @@ function MilestoneDrawer({ id }: { id: Id }) {
       </div>
       <div className="border-t">
         {tasks.map((task) => (
-          <Row key={task.id} id={task.key} leading={<StatusIcon status={task.status} label={t.status[task.status]} />} title={task.title} trailing={<Due days={task.dueInDays} />} onClick={() => open({ kind: "task", id: task.id })} />
+          <Row key={task.id} id={task.key} leading={<StatusIcon status={task.status} label={t.status[task.status]} />} title={task.title} trailing={<Due days={task.dueInDays} done={task.status === "done"} />} onClick={() => open({ kind: "task", id: task.id })} />
         ))}
       </div>
     </Frame>
@@ -219,7 +219,7 @@ function SponsorDrawer({ id }: { id: Id }) {
       </div>
       <div className="border-t">
         {sponsor.obligations.map((obligation, index) => (
-          <label key={obligation.label} className="row-hairline hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[13px]">
+          <label key={obligation.label} className="row-item hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[13px]">
             <Checkbox checked={obligation.done} onCheckedChange={() => toggle(sponsor.id, index)} className="size-4 rounded-[3px]" />
             <span className={cn(obligation.done && "text-muted-foreground line-through")}>{obligation.label}</span>
           </label>
@@ -246,7 +246,7 @@ function CheckinDrawer() {
         }}
       >
         {fields.map((field) => (
-          <div key={field.key} className="row-hairline flex flex-col gap-1.5 px-5 py-3">
+          <div key={field.key} className="row-item flex flex-col gap-1.5 px-5 py-3">
             <label htmlFor={`checkin-${field.key}`} className="label-mono text-muted-foreground">
               {field.label}
             </label>
@@ -284,7 +284,7 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           open({ kind: "task", id: task.id });
         }}
       >
-        <div className="row-hairline px-5 py-3">
+        <div className="row-item px-5 py-3">
           <label htmlFor="new-task-title" className="label-mono text-muted-foreground mb-1.5 block">
             {t.newTask.name}
           </label>

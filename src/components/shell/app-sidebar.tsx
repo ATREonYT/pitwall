@@ -19,22 +19,22 @@ export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, T
 export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
   return (
-    <Sidebar collapsible="icon" variant="sidebar" data-testid="app-sidebar" {...props}>
+    <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
       <SidebarHeader className="gap-2">
         <TeamSwitcher team={team} teams={teams} />
         <SearchButton variant="sidebar" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="pt-0">
-          <SidebarMenu>
+          <SidebarMenu className="gap-0.5">
             {RAIL_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.key];
               const label = messages.nav[item.key];
               const active = isActive(pathname, item.href);
               return (
                 <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-8 rounded-sm text-[13px] data-[active=true]:font-medium">
-                    <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/60 after:ml-auto after:font-mono after:text-[10px] after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden">
+                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-9 rounded-lg text-[13.5px] data-[active=true]:font-medium">
+                    <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[10px] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100">
                       <Icon className={active ? "text-brand-foreground" : undefined} />
                       <span>{label}</span>
                     </Link>

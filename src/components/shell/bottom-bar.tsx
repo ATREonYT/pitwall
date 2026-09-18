@@ -36,7 +36,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
                     href={item.href}
                     onClick={() => setMoreOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={cn("hover:bg-accent row-hairline flex h-12 items-center gap-3 rounded-sm px-3 text-[15px] font-medium", active ? "text-brand-foreground" : "text-foreground")}
+                    className={cn("hover:bg-accent row-item flex h-12 items-center gap-3 px-3 text-[15px] font-medium", active ? "text-brand-foreground" : "text-foreground")}
                   >
                     <Icon className="size-5" />
                     {messages.nav[item.key]}
@@ -50,7 +50,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
       <nav
         aria-label={t.main}
         data-testid="bottom-bar"
-        className={cn("pb-safe bg-sidebar/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-sm", className)}
+        className={cn("pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 backdrop-blur-[2px]", className)}
       >
         <ul className="grid h-14 grid-cols-5">
           {BAR_ITEMS.map((item) => (
@@ -84,9 +84,9 @@ function BarLink({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
       className={cn(itemClasses, active && "text-brand-foreground")}
     >
-      {active ? <span className="bg-brand absolute top-0 h-0.5 w-8" aria-hidden="true" /> : null}
-      <Icon className="size-5" />
-      <span className="label-mono">{messages.nav[item.key]}</span>
+      {active ? <span className="bg-brand/15 absolute inset-x-2 inset-y-1 rounded-lg" aria-hidden="true" /> : null}
+      <Icon className="relative size-5" />
+      <span className="label-mono relative">{messages.nav[item.key]}</span>
     </Link>
   );
 }

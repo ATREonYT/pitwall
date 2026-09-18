@@ -18,7 +18,7 @@ export function VersionsScreen() {
       <div className="grid sm:grid-cols-[1fr_11rem]">
         <ul className="text-xs">
           {t.rows.map((row, index) => (
-            <li key={row.version} className={cn("grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-2.5 last:border-b-0", index === 0 && "bg-brand/5")}>
+            <li key={row.version} className={cn("grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 last:border-b-0", index === 0 && "bg-brand/5")}>
               <span className="num text-brand">{row.version}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{row.name}</span>

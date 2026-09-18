@@ -160,7 +160,17 @@
         "now": "Now",
         "due": "Due this week",
         "none": "Nothing due",
-        "eventDay": "{name}"
+        "eventDay": "{name}",
+        "milestones": "Milestones",
+        "thisWeek": "This week"
+      },
+      "needs": {
+        "title": "What needs you",
+        "overdue": "Overdue",
+        "dueWeek": "Due this week",
+        "blocked": "Blocked",
+        "unowned": "No owner",
+        "clear": "Nothing overdue. Nothing blocked."
       }
     },
     "plan": {
@@ -370,7 +380,9 @@
           "failed": "Failed"
         },
         "handbook": "Logged to the handbook",
-        "upcoming": "Upcoming bookings"
+        "upcoming": "Upcoming bookings",
+        "today": "Today",
+        "free": "Free"
       },
       "detail": {
         "back": "All versions",
@@ -617,7 +629,9 @@
       "headlineAccent": "More making.",
       "caption": "For school racing teams",
       "primary": "Join the beta",
-      "preview": "Today · Falcon Racing"
+      "preview": "Today · Falcon Racing",
+      "kicker": "Student teams. Serious engineering.",
+      "corner": "Design / Build / Race"
     },
     "ai": {
       "line": "An engineer on the pit wall. Not a ghost-writer.",
@@ -648,7 +662,8 @@
       "copyright": "© 2026 Pit Wall",
       "independent": "Independent project. Not affiliated with any competition organiser.",
       "tagline": "The team workspace for school racing seasons.",
-      "backToTop": "Back to top"
+      "backToTop": "Back to top",
+      "line": "Independent by design."
     },
     "screens": {
       "planner": {
@@ -1002,6 +1017,7 @@
     },
     "timelineBuffer": "Buffer",
     "taskOne": "task",
-    "taskMany": "tasks"
+    "taskMany": "tasks",
+    "openTask": "Open task"
   }
 }

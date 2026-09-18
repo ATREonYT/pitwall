@@ -19,9 +19,9 @@ export function WorkshopScreen() {
       }
     >
       <div className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] text-[10px]">
-        <div className="border-r border-b" />
+        <div className="border-r" />
         {t.days.map((day) => (
-          <div key={day} className="label-mono text-muted-foreground border-r border-b py-2 text-center last:border-r-0">
+          <div key={day} className="label-mono text-muted-foreground border-r py-2 text-center last:border-r-0">
             {day}
           </div>
         ))}
@@ -35,7 +35,7 @@ export function WorkshopScreen() {
         {t.days.map((day, dayIndex) => (
           <div key={day} className="relative border-r last:border-r-0" style={{ height: `${HOURS.length * 1.75}rem` }}>
             {HOURS.map((hour) => (
-              <div key={hour} className="h-7 border-b last:border-b-0" />
+              <div key={hour} className="h-7 last:border-b-0" />
             ))}
             {t.bookings
               .filter((booking) => booking.day === dayIndex)

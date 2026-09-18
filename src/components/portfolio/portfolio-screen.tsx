@@ -6,7 +6,7 @@ import { CoverageMap } from "@/components/charts/coverage-map";
 import { Segmented } from "@/components/charts/segmented";
 import { ChartTip } from "@/components/charts/tip";
 import { Button } from "@/components/ui/button";
-import { Row, Section } from "@/components/workspace/row";
+import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -68,9 +68,10 @@ export function PortfolioScreen() {
         </Button>
       }
     >
-      <ViewTab value="evidence" className="flex flex-col">
-        <div className="relative border-b px-4 py-3 md:px-5" data-heat onPointerLeave={() => setHover(null)}>
-          <div className="label-mono text-muted-foreground mb-2">{t.evidence.byWeek}</div>
+      <ViewTab value="evidence">
+       <Screen>
+        <Section label={t.evidence.byWeek}>
+        <div className="relative px-3 py-3" data-heat onPointerLeave={() => setHover(null)}>
           <div className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 md:grid-cols-[11rem_1fr]">
             {season.portfolios.map((portfolio) => (
               <div key={portfolio.key} className="contents">
@@ -86,7 +87,7 @@ export function PortfolioScreen() {
                         const wrap = event.currentTarget.closest("[data-heat]")?.getBoundingClientRect() ?? box;
                         setHover({ section: portfolio.section, week: index + 1, px: box.left - wrap.left + box.width / 2, py: box.top - wrap.top });
                       }}
-                      className={cn("h-4 min-w-2 flex-1 rounded-[2px]", count >= 2 ? "bg-ok" : count === 1 ? "bg-ok/55" : "bg-accent", index + 1 === season.team.week && "ring-1 ring-foreground/40")}
+                      className={cn("h-5 min-w-2 flex-1 rounded-md", count >= 2 ? "bg-ok" : count === 1 ? "bg-ok/55" : "bg-accent", index + 1 === season.team.week && "ring-1 ring-foreground/40")}
                     />
                   ))}
                 </div>
@@ -100,9 +101,9 @@ export function PortfolioScreen() {
           </div>
           {hover ? <ChartTip x={hover.px} y={hover.py} width={900} title={`W${hover.week} · ${t.evidence.sections[hover.section as keyof typeof t.evidence.sections]}`} rows={[{ label: "", value: (byWeek[hover.section]?.[hover.week - 1] ?? 0) === 1 ? t.evidence.item : fill(t.evidence.items, { count: byWeek[hover.section]?.[hover.week - 1] ?? 0 }) }]} className="-translate-y-full" /> : null}
         </div>
+        </Section>
         {days.map((day) => (
-          <div key={day} className="grid grid-cols-[4rem_1fr] md:grid-cols-[5.5rem_1fr]">
-            <div className="num text-muted-foreground row-hairline border-r px-4 py-3 text-xs md:px-5">{day}</div>
+          <Section key={day} label={day}>
             <div className="flex flex-col">
               {season.evidence
                 .filter((entry) => entry.when === day)
@@ -124,12 +125,14 @@ export function PortfolioScreen() {
                   />
                 ))}
             </div>
-          </div>
+          </Section>
         ))}
+       </Screen>
       </ViewTab>
 
-      <ViewTab value="checklist" className="flex flex-col">
-        <div className="flex items-center gap-3 border-b px-4 py-2 md:px-5">
+      <ViewTab value="checklist">
+       <Screen>
+        <div className="flex items-center gap-3 px-1">
           <span className="font-display text-[28px] leading-none font-bold">
             {covered}
             <span className="text-muted-foreground">/{total}</span>
@@ -161,7 +164,7 @@ export function PortfolioScreen() {
                 </div>
               }
             >
-              <div className="row-hairline flex items-center gap-3 px-4 py-2.5 md:px-5">
+              <div className="flex items-center gap-3 px-3 py-2.5">
                 <CoverageMap cells={cov.covered.map((criterion) => ({ id: criterion.tag, title: criterion.title, count: evidenceFor(criterion.tag).length }))} />
                 <Segmented done={done} total={cov.covered.length} tone="ok" className="ml-auto w-24" label={t.checklist.criteria} />
               </div>
@@ -169,7 +172,7 @@ export function PortfolioScreen() {
                 const status = criterion.items.length >= 2 ? "solid" : criterion.items.length === 1 ? "thin" : "none";
                 const latest = criterion.items[criterion.items.length - 1];
                 return (
-                  <div key={criterion.tag} className="row-hairline grid grid-cols-[4rem_1fr_auto] items-center gap-3 px-4 py-2 md:grid-cols-[4rem_1fr_10rem_auto] md:px-5">
+                  <div key={criterion.tag} className="row-item hover:bg-accent/40 grid grid-cols-[4rem_1fr_auto] items-center gap-3 px-3 py-2 md:grid-cols-[4rem_1fr_10rem_auto]">
                     <Pill tone={status === "solid" ? "ok" : status === "thin" ? "muted" : "warn"} className="justify-self-start">{t.checklist.status[status]}</Pill>
                     <div className="min-w-0">
                       <div className={cn("truncate text-[13px]", status === "none" ? "text-muted-foreground" : "font-medium")}>{criterion.title}</div>
@@ -192,16 +195,18 @@ export function PortfolioScreen() {
             </Section>
           );
         })}
+       </Screen>
       </ViewTab>
 
-      <ViewTab value="exports" className="flex flex-col">
+      <ViewTab value="exports">
+       <Screen>
         {season.portfolios.map((portfolio) => {
           const history = season.exports.filter((record) => record.portfolioKey === portfolio.key);
           const lastExport = history[0];
           const since = season.evidence.filter((entry) => entry.section === portfolio.section).length - (lastExport ? Math.max(0, season.evidence.filter((entry) => entry.section === portfolio.section).length - 2) : 0);
           return (
             <Section key={portfolio.key} label={t.evidence.sections[portfolio.section]} action={<Button variant="outline" size="xs" disabled title={t.exports.soon}>{t.exports.generate}</Button>}>
-              <div className="row-hairline flex flex-wrap items-center gap-3 px-4 py-2.5 md:px-5">
+              <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                 <Segmented done={portfolio.draftPages} total={portfolio.pages} tone="brand" className="w-32" label={t.exports.budget.replace("{used}", String(portfolio.draftPages)).replace("{limit}", String(portfolio.pages))} />
                 <span className="num text-xs">{fill(t.exports.budget, { used: portfolio.draftPages, limit: portfolio.pages })}</span>
                 <span className="num text-muted-foreground ml-auto text-xs">{fill(t.exports.since, { count: Math.max(0, since) })}</span>
@@ -209,7 +214,7 @@ export function PortfolioScreen() {
               {history.length ? (
                 history.map((record) => <Row key={record.id} leading={<FileText className="text-muted-foreground size-4" aria-hidden="true" />} title={record.label} meta={`${record.when} · ${record.pages} ${t.exports.pagesWord} · ${t.exports.by} ${memberById(season, record.byId)?.name ?? ""}`} trailing={<Pill>{t.exports.draft}</Pill>} />)
               ) : (
-                <div className="text-muted-foreground px-4 py-3 text-xs md:px-5">{t.exports.history}: {messages.workspace.none}</div>
+                <div className="text-muted-foreground px-3 py-3 text-xs">{t.exports.history}: {messages.workspace.none}</div>
               )}
             </Section>
           );
@@ -219,6 +224,7 @@ export function PortfolioScreen() {
             <Row key={item.key} leading={<FileText className="text-muted-foreground size-4" aria-hidden="true" />} title={item.title} meta={item.note} trailing={<Button variant="outline" size="xs" disabled title={t.exports.soon}>{t.exports.generate}</Button>} />
           ))}
         </Section>
+       </Screen>
       </ViewTab>
     </ViewTabs>
   );

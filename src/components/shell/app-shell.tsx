@@ -31,10 +31,10 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       </a>
       <AppSidebar team={team} teams={teams} user={user} />
       <SidebarInset>
-        <header className="bg-background/90 sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-sm md:hidden">
+        <header className="bg-background sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 px-4 md:hidden">
           <Wordmark />
           <div className="ml-auto flex items-center gap-2">
-            <Badge variant="outline" className="rounded-sm font-normal" data-testid="active-team-mobile">
+            <Badge variant="outline" className="border-border/60 rounded-full font-normal" data-testid="active-team-mobile">
               {team.name}
             </Badge>
             <SearchButton variant="icon" />

@@ -48,12 +48,12 @@ export function PlanPanel() {
         <Heading text={t.panels.plan.line} closing={t.panels.plan.closing} align="right" />
         <Reveal delay={0.1}>
           <Lift>
-            <div className="glow-brand rounded-3xl">
+            <div className="rounded-[20px]">
               <PlannerScreen />
             </div>
           </Lift>
         </Reveal>
-        <ul className="grid gap-x-8 gap-y-8 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-x-8 gap-y-8 pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {t.cards.map((card, index) => (
             <Reveal key={card.key} delay={index * 0.06}>
               <li className="group flex flex-col gap-2">
@@ -77,14 +77,14 @@ export function CarPanel() {
         <div className="grid gap-6 lg:grid-cols-12">
           <Reveal delay={0.1} className="min-w-0 lg:col-span-6">
             <Lift>
-              <div className="glow-brand rounded-3xl">
+              <div className="rounded-[20px]">
                 <VersionsScreen />
               </div>
             </Lift>
           </Reveal>
           <Reveal delay={0.2} className="min-w-0 lg:col-span-6">
             <Lift>
-              <div className="glow-brand rounded-3xl">
+              <div className="rounded-[20px]">
                 <SpecScreen />
               </div>
             </Lift>

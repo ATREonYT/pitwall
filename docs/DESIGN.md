@@ -8,7 +8,9 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 > **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy. Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
 
-> **Update, 18 Sep 2026, evening (Alex's decision):** "simpler and more techy". The type is back to §2 as written (Barlow, Barlow Condensed, JetBrains Mono), the base radius is 6 px (controls 4 px, panels 6 px, pills only for status tags), the sidebar is flat with a hairline, rows use `--hairline`, and every chart is hand-drawn SVG following the mark rules in `docs/DIRECTION.md`.
+> **Update, 18 Sep 2026, evening (Alex's decision):** "simpler and more techy". Every chart is hand-drawn SVG following the mark rules in `docs/DIRECTION.md`.
+
+> **Update, 19 Sep 2026 (Alex's reference):** the surface pass. Inter replaces Barlow and Barlow Condensed, the base radius grows to 12 px, divider lines come out of the interface in favour of panels and whitespace, glows and bloom come out of the graphics, and the hero visual is a chrome sweep rather than a lit ribbon. The workspace sits in an inset rounded panel beside the sidebar.
 
 ### Product UI (dark only)
 ```
@@ -18,7 +20,9 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 --popover     #161C2A   menus, raised panels, muted surfaces
 --accent      #1D2536   hover surfaces
 --border      #222B3B   control borders (inputs, buttons)
---hairline    #1A2130   row separators and chart grids (sidebar hairlines the same)
+--hairline    #1A2130   chart and calendar grids only
+--panel       #10141E   the surface a section sits on
+--panel-raised #161B27  a card lifted off a panel (a dragged card)
 --foreground  #E9EDF4   primary text
 --muted-fg    #8B95A7   secondary text, labels
 --brand       #5B8DEF   the accent: CTAs, selection, progress, "new"
@@ -34,16 +38,16 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in components; only tokens.
 
 ## 2. Typography
-- Display/headings: **Barlow Condensed** 700–800, uppercase, `letter-spacing: .005em`, line-height .95–1.05, `text-wrap: balance`.
-- Body/UI: **Barlow** 400/500/600, 16px base, line-height 1.5.
+- Display/headings: **Inter** 600, sentence case, `letter-spacing: -0.038em` at display sizes, line-height ~1, `text-wrap: balance`. The wordmark is the one exception: uppercase, letterspaced; the footer sets it in black italic.
+- Body/UI: **Inter** 400/500/600, 13–14px in the product, 16px base on the public site, line-height 1.5.
 - Numbers, codes, timestamps, labels: **JetBrains Mono**, `font-variant-numeric: tabular-nums`. Every number in the product is mono. Labels are 11–12px uppercase with `.1em` tracking.
 - Scale: 12 · 14 · 16 · 18 · 22 · 28 · 36 · 48 · 64 (rem equivalents). No other sizes.
 - Body line length ≤ 65ch.
 
 ## 3. Layout and surfaces
 - Grid: 4px base; 12 columns on desktop, 4 on phone; 16px side gutter minimum; 20px on desktop.
-- Radius: 6px base (`--radius`): buttons and inputs 4px, panels 6px, avatars circle. Pills only for status tags. No `rounded-xl+`.
-- Borders: 1px `--line` hairlines do the separation. **No box shadows. No gradients** except the two radial atmosphere glows in the marketing hero. **No blur** except the sticky nav backdrop.
+- Radius: 12px base (`--radius`): rows 8px, panels 12px, product windows 20px, page panels 28px, avatars and status tags circular. Buttons are pills on the public site, 8px in the product.
+- **Panels and whitespace do the separating, not lines.** A section is a `--panel` surface with one soft border; rows inside it carry no rule and lift on hover. Hairlines survive only as chart and calendar grids, where they are data chrome. No box shadows beyond the stacking panels. No glow, no bloom, no backdrop blur except the phone bar.
 - Cards only for things that are objects (a task, a version, a sponsor). Lists of data are tables/rows with hairlines, not cards.
 - Left rail on ≥1024px (64px collapsed / 220px expanded); bottom bar (5 items, 56px + safe-area) on phones.
 

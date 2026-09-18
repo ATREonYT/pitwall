@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { messages } from "@/lib/messages";
 
-/** DESIGN.md §2: Barlow for UI, Barlow Condensed for display, JetBrains Mono for every number and label. */
-const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-barlow", display: "swap" });
-const condensed = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-condensed", display: "swap" });
+/** DESIGN.md §2: Inter for everything you read, JetBrains Mono for every number, key and label. */
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", axes: ["opsz"] });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
@@ -31,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${barlow.variable} ${condensed.variable} ${mono.variable}`}
+      className={`dark ${inter.variable} ${mono.variable}`}
       style={{ colorScheme: "dark" }}
     >
       <body>{children}</body>

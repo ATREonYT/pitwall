@@ -4,57 +4,61 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /**
- * The hero visual: a ribbon of light in the brand blues. Sharp strokes over a wide glow, plus a
- * hairline specular highlight, so it reads glossy rather than blurred. Breathes slowly; still
- * under reduced motion.
+ * The hero visual: a chrome band sweeping across the frame. Crisp gradients and one specular edge,
+ * no blur and no bloom, so it reads as a machined surface rather than a light leak. It drifts
+ * slowly; it holds still under reduced motion.
  */
-const PATH_A = "M-260 700 C 200 640, 420 120, 880 250 S 1500 760, 1960 420";
-const PATH_B = "M-260 560 C 260 520, 520 60, 980 220 S 1520 700, 1960 300";
-const PATH_C = "M-260 660 C 240 600, 460 180, 900 300 S 1480 720, 1960 380";
-const PATH_D = "M-260 612 C 250 560, 480 110, 930 250 S 1500 730, 1960 350";
+const BAND = "M120 1060 C 640 1000, 900 420, 1340 300 S 1860 200, 2040 60";
+const BAND_INNER = "M180 1160 C 700 1090, 980 520, 1400 410 S 1900 320, 2060 200";
+const EDGE = "M126 986 C 646 928, 906 358, 1346 240 S 1866 142, 2046 4";
 
-export function Ribbon({ className, id = "ribbon" }: { className?: string; id?: string }) {
+export function Ribbon({ className, id = "chrome" }: { className?: string; id?: string }) {
   const reduced = useReducedMotion();
-  const g1 = `${id}-g1`, g2 = `${id}-g2`, g3 = `${id}-g3`, glow = `${id}-glow`;
+  const face = `${id}-face`;
+  const inner = `${id}-inner`;
+  const edge = `${id}-edge`;
+  const shade = `${id}-shade`;
   return (
     <motion.svg
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       className={cn("h-full w-full", className)}
-      animate={reduced ? undefined : { rotate: [0, 1.2, 0], scale: [1, 1.04, 1], y: [0, -14, 0] }}
-      transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+      animate={reduced ? undefined : { y: [0, -10, 0], rotate: [0, 0.35, 0] }}
+      transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
     >
       <defs>
-        <linearGradient id={g1} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" style={{ stopColor: "var(--ribbon-1)" }} />
-          <stop offset="0.3" style={{ stopColor: "var(--ribbon-2)" }} />
-          <stop offset="0.55" style={{ stopColor: "var(--ribbon-3)" }} />
-          <stop offset="0.78" style={{ stopColor: "var(--ribbon-5)" }} />
-          <stop offset="1" style={{ stopColor: "var(--ribbon-1)" }} />
+        <linearGradient id={face} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#0C1322" />
+          <stop offset="0.22" stopColor="#1B3054" />
+          <stop offset="0.38" stopColor="#3D6AC4" />
+          <stop offset="0.52" stopColor="#BBD2FF" />
+          <stop offset="0.58" stopColor="#FFFFFF" />
+          <stop offset="0.66" stopColor="#8FB3FF" />
+          <stop offset="0.82" stopColor="#24365C" />
+          <stop offset="1" stopColor="#0B0F17" />
         </linearGradient>
-        <linearGradient id={g2} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" style={{ stopColor: "var(--ribbon-2)", stopOpacity: 0 }} />
-          <stop offset="0.4" style={{ stopColor: "var(--ribbon-4)" }} />
-          <stop offset="0.65" style={{ stopColor: "var(--ribbon-3)" }} />
-          <stop offset="1" style={{ stopColor: "var(--ribbon-2)", stopOpacity: 0 }} />
+        <linearGradient id={inner} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#0B0F17" />
+          <stop offset="0.35" stopColor="#1C2E55" />
+          <stop offset="0.55" stopColor="#5B8DEF" />
+          <stop offset="0.72" stopColor="#152342" />
+          <stop offset="1" stopColor="#0B0F17" />
         </linearGradient>
-        <linearGradient id={g3} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0.1" style={{ stopColor: "var(--foreground)", stopOpacity: 0 }} />
-          <stop offset="0.5" style={{ stopColor: "var(--foreground)", stopOpacity: 0.9 }} />
-          <stop offset="0.9" style={{ stopColor: "var(--foreground)", stopOpacity: 0 }} />
+        <linearGradient id={edge} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0.15" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0.85" />
+          <stop offset="0.9" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
-        <filter id={glow} x="-20%" y="-50%" width="140%" height="200%">
-          <feGaussianBlur stdDeviation="42" />
-        </filter>
+        <linearGradient id={shade} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0B0F17" stopOpacity="0" />
+          <stop offset="1" stopColor="#0B0F17" stopOpacity="0.75" />
+        </linearGradient>
       </defs>
-      <g filter={`url(#${glow})`} opacity="0.55">
-        <path d={PATH_A} fill="none" stroke={`url(#${g1})`} strokeWidth="200" strokeLinecap="round" />
-      </g>
-      <path d={PATH_A} fill="none" stroke={`url(#${g1})`} strokeWidth="128" strokeLinecap="round" />
-      <path d={PATH_C} fill="none" stroke={`url(#${g2})`} strokeWidth="40" strokeLinecap="round" opacity="0.85" style={{ mixBlendMode: "screen" }} />
-      <path d={PATH_D} fill="none" stroke={`url(#${g3})`} strokeWidth="2.5" strokeLinecap="round" style={{ mixBlendMode: "screen" }} />
-      <path d={PATH_B} fill="none" stroke={`url(#${g2})`} strokeWidth="5" strokeLinecap="round" opacity="0.6" style={{ mixBlendMode: "screen" }} />
+      <path d={BAND} fill="none" stroke={`url(#${face})`} strokeWidth="260" strokeLinecap="round" />
+      <path d={BAND_INNER} fill="none" stroke={`url(#${inner})`} strokeWidth="120" strokeLinecap="round" opacity="0.75" />
+      <path d={EDGE} fill="none" stroke={`url(#${edge})`} strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="0" y="0" width="1600" height="900" fill={`url(#${shade})`} />
     </motion.svg>
   );
 }

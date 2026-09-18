@@ -4,7 +4,7 @@ import { BookOpen, Copy, GraduationCap, RefreshCw, ScrollText, Share2, UserPlus 
 import { Button } from "@/components/ui/button";
 import { Meter } from "@/components/workspace/stat";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Row, Section } from "@/components/workspace/row";
+import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { OVERLOAD_HOURS_PER_WEEK, isOpen, workload } from "@/lib/season/derive";
@@ -31,9 +31,10 @@ export function TeamScreen() {
           </Button>
         }
       />
+      <Screen>
       <Section label={t.invite}>
-        <div className="row-hairline flex flex-wrap items-center gap-4 px-4 py-3 md:px-5">
-          <span className="font-display text-[28px] leading-none font-bold tracking-[0.25em]">H7K2QX</span>
+        <div className="flex flex-wrap items-center gap-4 px-3 py-3">
+          <span className="num text-[26px] leading-none font-semibold tracking-[0.3em]">H7K2QX</span>
           <div className="ml-auto flex items-center gap-1">
             <Button variant="ghost" size="xs"><Copy />{t.copy}</Button>
             <Button variant="ghost" size="xs"><Share2 />{t.share}</Button>
@@ -81,6 +82,7 @@ export function TeamScreen() {
         <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta="CNC: toolpath tp-3 failed at the rear wing root. Fix: slower plunge, 0.6 mm stepover." />
         <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} />
       </Section>
+      </Screen>
     </div>
   );
 }
