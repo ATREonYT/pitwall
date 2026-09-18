@@ -1,27 +1,30 @@
 import { Reveal } from "@/components/motion/reveal";
+import { WordReveal } from "@/components/motion/word-reveal";
 import { BetaForm } from "@/components/marketing/beta-form";
-import Glow from "@/components/marketing/ui/glow";
-import { Section } from "@/components/marketing/ui/section";
+import { Ribbon } from "@/components/marketing/ribbon";
+import { Panel } from "@/components/marketing/ui/panel";
 import { messages } from "@/lib/messages";
 import { regionOptions } from "@/lib/regions";
 
 const t = messages.marketing.beta;
 
+/** Panel seven: the ribbon again, one line, the form. Not pinned: it can be taller than the screen. */
 export function Cta() {
   const regions = regionOptions();
   return (
-    <Section id="beta" className="relative overflow-hidden">
-      <div className="relative z-10 mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        <Reveal className="lg:col-span-5">
-          <h2 className="font-display text-[clamp(2.75rem,7vw,5.5rem)]">{t.line}</h2>
-        </Reveal>
+    <Panel id="beta" tone="black">
+      <div className="absolute inset-0 opacity-70" aria-hidden="true">
+        <Ribbon id="ribbon-cta" className="scale-x-[-1]" />
+      </div>
+      <div className="from-sidebar via-sidebar/60 absolute inset-0 bg-linear-to-t to-transparent" aria-hidden="true" />
+      <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-end gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <WordReveal text={t.line} className="display-caps text-[clamp(3rem,8vw,7rem)]" />
+        </div>
         <Reveal delay={0.1} className="w-full lg:col-span-7">
           <BetaForm regions={regions} />
         </Reveal>
       </div>
-      <div className="absolute inset-0 opacity-60" aria-hidden="true">
-        <Glow variant="bottom" />
-      </div>
-    </Section>
+    </Panel>
   );
 }

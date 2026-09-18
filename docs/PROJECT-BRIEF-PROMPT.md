@@ -241,7 +241,7 @@ The rule: a row is readable or writable only by members of that row's team, with
 
 **Templates:** the app is built on shadcn/ui components (inset sidebar, cards, dialogs); the public site on the same primitives. Where the old bespoke rules in `docs/DESIGN.md` sections 3 to 5 and 7 conflict with this, this wins. The living direction doc is `docs/DIRECTION.md`.
 
-**Landing page (current):** pill navbar; a hero with "Less chasing." / "More making.", two buttons and the live Today screen inside a product window over the flow field; three product shots (season plan, versions, spec check) with one line each; the AI log panel; three free tiers; the beta form; a quiet footer with a giant faint wordmark.
+**Landing page (current, modelled on Alex's reference recording):** an intro splash with the wordmark; a slim uppercase nav; a full-viewport black hero card with a blue ribbon of light, "LESS CHASING. MORE MAKING." and one pill button, which shrinks away as you scroll; then rounded panels overlapping one another: Today (the live screen in a product window), Plan (the planner and four light cards with a blue hover fill), Car (versions and spec check side by side), a white statement panel for the AI stance with a two-colour sentence, Free for teams as an editorial list, the beta form over the ribbon, and a footer ending on the wordmark as wide as the page. One line of copy per panel; the product does the explaining.
 
 **Workspace (current):** inset rounded shell with a collapsible sidebar, a floating pill bottom bar on phones, and a Today screen with example data (countdown, my next three tasks with an animated tick, you're blocking, weekly check-in, warnings, unread chat). Other screens are empty states until their tickets.
 

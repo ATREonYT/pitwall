@@ -194,87 +194,16 @@
       "menuTitle": "Site menu"
     },
     "hero": {
-      "kicker": "For school racing teams",
       "headline": "Less chasing.",
       "headlineAccent": "More making.",
+      "caption": "For school racing teams",
       "primary": "Join the beta",
-      "secondary": "See the workspace",
       "preview": "Today · Falcon Racing"
-    },
-    "product": {
-      "shots": [
-        {
-          "key": "plan",
-          "line": "Your season, planned backwards."
-        },
-        {
-          "key": "car",
-          "line": "Every version of the car, on record."
-        },
-        {
-          "key": "spec",
-          "line": "Pass scrutineering before they do."
-        }
-      ]
     },
     "ai": {
       "line": "An engineer on the pit wall. Not a ghost-writer.",
-      "note": "Every call is logged. Nothing it writes goes into your submission.",
-      "logTitle": "AI-use log · auto-generated",
-      "log": [
-        {
-          "when": "14 Nov 19:42",
-          "what": "Status report draft",
-          "detail": "from 4 check-ins · used: edited by Maya · checked: Dan"
-        },
-        {
-          "when": "16 Nov 08:10",
-          "what": "Risk warning",
-          "detail": "CNC slot after buffer · used: task created · checked: Maya"
-        },
-        {
-          "when": "21 Nov 17:03",
-          "what": "Test data summary",
-          "detail": "12 runs, v3 vs v4 · used: informed decision · checked: Omer"
-        },
-        {
-          "when": "—",
-          "what": "Portfolio text generation",
-          "detail": "not available"
-        }
-      ]
-    },
-    "tiers": {
-      "line": "Free for teams.",
-      "items": [
-        {
-          "kicker": "Teams",
-          "title": "Free, always",
-          "features": [
-            "Season plan, board and workload",
-            "3D car versions and spec check",
-            "Chat, evidence and PDF exports"
-          ]
-        },
-        {
-          "kicker": "Schools and organisers",
-          "title": "Teacher dashboard",
-          "features": [
-            "Read-only on plan, car, money and portfolio",
-            "Weekly digest by email",
-            "AI-use log per team"
-          ]
-        },
-        {
-          "kicker": "Partners",
-          "title": "Reach every team",
-          "features": [
-            "Named in the season plan",
-            "On the pit display and portfolio",
-            "No tracking of students, ever"
-          ]
-        }
-      ]
+      "lead": "Every call is logged.",
+      "rest": "Nothing it writes goes into your submission, and a teacher can read the log."
     },
     "beta": {
       "email": "Email",
@@ -487,6 +416,59 @@
           }
         ]
       }
+    },
+    "panels": {
+      "today": {
+        "line": "Your day in one glance.",
+        "closing": "Open it for thirty seconds. Know what to do."
+      },
+      "plan": {
+        "line": "Your season, planned backwards.",
+        "closing": "CNC must start by 12 Jan. It tells you in October."
+      },
+      "car": {
+        "line": "Every version of the car, on record.",
+        "closing": "Pass scrutineering before they do."
+      }
+    },
+    "cards": [
+      {
+        "key": "plan",
+        "title": "Plan",
+        "text": "Timeline, board, workload, risks."
+      },
+      {
+        "key": "car",
+        "title": "Car",
+        "text": "Versions, 3D, spec check, workshop."
+      },
+      {
+        "key": "money",
+        "title": "Money",
+        "text": "Sponsors, budget, fundraising."
+      },
+      {
+        "key": "portfolio",
+        "title": "Portfolio",
+        "text": "Evidence, checklist, PDF exports."
+      }
+    ],
+    "free": {
+      "line": "Free for teams.",
+      "items": [
+        {
+          "label": "Teams",
+          "text": "Every module, every export, every member. No card."
+        },
+        {
+          "label": "Schools",
+          "text": "Read-only progress, a weekly digest, the AI-use log."
+        },
+        {
+          "label": "Partners",
+          "text": "Named where teams plan. Never in ads, never tracking students."
+        }
+      ]
     }
   },
   "demo": {

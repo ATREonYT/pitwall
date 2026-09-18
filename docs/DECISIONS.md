@@ -112,3 +112,11 @@ What that changed:
 - **Today ships early with example data.** The Today screen (SPEC §4.2) exists now as pure presentation with an example loader, marked "Example data" in the UI, so the landing page can show the product and the workspace has a face. T4 and T5 replace the loader with real queries; the components take typed data and an `onDone` hook for persistence. This is a deliberate step ahead of ticket order at Alex's request.
 - **Workspace shell.** The shadcn sidebar's `inset` variant gives the rounded main panel; the phone bar became a floating pill. Test ids and roles are unchanged.
 - **Direction lives in `docs/DIRECTION.md`**, updated at the end of every design session.
+
+## 2026-09-18 · Reference pass (Alex's recording)
+
+- **Panels overlap rather than pin.** The reference pins each section and slides the next over it. True `position: sticky` stacking hides the bottom of any panel taller than the viewport (the Today panel is), so panels sit in normal flow, overlapping the previous one by their 28 px rounded top with a soft shadow, and only the hero (always one viewport tall) shrinks away with a scroll-driven animation. A JS stack that pins only panels that fit is noted in DIRECTION.md.
+- **Procedural ribbon.** Their hero is a rendered holographic ribbon; ours is layered SVG strokes with gradients, blur and a glow, in the brand blues, breathing slowly with `motion`. No image asset, no license, recolours with the tokens.
+- **Uppercase display.** Headlines are Saira Bold uppercase with 0.92 leading (`display-caps`), one line of copy per panel, arriving word by word on first view.
+- **Intro splash.** A CSS-timed 1.5 s wordmark splash on the first visit of a session (`sessionStorage`), never for reduced motion, never blocking render.
+- **Removed from the landing:** the AI log panel and the tier cards, replaced by the white statement panel and the editorial free list. They remain in git history.

@@ -1,23 +1,25 @@
-import { AiSection } from "@/components/marketing/sections/ai";
+import { Intro } from "@/components/marketing/intro";
 import { Cta } from "@/components/marketing/sections/cta";
 import { MarketingFooter } from "@/components/marketing/sections/footer";
 import { Hero } from "@/components/marketing/sections/hero";
 import { MarketingNavbar } from "@/components/marketing/sections/navbar";
-import { Product } from "@/components/marketing/sections/product";
-import { Tiers } from "@/components/marketing/sections/tiers";
-import { ScrollProgress } from "@/components/marketing/ui/scroll-progress";
+import { CarPanel, FreePanel, PlanPanel, StancePanel, TodayPanel } from "@/components/marketing/sections/panels";
 
-// Next for this page (docs/DIRECTION.md): a 3D "newest addition" demo (T16, T18) and the spec-check demo (T14).
+// Next for this page (docs/DIRECTION.md): the 3D "newest addition" demo (T16, T18) and the spec-check demo (T14).
 export default function LandingPage() {
   return (
-    <main id="top" className="bg-background text-foreground min-h-screen w-full">
-      <ScrollProgress />
+    <main id="top" className="page-bg text-foreground min-h-screen w-full">
+      <Intro />
       <MarketingNavbar />
       <Hero />
-      <Product />
-      <AiSection />
-      <Tiers />
-      <Cta />
+      <div className="relative">
+        <TodayPanel />
+        <PlanPanel />
+        <CarPanel />
+        <StancePanel />
+        <FreePanel />
+        <Cta />
+      </div>
       <MarketingFooter />
     </main>
   );
