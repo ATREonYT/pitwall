@@ -31,7 +31,8 @@ Sources: Linear's own write-up of its UI redesign, the 925 Studios breakdown of 
 3. **One row rhythm.** Lists, tables and forms share a 40 px row (48 px for two lines). Ours: `Row` sizes.
 4. **Headers recede.** A slim view header with the title, underline tabs and actions; the rows carry the weight. Ours: `PageHeader`, `ViewTabs`.
 5. **Muted surfaces, one accent, status by shape.** Small status circles, three-bar priority, tiny pills; colour never alone. Ours: `StatusIcon`, `PriorityBars`, `Pill`.
-6. **Zero-latency feel.** Optimistic updates and no spinners on the common path. Ours: the task tick; the rest arrives with the tickets.
+6. **Zero-latency feel.** Optimistic updates and no spinners on the common path. Ours: every store action (tick, status, assignee, check-in, obligations, messages) applies instantly; persistence arrives with the tickets.
+7. **Everything links.** An issue key is the same everywhere and any mention of it opens the issue. Ours: task keys, drawers from any row, URL tabs and filters, version pages.
 
 ## Done in the 18 Sep passes
 
@@ -39,7 +40,8 @@ Sources: Linear's own write-up of its UI redesign, the 925 Studios breakdown of 
 - Landing, first pass: pill navbar, hero with the Today window over a flow field, three product shots, AI log, tiers, form.
 - Landing, reference pass (current): intro splash; slim uppercase nav; full-viewport black hero card with the blue ribbon, "LESS CHASING. MORE MAKING." and one pill button, shrinking away as you scroll; then panels that overlap each other on rounded tops: Today (window), Plan (planner plus four light cards with a blue hover fill), Car (versions and spec side by side), a white statement panel for the AI stance with a two-colour sentence, Free for teams as an editorial list, the beta form over the ribbon, and a footer that ends on the wordmark as wide as the page. Every user-facing headline is one line.
 - Workspace, first pass: inset rounded shell, floating pill bottom bar, a Today screen of cards.
-- Workspace, Linear pass (current): the card language is gone. Every screen from SPEC §4 now exists as rows, hairlines, inline stat strips and underline tabs, with example data marked in the header: Today; Plan with Timeline (SVG Gantt with buffers, critical path and the today line), Board, Workload and Risks; Car with Versions, a 3D viewer placeholder with the real numbers, a live Spec check running the example ruleset through `src/lib/spec/evaluate.ts`, and the Workshop calendar with machining runs; Money with the sponsors kanban and the budget table; Portfolio with the evidence feed, the checklist per portfolio and the exports list; Chat with channels, threads, DMs and a composer; Team with the invite code, members and teacher access; Settings with profile, blackouts, quiet hours and notifications. A command menu on ⌘K and "g" sequences.
+- Workspace, Linear pass: the card language went. Every screen from SPEC §4 became rows, hairlines, inline stat strips and underline tabs, with a command menu on ⌘K and "g" sequences.
+- Workspace, connected pass (current): one example season (`src/lib/season/example.ts`, Falcon Racing, week 6 of 14) feeds every screen through a client store (`src/lib/season/store.ts`), so the screens agree with each other and the numbers are computed, not typed in: my next three tasks, who I am blocking, the workload bars, the milestone progress, the critical path and every warning come from `src/lib/season/derive.ts` and `warnings.ts`. Every task has a key (FR-12) that is the same on Today, the board, the milestone drawer, the chat thread and the evidence feed. Rows open drawers (task, milestone, sponsor, weekly check-in, new task) instead of leaving the page; tabs and filters live in the URL (`/app/plan?tab=board&filter=unassigned`) so a warning's "Show" lands on its cause; versions have their own page (`/app/car/v/v4`) with runs, scrutineering records, evidence and the thread; the spec check starts from the chosen version's numbers and saves a dated record to it; `/task` in chat creates a real task card that opens the drawer. Ticking, status, assignee, obligations, check-ins and messages update instantly in the store; the tickets add persistence.
 - Landing, crispness pass: bolder display weight, sharper ribbon with a specular highlight over the glow, film grain on the hero, 32 px panel corners, the four light cards replaced by four bold words, and the beta form as underlined fields with no box.
 - Removed: the penalty numbers list, marquees, timing board, FAQ, illustrations, lights sequence. They can come back as demos later if wanted.
 
@@ -47,11 +49,12 @@ Sources: Linear's own write-up of its UI redesign, the 925 Studios breakdown of 
 
 1. Second look at the reference: their panels truly pin and stack (ours overlap in flow so tall panels stay reachable); a JS-driven stack that pins only panels that fit is the next refinement. Also: real product video in the hero, cursor details, and the hover fill on more elements.
 2. Landing demos from the spec: the 3D "newest addition" viewer (T16, T18) and the client-side spec check (T14), both as product windows like the hero.
-3. Wire the screens to data in ticket order (T3 to T24): the components take typed props today and the example loaders are the only thing to replace. Drag on the board and the timeline, the real 3D viewer, and exports remain their tickets.
-4. A `/preview` gallery of every screen so design reviews do not need a signed-in account.
-5. Login and onboarding polished to the new language (they inherit the tokens already).
-6. Lighthouse pass on mobile (target 85 or better) with the canvas and motion lazy where it helps.
-7. Privacy and terms pages in the same type and rhythm.
+3. Wire the store to Supabase in ticket order (T3 to T24): the screens read `useSeason` and call its actions, so each ticket swaps the example seed for queries and makes the actions persist (optimistic first, then confirmed). Drag on the board and the timeline, the real 3D viewer, realtime chat and exports remain their tickets.
+4. Board and timeline density: two-line titles on narrow columns, a compact mode for the Gantt on phones, and sorting inside columns.
+5. A `/preview` gallery of every screen so design reviews do not need a signed-in account.
+6. Login and onboarding polished to the new language (they inherit the tokens already).
+7. Lighthouse pass on mobile (target 85 or better) with the canvas and motion lazy where it helps.
+8. Privacy and terms pages in the same type and rhythm.
 
 ## Not decided yet
 

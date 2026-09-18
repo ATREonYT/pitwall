@@ -1,17 +1,20 @@
+"use client";
+
 import { BookOpen, Copy, GraduationCap, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Row, Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
-import { messages } from "@/lib/messages";
+import { fill, messages } from "@/lib/messages";
+import { isOpen } from "@/lib/season/derive";
+import { useSeason } from "@/lib/season/store";
 
 const t = messages.screens.team;
-const d = messages.demo.team;
 const roles = messages.topbar.roles;
 
-/** Team (SPEC §4.8): members and roles, invite code, teacher access, handbook and AI log. Example until T11. */
+/** Team (SPEC §4.8) on the season: members with their load and last check-in, invite, teacher, handbook, AI log. */
 export function TeamScreen() {
+  const season = useSeason((state) => state.season);
   return (
     <div className="flex flex-col">
       <PageHeader
@@ -26,59 +29,44 @@ export function TeamScreen() {
       />
       <Section label={t.invite}>
         <Row
-          title={<span className="num text-lg tracking-[0.2em]">{d.code}</span>}
+          title={<span className="num text-lg tracking-[0.2em]">H7K2QX</span>}
           size="tall"
           trailing={
             <>
-              <Button variant="ghost" size="xs" className="rounded-full">
-                <Copy />
-                {t.copy}
-              </Button>
-              <Button variant="ghost" size="xs" className="rounded-full">
-                <Share2 />
-                {t.share}
-              </Button>
-              <Button variant="ghost" size="xs" className="rounded-full">
-                <RefreshCw />
-                {t.regenerate}
-              </Button>
+              <Button variant="ghost" size="xs" className="rounded-full"><Copy />{t.copy}</Button>
+              <Button variant="ghost" size="xs" className="rounded-full"><Share2 />{t.share}</Button>
+              <Button variant="ghost" size="xs" className="rounded-full"><RefreshCw />{t.regenerate}</Button>
             </>
           }
         />
       </Section>
-      <Section label={t.members} count={d.members.length}>
-        {d.members.map((member, index) => (
-          <Row
-            key={member.id}
-            leading={<Who name={member.name} />}
-            title={
-              <>
-                {member.name}
-                {index === 0 ? <span className="text-muted-foreground ml-2 text-xs font-normal">{t.you}</span> : null}
-              </>
-            }
-            meta={member.email}
-            trailing={
-              <>
-                <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role as keyof typeof roles]}</Pill>
-                <Button variant="ghost" size="xs" className="hidden rounded-full sm:inline-flex">
-                  {t.changeRole}
-                </Button>
-              </>
-            }
-          />
-        ))}
+      <Section label={t.members} count={season.members.length}>
+        {season.members.map((member) => {
+          const openTasks = season.tasks.filter((task) => task.assigneeId === member.id && isOpen(task)).length;
+          const last = season.checkins.filter((checkin) => checkin.memberId === member.id).sort((a, b) => b.week - a.week)[0];
+          return (
+            <Row
+              key={member.id}
+              leading={<Who name={member.name} />}
+              title={
+                <>
+                  {member.name}
+                  {member.id === season.me ? <span className="text-muted-foreground ml-2 text-xs font-normal">{t.you}</span> : null}
+                </>
+              }
+              meta={`${member.email} · ${fill(t.tasks, { count: openTasks })} · ${last ? fill(t.lastCheckin, { week: last.week }) : t.noCheckin}`}
+              trailing={<Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>}
+              href={member.id === season.me ? "/app/plan?tab=board&filter=mine" : "/app/plan?tab=workload"}
+            />
+          );
+        })}
       </Section>
       <Section label={t.teacher}>
-        <Row leading={<GraduationCap className="text-muted-foreground size-4" aria-hidden="true" />} title={d.teacher.email} meta={t.teacherNote} size="tall" trailing={<Pill tone="warn">{t.pending}</Pill>} />
+        <Row leading={<GraduationCap className="text-muted-foreground size-4" aria-hidden="true" />} title="teacher@example.com" meta={t.teacherNote} size="tall" trailing={<Pill tone="warn">{t.pending}</Pill>} />
       </Section>
       <Section label={t.handbook}>
-        <Link href="/app/team/handbook" className="block">
-          <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} />
-        </Link>
-        <Link href="/app/team/ai-log" className="block">
-          <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} />
-        </Link>
+        <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta="CNC: toolpath tp-3 failed at the rear wing root. Fix: slower plunge, 0.6 mm stepover." />
+        <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} />
       </Section>
     </div>
   );

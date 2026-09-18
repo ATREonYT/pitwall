@@ -18,7 +18,7 @@ export interface GanttItem {
  * Season timeline as SVG (SPEC §4.3): bars, hatched buffers, the today line, the critical path
  * in the accent colour, progress as fill. Read-only until T7 adds dragging.
  */
-export function Gantt({ items, weeks, today, labels }: { items: GanttItem[]; weeks: number; today: number; labels: { week: string; today: string; buffer: string } }) {
+export function Gantt({ items, weeks, today, labels, onSelect }: { items: GanttItem[]; weeks: number; today: number; labels: { week: string; today: string; buffer: string }; onSelect?: (id: string) => void }) {
   const labelW = 190;
   const rowH = 36;
   const headH = 28;
@@ -50,7 +50,8 @@ export function Gantt({ items, weeks, today, labels }: { items: GanttItem[]; wee
           const bw = (item.end - item.start + 1) * colW;
           const fillW = Math.round(bw * Math.min(1, Math.max(0, item.progress)));
           return (
-            <g key={item.id}>
+            <g key={item.id} onClick={onSelect ? () => onSelect(item.id) : undefined} className={cn(onSelect && "cursor-pointer [&:hover_rect.bg]:fill-accent/60")} role={onSelect ? "button" : undefined} tabIndex={onSelect ? 0 : undefined} onKeyDown={onSelect ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(item.id); } } : undefined} aria-label={onSelect ? item.title : undefined}>
+              <rect x={0} y={y} width={width} height={rowH} className="bg fill-transparent" />
               <line x1={0} y1={y + rowH} x2={width} y2={y + rowH} className="stroke-border/70" />
               <text x={12} y={y + 16} className="fill-foreground text-[12px] font-medium">
                 {item.title}

@@ -7,7 +7,6 @@ import { Panel } from "@/components/marketing/ui/panel";
 import { Window } from "@/components/marketing/ui/window";
 import { TodayScreen } from "@/components/today/today-screen";
 import { messages } from "@/lib/messages";
-import { exampleToday } from "@/lib/today/example";
 
 const t = messages.marketing;
 function Heading({ text, closing, align = "left" }: { text: string; closing?: string; align?: "left" | "right" }) {
@@ -32,7 +31,7 @@ export function TodayPanel() {
         <Reveal delay={0.1}>
           <Lift>
             <Window title={t.hero.preview} className="max-w-6xl">
-              <TodayScreen data={exampleToday()} embedded />
+              <TodayScreen embedded />
             </Window>
           </Lift>
         </Reveal>

@@ -7,7 +7,9 @@ import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { messages } from "@/lib/messages";
 import { RAIL_ITEMS } from "@/lib/nav";
+import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { ClipboardPen, Plus } from "lucide-react";
 
 const t = messages.workspace.command;
 
@@ -28,16 +30,20 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
+  const openDrawer = useUi((state) => state.open);
   const commands = useMemo<Command[]>(
-    () =>
-      RAIL_ITEMS.map((item) => ({
+    () => [
+      { id: "new-task", label: t.newTask, hint: "c", icon: Plus, run: () => openDrawer({ kind: "new-task" }) },
+      { id: "checkin", label: t.checkin, icon: ClipboardPen, run: () => openDrawer({ kind: "checkin" }) },
+      ...RAIL_ITEMS.map((item) => ({
         id: item.key,
         label: `${t.goTo} ${messages.nav[item.key]}`,
         hint: `g ${messages.nav[item.key][0]?.toLowerCase()}`,
         icon: NAV_ICONS[item.key],
         run: () => router.push(item.href),
       })),
-    [router],
+    ],
+    [router, openDrawer],
   );
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -112,23 +118,33 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   );
 }
 
-/** Wires ⌘K / Ctrl+K and the "g then letter" sequences. Renders the palette. */
+/**
+ * Wires ⌘K / Ctrl+K, "c" for a new task and the "g then letter" sequences, and renders the one
+ * command menu. Mounted once by the shell; `SearchButton` opens it from anywhere.
+ */
 export function CommandKeys() {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const open = useUi((state) => state.palette);
+  const setOpen = useUi((state) => state.setPalette);
+  const openDrawer = useUi((state) => state.open);
 
   useEffect(() => {
     let pendingG = false;
     let timer = 0;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((current) => !current);
+        setOpen(!useUi.getState().palette);
         return;
       }
       if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "c" && !pendingG) {
+        event.preventDefault();
+        openDrawer({ kind: "new-task" });
+        return;
+      }
       if (event.key === "g") {
         pendingG = true;
         window.clearTimeout(timer);
@@ -149,23 +165,30 @@ export function CommandKeys() {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(timer);
     };
-  }, [router]);
+  }, [router, openDrawer, setOpen]);
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:text-foreground hover:bg-accent/60 hidden h-8 items-center gap-2 rounded-lg border px-2.5 text-xs transition-colors md:inline-flex"
-      >
-        <Search className="size-3.5" aria-hidden="true" />
-        <span>{t.button}</span>
-        <kbd className="label-mono text-[10px]">⌘K</kbd>
-      </button>
-      <button type="button" onClick={() => setOpen(true)} aria-label={t.button} className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg md:hidden">
+  return <CommandPalette open={open} onOpenChange={setOpen} />;
+}
+
+/** Opens the command menu: the search row in the sidebar, or an icon in the phone header. */
+export function SearchButton({ variant }: { variant: "sidebar" | "icon" }) {
+  const setOpen = useUi((state) => state.setPalette);
+  if (variant === "icon") {
+    return (
+      <button type="button" onClick={() => setOpen(true)} aria-label={t.button} className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg">
         <Search className="size-4" aria-hidden="true" />
       </button>
-      <CommandPalette open={open} onOpenChange={setOpen} />
-    </>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center flex h-8 w-full items-center gap-2 rounded-lg border px-2 text-[13px] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
+    >
+      <Search className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">{t.button}</span>
+      <kbd className="label-mono text-[10px] group-data-[collapsible=icon]:hidden">⌘K</kbd>
+    </button>
   );
 }

@@ -6,18 +6,8 @@ import type * as React from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { NavUser, type UserSummary } from "@/components/shell/nav-user";
 import { TeamSwitcher, type TeamSwitcherProps } from "@/components/shell/team-switcher";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { SearchButton } from "@/components/workspace/command-palette";
 import { messages } from "@/lib/messages";
 import { RAIL_ITEMS, isActive } from "@/lib/nav";
 
@@ -25,17 +15,17 @@ export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, T
   user: UserSummary;
 }
 
-/** Desktop navigation: shadcn's collapsible icon sidebar with every section in IA order (SPEC §3). */
+/** Desktop navigation: team, search, sections, you. Nothing else. */
 export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
   return (
     <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="gap-2">
         <TeamSwitcher team={team} teams={teams} />
+        <SearchButton variant="sidebar" />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="label-mono">{messages.nav.sections}</SidebarGroupLabel>
+        <SidebarGroup className="pt-0">
           <SidebarMenu>
             {RAIL_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.key];

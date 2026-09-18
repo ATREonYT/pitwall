@@ -1,0 +1,148 @@
+import type { Season } from "@/lib/season/types";
+
+/**
+ * The example season: Falcon Racing, week 6 of 14, nineteen days to the regional final. Every id
+ * here is referenced somewhere else here, so the screens can link to each other.
+ */
+export function exampleSeason(): Season {
+  return {
+    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
+    me: "u-alex",
+    members: [
+      { id: "u-alex", name: "Alex", email: "alex@example.com", role: "manager" },
+      { id: "u-noa", name: "Noa", email: "noa@example.com", role: "member" },
+      { id: "u-maya", name: "Maya", email: "maya@example.com", role: "member" },
+      { id: "u-dan", name: "Dan", email: "dan@example.com", role: "member" },
+    ],
+    milestones: [
+      { id: "m-kickoff", title: "Kick-off", ownerRole: "Team manager", start: 1, end: 1, bufferWeeks: 0, dependsOn: [], critical: false, point: true },
+      { id: "m-concept", title: "Concept chosen", ownerRole: "Design", start: 1, end: 2, bufferWeeks: 1, dependsOn: ["m-kickoff"], critical: false },
+      { id: "m-cfd", title: "CFD iterations", ownerRole: "Design", start: 3, end: 5, bufferWeeks: 1, dependsOn: ["m-concept"], critical: true },
+      { id: "m-cadfreeze", title: "CAD freeze", ownerRole: "Design", start: 6, end: 6, bufferWeeks: 1, dependsOn: ["m-cfd"], critical: true },
+      { id: "m-cncbooked", title: "CNC booked", ownerRole: "Manufacturing", start: 5, end: 6, bufferWeeks: 0, dependsOn: [], critical: false },
+      { id: "m-machining", title: "Machining", ownerRole: "Manufacturing", start: 7, end: 8, bufferWeeks: 2, dependsOn: ["m-cadfreeze", "m-cncbooked"], critical: true },
+      { id: "m-cars", title: "Cars finished", ownerRole: "Manufacturing", start: 9, end: 10, bufferWeeks: 1, dependsOn: ["m-machining"], critical: true },
+      { id: "m-testing", title: "Testing complete", ownerRole: "Test", start: 10, end: 11, bufferWeeks: 1, dependsOn: ["m-cars"], critical: true },
+      { id: "m-portfolio", title: "Portfolio draft", ownerRole: "Marketing", start: 9, end: 12, bufferWeeks: 1, dependsOn: ["m-testing"], critical: false },
+      { id: "m-sponsor", title: "Sponsorship 50 %", ownerRole: "Marketing", start: 4, end: 9, bufferWeeks: 0, dependsOn: [], critical: false },
+      { id: "m-submission", title: "Digital submission", ownerRole: "Team manager", start: 14, end: 14, bufferWeeks: 0, dependsOn: ["m-portfolio", "m-testing"], critical: true, point: true },
+    ],
+    tasks: [
+      { id: "t-1", key: "FR-12", title: "Book the CNC slot for body v4", description: "Northgate's router. Ask for the Tuesday 13:00 slot; the buffer ends week 9.", status: "todo", assigneeId: "u-alex", milestoneId: "m-cncbooked", estimateMin: 20, dueInDays: 1, priority: 3, blockedBy: [], idleDays: 1, threadId: "ch-th-fr12" },
+      { id: "t-2", key: "FR-14", title: "Upload the wing bracket STL", description: "Export from the v4 assembly at 0.05 mm chord tolerance.", status: "todo", assigneeId: "u-alex", milestoneId: "m-cadfreeze", estimateMin: 15, dueInDays: 2, priority: 2, blockedBy: [], idleDays: 2, threadId: null },
+      { id: "t-3", key: "FR-15", title: "Run CFD on v4 rear wing", description: "Three angles, same mesh as v3 so the numbers compare.", status: "doing", assigneeId: "u-noa", milestoneId: "m-cfd", estimateMin: 90, dueInDays: 3, priority: 3, blockedBy: [], idleDays: 0, threadId: "ch-th-v4" },
+      { id: "t-4", key: "FR-16", title: "Photograph the test rig for evidence", description: "Wide shot plus the sensor mount. Tag design engineering, testing.", status: "todo", assigneeId: "u-maya", milestoneId: "m-testing", estimateMin: 10, dueInDays: 4, priority: 1, blockedBy: [], idleDays: 3, threadId: null },
+      { id: "t-5", key: "FR-9", title: "Machine the body", description: "Two bodies, A and B. Toolpath tp-4 after the foam dry run.", status: "blocked", assigneeId: "u-noa", milestoneId: "m-machining", estimateMin: 180, dueInDays: 8, priority: 3, blockedBy: ["t-1"], idleDays: 4, threadId: "ch-th-fr9" },
+      { id: "t-6", key: "FR-17", title: "Draft the sponsor thank-you letter", description: "", status: "todo", assigneeId: null, milestoneId: "m-sponsor", estimateMin: 30, dueInDays: 6, priority: 1, blockedBy: [], idleDays: 6, threadId: null },
+      { id: "t-7", key: "FR-13", title: "Compare v3 and v4 drag", description: "Same test protocol, note the mass difference.", status: "doing", assigneeId: "u-dan", milestoneId: "m-cfd", estimateMin: 45, dueInDays: 2, priority: 2, blockedBy: [], idleDays: 8, threadId: "ch-th-v4" },
+      { id: "t-8", key: "FR-3", title: "Write the project charter", description: "", status: "done", assigneeId: "u-alex", milestoneId: "m-kickoff", estimateMin: 120, dueInDays: -30, priority: 2, blockedBy: [], idleDays: 30, threadId: null },
+      { id: "t-9", key: "FR-6", title: "Sponsor pack v2", description: "", status: "done", assigneeId: "u-maya", milestoneId: "m-sponsor", estimateMin: 240, dueInDays: -9, priority: 2, blockedBy: [], idleDays: 9, threadId: null },
+      { id: "t-10", key: "FR-8", title: "Order balsa blocks", description: "", status: "done", assigneeId: "u-dan", milestoneId: "m-machining", estimateMin: 15, dueInDays: -12, priority: 1, blockedBy: [], idleDays: 12, threadId: null },
+      { id: "t-11", key: "FR-18", title: "Portfolio: resource plan section", description: "", status: "todo", assigneeId: null, milestoneId: "m-portfolio", estimateMin: 60, dueInDays: 20, priority: 2, blockedBy: [], idleDays: 2, threadId: null },
+      { id: "t-12", key: "FR-19", title: "Portfolio: communication plan", description: "", status: "todo", assigneeId: null, milestoneId: "m-portfolio", estimateMin: 45, dueInDays: 20, priority: 2, blockedBy: [], idleDays: 2, threadId: null },
+      { id: "t-13", key: "FR-20", title: "Portfolio: change log", description: "", status: "todo", assigneeId: null, milestoneId: "m-portfolio", estimateMin: 30, dueInDays: 22, priority: 1, blockedBy: [], idleDays: 2, threadId: null },
+      { id: "t-14", key: "FR-11", title: "Dry run tp-4 on foam", description: "", status: "todo", assigneeId: "u-dan", milestoneId: "m-machining", estimateMin: 60, dueInDays: 3, priority: 2, blockedBy: [], idleDays: 0, threadId: null },
+      { id: "t-15", key: "FR-10", title: "Log the drag numbers for v4", description: "", status: "todo", assigneeId: "u-alex", milestoneId: "m-cfd", estimateMin: 10, dueInDays: 7, priority: 1, blockedBy: ["t-3"], idleDays: 1, threadId: null },
+    ],
+    versions: [
+      { id: "v4", name: "v4-front-wing", date: "12 Sep", source: "onshape", massG: 49.1, dragN: 0.142, bestS: 1.198, decision: "Keep for CNC", why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged.", changelog: "Front wing +2 degrees, nose fillet 3 mm", parts: 14, bboxMm: { length: 210.0, width: 65.0, height: 58.0 }, threadId: "ch-th-v4" },
+      { id: "v3", name: "v3-slim-nose", date: "5 Sep", source: "upload", massG: 48.4, dragN: 0.151, bestS: 1.212, decision: "Superseded", why: "Nose too fragile at the tip; two broke on the rig.", changelog: "Nose narrowed 4 mm", parts: 13, bboxMm: { length: 210.0, width: 65.0, height: 57.0 }, threadId: null },
+      { id: "v2", name: "v2-shroud", date: "29 Aug", source: "upload", massG: 50.2, dragN: 0.158, bestS: 1.231, decision: "Superseded", why: "Shroud adds 1.8 g without enough drag gain.", changelog: "Rear wheel shroud", parts: 15, bboxMm: { length: 210.0, width: 66.0, height: 60.0 }, threadId: null },
+      { id: "v1", name: "v1-baseline", date: "20 Aug", source: "fusion", massG: 52.0, dragN: 0.171, bestS: 1.262, decision: "Baseline", why: "Straight from the template block.", changelog: "Baseline", parts: 11, bboxMm: { length: 210.0, width: 68.0, height: 62.0 }, threadId: null },
+    ],
+    runs: [
+      { id: "run-3", versionId: "v4", toolpath: "tp-3", machine: "CNC router", result: "failed", error: "Tool broke at the rear wing root", fix: "Slower plunge rate, 0.6 mm stepover", date: "11 Sep" },
+      { id: "run-4", versionId: "v4", toolpath: "tp-4", machine: "CNC router", result: "ok", error: "", fix: "", date: "13 Sep" },
+    ],
+    bookings: [
+      { id: "b-1", machine: "3D printer", week: 6, day: 0, startHour: 10, hours: 2, label: "Wing brackets", memberId: "u-dan", versionId: "v4" },
+      { id: "b-2", machine: "CNC router", week: 12, day: 1, startHour: 13, hours: 2, label: "Body v4, cars A and B", memberId: "u-noa", versionId: "v4" },
+      { id: "b-3", machine: "Test track", week: 6, day: 3, startHour: 14, hours: 2, label: "Runs 13 to 18", memberId: "u-maya", versionId: "v4" },
+    ],
+    sponsors: [
+      { id: "s-1", name: "Northgate Tools", contact: "Priya S.", stage: "received", amount: 800, inKind: "", obligations: [{ label: "Logo on car", done: true }, { label: "Pit display", done: true }, { label: "Instagram post", done: true }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
+      { id: "s-2", name: "Harbour Print", contact: "Tom L.", stage: "received", amount: 0, inKind: "Pit display print", obligations: [{ label: "Logo on car", done: true }, { label: "Pit display", done: true }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
+      { id: "s-3", name: "Fenwick Engineering", contact: "Ravi K.", stage: "pledged", amount: 1200, inKind: "", obligations: [{ label: "Logo on car", done: false }, { label: "Pit display", done: false }, { label: "Instagram post", done: false }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
+      { id: "s-4", name: "Corner Bakery", contact: "Ella M.", stage: "contacted", amount: 150, inKind: "", obligations: [{ label: "Logo on car", done: false }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
+      { id: "s-5", name: "Ridge Composites", contact: "Sam O.", stage: "prospect", amount: 0, inKind: "Carbon offcuts", obligations: [{ label: "Logo on car", done: false }, { label: "Pit display", done: false }, { label: "Portfolio mention", done: false }] },
+    ],
+    budget: [
+      { key: "registration", planned: 250, actual: 250 },
+      { key: "materials", planned: 400, actual: 312 },
+      { key: "machining", planned: 600, actual: 380 },
+      { key: "travel", planned: 900, actual: 0 },
+      { key: "accommodation", planned: 500, actual: 0 },
+      { key: "pit", planned: 350, actual: 120 },
+      { key: "uniforms", planned: 300, actual: 300 },
+      { key: "other", planned: 100, actual: 42 },
+    ],
+    evidence: [
+      { id: "e-1", type: "decision", title: "Keep v4 for CNC", section: "design_engineering", when: "12 Sep", byId: "u-alex", linked: { type: "version", id: "v4" } },
+      { id: "e-2", type: "photo", title: "Test rig, run 14", section: "design_engineering", when: "11 Sep", byId: "u-maya", linked: { type: "task", id: "t-4" } },
+      { id: "e-3", type: "note", title: "Toolpath tp-3 failed at the rear wing root", section: "design_engineering", when: "11 Sep", byId: "u-noa", linked: { type: "run", id: "run-3" } },
+      { id: "e-4", type: "file", title: "Sponsor pack v2.pdf", section: "enterprise", when: "9 Sep", byId: "u-maya", linked: { type: "task", id: "t-9" } },
+      { id: "e-5", type: "decision", title: "Weekly check-in, week 5", section: "project_management", when: "8 Sep", byId: "u-alex", linked: { type: "checkin", id: "c-5" } },
+      { id: "e-6", type: "photo", title: "Receipt, balsa blocks", section: "enterprise", when: "6 Sep", byId: "u-dan", linked: { type: "task", id: "t-10" } },
+      { id: "e-7", type: "file", title: "Project charter v1.pdf", section: "project_management", when: "22 Aug", byId: "u-alex", linked: { type: "task", id: "t-8" } },
+      { id: "e-8", type: "decision", title: "Concept B chosen over A", section: "design_engineering", when: "25 Aug", byId: "u-noa", linked: { type: "milestone", id: "m-concept" } },
+    ],
+    channels: [
+      { id: "ch-general", name: "general", kind: "channel", linked: null, unread: 0 },
+      { id: "ch-design", name: "design", kind: "channel", linked: null, unread: 2 },
+      { id: "ch-manufacturing", name: "manufacturing", kind: "channel", linked: null, unread: 5 },
+      { id: "ch-marketing", name: "marketing", kind: "channel", linked: null, unread: 0 },
+      { id: "ch-th-v4", name: "v4-front-wing", kind: "thread", linked: { type: "version", id: "v4" }, unread: 4 },
+      { id: "ch-th-fr12", name: "FR-12", kind: "thread", linked: { type: "task", id: "t-1" }, unread: 2 },
+      { id: "ch-th-fr9", name: "FR-9", kind: "thread", linked: { type: "task", id: "t-5" }, unread: 0 },
+      { id: "ch-dm-noa", name: "Noa", kind: "dm", linked: null, unread: 0 },
+      { id: "ch-dm-maya", name: "Maya", kind: "dm", linked: null, unread: 1 },
+    ],
+    messages: [
+      { id: "msg-1", channelId: "ch-manufacturing", authorId: "u-noa", when: "09:12", body: "tp-3 broke the tool at the rear wing root. Slowing the plunge and going 0.6 mm stepover for tp-4.", card: null },
+      { id: "msg-2", channelId: "ch-manufacturing", authorId: "u-dan", when: "09:20", body: "Can someone check the toolpath before Friday? I can do a dry run on foam Thursday.", card: null },
+      { id: "msg-3", channelId: "ch-manufacturing", authorId: "u-alex", when: "09:24", body: "/task Dry run tp-4 on foam", card: { type: "task", id: "t-14" } },
+      { id: "msg-4", channelId: "ch-manufacturing", authorId: "u-maya", when: "10:02", body: "Photos from run 14 are in evidence, tagged design engineering.", card: null },
+      { id: "msg-5", channelId: "ch-manufacturing", authorId: "u-noa", when: "10:15", body: "@Alex the CNC slot is Tuesday 13:00 in week 12. That is after the buffer, we need to know by tomorrow.", card: null },
+      { id: "msg-6", channelId: "ch-th-v4", authorId: "u-noa", when: "Yesterday", body: "v4 rear wing at three angles, mesh matched to v3.", card: null },
+      { id: "msg-7", channelId: "ch-th-v4", authorId: "u-dan", when: "Yesterday", body: "0.142 N at 0 degrees. Best we have had.", card: null },
+      { id: "msg-8", channelId: "ch-th-v4", authorId: "u-alex", when: "Today", body: "/decision Keep v4 for CNC", card: null },
+      { id: "msg-9", channelId: "ch-th-fr12", authorId: "u-alex", when: "Today", body: "Northgate can only do Tuesday 13:00. Checking with Noa if that breaks the buffer.", card: null },
+      { id: "msg-10", channelId: "ch-design", authorId: "u-noa", when: "08:40", body: "Nose fillet at 3 mm looks right in the render.", card: null },
+      { id: "msg-11", channelId: "ch-design", authorId: "u-alex", when: "08:52", body: "Freeze it after the CFD comes back.", card: null },
+      { id: "msg-12", channelId: "ch-dm-maya", authorId: "u-maya", when: "07:30", body: "Can you review the sponsor letter draft tonight?", card: null },
+    ],
+    risks: [
+      { id: "r-1", title: "CNC slot lost to another school", impact: 5, probability: 3, response: "mitigate", ownerId: "u-noa", status: "open" },
+      { id: "r-2", title: "Balsa density out of spec", impact: 3, probability: 2, response: "accept", ownerId: "u-dan", status: "watching" },
+      { id: "r-3", title: "Portfolio draft has no owner", impact: 4, probability: 4, response: "avoid", ownerId: "u-alex", status: "open" },
+      { id: "r-4", title: "Wind tunnel booking cancelled", impact: 2, probability: 2, response: "transfer", ownerId: "u-maya", status: "closed" },
+    ],
+    checkins: [
+      { id: "c-5", memberId: "u-alex", week: 5, done: "Charter signed off, sponsor pack sent to Fenwick.", doing: "CNC booking, CAD freeze prep.", stuck: "Northgate only has one slot." },
+      { id: "c-5n", memberId: "u-noa", week: 5, done: "CFD v3 complete.", doing: "CFD v4 rear wing.", stuck: "" },
+      { id: "c-5m", memberId: "u-maya", week: 5, done: "Sponsor pack v2.", doing: "Evidence photos.", stuck: "" },
+      { id: "c-3d", memberId: "u-dan", week: 3, done: "Balsa ordered.", doing: "Drag comparison.", stuck: "" },
+    ],
+    specRecords: [{ id: "sr-1", versionId: "v3", when: "6 Sep", passed: 9, total: 10, penalty: 10 }],
+    portfolios: [
+      { key: "pm", section: "project_management", pages: 7, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
+      { key: "de", section: "design_engineering", pages: 11, criteria: [{ title: "Design brief", tag: "brief" }, { title: "Concept sketches", tag: "concepts" }, { title: "CFD iterations", tag: "cfd" }, { title: "Manufacturing plan", tag: "manufacturing" }, { title: "Testing and results", tag: "testing" }, { title: "Regulation compliance", tag: "compliance" }] },
+      { key: "en", section: "enterprise", pages: 12, criteria: [{ title: "Brand identity", tag: "brand" }, { title: "Sponsorship proposal", tag: "sponsorship" }, { title: "Financial summary", tag: "finance" }, { title: "Marketing plan", tag: "marketing" }, { title: "Pit display", tag: "pit" }] },
+    ],
+    evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
+  };
+}
+
+/** Example settings for the signed-in member (SPEC §4.9). Replaced by the profile tables in T4. */
+export function exampleSettings() {
+  return {
+    name: "Alex",
+    email: "alex@example.com",
+    blackouts: [
+      { id: "b1", from: "12 Oct", to: "14 Oct", reason: "Maths exam" },
+      { id: "b2", from: "2 Nov", to: "6 Nov", reason: "Mock exams" },
+    ],
+    quiet: { from: "21:00", to: "07:00" },
+    notify: { mentions: true, digest: true, warnings: false },
+  };
+}

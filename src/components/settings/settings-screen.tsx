@@ -6,9 +6,10 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { Row, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { messages } from "@/lib/messages";
+import { exampleSettings } from "@/lib/season/example";
 
 const t = messages.screens.settings;
-const d = messages.demo.settings;
+const d = exampleSettings();
 
 /** Settings (SPEC §4.9): profile, exam blackouts, quiet hours, notifications, delete account. Example until T11. */
 export function SettingsScreen({ email, signOut }: { email?: string; signOut?: React.ReactNode }) {
@@ -63,7 +64,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         ))}
       </Section>
       <Section label={t.account}>
-        <Row title={t.privacy} trailing={<Link href="/privacy" className="text-brand-foreground text-xs">{t.privacy}</Link>} />
+        <Row title={t.privacy} trailing={<Link href="/privacy" prefetch={false} className="text-brand-foreground text-xs">{t.privacy}</Link>} />
         {signOut ? <div className="row-hairline px-4 py-2 md:px-6">{signOut}</div> : null}
         <Row title={<span className="text-danger">{t.danger}</span>} meta={t.dangerNote} size="tall" trailing={<Pill tone="danger">{t.danger}</Pill>} />
       </Section>
