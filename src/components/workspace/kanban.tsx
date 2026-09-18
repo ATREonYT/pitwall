@@ -1,21 +1,23 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Columns of rows. Cards would be boxes; these are the same hairline rows, grouped. */
+/** Columns side by side on wide screens, a horizontal strip of columns on phones. */
 export function Kanban({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("grid gap-px overflow-x-auto md:grid-cols-4", className)}>{children}</div>;
+  return <div className={cn("grid auto-cols-[minmax(16rem,1fr)] grid-flow-col overflow-x-auto md:auto-cols-auto md:grid-flow-row md:grid-cols-4 md:overflow-visible", className)}>{children}</div>;
 }
 
-export function KanbanColumn({ label, count, children, tone = "muted" }: { label: string; count: number; children: ReactNode; tone?: "muted" | "brand" | "ok" | "danger" }) {
-  const dot = { muted: "bg-muted-foreground", brand: "bg-brand", ok: "bg-ok", danger: "bg-danger" } as const;
+/** One status column. `column` is its drop id; `over` lights it up while a card hovers. */
+export function KanbanColumn({ column, label, count, meta, tone = "muted", over = false, icon, children, className }: { column: string; label: string; count: number; meta?: ReactNode; tone?: "muted" | "brand" | "ok" | "danger"; over?: boolean; icon?: ReactNode; children: ReactNode; className?: string }) {
+  const dots = { muted: "bg-muted-foreground", brand: "bg-brand", ok: "bg-ok", danger: "bg-danger" } as const;
   return (
-    <div className="bg-background flex min-w-[16rem] flex-col md:min-w-0">
-      <div className="flex h-9 items-center gap-2 border-b px-4">
-        <span className={cn("size-1.5 rounded-full", dot[tone])} aria-hidden="true" />
-        <span className="text-[13px] font-medium">{label}</span>
+    <section data-drop-column={column} aria-label={label} className={cn("flex min-h-56 flex-col border-r last:border-r-0", over && "bg-brand/5", className)}>
+      <header className={cn("flex h-9 items-center gap-2 border-b px-3 text-[13px] font-medium", over && "text-brand-foreground")}>
+        {icon ?? <span className={cn("size-1.5 rounded-full", dots[tone])} aria-hidden="true" />}
+        {label}
         <span className="num text-muted-foreground text-xs">{count}</span>
-      </div>
-      <div className="flex flex-col">{children}</div>
-    </div>
+        {meta ? <span className="num text-muted-foreground ml-auto text-xs">{meta}</span> : null}
+      </header>
+      <div className={cn("flex flex-1 flex-col transition-colors", over && "outline-brand/40 -outline-offset-2 outline-dashed")}>{children}</div>
+    </section>
   );
 }

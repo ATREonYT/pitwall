@@ -19,7 +19,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         title={t.title}
         example
         actions={
-          <Button size="sm" className="rounded-full">
+          <Button size="sm" className="rounded-sm">
             {t.save}
           </Button>
         }
@@ -36,7 +36,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         label={t.blackouts}
         count={d.blackouts.length}
         action={
-          <Button variant="ghost" size="xs" className="rounded-full">
+          <Button variant="ghost" size="xs" className="rounded-sm">
             <Plus />
             {t.addBlackout}
           </Button>

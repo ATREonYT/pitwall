@@ -38,7 +38,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       ...RAIL_ITEMS.map((item) => ({
         id: item.key,
         label: `${t.goTo} ${messages.nav[item.key]}`,
-        hint: `g ${messages.nav[item.key][0]?.toLowerCase()}`,
+        hint: `g ${item.shortcut}`,
         icon: NAV_ICONS[item.key],
         run: () => router.push(item.href),
       })),
@@ -64,7 +64,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[18%] translate-y-0 gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-lg" showCloseButton={false}>
+      <DialogContent className="top-[18%] translate-y-0 gap-0 overflow-hidden rounded-md p-0 sm:max-w-lg" showCloseButton={false}>
         <DialogTitle className="sr-only">{t.title}</DialogTitle>
         <DialogDescription className="sr-only">{t.description}</DialogDescription>
         <div className="flex items-center gap-2 border-b px-4">
@@ -152,7 +152,7 @@ export function CommandKeys() {
         return;
       }
       if (pendingG) {
-        const item = RAIL_ITEMS.find((entry) => messages.nav[entry.key][0]?.toLowerCase() === event.key.toLowerCase());
+        const item = RAIL_ITEMS.find((entry) => entry.shortcut === event.key.toLowerCase());
         pendingG = false;
         if (item) {
           event.preventDefault();
@@ -175,7 +175,7 @@ export function SearchButton({ variant }: { variant: "sidebar" | "icon" }) {
   const setOpen = useUi((state) => state.setPalette);
   if (variant === "icon") {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t.button} className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg">
+      <button type="button" onClick={() => setOpen(true)} aria-label={t.button} className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-sm">
         <Search className="size-4" aria-hidden="true" />
       </button>
     );
@@ -184,7 +184,7 @@ export function SearchButton({ variant }: { variant: "sidebar" | "icon" }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center flex h-8 w-full items-center gap-2 rounded-lg border px-2 text-[13px] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
+      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center flex h-8 w-full items-center gap-2 rounded-sm border px-2 text-[13px] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
     >
       <Search className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">{t.button}</span>

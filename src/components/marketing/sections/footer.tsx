@@ -33,7 +33,7 @@ export function MarketingFooter() {
                     {link.text}
                   </a>
                 ) : (
-                  <Link key={link.href + link.text} href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <Link key={link.href + link.text} href={link.href} prefetch={false} className="text-muted-foreground hover:text-foreground transition-colors">
                     {link.text}
                   </Link>
                 ),

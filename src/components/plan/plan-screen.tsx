@@ -1,20 +1,24 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { GripVertical, Plus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Matrix } from "@/components/charts/matrix";
 import { Button } from "@/components/ui/button";
+import { WorkloadBars, type LoadTask } from "@/components/workspace/bars";
+import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Due } from "@/components/workspace/due";
 import { Gantt, type GanttItem } from "@/components/workspace/gantt";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
 import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
-import { WorkloadBars } from "@/components/workspace/bars";
-import { messages } from "@/lib/messages";
-import { OVERLOAD_HOURS_PER_WEEK, criticalPath, memberById, milestoneById, milestoneProgress, workload } from "@/lib/season/derive";
+import { fill, messages } from "@/lib/messages";
+import { OVERLOAD_HOURS_PER_WEEK, criticalPath, hoursByWeek, memberById, milestoneById, milestoneProgress, shortDate, tasksForMilestone, todayDate, weekPosition, weekStart, workload } from "@/lib/season/derive";
+import { exampleSettings } from "@/lib/season/example";
 import { useSeason } from "@/lib/season/store";
-import type { TaskStatus } from "@/lib/season/types";
+import type { Task, TaskStatus } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { replaceQuery } from "@/lib/season/url";
 import { warningText } from "@/lib/season/warning-text";
@@ -24,123 +28,207 @@ import { cn } from "@/lib/utils";
 const t = messages.screens.plan;
 const w = messages.workspace;
 const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
+const hours = (tasks: Task[]) => Math.round((tasks.reduce((sum, task) => sum + task.estimateMin, 0) / 60) * 10) / 10;
 
-/** Plan (SPEC §4.3) on the season: Timeline, Board, Workload, Risks. Deep-linkable by ?tab= and ?filter=. */
+/** Plan (SPEC §4.3) on the season: Timeline, Board with drag, Workload, Risks. Deep-linkable by ?tab= and ?filter=. */
 export function PlanScreen() {
   const season = useSeason((state) => state.season);
+  const setTaskStatus = useSeason((state) => state.setTaskStatus);
   const open = useUi((state) => state.open);
   const params = useSearchParams();
   const filter = params.get("filter") ?? "all";
+  const [milestoneFilter, setMilestoneFilter] = useState<string>("all");
+  const { drag, handle } = useColumnDrag<TaskStatus>((id, to) => setTaskStatus(id, to));
+
   const critical = criticalPath(season);
-  const items: GanttItem[] = season.milestones.map((milestone) => ({
-    id: milestone.id,
-    title: milestone.title,
-    owner: milestone.ownerRole,
-    start: milestone.start,
-    end: milestone.end,
-    buffer: milestone.bufferWeeks,
-    critical: critical.has(milestone.id),
-    progress: milestoneProgress(season, milestone),
-    milestone: milestone.point,
-    risk: milestone.id === "m-cncbooked" && warnings(season).some((warning) => warning.kind === "cnc_after_buffer"),
-  }));
-  const load = workload(season);
   const list = warnings(season);
+  const items: GanttItem[] = season.milestones.map((milestone) => {
+    const tasks = tasksForMilestone(season, milestone.id);
+    return {
+      id: milestone.id,
+      title: milestone.title,
+      owner: milestone.ownerRole,
+      start: milestone.start,
+      end: milestone.end,
+      buffer: milestone.bufferWeeks,
+      critical: critical.has(milestone.id),
+      progress: milestoneProgress(season, milestone),
+      tasksDone: tasks.filter((task) => task.status === "done").length,
+      tasksTotal: tasks.length,
+      milestone: milestone.point,
+      risk: milestone.id === "m-cncbooked" && list.some((warning) => warning.kind === "cnc_after_buffer"),
+      dependsOn: milestone.dependsOn,
+    };
+  });
+  const load = workload(season);
+  const settings = exampleSettings();
   const tabs = [
     { value: "timeline", label: t.tabs.timeline },
     { value: "board", label: t.tabs.board },
     { value: "workload", label: t.tabs.workload },
     { value: "risks", label: t.tabs.risks },
   ];
-  const tasks = season.tasks.filter((task) => (filter === "mine" ? task.assigneeId === season.me : filter === "unassigned" ? task.assigneeId === null : true));
+  const tasks = season.tasks.filter((task) => (filter === "mine" ? task.assigneeId === season.me : filter === "unassigned" ? task.assigneeId === null : true)).filter((task) => milestoneFilter === "all" || task.milestoneId === milestoneFilter);
+  const dragged = drag ? season.tasks.find((task) => task.id === drag.id) : undefined;
+
+  function Card({ task, status, ghost = false }: { task: Task; status: TaskStatus; ghost?: boolean }) {
+    const owner = memberById(season, task.assigneeId);
+    const threadCount = task.threadId ? season.messages.filter((message) => message.channelId === task.threadId).length : 0;
+    return (
+      <div
+        {...(ghost ? {} : handle(task.id, status))}
+        role={ghost ? undefined : "button"}
+        tabIndex={ghost ? undefined : 0}
+        onClick={ghost ? undefined : () => open({ kind: "task", id: task.id })}
+        onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "task", id: task.id })) : undefined)}
+        className={cn("row-hairline hover:bg-accent/40 flex cursor-grab items-start gap-2 px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", drag?.id === task.id && !ghost && "opacity-35")}
+      >
+        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
+          <GripVertical className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13px] font-medium">{task.title}</div>
+          <div className="num text-muted-foreground truncate text-[11px]">
+            {task.key} · {milestoneById(season, task.milestoneId)?.title}
+            {threadCount ? ` · ${fill(t.board.threads, { count: threadCount })}` : ""}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <Due days={task.dueInDays} />
+          {owner ? <Who name={owner.name} /> : <Pill tone="warn">{w.unassigned}</Pill>}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ViewTabs
       title={t.title}
       tabs={tabs}
       defaultValue="timeline"
       actions={
-        <Button size="sm" className="rounded-full" onClick={() => open({ kind: "new-task" })}>
+        <Button size="sm" onClick={() => open({ kind: "new-task" })}>
           <Plus />
           {t.board.newTask}
         </Button>
       }
     >
       <ViewTab value="timeline" className="flex flex-col">
-        <div className="text-muted-foreground flex flex-wrap items-center gap-4 border-b px-4 py-2 text-xs md:px-5">
-          <span className="flex items-center gap-1.5"><span className="border-brand inline-block h-2.5 w-4 rounded-sm border" /> {t.timeline.legend.critical}</span>
-          <span className="flex items-center gap-1.5"><span className="bg-brand/35 inline-block h-2.5 w-4 rounded-sm" /> {t.timeline.legend.progress}</span>
-          <span className="flex items-center gap-1.5"><span className="bg-muted-foreground/40 inline-block h-2.5 w-4 rounded-sm" /> {t.timeline.legend.buffer}</span>
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2 text-[11px] md:px-5">
+          <span className="flex items-center gap-1.5"><span className="border-brand-foreground inline-block h-2.5 w-4 rounded-[2px] border" /> {t.timeline.legend.critical}</span>
+          <span className="flex items-center gap-1.5"><span className="bg-brand/85 inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.progress}</span>
+          <span className="flex items-center gap-1.5"><span className="hatch inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.buffer}</span>
           <span className="flex items-center gap-1.5"><span className="bg-danger inline-block h-2.5 w-px" /> {t.timeline.legend.today}</span>
-          <span className="ml-auto">{t.timeline.open}</span>
+          <span className="flex items-center gap-1.5"><span className="bg-warn inline-block h-px w-4" /> {t.timeline.capacity}</span>
+          <span className="ml-auto hidden md:inline">{t.timeline.open}</span>
         </div>
-        <Gantt items={items} weeks={season.team.totalWeeks} today={season.team.week} labels={{ week: t.timeline.week, today: t.timeline.today, buffer: t.timeline.buffer }} onSelect={(id) => open({ kind: "milestone", id })} />
+        <Gantt
+          items={items}
+          weeks={season.team.totalWeeks}
+          todayAt={weekPosition(season, todayDate(season))}
+          weekDate={(week) => weekStart(season, week)}
+          shortDate={shortDate}
+          load={hoursByWeek(season)}
+          capacity={OVERLOAD_HOURS_PER_WEEK * season.members.filter((member) => member.role !== "teacher").length}
+          labels={{
+            week: t.timeline.week,
+            today: t.timeline.today,
+            buffer: t.timeline.buffer,
+            capacity: t.timeline.capacity,
+            load: t.timeline.load,
+            hours: t.timeline.hours,
+            owner: t.timeline.owner,
+            progress: (done, total) => fill(t.timeline.progress, { done, total }),
+            bufferWeeks: (weeks) => fill(t.timeline.bufferWeeks, { weeks }),
+            range: (start, end, from, to) => fill(t.timeline.dates, { from, to }),
+            todayAt: (date) => fill(t.timeline.todayAt, { date }),
+          }}
+          onSelect={(id) => open({ kind: "milestone", id })}
+        />
       </ViewTab>
 
       <ViewTab value="board" className="flex flex-col">
         <div className="flex items-center gap-1 border-b px-3 py-1.5 md:px-4">
           {(["all", "mine", "unassigned"] as const).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => replaceQuery({ filter: key === "all" ? null : key })}
-              className={cn("h-7 rounded-full px-2.5 text-xs transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
-            >
+            <button key={key} type="button" onClick={() => replaceQuery({ filter: key === "all" ? null : key })} className={cn("h-7 rounded-sm px-2.5 text-xs transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
               {t.board.filters[key]}
             </button>
           ))}
+          <select value={milestoneFilter} onChange={(event) => setMilestoneFilter(event.target.value)} aria-label={t.board.milestone} className="text-muted-foreground hover:text-foreground focus-visible:border-brand ml-1 h-7 max-w-40 rounded-sm border bg-transparent px-2 text-xs outline-none">
+            <option value="all" className="bg-popover">
+              {t.board.allMilestones}
+            </option>
+            {season.milestones.map((milestone) => (
+              <option key={milestone.id} value={milestone.id} className="bg-popover">
+                {milestone.title}
+              </option>
+            ))}
+          </select>
+          <span className="label-mono text-muted-foreground/70 ml-auto hidden md:inline">{t.board.drag}</span>
         </div>
         <Kanban>
           {STATUSES.map((status) => {
             const column = tasks.filter((task) => task.status === status);
             return (
-              <KanbanColumn key={status} label={w.status[status]} count={column.length} tone={status === "doing" ? "brand" : status === "done" ? "ok" : status === "blocked" ? "danger" : "muted"}>
+              <KanbanColumn key={status} column={status} label={t.board.columns[status]} count={column.length} meta={fill(t.board.hours, { hours: hours(column) })} icon={<StatusIcon status={status} label={w.status[status]} className="size-3.5" />} over={drag?.over === status && drag.from !== status}>
                 {column.length === 0 ? <EmptyRow>{w.none}</EmptyRow> : null}
-                {column.map((task) => {
-                  const owner = memberById(season, task.assigneeId);
-                  return (
-                    <Row
-                      key={task.id}
-                      size="tall"
-                      className="px-3 md:px-3"
-                      leading={<StatusIcon status={status} label={w.status[status]} />}
-                      title={task.title}
-                      meta={`${task.key} · ${milestoneById(season, task.milestoneId)?.title ?? ""}`}
-                      trailing={
-                        <>
-                          <Due days={task.dueInDays} />
-                          {owner ? <Who name={owner.name} /> : <Pill tone="warn">{w.unassigned}</Pill>}
-                        </>
-                      }
-                      onClick={() => open({ kind: "task", id: task.id })}
-                    />
-                  );
-                })}
+                {column.map((task) => (
+                  <Card key={task.id} task={task} status={status} />
+                ))}
               </KanbanColumn>
             );
           })}
         </Kanban>
+        <DragGhost drag={drag}>{dragged ? <Card task={dragged} status={dragged.status} ghost /> : null}</DragGhost>
       </ViewTab>
 
       <ViewTab value="workload">
-        <div className="text-muted-foreground border-b px-4 py-2 text-xs md:px-5">
-          {t.workload.next} · {t.workload.limitNote}
+        <div className="text-muted-foreground flex items-center gap-2 border-b px-4 py-2 text-xs md:px-5">
+          <span className="font-medium">{t.workload.next}</span>
+          <span>· {t.workload.limitNote}</span>
         </div>
-        <WorkloadBars rows={load.rows.map((row) => ({ id: row.member.id, name: row.member.name, hours: row.hours, blackout: row.member.id === "u-dan" ? "12 to 14 Oct" : undefined }))} limit={OVERLOAD_HOURS_PER_WEEK * 2} unassignedHours={load.unassignedHours} labels={{ hours: t.workload.hours, limit: t.workload.limit, unassigned: t.workload.unassigned, blackout: t.workload.blackout }} />
+        <WorkloadBars
+          rows={load.rows.map((row) => ({
+            id: row.member.id,
+            name: row.member.name,
+            role: messages.topbar.roles[row.member.role],
+            tasks: row.tasks.map((task): LoadTask => ({ id: task.id, key: task.key, title: task.title, hours: Math.round((task.estimateMin / 60) * 10) / 10 })),
+            blackout: row.member.id === season.me && settings.blackouts[0] ? `${settings.blackouts[0].from} to ${settings.blackouts[0].to}` : undefined,
+          }))}
+          limit={OVERLOAD_HOURS_PER_WEEK * 2}
+          unassigned={season.tasks.filter((task) => task.assigneeId === null && task.status !== "done").map((task) => ({ id: task.id, key: task.key, title: task.title, hours: Math.round((task.estimateMin / 60) * 10) / 10 }))}
+          labels={{
+            limit: (limitHours) => fill(t.workload.limitLabel, { hours: limitHours }),
+            total: (total) => fill(t.workload.total, { hours: Math.round(total * 10) / 10 }),
+            unassigned: t.workload.unassigned,
+            blackout: t.workload.blackout,
+            none: t.workload.noTasks,
+            perTask: (taskHours) => fill(t.workload.perTask, { hours: taskHours }),
+          }}
+          onSelectTask={(id) => open({ kind: "task", id })}
+        />
       </ViewTab>
 
       <ViewTab value="risks" className="flex flex-col">
+        <Section label={t.risks.matrix}>
+          <div className="px-4 py-3 md:px-5">
+            <Matrix items={season.risks.map((risk, index) => ({ id: risk.id, key: fill(t.risks.key, { n: index + 1 }), title: risk.title, x: risk.probability, y: risk.impact }))} xLabel={t.risks.probability} yLabel={t.risks.impact} className="max-w-xl" />
+          </div>
+        </Section>
         <Section label={t.risks.register} count={season.risks.length}>
-          <div className="text-muted-foreground row-hairline hidden grid-cols-[1fr_4rem_4rem_4rem_6rem_4rem_5rem] gap-3 px-4 py-2 md:grid md:px-5">
+          <div className="text-muted-foreground row-hairline hidden grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] gap-3 px-4 py-2 md:grid md:px-5">
+            <span className="label-mono">#</span>
             {(["title", "impact", "probability", "score", "response", "owner", "status"] as const).map((column) => (
               <span key={column} className={cn("label-mono", column !== "title" && column !== "response" && "text-right")}>
                 {t.risks.columns[column]}
               </span>
             ))}
           </div>
-          {season.risks.map((risk) => {
+          {season.risks.map((risk, index) => {
             const score = risk.impact * risk.probability;
             return (
-              <div key={risk.id} className="row-hairline grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5 text-[13px] md:grid-cols-[1fr_4rem_4rem_4rem_6rem_4rem_5rem] md:px-5">
+              <div key={risk.id} className="row-hairline grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-4 py-2.5 text-[13px] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] md:px-5">
+                <span className="num text-muted-foreground text-xs">{fill(t.risks.key, { n: index + 1 })}</span>
                 <span className="truncate font-medium">{risk.title}</span>
                 <span className="num hidden text-right md:block">{risk.impact}</span>
                 <span className="num hidden text-right md:block">{risk.probability}</span>
@@ -160,11 +248,11 @@ export function PlanScreen() {
               title={<span className="font-normal">{warningText(warning)}</span>}
               trailing={
                 warning.link.taskId ? (
-                  <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
+                  <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
                     {t.risks.turn}
                   </Button>
                 ) : (
-                  <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" asChild>
+                  <Button variant="ghost" size="xs" className="text-brand-foreground" asChild>
                     <Link href={warning.link.href}>{t.risks.turn}</Link>
                   </Button>
                 )

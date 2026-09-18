@@ -51,6 +51,8 @@ export interface Task {
 export interface Version {
   id: Id;
   name: string;
+  /** Who made it. */
+  byId?: Id;
   date: string;
   source: "upload" | "onshape" | "fusion";
   massG: number;
@@ -180,12 +182,28 @@ export interface ChecklistCriterion {
 export interface Portfolio {
   key: string;
   section: EvidenceSection;
+  /** Page budget from the ruleset. */
   pages: number;
+  /** Pages drafted so far. */
+  draftPages: number;
   criteria: ChecklistCriterion[];
 }
 
+export interface ExportRecord {
+  id: Id;
+  portfolioKey: string;
+  label: string;
+  when: string;
+  pages: number;
+  byId: Id;
+}
+
 export interface Season {
-  team: { id: Id; name: string; prefix: string; className: string; event: { name: string; daysOut: number; deadlineDaysOut: number }; week: number; totalWeeks: number; fundraisingTarget: number };
+  team: { id: Id; name: string; prefix: string; className: string; event: { name: string; daysOut: number; deadlineDaysOut: number };
+    /** ISO date of the Monday week 1 starts. */
+    startDate: string;
+    /** ISO date of "today" in the example. Real teams use the clock. */
+    today: string; week: number; totalWeeks: number; fundraisingTarget: number };
   me: Id;
   members: Member[];
   milestones: Milestone[];
@@ -202,6 +220,7 @@ export interface Season {
   checkins: Checkin[];
   specRecords: SpecRecord[];
   portfolios: Portfolio[];
+  exports: ExportRecord[];
   /** Evidence sub-tags present, used by the checklist. */
   evidenceTags: Record<Id, string>;
 }

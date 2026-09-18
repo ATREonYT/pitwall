@@ -6,7 +6,7 @@ import type { Season } from "@/lib/season/types";
  */
 export function exampleSeason(): Season {
   return {
-    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
+    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, startDate: "2026-08-31", today: "2026-10-08", week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
     me: "u-alex",
     members: [
       { id: "u-alex", name: "Alex", email: "alex@example.com", role: "manager" },
@@ -45,10 +45,10 @@ export function exampleSeason(): Season {
       { id: "t-15", key: "FR-10", title: "Log the drag numbers for v4", description: "", status: "todo", assigneeId: "u-alex", milestoneId: "m-cfd", estimateMin: 10, dueInDays: 7, priority: 1, blockedBy: ["t-3"], idleDays: 1, threadId: null },
     ],
     versions: [
-      { id: "v4", name: "v4-front-wing", date: "12 Sep", source: "onshape", massG: 49.1, dragN: 0.142, bestS: 1.198, decision: "Keep for CNC", why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged.", changelog: "Front wing +2 degrees, nose fillet 3 mm", parts: 14, bboxMm: { length: 210.0, width: 65.0, height: 58.0 }, threadId: "ch-th-v4" },
-      { id: "v3", name: "v3-slim-nose", date: "5 Sep", source: "upload", massG: 48.4, dragN: 0.151, bestS: 1.212, decision: "Superseded", why: "Nose too fragile at the tip; two broke on the rig.", changelog: "Nose narrowed 4 mm", parts: 13, bboxMm: { length: 210.0, width: 65.0, height: 57.0 }, threadId: null },
-      { id: "v2", name: "v2-shroud", date: "29 Aug", source: "upload", massG: 50.2, dragN: 0.158, bestS: 1.231, decision: "Superseded", why: "Shroud adds 1.8 g without enough drag gain.", changelog: "Rear wheel shroud", parts: 15, bboxMm: { length: 210.0, width: 66.0, height: 60.0 }, threadId: null },
-      { id: "v1", name: "v1-baseline", date: "20 Aug", source: "fusion", massG: 52.0, dragN: 0.171, bestS: 1.262, decision: "Baseline", why: "Straight from the template block.", changelog: "Baseline", parts: 11, bboxMm: { length: 210.0, width: 68.0, height: 62.0 }, threadId: null },
+      { id: "v4", name: "v4-front-wing", byId: "u-noa", date: "12 Sep", source: "onshape", massG: 49.1, dragN: 0.142, bestS: 1.198, decision: "Keep for CNC", why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged.", changelog: "Front wing +2 degrees, nose fillet 3 mm", parts: 14, bboxMm: { length: 210.0, width: 65.0, height: 58.0 }, threadId: "ch-th-v4" },
+      { id: "v3", name: "v3-slim-nose", byId: "u-noa", date: "5 Sep", source: "upload", massG: 48.4, dragN: 0.151, bestS: 1.212, decision: "Superseded", why: "Nose too fragile at the tip; two broke on the rig.", changelog: "Nose narrowed 4 mm", parts: 13, bboxMm: { length: 210.0, width: 65.0, height: 57.0 }, threadId: null },
+      { id: "v2", name: "v2-shroud", byId: "u-dan", date: "29 Aug", source: "upload", massG: 50.2, dragN: 0.158, bestS: 1.231, decision: "Superseded", why: "Shroud adds 1.8 g without enough drag gain.", changelog: "Rear wheel shroud", parts: 15, bboxMm: { length: 210.0, width: 66.0, height: 60.0 }, threadId: null },
+      { id: "v1", name: "v1-baseline", byId: "u-alex", date: "20 Aug", source: "fusion", massG: 52.0, dragN: 0.171, bestS: 1.262, decision: "Baseline", why: "Straight from the template block.", changelog: "Baseline", parts: 11, bboxMm: { length: 210.0, width: 68.0, height: 62.0 }, threadId: null },
     ],
     runs: [
       { id: "run-3", versionId: "v4", toolpath: "tp-3", machine: "CNC router", result: "failed", error: "Tool broke at the rear wing root", fix: "Slower plunge rate, 0.6 mm stepover", date: "11 Sep" },
@@ -125,9 +125,13 @@ export function exampleSeason(): Season {
     ],
     specRecords: [{ id: "sr-1", versionId: "v3", when: "6 Sep", passed: 9, total: 10, penalty: 10 }],
     portfolios: [
-      { key: "pm", section: "project_management", pages: 7, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
-      { key: "de", section: "design_engineering", pages: 11, criteria: [{ title: "Design brief", tag: "brief" }, { title: "Concept sketches", tag: "concepts" }, { title: "CFD iterations", tag: "cfd" }, { title: "Manufacturing plan", tag: "manufacturing" }, { title: "Testing and results", tag: "testing" }, { title: "Regulation compliance", tag: "compliance" }] },
-      { key: "en", section: "enterprise", pages: 12, criteria: [{ title: "Brand identity", tag: "brand" }, { title: "Sponsorship proposal", tag: "sponsorship" }, { title: "Financial summary", tag: "finance" }, { title: "Marketing plan", tag: "marketing" }, { title: "Pit display", tag: "pit" }] },
+      { key: "pm", section: "project_management", pages: 7, draftPages: 5, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
+      { key: "de", section: "design_engineering", pages: 11, draftPages: 8, criteria: [{ title: "Design brief", tag: "brief" }, { title: "Concept sketches", tag: "concepts" }, { title: "CFD iterations", tag: "cfd" }, { title: "Manufacturing plan", tag: "manufacturing" }, { title: "Testing and results", tag: "testing" }, { title: "Regulation compliance", tag: "compliance" }] },
+      { key: "en", section: "enterprise", pages: 12, draftPages: 6, criteria: [{ title: "Brand identity", tag: "brand" }, { title: "Sponsorship proposal", tag: "sponsorship" }, { title: "Financial summary", tag: "finance" }, { title: "Marketing plan", tag: "marketing" }, { title: "Pit display", tag: "pit" }] },
+    ],
+    exports: [
+      { id: "x-1", portfolioKey: "pm", label: "PM draft v2", when: "4 Sep", pages: 5, byId: "u-alex" },
+      { id: "x-2", portfolioKey: "de", label: "D&E draft v1", when: "28 Aug", pages: 6, byId: "u-noa" },
     ],
     evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
   };

@@ -6,18 +6,20 @@ export type NavKey = "today" | "plan" | "car" | "money" | "portfolio" | "chat" |
 export interface NavItem {
   key: NavKey;
   href: `/app/${NavKey}`;
+  /** The letter after "g" that jumps here. Unique per section. */
+  shortcut: string;
 }
 
 /** Every section in IA order. The desktop rail shows all of them. */
 export const RAIL_ITEMS: readonly NavItem[] = [
-  { key: "today", href: "/app/today" },
-  { key: "plan", href: "/app/plan" },
-  { key: "car", href: "/app/car" },
-  { key: "money", href: "/app/money" },
-  { key: "portfolio", href: "/app/portfolio" },
-  { key: "chat", href: "/app/chat" },
-  { key: "team", href: "/app/team" },
-  { key: "settings", href: "/app/settings" },
+  { key: "today", href: "/app/today", shortcut: "t" },
+  { key: "plan", href: "/app/plan", shortcut: "p" },
+  { key: "car", href: "/app/car", shortcut: "c" },
+  { key: "money", href: "/app/money", shortcut: "m" },
+  { key: "portfolio", href: "/app/portfolio", shortcut: "f" },
+  { key: "chat", href: "/app/chat", shortcut: "h" },
+  { key: "team", href: "/app/team", shortcut: "e" },
+  { key: "settings", href: "/app/settings", shortcut: "s" },
 ];
 
 /** Phone bottom bar: four direct slots; the fifth is "More" (SPEC §3). */

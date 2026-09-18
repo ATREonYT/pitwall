@@ -56,11 +56,16 @@
   --color-danger: var(--danger);
   --color-danger-dim: var(--danger-dim);
   --color-signal: var(--signal);
+  --color-hairline: var(--hairline);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
 
   /* Fonts (next/font sets the variables on <html>) */
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-heading: var(--font-saira), var(--font-geist-sans), sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-heading: var(--font-condensed), var(--font-barlow), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   /* Radius */
   --radius-sm: calc(var(--radius) - 4px);
@@ -183,21 +188,28 @@
   --destructive-foreground: #E9EDF4;
   --border: #222B3B;
   --input: #222B3B;
+  --hairline: #1A2130;
   --ring: #5B8DEF;
-  --chart-1: #f2c230;
-  --chart-2: #3dd68c;
-  --chart-3: #8f99a3;
-  --chart-4: #e0342a;
-  --chart-5: #ffd24a;
-  --radius: 1rem;
-  --sidebar: #05070C;
+  --chart-1: #5B8DEF;
+  --chart-2: #D65C9B;
+  --chart-3: #1F9AB8;
+  --chart-4: #8E7CF3;
+  --chart-5: #8B95A7;
+  --radius: 0.375rem;
+  --sidebar: #080B12;
   --sidebar-foreground: #E9EDF4;
   --sidebar-primary: #5B8DEF;
   --sidebar-primary-foreground: #07101F;
   --sidebar-accent: #161C2A;
   --sidebar-accent-foreground: #E9EDF4;
-  --sidebar-border: #171D29;
+  --sidebar-border: #1A2130;
   --sidebar-ring: #5B8DEF;
+
+  /* Categorical chart colours (validated for CVD on the dark surface, see docs/DESIGN.md) */
+  --cat-1: #5B8DEF;
+  --cat-2: #D65C9B;
+  --cat-3: #1F9AB8;
+  --cat-4: #8E7CF3;
 
   /* Status */
   --ok: #3FCF8E;
@@ -256,7 +268,7 @@
 @utility font-display {
   font-family: var(--font-heading);
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.005em;
   line-height: 1;
   text-wrap: balance;
 }
@@ -265,10 +277,10 @@
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* Every number in the product is mono and tabular */
@@ -433,7 +445,7 @@
   font-family: var(--font-heading);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.005em;
   line-height: 0.9;
   text-wrap: balance;
 }
@@ -465,7 +477,11 @@
 }
 /* Workspace rows: Linear's rhythm, hairlines instead of gaps */
 @utility row-hairline {
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-bottom: 1px solid var(--hairline);
+}
+/* Diagonal hatch for buffers and blackouts: 45 degrees only, tone on tone */
+@utility hatch {
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in oklab, var(--muted-foreground) 35%, transparent) 4px 5px);
 }
 /* Stacked panels: each one overlaps the previous by its rounded top, like cards put down in turn */
 .stack-panel {

@@ -128,3 +128,72 @@ export function unreadTotal(season: Season): number {
 export function daysUntilWeek(season: Season, week: number): number {
   return (week - season.team.week) * 7;
 }
+
+const DAY = 86_400_000;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Monday that week `week` starts on. */
+export function weekStart(season: Season, week: number): Date {
+  const start = new Date(`${season.team.startDate}T00:00:00Z`);
+  return new Date(start.getTime() + (week - 1) * 7 * DAY);
+}
+
+export function todayDate(season: Season): Date {
+  return new Date(`${season.team.today}T00:00:00Z`);
+}
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * DAY);
+}
+
+/** "8 Oct" style, UTC so the example never shifts with the viewer's zone. */
+export function shortDate(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+
+export function monthName(date: Date): string {
+  return MONTHS[date.getUTCMonth()] ?? "";
+}
+
+/** Fractional week position of a date on the season axis (week 1 starts at 1.0). */
+export function weekPosition(season: Season, date: Date): number {
+  const start = weekStart(season, 1).getTime();
+  return 1 + (date.getTime() - start) / (7 * DAY);
+}
+
+/** Open estimated hours per week for the whole season, from task due dates. */
+export function hoursByWeek(season: Season): number[] {
+  const weeks = Array.from({ length: season.team.totalWeeks }, () => 0);
+  const today = todayDate(season);
+  for (const task of season.tasks) {
+    if (!isOpen(task)) continue;
+    const due = addDays(today, task.dueInDays);
+    const week = Math.min(season.team.totalWeeks, Math.max(1, Math.floor(weekPosition(season, due))));
+    weeks[week - 1] = (weeks[week - 1] ?? 0) + task.estimateMin / 60;
+  }
+  return weeks;
+}
+
+/** Parse the example's "12 Sep" dates against the season's year. */
+export function parseShortDate(season: Season, text: string): Date | null {
+  const match = /^(\d{1,2}) ([A-Za-z]{3})$/.exec(text.trim());
+  if (!match) return null;
+  const month = MONTHS.indexOf(match[2]!);
+  if (month < 0) return null;
+  const year = Number(season.team.startDate.slice(0, 4));
+  return new Date(Date.UTC(year, month, Number(match[1])));
+}
+
+/** Evidence items per week per portfolio section, for the heat strip. */
+export function evidenceByWeek(season: Season): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const portfolio of season.portfolios) out[portfolio.section] = Array.from({ length: season.team.totalWeeks }, () => 0);
+  for (const entry of season.evidence) {
+    const date = parseShortDate(season, entry.when);
+    if (!date) continue;
+    const week = Math.min(season.team.totalWeeks, Math.max(1, Math.floor(weekPosition(season, date))));
+    const row = out[entry.section];
+    if (row) row[week - 1] = (row[week - 1] ?? 0) + 1;
+  }
+  return out;
+}

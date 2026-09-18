@@ -1,109 +1,138 @@
 "use client";
 
-import { Plus, Receipt } from "lucide-react";
+import { GripVertical, Plus, Receipt } from "lucide-react";
+import { HBars } from "@/components/charts/hbars";
+import { Segmented } from "@/components/charts/segmented";
 import { Button } from "@/components/ui/button";
+import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { Row } from "@/components/workspace/row";
-import { Meter, Stat, StatStrip } from "@/components/workspace/stat";
+import { EmptyRow } from "@/components/workspace/row";
 import { Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
-import { messages } from "@/lib/messages";
+import { fill, messages } from "@/lib/messages";
 import { budgetTotals, sponsorTotals } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import type { Sponsor } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.money;
-const STAGES = ["prospect", "contacted", "pledged", "received"] as const;
+type Stage = Sponsor["stage"];
+const STAGES: Stage[] = ["prospect", "contacted", "pledged", "received"];
 const money = (value: number) => value.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
 
-/** Money (SPEC §4.5) on the season: sponsors with obligations, the budget. */
+/** Money (SPEC §4.5) on the season: the fundraising bar, a sponsor pipeline you can drag, the budget. */
 export function MoneyScreen() {
   const season = useSeason((state) => state.season);
+  const setSponsorStage = useSeason((state) => state.setSponsorStage);
   const open = useUi((state) => state.open);
+  const { drag, handle } = useColumnDrag<Stage>((id, to) => setSponsorStage(id, to));
   const totals = sponsorTotals(season);
   const budget = budgetTotals(season);
+  const target = Math.max(totals.target, totals.raised + totals.pledged, 1);
   const tabs = [
     { value: "sponsors", label: t.tabs.sponsors },
     { value: "budget", label: t.tabs.budget },
   ];
+  const dragged = drag ? season.sponsors.find((sponsor) => sponsor.id === drag.id) : undefined;
+
+  function Card({ sponsor, ghost = false }: { sponsor: Sponsor; ghost?: boolean }) {
+    const done = sponsor.obligations.filter((obligation) => obligation.done).length;
+    return (
+      <div
+        {...(ghost ? {} : handle(sponsor.id, sponsor.stage))}
+        role={ghost ? undefined : "button"}
+        tabIndex={ghost ? undefined : 0}
+        onClick={ghost ? undefined : () => open({ kind: "sponsor", id: sponsor.id })}
+        onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "sponsor", id: sponsor.id })) : undefined)}
+        className={cn("row-hairline hover:bg-accent/40 flex cursor-grab items-start gap-2 px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", drag?.id === sponsor.id && !ghost && "opacity-35")}
+      >
+        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
+          <GripVertical className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13px] font-medium">{sponsor.name}</div>
+          <div className="text-muted-foreground truncate text-[11px]">{sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : `${t.sponsors.inKind}: ${sponsor.inKind}`}</div>
+          <div className="mt-1.5 flex items-center gap-2">
+            <Segmented done={done} total={sponsor.obligations.length} tone="ok" className="w-16" label={t.sponsors.obligations} />
+            <span className="num text-muted-foreground text-[10px]">
+              {done}/{sponsor.obligations.length}
+            </span>
+          </div>
+        </div>
+        <Who name={sponsor.contact} />
+      </div>
+    );
+  }
+
   return (
     <ViewTabs
       title={t.title}
       tabs={tabs}
       defaultValue="sponsors"
       actions={
-        <Button size="sm" className="rounded-full">
+        <Button size="sm">
           <Plus />
           {t.sponsors.add}
         </Button>
       }
     >
       <ViewTab value="sponsors" className="flex flex-col">
-        <StatStrip>
-          <Stat label={t.sponsors.raised} value={money(totals.raised)} tone="ok">
-            <Meter value={totals.raised} max={totals.target} tone="ok" className="mt-2" />
-          </Stat>
-          <Stat label={t.sponsors.stages.pledged} value={money(totals.pledged)} />
-          <Stat label={t.sponsors.target} value={money(totals.target)} />
-        </StatStrip>
+        <div className="flex flex-col gap-2 border-b px-4 py-3 md:px-5">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="font-display text-[32px] leading-none font-bold text-ok">{money(totals.raised)}</span>
+            <span className="num text-muted-foreground text-xs">
+              {t.sponsors.received} · <span className="text-foreground">{money(totals.pledged)}</span> {t.sponsors.pledged} · <span className="text-foreground">{money(totals.target)}</span> {t.sponsors.targetWord}
+            </span>
+            <span className="num text-muted-foreground ml-auto text-xs">{fill(t.sponsors.percent, { percent: Math.round((totals.raised / totals.target) * 100) })}</span>
+          </div>
+          <div className="bg-accent/60 relative flex h-2.5 w-full gap-0.5 rounded-[2px]" role="img" aria-label={`${money(totals.raised)} ${t.sponsors.received}, ${money(totals.pledged)} ${t.sponsors.pledged}`}>
+            <span className="bg-ok h-full rounded-l-[2px]" style={{ width: `${(totals.raised / target) * 100}%` }} />
+            <span className="bg-brand/70 hatch h-full" style={{ width: `${(totals.pledged / target) * 100}%` }} />
+            <span className="bg-foreground absolute top-[-3px] bottom-[-3px] w-px" style={{ left: `${(totals.target / target) * 100}%` }} aria-hidden="true" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2 border-b px-4 py-1.5 md:px-5">
+          <span className="label-mono text-muted-foreground">{t.sponsors.pipeline}</span>
+          <span className="label-mono text-muted-foreground/70 ml-auto hidden md:inline">{t.sponsors.drag}</span>
+        </div>
         <Kanban>
           {STAGES.map((stage) => {
             const sponsors = season.sponsors.filter((sponsor) => sponsor.stage === stage);
+            const sum = sponsors.reduce((total, sponsor) => total + sponsor.amount, 0);
             return (
-              <KanbanColumn key={stage} label={t.sponsors.stages[stage]} count={sponsors.length} tone={stage === "received" ? "ok" : stage === "pledged" ? "brand" : "muted"}>
-                {sponsors.map((sponsor) => {
-                  const done = sponsor.obligations.filter((obligation) => obligation.done).length;
-                  return (
-                    <Row
-                      key={sponsor.id}
-                      size="tall"
-                      className="px-3 md:px-3"
-                      title={sponsor.name}
-                      meta={sponsor.amount ? money(sponsor.amount) : `${t.sponsors.inKind}: ${sponsor.inKind}`}
-                      trailing={
-                        <>
-                          <span className="num text-muted-foreground text-xs">{done}/{sponsor.obligations.length}</span>
-                          <Who name={sponsor.contact} />
-                        </>
-                      }
-                      onClick={() => open({ kind: "sponsor", id: sponsor.id })}
-                    />
-                  );
-                })}
+              <KanbanColumn key={stage} column={stage} label={t.sponsors.stages[stage]} count={sponsors.length} meta={sum ? money(sum) : undefined} tone={stage === "received" ? "ok" : stage === "pledged" ? "brand" : "muted"} over={drag?.over === stage && drag.from !== stage}>
+                {sponsors.length === 0 ? <EmptyRow>{messages.workspace.none}</EmptyRow> : null}
+                {sponsors.map((sponsor) => (
+                  <Card key={sponsor.id} sponsor={sponsor} />
+                ))}
               </KanbanColumn>
             );
           })}
         </Kanban>
+        <DragGhost drag={drag}>{dragged ? <Card sponsor={dragged} ghost /> : null}</DragGhost>
       </ViewTab>
       <ViewTab value="budget" className="flex flex-col">
-        <StatStrip>
-          <Stat label={t.budget.columns.planned} value={money(budget.planned)} />
-          <Stat label={t.budget.columns.actual} value={money(budget.actual)} tone="brand" />
-          <Stat label={t.budget.variance} value={money(budget.planned - budget.actual)} tone={budget.planned - budget.actual >= 0 ? "ok" : "danger"} />
-        </StatStrip>
-        <div className="text-muted-foreground row-hairline grid grid-cols-[1fr_5rem_5rem_5rem] gap-3 px-4 py-2 md:px-5">
-          {(["category", "planned", "actual", "variance"] as const).map((column) => (
-            <span key={column} className={cn("label-mono", column !== "category" && "text-right")}>{t.budget.columns[column]}</span>
-          ))}
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b px-4 py-3 md:px-5">
+          <span className="font-display text-[32px] leading-none font-bold">{money(budget.actual)}</span>
+          <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
+          <span className={cn("num ml-auto text-xs", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>
+            {t.budget.variance} {money(budget.planned - budget.actual)}
+          </span>
         </div>
-        {season.budget.map((line) => {
-          const variance = line.planned - line.actual;
-          return (
-            <div key={line.key} className="row-hairline grid grid-cols-[1fr_5rem_5rem_5rem] items-center gap-3 px-4 py-2.5 text-[13px] md:px-5">
-              <span className="flex flex-col">
-                <span className="font-medium">{t.budget.categories[line.key as keyof typeof t.budget.categories]}</span>
-                <Meter value={line.actual} max={line.planned} tone={line.actual > line.planned ? "danger" : "brand"} className="mt-1.5 max-w-40" />
-              </span>
-              <span className="num text-muted-foreground text-right">{money(line.planned)}</span>
-              <span className="num text-right">{money(line.actual)}</span>
-              <span className={cn("num text-right", variance < 0 ? "text-danger" : "text-ok")}>{money(variance)}</span>
-            </div>
-          );
-        })}
+        <HBars
+          rows={season.budget.map((line) => ({ label: t.budget.categories[line.key as keyof typeof t.budget.categories], values: [line.planned, line.actual], note: <span className={cn("num", line.actual > line.planned ? "text-danger" : "text-muted-foreground")}>{line.actual > line.planned ? fill(t.budget.over, { amount: money(line.actual - line.planned) }) : fill(t.budget.left, { amount: money(line.planned - line.actual) })}</span> }))}
+          series={[
+            { name: t.budget.columns.planned, color: "var(--muted-foreground)" },
+            { name: t.budget.columns.actual, color: "var(--cat-1)" },
+          ]}
+          format={money}
+        />
         <div className="flex items-center justify-between px-4 py-3 md:px-5">
-          <span className="text-muted-foreground text-xs">{t.budget.total}: {money(budget.actual)} / {money(budget.planned)}</span>
-          <Button variant="outline" size="sm" className="rounded-full">
+          <span className="num text-muted-foreground text-xs">
+            {t.budget.total}: {money(budget.actual)} / {money(budget.planned)}
+          </span>
+          <Button variant="outline" size="sm">
             <Receipt />
             {t.budget.receipt}
           </Button>

@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
-import type { Checkin, Id, Message, Season, SpecRecord, Task, TaskStatus } from "@/lib/season/types";
+import type { Checkin, Id, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -16,6 +16,7 @@ interface SeasonState {
   addTask: (input: { title: string; milestoneId: Id; assigneeId: Id | null; estimateMin: number; dueInDays: number; priority?: Task["priority"] }) => Task;
   submitCheckin: (input: { done: string; doing: string; stuck: string }) => void;
   toggleObligation: (sponsorId: Id, index: number) => void;
+  setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
   sendMessage: (channelId: Id, body: string) => void;
   markRead: (channelId: Id) => void;
@@ -68,6 +69,8 @@ export const useSeason = create<SeasonState>((set, get) => ({
       return { season: { ...state.season, checkins: [checkin, ...state.season.checkins] } };
     }),
 
+  setSponsorStage: (sponsorId, stage) =>
+    set((state) => ({ season: { ...state.season, sponsors: state.season.sponsors.map((sponsor) => (sponsor.id === sponsorId ? { ...sponsor, stage } : sponsor)) } })),
   toggleObligation: (sponsorId, index) =>
     set((state) => ({
       season: {

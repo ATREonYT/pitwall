@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Due } from "@/components/workspace/due";
 import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
-import { Meter } from "@/components/workspace/stat";
+import { Segmented } from "@/components/charts/segmented";
 import { fill, messages } from "@/lib/messages";
 import { milestoneById, milestoneProgress, taskById, tasksForMilestone } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
@@ -62,7 +62,7 @@ function TaskDrawer({ id }: { id: Id }) {
       <Line label={t.task.status}>
         <div className="flex flex-wrap gap-1">
           {STATUSES.map((status) => (
-            <button key={status} type="button" onClick={() => setTaskStatus(task.id, status)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            <button key={status} type="button" onClick={() => setTaskStatus(task.id, status)} className={cn("flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground")}>
               <StatusIcon status={status} label={t.status[status]} className="size-3.5" />
               {t.status[status]}
             </button>
@@ -71,13 +71,13 @@ function TaskDrawer({ id }: { id: Id }) {
       </Line>
       <Line label={t.task.assignee}>
         <div className="flex flex-wrap gap-1">
-          <button type="button" onClick={() => assignTask(task.id, null)} className={cn("h-7 rounded-full border px-2 text-xs", task.assigneeId === null ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
+          <button type="button" onClick={() => assignTask(task.id, null)} className={cn("h-7 rounded-sm border px-2 text-xs", task.assigneeId === null ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
             {t.unassigned}
           </button>
           {season.members
             .filter((member) => member.role !== "teacher")
             .map((member) => (
-              <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2 text-xs", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
+              <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
                 <Who name={member.name} className="size-4 text-[9px]" />
                 {member.name}
               </button>
@@ -125,7 +125,7 @@ function TaskDrawer({ id }: { id: Id }) {
           {thread ? <span className="text-xs">{fill(t.task.inThread, { name: thread.name })} <span className="num text-muted-foreground">· {threadCount}</span></span> : <span className="text-muted-foreground text-xs">{t.noThread}</span>}
         </span>
         {thread ? (
-          <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" asChild>
+          <Button variant="ghost" size="xs" className="text-brand-foreground" asChild>
             <Link href={`/app/chat?channel=${thread.id}`} onClick={close}>
               {t.openThread}
               <ArrowUpRight />
@@ -135,11 +135,11 @@ function TaskDrawer({ id }: { id: Id }) {
       </div>
       <div className="mt-auto flex justify-end gap-2 border-t px-5 py-3">
         {task.status === "done" ? (
-          <Button variant="outline" size="sm" className="rounded-full" onClick={() => setTaskStatus(task.id, "todo")}>
+          <Button variant="outline" size="sm" onClick={() => setTaskStatus(task.id, "todo")}>
             {t.task.reopen}
           </Button>
         ) : (
-          <Button size="sm" className="rounded-full" onClick={() => setTaskStatus(task.id, "done")}>
+          <Button size="sm" onClick={() => setTaskStatus(task.id, "done")}>
             <Check />
             {t.task.markDone}
           </Button>
@@ -161,7 +161,7 @@ function MilestoneDrawer({ id }: { id: Id }) {
       <Line label={t.milestone.owner}>{milestone.ownerRole}</Line>
       <Line label={t.milestone.progress}>
         <span className="num w-10">{Math.round(progress * 100)}%</span>
-        <Meter value={progress} max={1} className="max-w-40" />
+        <Segmented done={Math.round(progress * tasks.length)} total={tasks.length} className="w-32" />
       </Line>
       {milestone.bufferWeeks > 0 ? <Line label={t.timelineBuffer}>{fill(t.milestone.buffer, { weeks: milestone.bufferWeeks })}</Line> : null}
       {milestone.critical ? (
@@ -175,7 +175,7 @@ function MilestoneDrawer({ id }: { id: Id }) {
             {milestone.dependsOn.map((depId) => {
               const dep = milestoneById(season, depId);
               return dep ? (
-                <button key={depId} type="button" onClick={() => open({ kind: "milestone", id: depId })} className="hover:border-brand/60 h-7 rounded-full border px-2.5 text-xs transition-colors">
+                <button key={depId} type="button" onClick={() => open({ kind: "milestone", id: depId })} className="hover:border-brand/60 h-7 rounded-sm border px-2.5 text-xs transition-colors">
                   {dep.title}
                 </button>
               ) : null;
@@ -187,7 +187,7 @@ function MilestoneDrawer({ id }: { id: Id }) {
         <span className="label-mono text-muted-foreground">
           {t.milestone.tasks} <span className="num">{tasks.length}</span>
         </span>
-        <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" onClick={() => open({ kind: "new-task", milestoneId: milestone.id })}>
+        <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "new-task", milestoneId: milestone.id })}>
           {t.milestone.addTask}
         </Button>
       </div>
@@ -220,7 +220,7 @@ function SponsorDrawer({ id }: { id: Id }) {
       <div className="border-t">
         {sponsor.obligations.map((obligation, index) => (
           <label key={obligation.label} className="row-hairline hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[13px]">
-            <Checkbox checked={obligation.done} onCheckedChange={() => toggle(sponsor.id, index)} className="size-4 rounded-full" />
+            <Checkbox checked={obligation.done} onCheckedChange={() => toggle(sponsor.id, index)} className="size-4 rounded-[3px]" />
             <span className={cn(obligation.done && "text-muted-foreground line-through")}>{obligation.label}</span>
           </label>
         ))}
@@ -250,12 +250,12 @@ function CheckinDrawer() {
             <label htmlFor={`checkin-${field.key}`} className="label-mono text-muted-foreground">
               {field.label}
             </label>
-            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[13px] outline-none" />
+            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[13px] outline-none" />
           </div>
         ))}
         <p className="text-muted-foreground px-5 py-3 text-xs">{t.checkin.thanks}</p>
         <div className="mt-auto flex justify-end border-t px-5 py-3">
-          <Button type="submit" size="sm" className="rounded-full" disabled={!form.done.trim() && !form.doing.trim()}>
+          <Button type="submit" size="sm" disabled={!form.done.trim() && !form.doing.trim()}>
             {t.checkin.submit}
           </Button>
         </div>
@@ -288,10 +288,10 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           <label htmlFor="new-task-title" className="label-mono text-muted-foreground mb-1.5 block">
             {t.newTask.name}
           </label>
-          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-lg border bg-transparent px-2.5 text-[13px] outline-none" />
+          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[13px] outline-none" />
         </div>
         <Line label={t.task.milestone}>
-          <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-lg border bg-transparent px-2 text-[13px] outline-none">
+          <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[13px] outline-none">
             {season.milestones.map((entry) => (
               <option key={entry.id} value={entry.id} className="bg-popover">
                 {entry.title}
@@ -300,7 +300,7 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           </select>
         </Line>
         <Line label={t.task.assignee}>
-          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-lg border bg-transparent px-2 text-[13px] outline-none">
+          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[13px] outline-none">
             <option value="" className="bg-popover">
               {t.unassigned}
             </option>
@@ -314,15 +314,15 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           </select>
         </Line>
         <Line label={t.task.estimate}>
-          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-lg border bg-transparent px-2 text-right text-[13px] outline-none" />
+          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[13px] outline-none" />
           <span className="text-muted-foreground text-xs">min</span>
         </Line>
         <Line label={t.task.due}>
-          <input type="number" min={0} value={due} onChange={(event) => setDue(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-lg border bg-transparent px-2 text-right text-[13px] outline-none" />
+          <input type="number" min={0} value={due} onChange={(event) => setDue(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[13px] outline-none" />
           <span className="text-muted-foreground text-xs">{t.newTask.dueUnit}</span>
         </Line>
         <div className="mt-auto flex justify-end border-t px-5 py-3">
-          <Button type="submit" size="sm" className="rounded-full" disabled={!title.trim()}>
+          <Button type="submit" size="sm" disabled={!title.trim()}>
             {t.newTask.create}
           </Button>
         </div>

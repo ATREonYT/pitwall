@@ -45,7 +45,7 @@ export function SpecCheck({ version }: { version: Version }) {
                 <span className="num text-muted-foreground text-xs md:hidden">{describeRule(rule)}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <input id={`spec-${rule.key}`} type="number" step="0.1" inputMode="decimal" value={typeof value === "number" ? value : ""} onChange={(event) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: event.target.value === "" ? undefined : Number(event.target.value) })); }} className={cn("num focus-visible:border-brand h-8 w-20 rounded-lg border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && "border-danger/60")} />
+                <input id={`spec-${rule.key}`} type="number" step="0.1" inputMode="decimal" value={typeof value === "number" ? value : ""} onChange={(event) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: event.target.value === "" ? undefined : Number(event.target.value) })); }} className={cn("num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && "border-danger/60")} />
                 <span className="text-muted-foreground text-xs">{rule.unit}</span>
               </span>
               <span className="num text-muted-foreground hidden text-xs md:block">{describeRule(rule)} · {rule.sourceClause}</span>
@@ -59,18 +59,18 @@ export function SpecCheck({ version }: { version: Version }) {
           const entry = byKey.get(rule.key);
           const checked = values[rule.key] === true;
           return (
-            <Row key={rule.key} leading={<Checkbox id={`spec-${rule.key}`} checked={checked} onCheckedChange={(next) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: next === true })); }} className="size-4 rounded-full" />} title={<label htmlFor={`spec-${rule.key}`} className="cursor-pointer">{rule.label}</label>} meta={rule.sourceClause} trailing={entry?.pass ? <Pill tone="ok">{t.pass}</Pill> : <Pill tone="danger">−{rule.penalty} {t.points}</Pill>} />
+            <Row key={rule.key} leading={<Checkbox id={`spec-${rule.key}`} checked={checked} onCheckedChange={(next) => { setSaved(false); setValues((current) => ({ ...current, [rule.key]: next === true })); }} className="size-4 rounded-[3px]" />} title={<label htmlFor={`spec-${rule.key}`} className="cursor-pointer">{rule.label}</label>} meta={rule.sourceClause} trailing={entry?.pass ? <Pill tone="ok">{t.pass}</Pill> : <Pill tone="danger">−{rule.penalty} {t.points}</Pill>} />
           );
         })}
       </Section>
       <Section label={t.checklist}>
         {t.items.map((item, index) => (
-          <Row key={item} leading={<Checkbox id={`check-${index}`} checked={checklist[index]} onCheckedChange={(next) => setChecklist((current) => current.map((value, i) => (i === index ? next === true : value)))} className="size-4 rounded-full" />} title={<label htmlFor={`check-${index}`} className={cn("cursor-pointer", checklist[index] && "text-muted-foreground line-through")}>{item}</label>} />
+          <Row key={item} leading={<Checkbox id={`check-${index}`} checked={checklist[index]} onCheckedChange={(next) => setChecklist((current) => current.map((value, i) => (i === index ? next === true : value)))} className="size-4 rounded-[3px]" />} title={<label htmlFor={`check-${index}`} className={cn("cursor-pointer", checklist[index] && "text-muted-foreground line-through")}>{item}</label>} />
         ))}
       </Section>
       <div className="flex items-center justify-end gap-3 px-4 py-3 md:px-5">
         {saved ? <span className="text-ok text-xs">{fill(t.saved, { version: version.name })}</span> : null}
-        <Button size="sm" className="rounded-full" onClick={() => { saveSpecRecord(version.id, { passed: result.passed, total: result.results.length, penalty: result.total }); setSaved(true); }}>
+        <Button size="sm" onClick={() => { saveSpecRecord(version.id, { passed: result.passed, total: result.results.length, penalty: result.total }); setSaved(true); }}>
           {t.save}
         </Button>
       </div>

@@ -151,6 +151,16 @@
         "unread": "{count} unread",
         "latest": "Latest mention",
         "open": "Open chat"
+      },
+      "strip": {
+        "event": "Event",
+        "deadline": "Deadline",
+        "week": "W{week}",
+        "weekOf": "{from} to {to}",
+        "now": "Now",
+        "due": "Due this week",
+        "none": "Nothing due",
+        "eventDay": "{name}"
       }
     },
     "plan": {
@@ -172,7 +182,16 @@
           "today": "Today",
           "progress": "Progress"
         },
-        "open": "Open milestone"
+        "open": "Open milestone",
+        "capacity": "Capacity",
+        "load": "Open hours per week",
+        "dates": "{from} to {to}",
+        "weeks": "W{start} to W{end}",
+        "progress": "{done} of {total} tasks",
+        "bufferWeeks": "{weeks} week buffer",
+        "todayAt": "Today · {date}",
+        "owner": "Owner",
+        "hours": "h"
       },
       "board": {
         "newTask": "New task",
@@ -196,7 +215,11 @@
           "all": "All",
           "mine": "Mine",
           "unassigned": "Unassigned"
-        }
+        },
+        "drag": "Drag cards between columns",
+        "hours": "{hours} h",
+        "allMilestones": "All milestones",
+        "milestone": "Milestone"
       },
       "workload": {
         "next": "Next 14 days",
@@ -204,7 +227,12 @@
         "limit": "Overload line",
         "limitNote": "Overload at 6 h per person per week. Exam blackouts greyed.",
         "unassigned": "Unassigned",
-        "blackout": "Exams"
+        "blackout": "Exams",
+        "limitLabel": "{hours} h limit",
+        "total": "{hours} h",
+        "blackoutDates": "Exams {from} to {to}",
+        "noTasks": "No open tasks in the window",
+        "perTask": "{hours} h"
       },
       "risks": {
         "register": "Risk register",
@@ -230,7 +258,11 @@
           "open": "Open",
           "watching": "Watching",
           "closed": "Closed"
-        }
+        },
+        "matrix": "Impact and probability",
+        "impact": "Impact",
+        "probability": "Probability",
+        "key": "R{n}"
       }
     },
     "car": {
@@ -261,7 +293,14 @@
           "onshape": "Onshape",
           "fusion": "Fusion export"
         },
-        "open": "Open version"
+        "open": "Open version",
+        "charts": {
+          "best": "Best time",
+          "mass": "Mass",
+          "drag": "Drag",
+          "lower": "Lower is better",
+          "by": "By"
+        }
       },
       "viewer": {
         "arrives": "The viewer arrives with the CAD import. The numbers are already here.",
@@ -274,7 +313,15 @@
           "top": "Top"
         },
         "whatsNew": "Show what's new",
-        "exploded": "Exploded view"
+        "exploded": "Exploded view",
+        "dims": {
+          "length": "Length",
+          "height": "Height",
+          "wheelbase": "Wheelbase",
+          "wheel": "Wheel",
+          "width": "Width"
+        },
+        "drawing": "Side elevation from the bounding box and the ruleset dimensions"
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
@@ -360,7 +407,14 @@
           "pledged": "Pledged",
           "received": "Received"
         },
-        "inKind": "In kind"
+        "inKind": "In kind",
+        "pipeline": "Pipeline",
+        "received": "received",
+        "pledged": "pledged",
+        "targetWord": "target",
+        "drag": "Drag between stages",
+        "percent": "{percent}% of target",
+        "contact": "Contact"
       },
       "budget": {
         "receipt": "Add receipt",
@@ -381,7 +435,11 @@
           "pit": "Pit display",
           "uniforms": "Uniforms",
           "other": "Other"
-        }
+        },
+        "chart": "Planned against actual",
+        "spent": "{actual} of {planned} spent",
+        "left": "{amount} left",
+        "over": "{amount} over"
       }
     },
     "portfolio": {
@@ -404,14 +462,29 @@
           "design_engineering": "Design and engineering",
           "project_management": "Project management",
           "enterprise": "Enterprise"
-        }
+        },
+        "byWeek": "Evidence per week",
+        "items": "{count} items",
+        "item": "1 item",
+        "none": "No evidence",
+        "linked": "Linked"
       },
       "checklist": {
         "pages": "pages",
         "has": "Has evidence",
         "missing": "Missing",
         "review": "Review gaps",
-        "criteria": "criteria covered"
+        "criteria": "criteria covered",
+        "status": {
+          "none": "None",
+          "thin": "Thin",
+          "solid": "Solid"
+        },
+        "gapsOnly": "Gaps only",
+        "budget": "{pages} pages",
+        "covered": "{done} of {total} criteria",
+        "latest": "Latest",
+        "evidenceCount": "{count} items"
       },
       "exports": {
         "generate": "Generate PDF",
@@ -452,7 +525,13 @@
             "title": "AI-use log",
             "note": "Official column order"
           }
-        ]
+        ],
+        "budget": "{used} of {limit} pages drafted",
+        "since": "{count} new since last export",
+        "history": "Export history",
+        "by": "by",
+        "pagesWord": "pages",
+        "draft": "Draft"
       }
     },
     "chat": {

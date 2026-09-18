@@ -9,7 +9,7 @@ import { Callout } from "@/components/workspace/callout";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
 import { EmptyRow, Row, Section } from "@/components/workspace/row";
-import { Stat, StatStrip } from "@/components/workspace/stat";
+import { SeasonStrip } from "@/components/workspace/season-strip";
 import { StatusIcon, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { blockingFor, memberById, milestoneById, nextTasksFor, unreadTotal } from "@/lib/season/derive";
@@ -24,8 +24,8 @@ const w = messages.workspace;
 const VISIBLE = 3;
 
 /**
- * Today (SPEC §4.2), computed from the season: countdown, check-in, my next three tasks, who I am
- * blocking, warnings with a way to the cause, unread chat.
+ * Today (SPEC §4.2): the season strip, the check-in, my next three tasks, who I am blocking,
+ * warnings with a way to the cause, and the latest in chat. Everything is computed from the season.
  */
 export function TodayScreen({ embedded = false, className }: { embedded?: boolean; className?: string }) {
   const season = useSeason((state) => state.season);
@@ -41,13 +41,12 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
   const checkedIn = season.checkins.some((checkin) => checkin.memberId === me && checkin.week === season.team.week);
   const latest = [...season.messages].reverse().find((message) => season.channels.find((channel) => channel.id === message.channelId)?.kind === "channel" && message.authorId !== me);
   const latestChannel = latest ? season.channels.find((channel) => channel.id === latest.channelId) : undefined;
-  const { event } = season.team;
 
   return (
     <div className={cn("flex flex-col", className)}>
       {embedded ? (
-        <div className="flex h-11 items-center gap-3 border-b px-4 md:px-5">
-          <span className="text-[14px] font-semibold tracking-tight">{t.title}</span>
+        <div className="flex h-10 items-center gap-3 border-b px-4 md:px-5">
+          <span className="text-[15px] font-semibold tracking-tight">{t.title}</span>
           <span className="text-muted-foreground text-xs">{season.team.name}</span>
           <span className="label-mono text-muted-foreground ml-auto">{w.example}</span>
         </div>
@@ -55,11 +54,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <PageHeader title={t.title} example />
       )}
 
-      <StatStrip>
-        <Stat label={`${t.countdown.event} · ${event.name}`} value={`T−${event.daysOut}`} unit={t.countdown.days} tone={event.daysOut <= 7 ? "danger" : "default"} />
-        <Stat label={t.countdown.deadline} value={`T−${event.deadlineDaysOut}`} unit={t.countdown.days} tone={event.deadlineDaysOut <= 7 ? "danger" : "default"} />
-        <Stat label={t.countdown.week} value={`${season.team.week} / ${season.team.totalWeeks}`} />
-      </StatStrip>
+      <SeasonStrip />
 
       {checkedIn ? (
         <Callout icon={<ClipboardPen className="size-4" />}>
@@ -69,7 +64,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <Callout
           icon={<ClipboardPen className="size-4" />}
           action={
-            <Button size="xs" className="rounded-full" onClick={() => open({ kind: "checkin" })}>
+            <Button size="xs" onClick={() => open({ kind: "checkin" })}>
               {t.checkin.action}
               <ArrowRight />
             </Button>
@@ -92,7 +87,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
                 transition={{ type: "spring", stiffness: 320, damping: 30 }}
                 className="row-hairline hover:bg-accent/40 flex min-h-10 items-center gap-3 px-4 transition-colors md:px-5"
               >
-                <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-4 rounded-full" />
+                <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-4 rounded-[3px]" />
                 <span className="num text-muted-foreground w-12 shrink-0 text-xs">{task.key}</span>
                 <button type="button" onClick={() => open({ kind: "task", id: task.id })} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
                   <span className="truncate text-[13px] font-medium">{task.title}</span>
@@ -140,12 +135,12 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
             title={<span className="font-normal">{warningText(warning)}</span>}
             trailing={
               warning.link.taskId ? (
-                <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
+                <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
                   {t.warnings.show}
                   <ArrowRight />
                 </Button>
               ) : (
-                <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" asChild>
+                <Button variant="ghost" size="xs" className="text-brand-foreground" asChild>
                   <Link href={warning.link.href}>
                     {t.warnings.show}
                     <ArrowRight />

@@ -1,17 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
-import { Saira } from "next/font/google";
+import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { messages } from "@/lib/messages";
 
-const saira = Saira({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-saira",
-  display: "swap",
-});
+/** DESIGN.md §2: Barlow for UI, Barlow Condensed for display, JetBrains Mono for every number and label. */
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-barlow", display: "swap" });
+const condensed = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-condensed", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${GeistSans.variable} ${GeistMono.variable} ${saira.variable}`}
+      className={`dark ${barlow.variable} ${condensed.variable} ${mono.variable}`}
       style={{ colorScheme: "dark" }}
     >
       <body>{children}</body>

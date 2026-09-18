@@ -31,13 +31,13 @@ export function VersionDetail({ id }: { id: string }) {
         example
         actions={
           <>
-            <Button variant="ghost" size="sm" className="rounded-full" asChild>
+            <Button variant="ghost" size="sm" asChild>
               <Link href="/app/car">
                 <ArrowLeft />
                 {t.detail.back}
               </Link>
             </Button>
-            <Button size="sm" className="rounded-full" asChild>
+            <Button size="sm" asChild>
               <Link href={`/app/car?tab=spec&version=${version.id}`}>
                 {t.tabs.spec}
                 <ArrowUpRight />
@@ -83,7 +83,7 @@ export function VersionDetail({ id }: { id: string }) {
           <Row key={entry.id} title={entry.title} meta={`${memberById(season, entry.byId)?.name ?? ""} · ${entry.when}`} trailing={<Pill>{messages.screens.portfolio.evidence.types[entry.type]}</Pill>} href="/app/portfolio" />
         ))}
       </Section>
-      <Section label={t.detail.thread} count={threadMessages.length} action={thread ? <Button variant="ghost" size="xs" className="text-brand-foreground rounded-full" asChild><Link href={`/app/chat?channel=${thread.id}`}>{messages.workspace.openThread}</Link></Button> : undefined}>
+      <Section label={t.detail.thread} count={threadMessages.length} action={thread ? <Button variant="ghost" size="xs" className="text-brand-foreground" asChild><Link href={`/app/chat?channel=${thread.id}`}>{messages.workspace.openThread}</Link></Button> : undefined}>
         {threadMessages.slice(-3).map((message) => (
           <Row key={message.id} leading={<Who name={memberById(season, message.authorId)?.name ?? "?"} className="size-4 text-[9px]" />} title={<span className="font-normal">{message.body}</span>} trailing={<span className="num text-muted-foreground text-xs">{message.when}</span>} />
         ))}

@@ -6,16 +6,19 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 ## 1. Tokens (CSS variables → Tailwind theme)
 
-> **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy, the radius grew to 16 px base, and the type changed to Geist (UI), Saira (display) and Geist Mono (numbers). Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
+> **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy. Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
+
+> **Update, 18 Sep 2026, evening (Alex's decision):** "simpler and more techy". The type is back to §2 as written (Barlow, Barlow Condensed, JetBrains Mono), the base radius is 6 px (controls 4 px, panels 6 px, pills only for status tags), the sidebar is flat with a hairline, rows use `--hairline`, and every chart is hand-drawn SVG following the mark rules in `docs/DIRECTION.md`.
 
 ### Product UI (dark only)
 ```
 --background  #0B0F17   page ground (the inset workspace panel)
---sidebar     #05070C   sidebar, hero cards and the frame around the inset panel
+--sidebar     #080B12   sidebar and the phone bar
 --card        #111622   cards, panels
 --popover     #161C2A   menus, raised panels, muted surfaces
 --accent      #1D2536   hover surfaces
---border      #222B3B   all hairlines (sidebar hairlines #171D29)
+--border      #222B3B   control borders (inputs, buttons)
+--hairline    #1A2130   row separators and chart grids (sidebar hairlines the same)
 --foreground  #E9EDF4   primary text
 --muted-fg    #8B95A7   secondary text, labels
 --brand       #5B8DEF   the accent: CTAs, selection, progress, "new"
@@ -26,6 +29,7 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 --warn        #F2B84B   warnings                    dim #3A2C10
 --danger      #F0564A   penalties, overdue, late    dim #3A1614
 --light       #EEF2F8   the one light surface (glass highlights)
+--cat-1..4    #5B8DEF · #D65C9B · #1F9AB8 · #8E7CF3   chart series identity, in this fixed order (validated for colour-vision deficiency on the dark surface; 6 to 8 ΔE pairs need labels or gaps, which every chart has)
 ```
 Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in components; only tokens.
 
@@ -38,7 +42,7 @@ Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in compo
 
 ## 3. Layout and surfaces
 - Grid: 4px base; 12 columns on desktop, 4 on phone; 16px side gutter minimum; 20px on desktop.
-- Radius: 3–4px max. Buttons 3px, panels 4px, avatars circle. No `rounded-xl+`.
+- Radius: 6px base (`--radius`): buttons and inputs 4px, panels 6px, avatars circle. Pills only for status tags. No `rounded-xl+`.
 - Borders: 1px `--line` hairlines do the separation. **No box shadows. No gradients** except the two radial atmosphere glows in the marketing hero. **No blur** except the sticky nav backdrop.
 - Cards only for things that are objects (a task, a version, a sponsor). Lists of data are tables/rows with hairlines, not cards.
 - Left rail on ≥1024px (64px collapsed / 220px expanded); bottom bar (5 items, 56px + safe-area) on phones.

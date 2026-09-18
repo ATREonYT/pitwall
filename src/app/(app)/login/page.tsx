@@ -28,9 +28,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         <LoginForm next={next} providers={enabledOAuthProviders()} initialError={initialError} />
         <FieldDescription className="px-6 text-center">
           {legalBefore}
-          <Link href="/terms">{t.terms}</Link>
+          <Link href="/terms" prefetch={false}>{t.terms}</Link>
           {legalMiddle}
-          <Link href="/privacy">{t.privacy}</Link>
+          <Link href="/privacy" prefetch={false}>{t.privacy}</Link>
           {legalAfter}
         </FieldDescription>
       </div>
