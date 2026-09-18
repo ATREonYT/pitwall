@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Screen } from "@/components/shell/screen";
+import { MoneyScreen } from "@/components/money/money-screen";
 import { messages } from "@/lib/messages";
 
-const t = messages.screens.money;
+export const metadata: Metadata = { title: messages.screens.money.title };
 
-export const metadata: Metadata = { title: t.title };
-
-export default function MoneyPage() {
-  return <Screen title={t.title} empty={t.empty} />;
+/** Example content until this screen's ticket lands (SPEC §12). */
+export default function Page() {
+  return <MoneyScreen />;
 }

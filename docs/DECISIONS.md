@@ -120,3 +120,11 @@ What that changed:
 - **Uppercase display.** Headlines are Saira Bold uppercase with 0.92 leading (`display-caps`), one line of copy per panel, arriving word by word on first view.
 - **Intro splash.** A CSS-timed 1.5 s wordmark splash on the first visit of a session (`sessionStorage`), never for reduced motion, never blocking render.
 - **Removed from the landing:** the AI log panel and the tier cards, replaced by the white statement panel and the editorial free list. They remain in git history.
+
+## 2026-09-18 · Workspace, Linear pass (Alex's brief)
+
+- **Reference.** Linear was chosen as the workspace reference after a search for what the best-designed daily tools do: command menu, rows over cards, hairlines over whitespace, one row rhythm, receding headers, muted surfaces with a single accent. Notes in `docs/DIRECTION.md`.
+- **Every SPEC §4 screen exists as presentation now,** ahead of its ticket, with example data from `src/messages/en.json` under `demo` and an "Example data" pill in every header. Components take typed data; the tickets replace the loaders and add persistence, drag, realtime and exports. This repeats the Today decision at Alex's request ("add these features into the workspace").
+- **Spec evaluator shipped early** (`src/lib/spec/evaluate.ts`, unit tested): numeric rules with a minimum, a maximum or both, penalty per unit or part thereof, and boolean declarations. The example ruleset carries the SPEC §7.3 values and is flagged unverified until O3.
+- **Tabs are local state** (`ViewTabs`) until a ticket needs URL state.
+- **Landing crispness.** Display weight 800, a sharper ribbon (no blur on the strokes, only the glow underneath), grain, 32 px corners, no light cards, no box around the beta form.

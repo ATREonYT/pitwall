@@ -189,14 +189,14 @@
   --chart-3: #8f99a3;
   --chart-4: #e0342a;
   --chart-5: #ffd24a;
-  --radius: 0.875rem;
-  --sidebar: #070A10;
+  --radius: 1rem;
+  --sidebar: #05070C;
   --sidebar-foreground: #E9EDF4;
   --sidebar-primary: #5B8DEF;
   --sidebar-primary-foreground: #07101F;
   --sidebar-accent: #161C2A;
   --sidebar-accent-foreground: #E9EDF4;
-  --sidebar-border: #1B2230;
+  --sidebar-border: #171D29;
   --sidebar-ring: #5B8DEF;
 
   /* Status */
@@ -427,20 +427,50 @@
 
 /* Reference-style page: a lit grey-blue ground that the dark panels stack over */
 .page-bg {
-  background: linear-gradient(180deg, var(--page) 0%, var(--background) 60%, var(--sidebar) 100%);
+  background: linear-gradient(180deg, var(--page) 0%, var(--background) 55%, var(--sidebar) 100%);
 }
 @utility display-caps {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
   text-wrap: balance;
+}
+/* Film grain for large dark panels: texture reads as printed, not rendered */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+/* Underlined form fields for the public site */
+.field-lines [data-slot="input"],
+.field-lines [data-slot="textarea"],
+.field-lines [data-slot="native-select"] {
+  border-width: 0 0 1px 0;
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 1.0625rem;
+  box-shadow: none;
+}
+.field-lines [data-slot="input"]:focus-visible,
+.field-lines [data-slot="textarea"]:focus-visible,
+.field-lines [data-slot="native-select"]:focus-visible {
+  border-color: var(--brand);
+  box-shadow: none;
+  outline: none;
+}
+/* Workspace rows: Linear's rhythm, hairlines instead of gaps */
+@utility row-hairline {
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
 }
 /* Stacked panels: each one overlaps the previous by its rounded top, like cards put down in turn */
 .stack-panel {
   position: relative;
-  margin-top: -28px;
+  margin-top: -32px;
 }
 .stack-panel:first-child {
   margin-top: 0;

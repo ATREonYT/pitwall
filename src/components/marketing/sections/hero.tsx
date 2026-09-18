@@ -14,11 +14,12 @@ export function Hero() {
   const reduced = useReducedMotion();
   return (
     <section className="hero-exit relative px-3 pt-3 sm:px-4 sm:pt-4">
-      <div className="bg-sidebar border-sidebar-border relative flex min-h-[calc(100svh-1rem)] flex-col justify-between overflow-hidden rounded-[28px] border px-6 pt-28 pb-8 sm:px-10 sm:pb-10 lg:px-14">
+      <div className="bg-sidebar border-sidebar-border relative flex min-h-[calc(100svh-1rem)] flex-col justify-between overflow-hidden rounded-[32px] border px-6 pt-28 pb-8 sm:px-10 sm:pb-10 lg:px-14">
         <div className="absolute inset-0" aria-hidden="true">
           <Ribbon />
         </div>
         <div className="from-sidebar/70 via-sidebar/10 absolute inset-0 bg-linear-to-t to-transparent" aria-hidden="true" />
+        <div className="grain absolute inset-0" aria-hidden="true" />
         <motion.div
           className="relative flex flex-col gap-8"
           initial={reduced ? false : "hidden"}

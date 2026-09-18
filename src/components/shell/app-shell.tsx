@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/ui/wordmark";
+import { CommandKeys } from "@/components/workspace/command-palette";
 import { messages } from "@/lib/messages";
 
 export interface AppShellProps extends TeamSwitcherProps {
@@ -37,10 +38,12 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" aria-label={messages.nav.toggleSidebar} />
           <Separator orientation="vertical" className="mr-2 hidden data-[orientation=vertical]:h-4 md:block" />
           <Wordmark className="md:hidden" />
-          <div className="ml-auto flex items-center gap-2 md:hidden">
-            <Badge variant="outline" className="rounded-full" data-testid="active-team-mobile">
+          <span className="text-muted-foreground hidden text-xs md:inline">{team.name}</span>
+          <div className="ml-auto flex items-center gap-2">
+            <Badge variant="outline" className="rounded-full md:hidden" data-testid="active-team-mobile">
               {team.name}
             </Badge>
+            <CommandKeys />
           </div>
         </header>
         {/* SidebarInset is the <main> landmark; this wrapper is the skip-link target and phone padding. */}

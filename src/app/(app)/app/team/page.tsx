@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Screen } from "@/components/shell/screen";
+import { TeamScreen } from "@/components/team/team-screen";
 import { messages } from "@/lib/messages";
 
-const t = messages.screens.team;
+export const metadata: Metadata = { title: messages.screens.team.title };
 
-export const metadata: Metadata = { title: t.title };
-
-export default function TeamPage() {
-  return <Screen title={t.title} empty={t.empty} />;
+/** Example content until this screen's ticket lands (SPEC §12). */
+export default function Page() {
+  return <TeamScreen />;
 }

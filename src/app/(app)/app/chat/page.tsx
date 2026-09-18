@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Screen } from "@/components/shell/screen";
+import { ChatScreen } from "@/components/chat/chat-screen";
 import { messages } from "@/lib/messages";
 
-const t = messages.screens.chat;
+export const metadata: Metadata = { title: messages.screens.chat.title };
 
-export const metadata: Metadata = { title: t.title };
-
-export default function ChatPage() {
-  return <Screen title={t.title} empty={t.empty} />;
+/** Example content until this screen's ticket lands (SPEC §12). */
+export default function Page() {
+  return <ChatScreen />;
 }

@@ -156,31 +156,338 @@
     },
     "plan": {
       "title": "Plan",
-      "empty": "No plan yet. Season setup comes next."
+      "empty": "No plan yet. Season setup comes next.",
+      "tabs": {
+        "timeline": "Timeline",
+        "board": "Board",
+        "workload": "Workload",
+        "risks": "Risks"
+      },
+      "timeline": {
+        "week": "W",
+        "today": "Today",
+        "buffer": "Buffer",
+        "legend": {
+          "critical": "Critical path",
+          "buffer": "Buffer",
+          "today": "Today",
+          "progress": "Progress"
+        }
+      },
+      "board": {
+        "newTask": "New task",
+        "filter": "Filter",
+        "columns": {
+          "todo": "To do",
+          "doing": "In progress",
+          "blocked": "Blocked",
+          "done": "Done"
+        },
+        "priority": {
+          "0": "No priority",
+          "1": "Low",
+          "2": "Medium",
+          "3": "High"
+        },
+        "threads": "{count} in thread",
+        "estimate": "min",
+        "unassigned": "Unassigned"
+      },
+      "workload": {
+        "next": "Next 14 days",
+        "hours": "h",
+        "limit": "Overload line",
+        "limitNote": "Overload at 6 h per person per week. Exam blackouts greyed.",
+        "unassigned": "Unassigned",
+        "blackout": "Exams"
+      },
+      "risks": {
+        "register": "Risk register",
+        "warnings": "System warnings",
+        "add": "Add risk",
+        "turn": "Turn into task",
+        "columns": {
+          "title": "Risk",
+          "impact": "Impact",
+          "probability": "Probability",
+          "score": "Score",
+          "response": "Response",
+          "owner": "Owner",
+          "status": "Status"
+        },
+        "responses": {
+          "avoid": "Avoid",
+          "mitigate": "Mitigate",
+          "transfer": "Transfer",
+          "accept": "Accept"
+        },
+        "statuses": {
+          "open": "Open",
+          "watching": "Watching",
+          "closed": "Closed"
+        }
+      }
     },
     "car": {
       "title": "Car",
-      "empty": "No car versions yet."
+      "empty": "No car versions yet.",
+      "tabs": {
+        "versions": "Versions",
+        "viewer": "3D viewer",
+        "spec": "Spec check",
+        "workshop": "Workshop"
+      },
+      "versions": {
+        "new": "New version",
+        "compare": "Compare",
+        "best": "Best",
+        "trend": "Best time across versions",
+        "columns": {
+          "name": "Version",
+          "date": "Date",
+          "source": "Source",
+          "mass": "Mass",
+          "drag": "Drag",
+          "best": "Best time",
+          "decision": "Decision"
+        },
+        "sources": {
+          "upload": "Upload",
+          "onshape": "Onshape",
+          "fusion": "Fusion export"
+        }
+      },
+      "viewer": {
+        "arrives": "The viewer arrives with the CAD import. The numbers are already here.",
+        "bbox": "Bounding box",
+        "parts": "parts",
+        "send": "Send to spec check",
+        "presets": {
+          "front": "Front",
+          "side": "Side",
+          "top": "Top"
+        },
+        "whatsNew": "Show what's new",
+        "exploded": "Exploded view"
+      },
+      "spec": {
+        "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
+        "measured": "Measured",
+        "rule": "Rule",
+        "status": "Status",
+        "penalty": "Penalty",
+        "pass": "Pass",
+        "fail": "Fail",
+        "total": "Total penalty",
+        "points": "pts",
+        "save": "Save scrutineering record",
+        "checklist": "Pre-event checklist",
+        "booleans": "Declarations",
+        "items": [
+          "Car A and car B finished",
+          "Block with sticker",
+          "Engineering drawings",
+          "Renders",
+          "Spares packed"
+        ]
+      },
+      "workshop": {
+        "book": "Book a slot",
+        "machines": "Machines",
+        "runs": "Machining runs",
+        "week": "Week {week}",
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri"
+        ],
+        "columns": {
+          "version": "Version",
+          "toolpath": "Toolpath",
+          "machine": "Machine",
+          "result": "Result",
+          "fix": "Fix"
+        },
+        "results": {
+          "ok": "OK",
+          "failed": "Failed"
+        },
+        "handbook": "Logged to the handbook"
+      }
     },
     "money": {
       "title": "Money",
-      "empty": "No sponsors or budget lines yet."
+      "empty": "No sponsors or budget lines yet.",
+      "tabs": {
+        "sponsors": "Sponsors",
+        "budget": "Budget"
+      },
+      "sponsors": {
+        "add": "Add sponsor",
+        "raised": "Raised",
+        "target": "Target",
+        "obligations": "obligations",
+        "stages": {
+          "prospect": "Prospect",
+          "contacted": "Contacted",
+          "pledged": "Pledged",
+          "received": "Received"
+        },
+        "inKind": "In kind"
+      },
+      "budget": {
+        "receipt": "Add receipt",
+        "total": "Total",
+        "variance": "Variance",
+        "columns": {
+          "category": "Category",
+          "planned": "Planned",
+          "actual": "Actual",
+          "variance": "Variance"
+        },
+        "categories": {
+          "registration": "Registration",
+          "materials": "Materials",
+          "machining": "Machining",
+          "travel": "Travel",
+          "accommodation": "Accommodation",
+          "pit": "Pit display",
+          "uniforms": "Uniforms",
+          "other": "Other"
+        }
+      }
     },
     "portfolio": {
       "title": "Portfolio",
-      "empty": "No evidence collected yet."
+      "empty": "No evidence collected yet.",
+      "tabs": {
+        "evidence": "Evidence",
+        "checklist": "Checklist",
+        "exports": "Exports"
+      },
+      "evidence": {
+        "add": "Add evidence",
+        "types": {
+          "photo": "Photo",
+          "note": "Note",
+          "decision": "Decision",
+          "file": "File"
+        },
+        "sections": {
+          "design_engineering": "Design and engineering",
+          "project_management": "Project management",
+          "enterprise": "Enterprise"
+        }
+      },
+      "checklist": {
+        "pages": "pages",
+        "has": "Has evidence",
+        "missing": "Missing",
+        "review": "Review gaps",
+        "criteria": "criteria covered"
+      },
+      "exports": {
+        "generate": "Generate PDF",
+        "soon": "Exports arrive with their ticket",
+        "items": [
+          {
+            "key": "gantt",
+            "title": "Gantt chart",
+            "note": "A3 landscape"
+          },
+          {
+            "key": "raci",
+            "title": "RACI matrix",
+            "note": "From roles and tasks"
+          },
+          {
+            "key": "risks",
+            "title": "Risk register",
+            "note": "Open and closed risks"
+          },
+          {
+            "key": "budget",
+            "title": "Budget table",
+            "note": "Planned versus actual"
+          },
+          {
+            "key": "status",
+            "title": "Status reports",
+            "note": "From weekly check-ins"
+          },
+          {
+            "key": "lessons",
+            "title": "Lessons learned",
+            "note": "From the handbook"
+          },
+          {
+            "key": "ailog",
+            "title": "AI-use log",
+            "note": "Official column order"
+          }
+        ]
+      }
     },
     "chat": {
       "title": "Chat",
-      "empty": "No channels yet."
+      "empty": "No channels yet.",
+      "channels": "Channels",
+      "threads": "Threads",
+      "dms": "Direct messages",
+      "composer": "Message {channel}",
+      "send": "Send",
+      "slash": "Type / for actions: /task, /version, /decision",
+      "catchUp": "Catch me up",
+      "online": "online",
+      "today": "Today",
+      "thread": "thread",
+      "replies": "{count} replies"
     },
     "team": {
       "title": "Team",
-      "empty": "No members yet."
+      "empty": "No members yet.",
+      "members": "Members",
+      "invite": "Invite code",
+      "regenerate": "Regenerate",
+      "copy": "Copy",
+      "share": "Share",
+      "teacher": "Teacher access",
+      "teacherInvite": "Invite a teacher",
+      "teacherNote": "Read-only on plan, car, money and portfolio. Never chat.",
+      "pending": "Pending",
+      "remove": "Remove",
+      "changeRole": "Change role",
+      "handbook": "Handbook",
+      "aiLog": "AI-use log",
+      "you": "You"
     },
     "settings": {
       "title": "Settings",
-      "empty": "Profile, exam blackouts and quiet hours arrive with the Team ticket."
+      "empty": "Profile, exam blackouts and quiet hours arrive with the Team ticket.",
+      "profile": "Profile",
+      "displayName": "Display name",
+      "email": "Email",
+      "blackouts": "Exam blackouts",
+      "blackoutNote": "Your task due dates shift around these. Milestones do not.",
+      "addBlackout": "Add blackout",
+      "quietHours": "Quiet hours",
+      "quietNote": "No push or email between these times, team local.",
+      "from": "From",
+      "to": "To",
+      "notifications": "Notifications",
+      "notify": {
+        "mentions": "Mentions and direct messages",
+        "digest": "Weekly digest",
+        "warnings": "Warnings"
+      },
+      "privacy": "Privacy policy",
+      "danger": "Delete my account",
+      "dangerNote": "Removes your data and turns your messages into Former member.",
+      "save": "Save changes",
+      "account": "Account",
+      "signedInAs": "Signed in as"
     }
   },
   "marketing": {
@@ -540,6 +847,856 @@
         "channel": "#manufacturing",
         "latest": "Dan: can someone check the toolpath before Friday?"
       }
+    },
+    "plan": {
+      "weeks": 14,
+      "today": 6,
+      "milestones": [
+        {
+          "id": "m1",
+          "title": "Kick-off",
+          "owner": "Team manager",
+          "start": 1,
+          "end": 1,
+          "buffer": 0,
+          "progress": 1,
+          "milestone": true
+        },
+        {
+          "id": "m2",
+          "title": "Concept chosen",
+          "owner": "Design",
+          "start": 1,
+          "end": 2,
+          "buffer": 1,
+          "progress": 1
+        },
+        {
+          "id": "m3",
+          "title": "CFD iterations",
+          "owner": "Design",
+          "start": 3,
+          "end": 5,
+          "buffer": 1,
+          "progress": 0.8,
+          "critical": true
+        },
+        {
+          "id": "m4",
+          "title": "CAD freeze",
+          "owner": "Design",
+          "start": 6,
+          "end": 6,
+          "buffer": 1,
+          "progress": 0.3,
+          "critical": true
+        },
+        {
+          "id": "m5",
+          "title": "CNC booked",
+          "owner": "Manufacturing",
+          "start": 5,
+          "end": 6,
+          "buffer": 0,
+          "progress": 0.5,
+          "risk": true
+        },
+        {
+          "id": "m6",
+          "title": "Machining",
+          "owner": "Manufacturing",
+          "start": 7,
+          "end": 8,
+          "buffer": 2,
+          "progress": 0,
+          "critical": true
+        },
+        {
+          "id": "m7",
+          "title": "Cars finished",
+          "owner": "Manufacturing",
+          "start": 9,
+          "end": 10,
+          "buffer": 1,
+          "progress": 0
+        },
+        {
+          "id": "m8",
+          "title": "Testing complete",
+          "owner": "Test",
+          "start": 10,
+          "end": 11,
+          "buffer": 1,
+          "progress": 0
+        },
+        {
+          "id": "m9",
+          "title": "Portfolio draft",
+          "owner": "Marketing",
+          "start": 9,
+          "end": 12,
+          "buffer": 1,
+          "progress": 0.1
+        },
+        {
+          "id": "m10",
+          "title": "Digital submission",
+          "owner": "Team manager",
+          "start": 14,
+          "end": 14,
+          "buffer": 0,
+          "progress": 0,
+          "milestone": true,
+          "critical": true
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "title": "Book the CNC slot for body v4",
+          "status": "todo",
+          "owner": "Alex",
+          "estimateMin": 20,
+          "due": "Tomorrow",
+          "priority": 3,
+          "milestone": "Machining",
+          "threads": 2
+        },
+        {
+          "id": "t2",
+          "title": "Upload the wing bracket STL",
+          "status": "todo",
+          "owner": "Alex",
+          "estimateMin": 15,
+          "due": "In 2 days",
+          "priority": 2,
+          "milestone": "CAD freeze",
+          "threads": 0
+        },
+        {
+          "id": "t3",
+          "title": "Run CFD on v4 rear wing",
+          "status": "doing",
+          "owner": "Noa",
+          "estimateMin": 90,
+          "due": "In 3 days",
+          "priority": 3,
+          "milestone": "CFD iterations",
+          "threads": 4
+        },
+        {
+          "id": "t4",
+          "title": "Photograph the test rig for evidence",
+          "status": "todo",
+          "owner": "Maya",
+          "estimateMin": 10,
+          "due": "In 4 days",
+          "priority": 1,
+          "milestone": "Testing",
+          "threads": 0
+        },
+        {
+          "id": "t5",
+          "title": "Machine the body",
+          "status": "blocked",
+          "owner": "Noa",
+          "estimateMin": 180,
+          "due": "In 8 days",
+          "priority": 3,
+          "milestone": "Machining",
+          "threads": 1
+        },
+        {
+          "id": "t6",
+          "title": "Draft the sponsor thank-you letter",
+          "status": "todo",
+          "owner": "",
+          "estimateMin": 30,
+          "due": "In 6 days",
+          "priority": 1,
+          "milestone": "Sponsorship",
+          "threads": 0
+        },
+        {
+          "id": "t7",
+          "title": "Compare v3 and v4 drag",
+          "status": "doing",
+          "owner": "Dan",
+          "estimateMin": 45,
+          "due": "In 2 days",
+          "priority": 2,
+          "milestone": "CFD iterations",
+          "threads": 3
+        },
+        {
+          "id": "t8",
+          "title": "Write the project charter",
+          "status": "done",
+          "owner": "Alex",
+          "estimateMin": 120,
+          "due": "Done",
+          "priority": 2,
+          "milestone": "Kick-off",
+          "threads": 0
+        },
+        {
+          "id": "t9",
+          "title": "Sponsor pack v2",
+          "status": "done",
+          "owner": "Maya",
+          "estimateMin": 240,
+          "due": "Done",
+          "priority": 2,
+          "milestone": "Sponsor pack",
+          "threads": 5
+        },
+        {
+          "id": "t10",
+          "title": "Order balsa blocks",
+          "status": "done",
+          "owner": "Dan",
+          "estimateMin": 15,
+          "due": "Done",
+          "priority": 1,
+          "milestone": "Machining",
+          "threads": 0
+        }
+      ],
+      "workload": {
+        "limit": 6,
+        "unassigned": 9,
+        "rows": [
+          {
+            "id": "w1",
+            "name": "Alex",
+            "hours": 5.5
+          },
+          {
+            "id": "w2",
+            "name": "Noa",
+            "hours": 8
+          },
+          {
+            "id": "w3",
+            "name": "Maya",
+            "hours": 3
+          },
+          {
+            "id": "w4",
+            "name": "Dan",
+            "hours": 4.5,
+            "blackout": "Maths exam, 12 to 14 Oct"
+          }
+        ]
+      },
+      "risks": [
+        {
+          "id": "r1",
+          "title": "CNC slot lost to another school",
+          "impact": 5,
+          "probability": 3,
+          "response": "mitigate",
+          "owner": "Noa",
+          "status": "open"
+        },
+        {
+          "id": "r2",
+          "title": "Balsa density out of spec",
+          "impact": 3,
+          "probability": 2,
+          "response": "accept",
+          "owner": "Dan",
+          "status": "watching"
+        },
+        {
+          "id": "r3",
+          "title": "Portfolio draft has no owner",
+          "impact": 4,
+          "probability": 4,
+          "response": "avoid",
+          "owner": "Alex",
+          "status": "open"
+        },
+        {
+          "id": "r4",
+          "title": "Wind tunnel booking cancelled",
+          "impact": 2,
+          "probability": 2,
+          "response": "transfer",
+          "owner": "Maya",
+          "status": "closed"
+        }
+      ],
+      "warnings": [
+        {
+          "id": "w1",
+          "text": "CNC booking starts after the machining buffer ends."
+        },
+        {
+          "id": "w2",
+          "text": "Portfolio draft has three tasks with no owner."
+        },
+        {
+          "id": "w3",
+          "text": "Noa is over 6 hours this week."
+        }
+      ]
+    },
+    "car": {
+      "versions": [
+        {
+          "id": "v4",
+          "name": "v4-front-wing",
+          "date": "12 Sep",
+          "source": "onshape",
+          "mass": 49.1,
+          "drag": 0.142,
+          "best": 1.198,
+          "decision": "Keep for CNC. Front wing +2 degrees, rear unchanged."
+        },
+        {
+          "id": "v3",
+          "name": "v3-slim-nose",
+          "date": "5 Sep",
+          "source": "upload",
+          "mass": 48.4,
+          "drag": 0.151,
+          "best": 1.212,
+          "decision": "Nose too fragile at the tip."
+        },
+        {
+          "id": "v2",
+          "name": "v2-shroud",
+          "date": "29 Aug",
+          "source": "upload",
+          "mass": 50.2,
+          "drag": 0.158,
+          "best": 1.231,
+          "decision": "Shroud adds mass without enough gain."
+        },
+        {
+          "id": "v1",
+          "name": "v1-baseline",
+          "date": "20 Aug",
+          "source": "fusion",
+          "mass": 52.0,
+          "drag": 0.171,
+          "best": 1.262,
+          "decision": "Baseline from the template block."
+        }
+      ],
+      "viewer": {
+        "length": 210.0,
+        "width": 65.0,
+        "height": 58.0,
+        "parts": 14,
+        "version": "v4-front-wing"
+      },
+      "spec": {
+        "measured": {
+          "mass_g": 47.2,
+          "width_mm": 65.0,
+          "height_mm": 58.0,
+          "wheelbase_mm": 128.0,
+          "wheel_mm": 29.0,
+          "wing_mm": 52.0
+        },
+        "booleans": {
+          "virtual_cargo": true,
+          "halo_unmodified": true,
+          "logo_decal": true,
+          "team_number": false
+        }
+      },
+      "workshop": {
+        "week": 12,
+        "machines": [
+          "CNC router",
+          "3D printer",
+          "Test track"
+        ],
+        "bookings": [
+          {
+            "day": 0,
+            "start": 10,
+            "hours": 2,
+            "label": "Wing brackets",
+            "machine": "3D printer",
+            "who": "Dan"
+          },
+          {
+            "day": 1,
+            "start": 13,
+            "hours": 2,
+            "label": "Body v4",
+            "machine": "CNC router",
+            "who": "Noa"
+          },
+          {
+            "day": 3,
+            "start": 14,
+            "hours": 2,
+            "label": "Runs 13 to 18",
+            "machine": "Test track",
+            "who": "Maya"
+          },
+          {
+            "day": 4,
+            "start": 9,
+            "hours": 1,
+            "label": "Buffer ends",
+            "machine": "",
+            "who": ""
+          }
+        ],
+        "runs": [
+          {
+            "id": "run3",
+            "version": "v4-front-wing",
+            "toolpath": "tp-3",
+            "machine": "CNC router",
+            "result": "failed",
+            "error": "Tool broke on the rear wing root",
+            "fix": "Slower plunge rate, 0.6 mm stepover",
+            "date": "11 Sep"
+          },
+          {
+            "id": "run4",
+            "version": "v4-front-wing",
+            "toolpath": "tp-4",
+            "machine": "CNC router",
+            "result": "ok",
+            "error": "",
+            "fix": "",
+            "date": "13 Sep"
+          }
+        ]
+      }
+    },
+    "money": {
+      "target": 3000,
+      "sponsors": [
+        {
+          "id": "s1",
+          "name": "Northgate Tools",
+          "contact": "Priya S.",
+          "stage": "received",
+          "amount": 800,
+          "inKind": "",
+          "done": 3,
+          "total": 5
+        },
+        {
+          "id": "s2",
+          "name": "Harbour Print",
+          "contact": "Tom L.",
+          "stage": "received",
+          "amount": 0,
+          "inKind": "Pit display print",
+          "done": 2,
+          "total": 4
+        },
+        {
+          "id": "s3",
+          "name": "Fenwick Engineering",
+          "contact": "Ravi K.",
+          "stage": "pledged",
+          "amount": 1200,
+          "inKind": "",
+          "done": 0,
+          "total": 5
+        },
+        {
+          "id": "s4",
+          "name": "Corner Bakery",
+          "contact": "Ella M.",
+          "stage": "contacted",
+          "amount": 150,
+          "inKind": "",
+          "done": 0,
+          "total": 3
+        },
+        {
+          "id": "s5",
+          "name": "Ridge Composites",
+          "contact": "Sam O.",
+          "stage": "prospect",
+          "amount": 0,
+          "inKind": "Carbon offcuts",
+          "done": 0,
+          "total": 3
+        }
+      ],
+      "budget": [
+        {
+          "key": "registration",
+          "planned": 250,
+          "actual": 250
+        },
+        {
+          "key": "materials",
+          "planned": 400,
+          "actual": 312
+        },
+        {
+          "key": "machining",
+          "planned": 600,
+          "actual": 380
+        },
+        {
+          "key": "travel",
+          "planned": 900,
+          "actual": 0
+        },
+        {
+          "key": "accommodation",
+          "planned": 500,
+          "actual": 0
+        },
+        {
+          "key": "pit",
+          "planned": 350,
+          "actual": 120
+        },
+        {
+          "key": "uniforms",
+          "planned": 300,
+          "actual": 300
+        },
+        {
+          "key": "other",
+          "planned": 100,
+          "actual": 42
+        }
+      ]
+    },
+    "portfolio": {
+      "evidence": [
+        {
+          "id": "e1",
+          "type": "decision",
+          "title": "Keep v4 for CNC",
+          "section": "design_engineering",
+          "when": "12 Sep",
+          "by": "Alex"
+        },
+        {
+          "id": "e2",
+          "type": "photo",
+          "title": "Test rig, run 14",
+          "section": "design_engineering",
+          "when": "11 Sep",
+          "by": "Maya"
+        },
+        {
+          "id": "e3",
+          "type": "note",
+          "title": "Toolpath tp-3 failed at the rear wing root",
+          "section": "design_engineering",
+          "when": "11 Sep",
+          "by": "Noa"
+        },
+        {
+          "id": "e4",
+          "type": "file",
+          "title": "Sponsor pack v2.pdf",
+          "section": "enterprise",
+          "when": "9 Sep",
+          "by": "Maya"
+        },
+        {
+          "id": "e5",
+          "type": "decision",
+          "title": "Weekly check-in, week 37",
+          "section": "project_management",
+          "when": "8 Sep",
+          "by": "Alex"
+        },
+        {
+          "id": "e6",
+          "type": "photo",
+          "title": "Receipt, balsa blocks",
+          "section": "enterprise",
+          "when": "6 Sep",
+          "by": "Dan"
+        }
+      ],
+      "checklist": [
+        {
+          "key": "pm",
+          "section": "project_management",
+          "pages": 7,
+          "criteria": [
+            {
+              "title": "Project charter",
+              "has": true
+            },
+            {
+              "title": "Stakeholder register",
+              "has": true
+            },
+            {
+              "title": "Scope and WBS",
+              "has": true
+            },
+            {
+              "title": "Gantt with critical path",
+              "has": true
+            },
+            {
+              "title": "Resource plan",
+              "has": false
+            },
+            {
+              "title": "Budget planned vs actual",
+              "has": true
+            },
+            {
+              "title": "RACI",
+              "has": true
+            },
+            {
+              "title": "Communication plan",
+              "has": false
+            },
+            {
+              "title": "Risk register",
+              "has": true
+            },
+            {
+              "title": "Status reports",
+              "has": true
+            },
+            {
+              "title": "Change log",
+              "has": false
+            },
+            {
+              "title": "Lessons learned",
+              "has": false
+            },
+            {
+              "title": "Peer assessment",
+              "has": false
+            }
+          ]
+        },
+        {
+          "key": "de",
+          "section": "design_engineering",
+          "pages": 11,
+          "criteria": [
+            {
+              "title": "Design brief",
+              "has": true
+            },
+            {
+              "title": "Concept sketches",
+              "has": true
+            },
+            {
+              "title": "CFD iterations",
+              "has": true
+            },
+            {
+              "title": "Manufacturing plan",
+              "has": false
+            },
+            {
+              "title": "Testing and results",
+              "has": true
+            },
+            {
+              "title": "Regulation compliance",
+              "has": true
+            }
+          ]
+        },
+        {
+          "key": "en",
+          "section": "enterprise",
+          "pages": 12,
+          "criteria": [
+            {
+              "title": "Brand identity",
+              "has": true
+            },
+            {
+              "title": "Sponsorship proposal",
+              "has": true
+            },
+            {
+              "title": "Financial summary",
+              "has": false
+            },
+            {
+              "title": "Marketing plan",
+              "has": false
+            },
+            {
+              "title": "Pit display",
+              "has": true
+            }
+          ]
+        }
+      ]
+    },
+    "chat": {
+      "me": "Alex",
+      "channels": [
+        {
+          "id": "general",
+          "name": "#general",
+          "unread": 0
+        },
+        {
+          "id": "design",
+          "name": "#design",
+          "unread": 2
+        },
+        {
+          "id": "manufacturing",
+          "name": "#manufacturing",
+          "unread": 5
+        },
+        {
+          "id": "marketing",
+          "name": "#marketing",
+          "unread": 0
+        }
+      ],
+      "threads": [
+        {
+          "id": "th1",
+          "title": "v4-front-wing",
+          "count": 4
+        },
+        {
+          "id": "th2",
+          "title": "Book the CNC slot for body v4",
+          "count": 2
+        }
+      ],
+      "dms": [
+        {
+          "id": "d1",
+          "name": "Noa"
+        },
+        {
+          "id": "d2",
+          "name": "Maya"
+        }
+      ],
+      "active": "#manufacturing",
+      "online": 3,
+      "messages": [
+        {
+          "id": "m1",
+          "author": "Noa",
+          "when": "09:12",
+          "body": "tp-3 broke the tool at the rear wing root. Slowing the plunge and going 0.6 mm stepover for tp-4."
+        },
+        {
+          "id": "m2",
+          "author": "Dan",
+          "when": "09:20",
+          "body": "Can someone check the toolpath before Friday? I can do a dry run on foam Thursday."
+        },
+        {
+          "id": "m3",
+          "author": "Alex",
+          "when": "09:24",
+          "body": "/task Dry run tp-4 on foam",
+          "mine": true,
+          "card": "Dry run tp-4 on foam · Machining · Dan"
+        },
+        {
+          "id": "m4",
+          "author": "Maya",
+          "when": "10:02",
+          "body": "Photos from run 14 are in evidence, tagged design engineering."
+        },
+        {
+          "id": "m5",
+          "author": "Noa",
+          "when": "10:15",
+          "body": "@Alex the CNC slot is Tuesday 13:00. That is after the buffer, we need to know by tomorrow."
+        }
+      ]
+    },
+    "team": {
+      "code": "H7K2QX",
+      "members": [
+        {
+          "id": "u1",
+          "name": "Alex",
+          "email": "alex@example.com",
+          "role": "manager"
+        },
+        {
+          "id": "u2",
+          "name": "Noa",
+          "email": "noa@example.com",
+          "role": "member"
+        },
+        {
+          "id": "u3",
+          "name": "Maya",
+          "email": "maya@example.com",
+          "role": "member"
+        },
+        {
+          "id": "u4",
+          "name": "Dan",
+          "email": "dan@example.com",
+          "role": "member"
+        }
+      ],
+      "teacher": {
+        "email": "teacher@example.com",
+        "pending": true
+      }
+    },
+    "settings": {
+      "name": "Alex",
+      "email": "alex@example.com",
+      "blackouts": [
+        {
+          "id": "b1",
+          "from": "12 Oct",
+          "to": "14 Oct",
+          "reason": "Maths exam"
+        },
+        {
+          "id": "b2",
+          "from": "2 Nov",
+          "to": "6 Nov",
+          "reason": "Mock exams"
+        }
+      ],
+      "quiet": {
+        "from": "21:00",
+        "to": "07:00"
+      },
+      "notify": {
+        "mentions": true,
+        "digest": true,
+        "warnings": false
+      }
+    }
+  },
+  "workspace": {
+    "example": "Example data",
+    "command": {
+      "title": "Command menu",
+      "description": "Jump to a section or run an action.",
+      "placeholder": "Type a section or an action",
+      "button": "Search",
+      "empty": "Nothing matches.",
+      "goTo": "Go to"
+    },
+    "shell": {
+      "search": "Search"
     }
   }
 }

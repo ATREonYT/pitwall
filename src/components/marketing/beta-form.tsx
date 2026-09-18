@@ -45,16 +45,16 @@ export function BetaForm({ regions }: { regions: RegionOption[] }) {
 
   if (status === "sent") {
     return (
-      <div role="status" className="glass-2 flex flex-col gap-2 rounded-xl p-6 text-center">
-        <p className="font-display text-2xl">{t.successTitle}</p>
+      <div role="status" className="flex flex-col gap-2 py-6">
+        <p className="display-caps text-3xl sm:text-4xl">{t.successTitle}</p>
         <p className="text-muted-foreground">{t.successBody}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="glass-2 rounded-xl p-6 text-left" data-testid="beta-form">
-      <FieldGroup className="gap-5">
+    <form onSubmit={submit} noValidate className="field-lines text-left" data-testid="beta-form">
+      <FieldGroup className="gap-7">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="beta-email">{t.email}</FieldLabel>
@@ -86,7 +86,7 @@ export function BetaForm({ regions }: { regions: RegionOption[] }) {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         {error ? <FieldError>{error}</FieldError> : null}
         <Field>
-          <Button type="submit" size="lg" disabled={status === "sending"}>
+          <Button type="submit" size="lg" className="w-fit rounded-full px-8" disabled={status === "sending"}>
             {status === "sending" ? t.sending : t.submit}
           </Button>
         </Field>

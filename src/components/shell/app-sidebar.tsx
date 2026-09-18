@@ -35,7 +35,7 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>{messages.nav.sections}</SidebarGroupLabel>
+          <SidebarGroupLabel className="label-mono">{messages.nav.sections}</SidebarGroupLabel>
           <SidebarMenu>
             {RAIL_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.key];
@@ -43,7 +43,7 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
               const active = isActive(pathname, item.href);
               return (
                 <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild isActive={active} tooltip={label}>
+                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-8 text-[13px]">
                     <Link href={item.href} aria-current={active ? "page" : undefined}>
                       <Icon />
                       <span>{label}</span>

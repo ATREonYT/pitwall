@@ -1,5 +1,3 @@
-import { ArrowUpRight, Car, CircleDollarSign, FolderOpen, GanttChart } from "lucide-react";
-import type { ReactNode } from "react";
 import { Lift, Reveal } from "@/components/motion/reveal";
 import { WordReveal } from "@/components/motion/word-reveal";
 import { PlannerScreen } from "@/components/marketing/screens/planner";
@@ -12,13 +10,6 @@ import { messages } from "@/lib/messages";
 import { exampleToday } from "@/lib/today/example";
 
 const t = messages.marketing;
-const ICONS: Record<string, ReactNode> = {
-  plan: <GanttChart className="size-5" aria-hidden="true" />,
-  car: <Car className="size-5" aria-hidden="true" />,
-  money: <CircleDollarSign className="size-5" aria-hidden="true" />,
-  portfolio: <FolderOpen className="size-5" aria-hidden="true" />,
-};
-
 function Heading({ text, closing, align = "left" }: { text: string; closing?: string; align?: "left" | "right" }) {
   return (
     <div className={align === "right" ? "flex flex-col gap-4 lg:items-end lg:text-right" : "flex flex-col gap-4"}>
@@ -63,18 +54,12 @@ export function PlanPanel() {
             </div>
           </Lift>
         </Reveal>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-x-8 gap-y-8 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {t.cards.map((card, index) => (
-            <Reveal key={card.key} delay={index * 0.06} className="flex">
-              <li className="group bg-light text-sidebar hover:bg-brand hover:text-primary-foreground flex w-full cursor-default flex-col justify-between gap-8 rounded-2xl p-5 transition-colors duration-300">
-                <div className="flex items-start justify-between">
-                  <span className="display-caps text-brand group-hover:text-primary-foreground text-2xl transition-colors">{card.title}</span>
-                  <span className="text-sidebar/60 group-hover:text-primary-foreground transition-colors">{ICONS[card.key]}</span>
-                </div>
-                <div className="flex items-end justify-between gap-3">
-                  <span className="text-sidebar/70 group-hover:text-primary-foreground/80 text-sm transition-colors">{card.text}</span>
-                  <ArrowUpRight className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-                </div>
+            <Reveal key={card.key} delay={index * 0.06}>
+              <li className="group flex flex-col gap-2">
+                <span className="display-caps group-hover:text-brand-foreground text-4xl transition-colors sm:text-5xl">{card.title}</span>
+                <span className="label-mono text-muted-foreground">{card.text}</span>
               </li>
             </Reveal>
           ))}

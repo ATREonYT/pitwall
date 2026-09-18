@@ -6,16 +6,16 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 ## 1. Tokens (CSS variables → Tailwind theme)
 
-> **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy, the radius grew to 14 px base, and the type changed to Geist (UI), Saira (display) and Geist Mono (numbers). Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
+> **Update, 18 Sep 2026 (Alex's decision):** the palette moved from yellow on cool black to a softer blue on deep navy, the radius grew to 16 px base, and the type changed to Geist (UI), Saira (display) and Geist Mono (numbers). Fewer words, more product on screen, and motion everywhere it helps. See `docs/DIRECTION.md`.
 
 ### Product UI (dark only)
 ```
 --background  #0B0F17   page ground (the inset workspace panel)
---sidebar     #070A10   sidebar and the frame around the inset panel
+--sidebar     #05070C   sidebar, hero cards and the frame around the inset panel
 --card        #111622   cards, panels
 --popover     #161C2A   menus, raised panels, muted surfaces
 --accent      #1D2536   hover surfaces
---border      #222B3B   all hairlines (sidebar hairlines #1B2230)
+--border      #222B3B   all hairlines (sidebar hairlines #171D29)
 --foreground  #E9EDF4   primary text
 --muted-fg    #8B95A7   secondary text, labels
 --brand       #5B8DEF   the accent: CTAs, selection, progress, "new"
