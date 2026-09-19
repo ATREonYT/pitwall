@@ -170,11 +170,11 @@ export function LineChart({
       </div>
 
       {footer ? (
-        <div className="text-muted-foreground flex items-center gap-3 px-0.5 text-[0.6875rem]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 px-0.5 text-[0.6875rem]">
           <Stat label={c.low} value={`${format(min)}${unit}`} />
           <Stat label={c.high} value={`${format(max)}${unit}`} />
           <Stat label={c.mean} value={`${format(mean)}${unit}`} />
-          <span className="num ml-auto">{fillCount(points.length)}</span>
+          <span className="num ml-auto whitespace-nowrap">{fillCount(points.length)}</span>
         </div>
       ) : null}
     </div>
@@ -183,7 +183,7 @@ export function LineChart({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <span className="flex items-baseline gap-1">
+    <span className="flex items-baseline gap-1 whitespace-nowrap">
       <span className="uppercase tracking-[0.06em]">{label}</span>
       <span className="num text-foreground/80 font-medium">{value}</span>
     </span>
