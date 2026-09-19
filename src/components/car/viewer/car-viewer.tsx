@@ -1,0 +1,838 @@
+"use client";
+
+import { Box, ChevronDown, Eye, EyeOff, Focus, Layers, Loader2, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/workspace/status";
+import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type ViewPreset } from "@/components/car/viewer/scene";
+import { fill, messages } from "@/lib/messages";
+import { describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
+import { useModels } from "@/lib/car/models";
+import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/lib/car/units";
+import { useSeason } from "@/lib/season/store";
+import type { Version } from "@/lib/season/types";
+import { Drawing } from "@/components/car/drawing";
+import { cn } from "@/lib/utils";
+
+const t = messages.screens.car.viewer;
+const MAX_BYTES = 60_000_000;
+const FORMATS: Record<string, ModelFormat> = { glb: "glb", gltf: "gltf", obj: "obj", stl: "stl" };
+/** The categorical four, spelled out: a canvas texture cannot resolve a CSS variable. */
+const SPONSOR_COLOURS = ["#5B8DEF", "#D65C9B", "#1F9AB8", "#8E7CF3"];
+
+/**
+ * The car in three dimensions: drop in what came out of CAD, spin it, click a part to find out
+ * what it is for, see what moved since the last version, and try a sponsor on the bodywork. It is
+ * the one screen that works when the car itself is at school and you are not.
+ */
+export function CarViewer({ version, previous }: { version: Version; previous?: Version }) {
+  const season = useSeason((state) => state.season);
+  const hydrate = useModels((state) => state.hydrate);
+  const ready = useModels((state) => state.ready);
+  const models = useModels((state) => state.models);
+  const notes = useModels((state) => state.notes);
+  const decalsByVersion = useModels((state) => state.decals);
+  const renders = useModels((state) => state.renders);
+  const units = useModels((state) => state.units);
+  const setModel = useModels((state) => state.setModel);
+  const clearModel = useModels((state) => state.clearModel);
+  const setLoaded = useModels((state) => state.setLoaded);
+  const setUnit = useModels((state) => state.setUnit);
+  const setNote = useModels((state) => state.setNote);
+  const setRender = useModels((state) => state.setRender);
+  const setDecals = useModels((state) => state.setDecals);
+  const modelFor = useModels((state) => state.modelFor);
+
+  const host = useRef<HTMLDivElement>(null);
+  const scene = useRef<CarScene | null>(null);
+  const [parts, setParts] = useState<LoadedPart[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [mode, setMode] = useState<SceneMode>("solid");
+  const [explode, setExplode] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [sponsorId, setSponsorId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [webgl, setWebgl] = useState(true);
+
+  useEffect(() => {
+    try {
+      const probe = document.createElement("canvas");
+      setWebgl(Boolean(probe.getContext("webgl2") || probe.getContext("webgl")));
+    } catch {
+      setWebgl(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const record = ready ? (models[version.id] ?? modelFor(version.id)) : null;
+  const decals = useMemo(() => decalsByVersion[version.id] ?? [], [decalsByVersion, version.id]);
+  const unit = units[version.id] ?? record?.unit ?? "mm";
+  const previousParts = useMemo(() => (previous ? (models[previous.id]?.parts ?? []) : []), [models, previous]);
+  const previousNodes = useMemo(() => new Set(previousParts.map((part) => part.node)), [previousParts]);
+
+  // A part is new when the previous version had no node by that name, and reshaped when it had one
+  // of a noticeably different size. Without a previous model loaded we say so rather than guess.
+  const changed = useMemo(() => {
+    if (previousParts.length === 0) return { added: [] as string[], changed: [] as string[], removed: [] as string[] };
+    const byNode = new Map(previousParts.map((part) => [part.node, part]));
+    const added: string[] = [];
+    const reshaped: string[] = [];
+    for (const part of parts) {
+      const before = byNode.get(part.node);
+      if (!before) {
+        added.push(part.node);
+        continue;
+      }
+      const moved = part.size.some((value, index) => Math.abs(value - before.size[index]!) / Math.max(before.size[index]!, 1e-6) > 0.02);
+      if (moved) reshaped.push(part.node);
+    }
+    const here = new Set(parts.map((part) => part.node));
+    const removed = previousParts.filter((part) => !here.has(part.node)).map((part) => part.node);
+    return { added, changed: reshaped, removed };
+  }, [parts, previousParts]);
+
+  // ---------------------------------------------------------------- scene
+
+  useEffect(() => {
+    if (!host.current || !record || !webgl) return;
+    let live = true;
+    const instance = new CarScene(host.current);
+    scene.current = instance;
+    instance.onPick = (node) => live && setSelected(node);
+    instance.onPlace = (point, normal) => {
+      if (!live) return;
+      const sponsor = season.sponsors.find((entry) => entry.id === sponsorRef.current);
+      if (!sponsor) return;
+      const index = season.sponsors.indexOf(sponsor);
+      const next: DecalSpec = {
+        id: `d-${Date.now().toString(36)}`,
+        label: sponsor.name,
+        colour: SPONSOR_COLOURS[index % SPONSOR_COLOURS.length]!,
+        point,
+        normal,
+        width: 0.34,
+        rotation: 0,
+      };
+      setDecals(version.id, [...(useModels.getState().decals[version.id] ?? []), next]);
+    };
+
+    setStatus("loading");
+    setError(null);
+    instance
+      .load(record.url, record.format)
+      .then((result) => {
+        if (!live) return;
+        setParts(result.parts);
+        setLoaded(version.id, result);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!live) return;
+        setStatus("failed");
+        setError(t.failed);
+      });
+
+    return () => {
+      live = false;
+      scene.current = null;
+      instance.dispose();
+    };
+    // The scene is rebuilt only when the file behind it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record?.url, record?.format, version.id, webgl]);
+
+  useEffect(() => {
+    if (!ready || !previous) return;
+    const already = useModels.getState().models[previous.id];
+    if (already && already.parts.length > 0) return;
+    const record_ = useModels.getState().modelFor(previous.id);
+    if (!record_) return;
+    let live = true;
+    inspectModel(record_.url, record_.format)
+      .then((result) => {
+        if (!live) return;
+        useModels.getState().setModel({ ...record_, ...result });
+        useModels.getState().setLoaded(previous.id, result);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ready, previous]);
+
+  const sponsorRef = useRef<string | null>(null);
+  useEffect(() => {
+    sponsorRef.current = sponsorId;
+  }, [sponsorId]);
+
+  useEffect(() => scene.current?.setMode(mode), [mode]);
+  useEffect(() => scene.current?.select(selected), [selected]);
+  useEffect(() => scene.current?.setHidden(hidden), [hidden]);
+  useEffect(() => scene.current?.setSpin(spinning), [spinning]);
+  useEffect(() => scene.current?.setExplode(mode === "explode" ? explode : 0), [explode, mode]);
+  useEffect(() => scene.current?.setChanged([...changed.added, ...changed.changed]), [changed]);
+  useEffect(() => {
+    if (status === "ready") scene.current?.setDecals(decals);
+  }, [decals, status]);
+  useEffect(() => {
+    setNoteDraft(selected ? (notes[`${version.id}:${selected}`] ?? "") : "");
+  }, [selected, notes, version.id]);
+
+  // ---------------------------------------------------------------- files
+
+  const accept = useCallback(
+    (file: File) => {
+      setError(null);
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (file.type.startsWith("image/")) {
+        if (file.size > 4_000_000) return setError(fill(t.tooBig, { size: formatBytes(file.size) }));
+        const reader = new FileReader();
+        reader.onload = () => setRender(version.id, String(reader.result));
+        reader.readAsDataURL(file);
+        return;
+      }
+      const format = FORMATS[ext];
+      if (!format) return setError(fill(t.unsupported, { ext: `.${ext}` }));
+      if (file.size > MAX_BYTES) return setError(fill(t.tooBig, { size: formatBytes(file.size) }));
+      setSelected(null);
+      setParts([]);
+      setModel({
+        versionId: version.id,
+        fileName: file.name,
+        format,
+        url: URL.createObjectURL(file),
+        sizeBytes: file.size,
+        unit: "mm",
+        parts: [],
+        triangles: 0,
+        size: [0, 0, 0],
+        when: messages.workspace.now,
+        example: false,
+      });
+    },
+    [setError, setModel, setRender, version.id],
+  );
+
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) accept(file);
+  };
+
+  // ---------------------------------------------------------------- render
+
+  const grouped = useMemo(() => {
+    const map = new Map<PartGroup, { part: LoadedPart; info: ReturnType<typeof describePart> }[]>();
+    for (const part of parts) {
+      const info = describePart(part.node);
+      const list = map.get(info.group) ?? [];
+      list.push({ part, info });
+      map.set(info.group, list);
+    }
+    return GROUP_ORDER.filter((group) => map.has(group)).map((group) => ({ group, items: map.get(group)! }));
+  }, [parts]);
+
+  const selectedPart = parts.find((part) => part.node === selected);
+  const selectedInfo = selected ? describePart(selected) : null;
+  const render = renders[version.id];
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,21rem)] [&>*]:min-w-0">
+      <div
+        className={cn("bg-panel border-border/50 relative flex min-h-[24rem] flex-col overflow-hidden rounded-2xl border xl:min-h-[34rem]", dragging && "border-brand/70")}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+      >
+        <Toolbar
+          mode={mode}
+          onMode={setMode}
+          spinning={spinning}
+          onSpin={() => setSpinning((current) => !current)}
+          onView={(preset) => scene.current?.setView(preset)}
+          onReset={() => {
+            setExplode(0);
+            setSelected(null);
+            setHidden([]);
+            scene.current?.reset();
+          }}
+          disabled={status !== "ready" || !webgl}
+          versionId={version.id}
+        />
+
+        <div className="relative flex-1">
+          {webgl ? <div ref={host} className="absolute inset-0" /> : null}
+          {!webgl ? (
+            <div className="absolute inset-0 flex flex-col">
+              <p className="text-muted-foreground px-3 py-2 text-xs">{t.noWebgl}</p>
+              <Drawing version={version} />
+            </div>
+          ) : null}
+          {!record ? <DropZone dragging={dragging} onFile={accept} /> : null}
+          {status === "loading" && record ? (
+            <div className="text-muted-foreground absolute inset-0 flex items-center justify-center gap-2 text-sm">
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              {fill(t.loading, { name: record.fileName })}
+            </div>
+          ) : null}
+          {status === "failed" ? <div className="text-danger absolute inset-0 flex items-center justify-center text-sm">{error ?? t.failed}</div> : null}
+          {dragging && record ? (
+            <div className="bg-background/80 border-brand/60 pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border border-dashed text-sm">
+              {t.dropping}
+            </div>
+          ) : null}
+        </div>
+
+        {mode === "explode" && status === "ready" ? (
+          <div className="flex items-center gap-3 px-3 py-2">
+            <span className="col-head shrink-0">{t.modes.explode}</span>
+            <input
+              type="range"
+              min={0}
+              max={0.6}
+              step={0.01}
+              value={explode}
+              onChange={(event) => setExplode(Number(event.target.value))}
+              aria-label={t.modes.explode}
+              className="accent-brand h-1 flex-1"
+            />
+          </div>
+        ) : null}
+
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[0.6875rem]">
+          <span>{t.hint}</span>
+          {status === "ready" && record ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="num">{formatCount(record.triangles)} △</span>
+              <span aria-hidden="true">·</span>
+              <span className="num">
+                {record.size.map((value) => formatMm(toMm(value, unit)).replace(" mm", "")).join(" × ")} mm
+              </span>
+            </>
+          ) : null}
+          {error && status !== "failed" ? <span className="text-danger ml-auto">{error}</span> : null}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        {record ? (
+          <ModelCard
+            fileName={record.fileName}
+            format={record.format}
+            bytes={record.sizeBytes}
+            example={record.example}
+            unit={unit}
+            onUnit={(next) => setUnit(version.id, next)}
+            onFile={accept}
+            onClear={() => {
+              clearModel(version.id);
+              setParts([]);
+              setSelected(null);
+            }}
+          />
+        ) : null}
+
+        {mode === "changes" ? (
+          <ChangesPanel previous={previous?.id} summary={changed} parts={parts} onSelect={setSelected} hasPrevious={previousParts.length > 0} />
+        ) : mode === "sponsors" ? (
+          <SponsorPanel
+            sponsors={season.sponsors.map((sponsor, index) => ({ id: sponsor.id, name: sponsor.name, colour: SPONSOR_COLOURS[index % SPONSOR_COLOURS.length]! }))}
+            picked={sponsorId}
+            onPick={setSponsorId}
+            decals={decals}
+            onUpdate={(next) => setDecals(version.id, next)}
+          />
+        ) : (
+          <PartsPanel
+            grouped={grouped}
+            selected={selected}
+            hidden={hidden}
+            onSelect={setSelected}
+            onFocus={(node) => scene.current?.focus(node)}
+            onToggle={(node) => setHidden((current) => (current.includes(node) ? current.filter((entry) => entry !== node) : [...current, node]))}
+            onShowAll={() => setHidden([])}
+          />
+        )}
+
+        {selectedPart && selectedInfo && mode !== "sponsors" ? (
+          <PartDetail
+            info={selectedInfo}
+            part={selectedPart}
+            unit={unit}
+            note={noteDraft}
+            onNote={setNoteDraft}
+            onSaveNote={() => setNote(version.id, selectedPart.node, noteDraft)}
+            state={changed.added.includes(selectedPart.node) ? "new" : changed.changed.includes(selectedPart.node) ? "changed" : previousNodes.size > 0 ? "same" : null}
+          />
+        ) : null}
+
+        <RenderCard render={render} onFile={accept} onClear={() => setRender(version.id, null)} />
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- pieces
+
+function Toolbar({
+  mode,
+  onMode,
+  spinning,
+  onSpin,
+  onView,
+  onReset,
+  disabled,
+  versionId,
+}: {
+  mode: SceneMode;
+  onMode: (mode: SceneMode) => void;
+  spinning: boolean;
+  onSpin: () => void;
+  onView: (preset: ViewPreset) => void;
+  onReset: () => void;
+  disabled: boolean;
+  versionId: string;
+}) {
+  const views: ViewPreset[] = ["iso", "side", "front", "top"];
+  const modes: SceneMode[] = ["solid", "changes", "explode", "sponsors", "wireframe"];
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
+      <div className="flex items-center gap-0.5" role="group" aria-label={t.views.label}>
+        {views.map((preset) => (
+          <button key={preset} type="button" disabled={disabled} onClick={() => onView(preset)} className="text-muted-foreground hover:text-foreground hover:bg-accent/60 h-7 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40">
+            {t.views[preset]}
+          </button>
+        ))}
+        <button type="button" disabled={disabled} onClick={onReset} className="text-muted-foreground hover:text-foreground hover:bg-accent/60 h-7 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40">
+          {t.views.reset}
+        </button>
+        <button type="button" disabled={disabled} onClick={onSpin} aria-pressed={spinning} className={cn("ml-1 flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", spinning ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}>
+          <RotateCw className="size-3.5" aria-hidden="true" />
+          {spinning ? t.views.stop : t.views.spin}
+        </button>
+      </div>
+
+      <div className="flex items-center gap-0.5" role="group" aria-label={t.modes.label}>
+        {modes.map((entry) => (
+          <button
+            key={entry}
+            type="button"
+            disabled={disabled}
+            onClick={() => onMode(entry)}
+            aria-pressed={mode === entry}
+            className={cn("h-7 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", mode === entry ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}
+          >
+            {t.modes[entry]}
+          </button>
+        ))}
+      </div>
+
+      <span className="label-mono text-muted-foreground/70 ml-auto hidden sm:inline">{versionId}</span>
+    </div>
+  );
+}
+
+function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (file: File) => void }) {
+  return (
+    <div className={cn("absolute inset-4 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-xl border border-dashed py-4 text-center transition-colors", dragging ? "border-brand/70 bg-brand/5" : "border-border/60")}>
+      <Box className="text-muted-foreground/60 size-7" aria-hidden="true" />
+      <div className="flex flex-col gap-1 px-6">
+        <span className="row-title">{dragging ? t.dropping : t.drop}</span>
+        <p className="text-muted-foreground max-w-sm text-xs leading-relaxed">{t.emptyNote}</p>
+      </div>
+      <label className="border-border/60 hover:border-border hover:bg-accent/50 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors">
+        <Upload className="size-3.5" aria-hidden="true" />
+        {t.browse}
+        <input
+          type="file"
+          accept=".glb,.gltf,.obj,.stl,model/gltf-binary,model/gltf+json"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onFile(file);
+          }}
+        />
+      </label>
+      <span className="label-mono text-muted-foreground/60">{t.formats}</span>
+      <ExportHelp />
+    </div>
+  );
+}
+
+/** How to get a file out of the tool the team actually uses, without leaving the page to find out. */
+function ExportHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-full max-w-md px-6">
+      <button type="button" onClick={() => setOpen((current) => !current)} aria-expanded={open} className="text-brand-foreground mx-auto flex items-center gap-1 text-xs hover:underline">
+        {t.howTo.title}
+        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="border-hairline mt-2 flex flex-col gap-2 border-t pt-2.5 text-left">
+          <p className="text-muted-foreground text-xs leading-relaxed">{t.howTo.naming}</p>
+          <ul className="flex flex-col gap-1.5">
+            {t.howTo.tools.map((entry) => (
+              <li key={entry.tool} className="text-xs leading-relaxed">
+                <span className="row-title">{entry.tool}</span>{" "}
+                <span className="text-muted-foreground">{entry.steps}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.howTo.step}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ModelCard({
+  fileName,
+  format,
+  bytes,
+  example,
+  unit,
+  onUnit,
+  onFile,
+  onClear,
+}: {
+  fileName: string;
+  format: ModelFormat;
+  bytes: number;
+  example: boolean;
+  unit: Unit;
+  onUnit: (unit: Unit) => void;
+  onFile: (file: File) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
+      <div className="flex items-start gap-2">
+        <Layers className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="row-title truncate">{fileName}</div>
+          <div className="row-meta num">
+            {format.toUpperCase()} · {formatBytes(bytes)}
+          </div>
+        </div>
+        {example ? <Pill>{messages.workspace.example}</Pill> : null}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="col-head shrink-0">{t.units.label}</span>
+        <div className="flex flex-wrap gap-1">
+          {UNITS.map((option) => (
+            <button key={option} type="button" onClick={() => onUnit(option)} aria-pressed={unit === option} className={cn("num h-6 rounded-full border px-2 text-[0.6875rem] transition-colors", unit === option ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
+              {option}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label className="border-border/60 hover:border-border hover:bg-accent/50 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors">
+          <Upload className="size-3.5" aria-hidden="true" />
+          {t.replace}
+          <input
+            type="file"
+            accept=".glb,.gltf,.obj,.stl"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onFile(file);
+            }}
+          />
+        </label>
+        {!example ? (
+          <Button variant="ghost" size="xs" onClick={onClear}>
+            <Trash2 />
+            {messages.workspace.close}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function PartsPanel({
+  grouped,
+  selected,
+  hidden,
+  onSelect,
+  onFocus,
+  onToggle,
+  onShowAll,
+}: {
+  grouped: { group: PartGroup; items: { part: LoadedPart; info: ReturnType<typeof describePart> }[] }[];
+  selected: string | null;
+  hidden: string[];
+  onSelect: (node: string | null) => void;
+  onFocus: (node: string) => void;
+  onToggle: (node: string) => void;
+  onShowAll: () => void;
+}) {
+  const count = grouped.reduce((total, entry) => total + entry.items.length, 0);
+  return (
+    <div className="bg-panel border-border/50 flex flex-col rounded-2xl border">
+      <div className="flex h-9 items-center gap-2 px-3.5">
+        <h3 className="section-title">{t.parts.title}</h3>
+        <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span>
+        {hidden.length > 0 ? (
+          <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" onClick={onShowAll}>
+            {t.parts.showAll}
+          </Button>
+        ) : null}
+      </div>
+      {count === 0 ? <p className="text-muted-foreground px-3.5 pb-3 text-xs leading-relaxed">{t.parts.none}</p> : null}
+      <div className="max-h-72 overflow-y-auto px-1 pb-1">
+        {grouped.map(({ group, items }) => (
+          <div key={group} className="flex flex-col">
+            <div className="col-head px-2.5 pt-2 pb-1">{t.parts.groups[group]}</div>
+            {items.map(({ part, info }) => (
+              <div key={part.node} className={cn("row-item group flex items-center gap-2 px-2.5 py-1", selected === part.node ? "bg-accent/70" : "hover:bg-accent/40")}>
+                <button type="button" onClick={() => onSelect(selected === part.node ? null : part.node)} className="min-w-0 flex-1 text-left">
+                  <span className={cn("block truncate text-[0.8125rem]", hidden.includes(part.node) && "text-muted-foreground/60 line-through")}>{info.name}</span>
+                </button>
+                <button type="button" onClick={() => onFocus(part.node)} aria-label={t.parts.focus} title={t.parts.focus} className="text-muted-foreground/0 group-hover:text-muted-foreground hover:!text-foreground shrink-0 transition-colors">
+                  <Focus className="size-3.5" />
+                </button>
+                <button type="button" onClick={() => onToggle(part.node)} aria-label={hidden.includes(part.node) ? t.parts.show : t.parts.hide} className="text-muted-foreground/0 group-hover:text-muted-foreground hover:!text-foreground shrink-0 transition-colors">
+                  {hidden.includes(part.node) ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                </button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PartDetail({
+  info,
+  part,
+  unit,
+  note,
+  onNote,
+  onSaveNote,
+  state,
+}: {
+  info: ReturnType<typeof describePart>;
+  part: LoadedPart;
+  unit: Unit;
+  note: string;
+  onNote: (value: string) => void;
+  onSaveNote: () => void;
+  state: "new" | "changed" | "same" | null;
+}) {
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="metric-sm truncate">{info.name}</div>
+          <div className="row-meta">{t.parts.groups[info.group]}</div>
+        </div>
+        {state === "new" ? <Pill tone="ok">{t.changes.new}</Pill> : state === "changed" ? <Pill tone="brand">{t.changes.changed}</Pill> : state === "same" ? <Pill>{t.changes.same}</Pill> : null}
+      </div>
+
+      <p className="text-muted-foreground text-xs leading-relaxed">{info.role}</p>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <span className="col-head">{t.parts.size}</span>
+          <span className="num text-[0.8125rem]">{part.size.map((value) => Math.round(toMm(value, unit))).join(" × ")} mm</span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="col-head">{t.parts.shareLabel}</span>
+          <span className="num text-[0.8125rem]">{fill(t.parts.share, { percent: (part.share * 100).toFixed(1) })}</span>
+        </div>
+      </div>
+      <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.parts.triangles, { count: formatCount(part.triangles) })}</span>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`note-${part.node}`} className="col-head">
+          {t.parts.note}
+        </label>
+        <textarea
+          id={`note-${part.node}`}
+          value={note}
+          onChange={(event) => onNote(event.target.value)}
+          rows={3}
+          placeholder={t.parts.notePlaceholder}
+          className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.8125rem] leading-relaxed outline-none"
+        />
+        <Button size="xs" className="self-end" onClick={onSaveNote}>
+          {t.parts.saveNote}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function ChangesPanel({
+  previous,
+  summary,
+  parts,
+  onSelect,
+  hasPrevious,
+}: {
+  previous?: string;
+  summary: { added: string[]; changed: string[]; removed: string[] };
+  parts: LoadedPart[];
+  onSelect: (node: string) => void;
+  hasPrevious: boolean;
+}) {
+  const rows = [
+    { key: "new" as const, tone: "ok" as const, nodes: summary.added },
+    { key: "changed" as const, tone: "brand" as const, nodes: summary.changed },
+    { key: "removed" as const, tone: "danger" as const, nodes: summary.removed },
+  ].filter((row) => row.nodes.length > 0);
+
+  return (
+    <div className="bg-panel border-border/50 flex flex-col rounded-2xl border">
+      <div className="flex h-9 items-center gap-2 px-3.5">
+        <h3 className="section-title">{t.changes.title}</h3>
+        {previous ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.changes.against, { version: previous })}</span> : null}
+      </div>
+      {!hasPrevious ? (
+        <p className="text-muted-foreground px-3.5 pb-3 text-xs leading-relaxed">{t.changes.noPrevious}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-muted-foreground px-3.5 pb-3 text-xs">{t.changes.none}</p>
+      ) : (
+        <>
+          <p className="text-muted-foreground px-3.5 pb-2 text-xs">{fill(t.changes.summary, { added: summary.added.length, changed: summary.changed.length, removed: summary.removed.length })}</p>
+          <div className="px-1 pb-1">
+            {rows.map((row) => (
+              <div key={row.key} className="flex flex-col">
+                <div className="col-head px-2.5 pt-2 pb-1">{t.changes[row.key]}</div>
+                {row.nodes.map((node) => (
+                  <button key={node} type="button" onClick={() => onSelect(node)} disabled={!parts.some((part) => part.node === node)} className="row-item hover:bg-accent/40 flex w-full items-center gap-2 px-2.5 py-1 text-left disabled:opacity-50">
+                    <span className={cn("size-1.5 shrink-0 rounded-full", row.tone === "ok" ? "bg-ok" : row.tone === "brand" ? "bg-brand" : "bg-danger")} aria-hidden="true" />
+                    <span className="truncate text-[0.8125rem]">{describePart(node).name}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SponsorPanel({
+  sponsors,
+  picked,
+  onPick,
+  decals,
+  onUpdate,
+}: {
+  sponsors: { id: string; name: string; colour: string }[];
+  picked: string | null;
+  onPick: (id: string | null) => void;
+  decals: DecalSpec[];
+  onUpdate: (decals: DecalSpec[]) => void;
+}) {
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
+      <div className="flex items-center gap-2">
+        <h3 className="section-title">{t.sponsors.title}</h3>
+        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.sponsors.placed, { count: decals.length })}</span>
+      </div>
+      <p className="text-muted-foreground text-xs">{t.sponsors.pick}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {sponsors.map((sponsor) => (
+          <button
+            key={sponsor.id}
+            type="button"
+            onClick={() => onPick(picked === sponsor.id ? null : sponsor.id)}
+            className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", picked === sponsor.id ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}
+          >
+            <span className="size-2.5 rounded-full" style={{ background: sponsor.colour }} aria-hidden="true" />
+            <span className="max-w-28 truncate">{sponsor.name}</span>
+          </button>
+        ))}
+      </div>
+
+      {decals.length === 0 ? (
+        <p className="text-muted-foreground/70 text-xs">{t.sponsors.none}</p>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {decals.map((decal) => (
+            <li key={decal.id} className="border-hairline flex flex-col gap-1.5 border-t pt-2.5 first:border-0 first:pt-0">
+              <div className="flex items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: decal.colour }} aria-hidden="true" />
+                <span className="truncate text-[0.8125rem]">{decal.label}</span>
+                <Button variant="ghost" size="xs" className="ml-auto" aria-label={t.sponsors.remove} onClick={() => onUpdate(decals.filter((entry) => entry.id !== decal.id))}>
+                  <Trash2 />
+                </Button>
+              </div>
+              <label className="flex items-center gap-2 text-[0.6875rem]">
+                <span className="col-head w-10 shrink-0">{t.sponsors.size}</span>
+                <input type="range" min={0.12} max={0.8} step={0.01} value={decal.width} onChange={(event) => onUpdate(decals.map((entry) => (entry.id === decal.id ? { ...entry, width: Number(event.target.value) } : entry)))} className="accent-brand h-1 flex-1" />
+              </label>
+              <label className="flex items-center gap-2 text-[0.6875rem]">
+                <span className="col-head w-10 shrink-0">{t.sponsors.angle}</span>
+                <input type="range" min={-180} max={180} step={1} value={decal.rotation} onChange={(event) => onUpdate(decals.map((entry) => (entry.id === decal.id ? { ...entry, rotation: Number(event.target.value) } : entry)))} className="accent-brand h-1 flex-1" />
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {decals.length > 0 ? (
+        <Button variant="ghost" size="xs" className="self-start" onClick={() => onUpdate([])}>
+          {t.sponsors.clear}
+        </Button>
+      ) : null}
+      <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.sponsors.hint}</p>
+    </div>
+  );
+}
+
+function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (file: File) => void; onClear: () => void }) {
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
+      <div className="flex items-center gap-2">
+        <h3 className="section-title">{t.render}</h3>
+        {render ? (
+          <Button variant="ghost" size="xs" className="ml-auto" onClick={onClear}>
+            <Trash2 />
+          </Button>
+        ) : null}
+      </div>
+      {render ? (
+        // A picture the team rendered in their own tool; next/image would only add a proxy hop.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={render} alt={t.render} className="border-border/40 w-full rounded-xl border object-cover" />
+      ) : (
+        <p className="text-muted-foreground text-xs leading-relaxed">{t.renderNote}</p>
+      )}
+      <label className="border-border/60 hover:border-border hover:bg-accent/50 inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors">
+        <Sparkles className="size-3.5" aria-hidden="true" />
+        {t.addRender}
+        <input
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onFile(file);
+          }}
+        />
+      </label>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+import { messages } from "@/lib/messages";
+
+const t = messages.screens.car.viewer.parts;
+
+export type PartGroup = "aero" | "body" | "running" | "ballast" | "fixings" | "other";
+
+export interface PartInfo {
+  /** The node name as it came out of CAD. */
+  node: string;
+  /** What to call it on screen. */
+  name: string;
+  group: PartGroup;
+  /** One sentence on what the part is for. */
+  role: string;
+}
+
+interface Pattern {
+  match: RegExp;
+  key: keyof typeof t.known;
+  group: PartGroup;
+}
+
+/**
+ * How a node name from Fusion, Blender or a mesh export becomes a part we can talk about. The
+ * patterns are deliberately loose, because every team names things differently: "FrontWing",
+ * "front_wing_01", "WING-F" and "wing.front" all land in the same place.
+ */
+const PATTERNS: Pattern[] = [
+  { match: /(front|fwd|f)[\W_]*wing|wing[\W_]*(front|f)\b/i, key: "frontWing", group: "aero" },
+  { match: /(rear|back|r)[\W_]*wing|wing[\W_]*(rear|r)\b/i, key: "rearWing", group: "aero" },
+  { match: /shroud|cowl|fairing/i, key: "shroud", group: "aero" },
+  { match: /nose|tip/i, key: "nose", group: "aero" },
+  { match: /wheel|tyre|tire/i, key: "wheel", group: "running" },
+  { match: /axle|bearing|hub/i, key: "axle", group: "running" },
+  { match: /cartridge|canister|co2|chamber|housing/i, key: "cartridge", group: "body" },
+  { match: /tether|guide|eyelet|line/i, key: "tether", group: "fixings" },
+  { match: /ballast|weight|mass/i, key: "ballast", group: "ballast" },
+  { match: /body|chassis|block|hull|main/i, key: "body", group: "body" },
+  { match: /wing|aero|spoiler|diffuser|vane/i, key: "aeroOther", group: "aero" },
+  { match: /screw|bolt|pin|clip|mount|bracket/i, key: "fixing", group: "fixings" },
+];
+
+/** "front_wing_01" becomes "Front wing 01": a readable fallback for a part we do not recognise. */
+export function humanise(node: string): string {
+  const words = node
+    .replace(/[_.-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  if (!words) return node;
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** What we know about a node, whether or not we recognise the name. */
+export function describePart(node: string): PartInfo {
+  const pattern = PATTERNS.find((entry) => entry.match.test(node));
+  if (!pattern) return { node, name: humanise(node), group: "other", role: t.unknownRole };
+  const known = t.known[pattern.key];
+  // A team's own name is more use than ours, so keep theirs and lend it our sentence.
+  return { node, name: humanise(node), group: pattern.group, role: known.role };
+}
+
+export const GROUP_ORDER: PartGroup[] = ["aero", "body", "running", "ballast", "fixings", "other"];

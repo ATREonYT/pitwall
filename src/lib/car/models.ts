@@ -1,0 +1,164 @@
+"use client";
+
+import { create } from "zustand";
+import type { DecalSpec, LoadedPart, ModelFormat } from "@/components/car/viewer/scene";
+import { guessUnit, type Unit } from "@/lib/car/units";
+
+export interface ModelRecord {
+  versionId: string;
+  fileName: string;
+  format: ModelFormat;
+  /** An object URL for a dropped file, or a path under /demo for the two examples. */
+  url: string;
+  sizeBytes: number;
+  unit: Unit;
+  /** Filled in once the scene has read the file. */
+  parts: LoadedPart[];
+  triangles: number;
+  /** Bounding size in model units. */
+  size: [number, number, number];
+  when: string;
+  /** True for the examples that ship with the app, which survive a reload. */
+  example: boolean;
+}
+
+interface Stored {
+  notes: Record<string, string>;
+  decals: Record<string, DecalSpec[]>;
+  renders: Record<string, string>;
+  units: Record<string, Unit>;
+}
+
+const KEY = "pitwall.car-models";
+const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {} };
+
+/** The two example cars, so the viewer has something real in it before anyone uploads. */
+const EXAMPLES: Record<string, { file: string; format: ModelFormat; bytes: number }> = {
+  v4: { file: "/demo/car-v4.glb", format: "glb", bytes: 63704 },
+  v3: { file: "/demo/car-v3.glb", format: "glb", bytes: 64992 },
+};
+
+function read(): Stored {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return EMPTY;
+    const parsed = JSON.parse(raw) as Partial<Stored>;
+    return {
+      notes: parsed.notes ?? {},
+      decals: parsed.decals ?? {},
+      renders: parsed.renders ?? {},
+      units: parsed.units ?? {},
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+
+interface ModelState extends Stored {
+  models: Record<string, ModelRecord>;
+  ready: boolean;
+  hydrate: () => void;
+  /** The example model for a version, if it has one and nothing else is loaded. */
+  modelFor: (versionId: string) => ModelRecord | null;
+  setModel: (record: ModelRecord) => void;
+  clearModel: (versionId: string) => void;
+  setLoaded: (versionId: string, loaded: { parts: LoadedPart[]; triangles: number; size: [number, number, number] }) => void;
+  setUnit: (versionId: string, unit: Unit) => void;
+  setNote: (versionId: string, node: string, note: string) => void;
+  setRender: (versionId: string, dataUri: string | null) => void;
+  setDecals: (versionId: string, decals: DecalSpec[]) => void;
+}
+
+/**
+ * Every model the team has looked at this session, plus the notes, decals and renders that are
+ * small enough to keep in the browser. Dropped files live only as long as the tab does; the upload
+ * to team storage is ticket T15, and the screen says so rather than pretending otherwise.
+ */
+export const useModels = create<ModelState>((set, get) => {
+  const persist = () => {
+    const { notes, decals, renders, units } = get();
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify({ notes, decals, renders, units }));
+    } catch {
+      // Out of room is not worth losing the model over.
+    }
+  };
+
+  return {
+    ...EMPTY,
+    models: {},
+    ready: false,
+
+    hydrate: () => set({ ...read(), ready: true }),
+
+    modelFor: (versionId) => {
+      const loaded = get().models[versionId];
+      if (loaded) return loaded;
+      const example = EXAMPLES[versionId];
+      if (!example) return null;
+      return {
+        versionId,
+        fileName: example.file.split("/").pop()!,
+        format: example.format,
+        url: example.file,
+        sizeBytes: example.bytes,
+        unit: get().units[versionId] ?? "mm",
+        parts: [],
+        triangles: 0,
+        size: [0, 0, 0],
+        when: "",
+        example: true,
+      };
+    },
+
+    setModel: (record) => set((state) => ({ models: { ...state.models, [record.versionId]: record } })),
+
+    clearModel: (versionId) =>
+      set((state) => {
+        const models = { ...state.models };
+        const existing = models[versionId];
+        if (existing && !existing.example && existing.url.startsWith("blob:")) URL.revokeObjectURL(existing.url);
+        delete models[versionId];
+        return { models };
+      }),
+
+    setLoaded: (versionId, loaded) =>
+      set((state) => {
+        const existing = state.models[versionId] ?? get().modelFor(versionId);
+        if (!existing) return state;
+        const unit = state.units[versionId] ?? guessUnit(Math.max(...loaded.size));
+        return {
+          models: { ...state.models, [versionId]: { ...existing, ...loaded, unit } },
+          units: { ...state.units, [versionId]: unit },
+        };
+      }),
+
+    setUnit: (versionId, unit) => {
+      set((state) => ({
+        units: { ...state.units, [versionId]: unit },
+        models: state.models[versionId] ? { ...state.models, [versionId]: { ...state.models[versionId]!, unit } } : state.models,
+      }));
+      persist();
+    },
+
+    setNote: (versionId, node, note) => {
+      set((state) => ({ notes: { ...state.notes, [`${versionId}:${node}`]: note } }));
+      persist();
+    },
+
+    setRender: (versionId, dataUri) => {
+      set((state) => {
+        const renders = { ...state.renders };
+        if (dataUri) renders[versionId] = dataUri;
+        else delete renders[versionId];
+        return { renders };
+      });
+      persist();
+    },
+
+    setDecals: (versionId, decals) => {
+      set((state) => ({ decals: { ...state.decals, [versionId]: decals } }));
+      persist();
+    },
+  };
+});

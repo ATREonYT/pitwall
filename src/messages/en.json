@@ -345,25 +345,185 @@
         "against": "Against {id}"
       },
       "viewer": {
-        "arrives": "The viewer arrives with the CAD import. The numbers are already here.",
-        "bbox": "Bounding box",
-        "parts": "parts",
-        "send": "Send to spec check",
-        "presets": {
-          "front": "Front",
-          "side": "Side",
-          "top": "Top"
+        "title": "3D viewer",
+        "empty": "No model for this version yet.",
+        "emptyNote": "Export from Fusion, Onshape, SolidWorks or Blender as GLB, OBJ or STL and drop it here. Nothing leaves this browser until you save it.",
+        "drop": "Drop a model here",
+        "dropping": "Let go to load it",
+        "browse": "Choose a file",
+        "loading": "Reading {name}",
+        "failed": "Could not read that file",
+        "unsupported": "{ext} files need converting first. Export as GLB, OBJ or STL and try again.",
+        "tooBig": "That file is {size}. The viewer takes up to 60 MB.",
+        "formats": "GLB · glTF · OBJ · STL",
+        "replace": "Replace model",
+        "download": "Download the model",
+        "render": "Render",
+        "renderNote": "A picture of the car, shown beside the model.",
+        "addRender": "Add a render",
+        "units": {
+          "label": "Units",
+          "mm": "Millimetres",
+          "cm": "Centimetres",
+          "m": "Metres",
+          "in": "Inches",
+          "guessed": "Read as {unit} from the size"
         },
-        "whatsNew": "Show what's new",
-        "exploded": "Exploded view",
+        "views": {
+          "label": "View",
+          "iso": "Angle",
+          "side": "Side",
+          "front": "Front",
+          "top": "Top",
+          "reset": "Reset the view",
+          "spin": "Spin",
+          "stop": "Stop"
+        },
+        "modes": {
+          "label": "Mode",
+          "solid": "Solid",
+          "changes": "What changed",
+          "explode": "Exploded",
+          "sponsors": "Sponsors",
+          "wireframe": "Wireframe",
+          "changesNote": "Parts that are new or reshaped since {version} are lit; the rest fade back.",
+          "explodeNote": "Drag to pull the parts apart and see what sits under what.",
+          "sponsorsNote": "Pick a sponsor, then click the car to place its decal. Drag the size and angle to fit."
+        },
+        "parts": {
+          "title": "Parts",
+          "count": "{count} parts",
+          "none": "This model is one solid mesh, so there is nothing to click into. Export with the bodies kept separate to get parts.",
+          "select": "Select a part to see what it does",
+          "triangles": "{count} triangles",
+          "size": "Size",
+          "share": "{percent} % of the car",
+          "note": "What it does",
+          "notePlaceholder": "What is this part for, and what did changing it do?",
+          "saveNote": "Save",
+          "focus": "Look at it",
+          "isolate": "On its own",
+          "showAll": "Show everything",
+          "hide": "Hide",
+          "show": "Show",
+          "unknownRole": "No note yet. Say what this part is for.",
+          "groups": {
+            "aero": "Aerodynamics",
+            "body": "Body",
+            "running": "Wheels and axles",
+            "ballast": "Ballast",
+            "fixings": "Fixings",
+            "other": "Other"
+          },
+          "known": {
+            "frontWing": {
+              "role": "Turns the air before it reaches the body and settles the nose."
+            },
+            "rearWing": {
+              "role": "Holds the back down and tidies the wake behind the car."
+            },
+            "shroud": {
+              "role": "Covers a wheel or an opening so the air stays attached."
+            },
+            "nose": {
+              "role": "The first thing the air meets. Its shape sets everything behind it."
+            },
+            "wheel": {
+              "role": "Carries the car on the track and has to spin freely."
+            },
+            "axle": {
+              "role": "Holds a wheel straight. Bent or tight here costs more than any wing."
+            },
+            "cartridge": {
+              "role": "Holds the gas cartridge. Its position moves the balance."
+            },
+            "tether": {
+              "role": "Keeps the car on the line. Both guides have to line up."
+            },
+            "ballast": {
+              "role": "Puts mass where the rules need it without adding drag."
+            },
+            "body": {
+              "role": "The main block everything else attaches to."
+            },
+            "aeroOther": {
+              "role": "An aerodynamic surface."
+            },
+            "fixing": {
+              "role": "Holds two parts together."
+            }
+          },
+          "shareLabel": "Share"
+        },
+        "changes": {
+          "title": "What changed",
+          "against": "Against {version}",
+          "new": "New",
+          "changed": "Reshaped",
+          "removed": "Gone",
+          "same": "Unchanged",
+          "none": "Nothing changed between these two.",
+          "summary": "{added} new, {changed} reshaped, {removed} gone",
+          "noPrevious": "This is the first model, so there is nothing to compare it with."
+        },
+        "sponsors": {
+          "title": "Sponsor placement",
+          "pick": "Pick a sponsor, then click the car",
+          "placed": "{count} placed",
+          "none": "Nothing placed yet.",
+          "size": "Size",
+          "angle": "Angle",
+          "remove": "Remove",
+          "clear": "Clear all",
+          "hint": "Decals stay with the version, so the pit display and the portfolio can use the same layout."
+        },
+        "progress": {
+          "title": "The car so far",
+          "hasModel": "Model",
+          "noModel": "No model",
+          "parts": "{count} parts",
+          "opened": "Open it"
+        },
+        "hint": "Drag to spin, scroll to zoom, click a part",
+        "noWebgl": "This browser cannot draw 3D. The dimensioned drawing is below.",
+        "drawing": "Side elevation with dimensions",
         "dims": {
           "length": "Length",
           "height": "Height",
           "wheelbase": "Wheelbase",
-          "wheel": "Wheel",
-          "width": "Width"
+          "wheel": "Wheel"
         },
-        "drawing": "Side elevation from the bounding box and the ruleset dimensions"
+        "howTo": {
+          "title": "How to export from your CAD",
+          "naming": "Keep the bodies separate and name them, because those names become the parts you can click here.",
+          "tools": [
+            {
+              "tool": "Fusion",
+              "steps": "File, Export, then GLTF Binary (.glb). Keep Structure set to one file."
+            },
+            {
+              "tool": "Onshape",
+              "steps": "Right-click the Part Studio tab, Export, then GLTF. Tick Export as a single file."
+            },
+            {
+              "tool": "SolidWorks",
+              "steps": "Save As, then glTF Binary (*.glb). STL also works but arrives as one solid mesh."
+            },
+            {
+              "tool": "Inventor",
+              "steps": "Export, CAD Format, then STL. Use the high resolution preset."
+            },
+            {
+              "tool": "Blender",
+              "steps": "File, Export, glTF 2.0 (.glb). Tick Include, Selected Objects only if you want part of it."
+            },
+            {
+              "tool": "SketchUp, Rhino, other",
+              "steps": "Anything that writes GLB, glTF, OBJ or STL will open here."
+            }
+          ],
+          "step": "STEP and native CAD files need converting first. That conversion is on the way; export GLB, OBJ or STL for now."
+        }
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",

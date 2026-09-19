@@ -4,6 +4,7 @@ import { Box, GitCompare, Plus } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { SpecCheck } from "@/components/car/spec-check";
+import { CarViewer } from "@/components/car/viewer/lazy";
 import { LineChart } from "@/components/charts/line-chart";
 import { Button } from "@/components/ui/button";
 import { Row, Screen, Section } from "@/components/workspace/row";
@@ -11,9 +12,9 @@ import { Pill, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
 import { addDays, memberById, shortDate, todayDate, weekStart } from "@/lib/season/derive";
+import { useModels } from "@/lib/car/models";
 import { useSeason } from "@/lib/season/store";
 import { exampleRuleset } from "@/lib/spec/rulesets/example";
-import type { Version } from "@/lib/season/types";
 import { replaceQuery } from "@/lib/season/url";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,8 @@ const MACHINE_COLOURS: Record<string, string> = { "CNC router": "var(--cat-3)", 
 /** Car (SPEC §4.4) on the season: Versions with their trends, the drawing, Spec check, Workshop. */
 export function CarScreen() {
   const season = useSeason((state) => state.season);
+  const models = useModels((state) => state.models);
+  const modelFor = useModels((state) => state.modelFor);
   const params = useSearchParams();
   const versions = season.versions;
   const latest = versions[0]!;
@@ -147,34 +150,30 @@ export function CarScreen() {
 
       <ViewTab value="viewer">
        <Screen>
-        <div className="grid gap-4 md:grid-cols-[1fr_18rem]">
-          <div className="bg-panel border-border/50 relative flex min-h-80 flex-col overflow-hidden rounded-xl border">
-            <div className="flex items-center gap-1 px-3 py-2">
-              {(["front", "side", "top"] as const).map((preset) => (
-                <button key={preset} type="button" className={cn("h-7 rounded-full px-3 text-xs", preset === "side" ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  {t.viewer.presets[preset]}
-                </button>
-              ))}
-              <span className="label-mono text-muted-foreground ml-auto hidden sm:inline">{selected.id} · {selected.name}</span>
-            </div>
-            <Drawing version={selected} />
-            <p className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-[0.6875rem]">
-              <Box className="size-3.5" aria-hidden="true" />
-              {t.viewer.arrives}
-            </p>
-          </div>
-          <div className="bg-panel border-border/50 flex flex-col rounded-xl border p-1">
-            <Row title={t.viewer.bbox} meta={`${selected.bboxMm.length.toFixed(1)} × ${selected.bboxMm.width.toFixed(1)} × ${selected.bboxMm.height.toFixed(1)} mm`} trailing={<Pill tone="brand">{selected.id}</Pill>} size="tall" />
-            <Row title={`${selected.parts} ${t.viewer.parts}`} meta={selected.changelog} size="tall" />
-            <Row title={t.viewer.whatsNew} trailing={<Pill>{versions[versions.indexOf(selected) + 1]?.id ?? "—"}</Pill>} />
-            <Row title={t.viewer.exploded} />
-            <div className="px-3 py-3">
-              <Button size="sm" variant="outline" onClick={() => replaceQuery({ tab: "spec", version: selected.id })}>
-                {t.viewer.send}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <CarViewer key={selected.id} version={selected} previous={versions[versions.indexOf(selected) + 1]} />
+        <Section label={t.viewer.progress.title} count={versions.length}>
+          {versions.map((entry) => {
+            const model = modelFor(entry.id);
+            const parts = models[entry.id]?.parts.length ?? 0;
+            return (
+              <Row
+                key={entry.id}
+                id={entry.id}
+                leading={<Box className={cn("size-4", model ? "text-brand-foreground" : "text-muted-foreground/50")} aria-hidden="true" />}
+                title={entry.name}
+                meta={`${entry.decision} · ${entry.date}`}
+                trailing={
+                  <>
+                    {parts > 0 ? <span className="num text-muted-foreground hidden text-xs sm:inline">{fill(t.viewer.progress.parts, { count: parts })}</span> : null}
+                    <Pill tone={model ? "brand" : "muted"}>{model ? t.viewer.progress.hasModel : t.viewer.progress.noModel}</Pill>
+                  </>
+                }
+                onClick={() => replaceQuery({ tab: "viewer", version: entry.id })}
+                active={entry.id === selected.id}
+              />
+            );
+          })}
+        </Section>
        </Screen>
       </ViewTab>
 
@@ -297,75 +296,8 @@ function Trend({ title, points, unit, format, target, color }: { title: string; 
   );
 }
 
-/** A side elevation scaled from the bounding box, with dimension lines like a drawing sheet. */
-function Drawing({ version }: { version: Version }) {
-  const { length, height } = version.bboxMm;
-  const W = 700;
-  const H = 280;
-  const scale = Math.min((W - 180) / length, (H - 130) / height);
-  const ox = 70;
-  const oy = 36;
-  const px = (mm: number) => ox + mm * scale;
-  const py = (mm: number) => oy + (height - mm) * scale;
-  const wheelbase = 128;
-  const wheel = 29;
-  const rearAxle = 30;
-  const dims = messages.screens.car.viewer.dims;
-  const body = `M${px(0)} ${py(8)} L${px(4)} ${py(height * 0.55)} L${px(length * 0.35)} ${py(height * 0.82)} L${px(length * 0.62)} ${py(height * 0.98)} L${px(length * 0.75)} ${py(height * 0.9)} L${px(length * 0.9)} ${py(height * 0.55)} L${px(length)} ${py(height * 0.42)} L${px(length)} ${py(6)} L${px(length * 0.86)} ${py(4)} L${px(length * 0.7)} ${py(10)} L${px(length * 0.3)} ${py(10)} L${px(length * 0.12)} ${py(4)} Z`;
-  return (
-    <div className="flex flex-1 items-center justify-center overflow-x-auto px-3 py-2">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-2xl" role="img" aria-label={messages.screens.car.viewer.drawing}>
-        <defs>
-          <pattern id="drawing-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M16 0H0V16" fill="none" className="stroke-hairline" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width={W} height={H} fill="url(#drawing-grid)" />
-        <line x1={px(-10)} x2={px(length + 10)} y1={py(0)} y2={py(0)} className="stroke-muted-foreground/60" />
-        <path d={body} fill="none" className="stroke-brand-foreground" strokeWidth={1.5} strokeLinejoin="round" />
-        <circle cx={px(rearAxle)} cy={py(wheel / 2)} r={(wheel / 2) * scale} fill="none" className="stroke-brand-foreground" strokeWidth={1.5} />
-        <circle cx={px(rearAxle + wheelbase)} cy={py(wheel / 2)} r={(wheel / 2) * scale} fill="none" className="stroke-brand-foreground" strokeWidth={1.5} />
-        <circle cx={px(rearAxle)} cy={py(wheel / 2)} r={2} className="fill-brand-foreground" />
-        <circle cx={px(rearAxle + wheelbase)} cy={py(wheel / 2)} r={2} className="fill-brand-foreground" />
-        <Dim x1={px(0)} x2={px(length)} y={py(0) + 30} label={`${dims.length} ${length.toFixed(0)}`} />
-        <Dim x1={px(rearAxle)} x2={px(rearAxle + wheelbase)} y={py(0) + 54} label={`${dims.wheelbase} ${wheelbase}`} />
-        <Dim x1={px(rearAxle - wheel / 2)} x2={px(rearAxle + wheel / 2)} y={py(0) + 78} label={`${dims.wheel} ${wheel}`} />
-        <DimV x={px(length) + 26} y1={py(height)} y2={py(0)} label={`${dims.height} ${height.toFixed(0)}`} />
-        <text x={W - 8} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
-          mm
-        </text>
-      </svg>
-    </div>
-  );
-}
 
-function Dim({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: string }) {
-  return (
-    <g className="stroke-muted-foreground">
-      <line x1={x1} x2={x1} y1={y - 22} y2={y + 4} strokeWidth={0.75} />
-      <line x1={x2} x2={x2} y1={y - 22} y2={y + 4} strokeWidth={0.75} />
-      <line x1={x1} x2={x2} y1={y} y2={y} strokeWidth={0.75} />
-      <path d={`M${x1} ${y} l6 -3 v6 z M${x2} ${y} l-6 -3 v6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
-        {label}
-      </text>
-    </g>
-  );
-}
 
-function DimV({ x, y1, y2, label }: { x: number; y1: number; y2: number; label: string }) {
-  return (
-    <g className="stroke-muted-foreground">
-      <line x1={x - 22} x2={x + 4} y1={y1} y2={y1} strokeWidth={0.75} />
-      <line x1={x - 22} x2={x + 4} y1={y2} y2={y2} strokeWidth={0.75} />
-      <line x1={x} x2={x} y1={y1} y2={y2} strokeWidth={0.75} />
-      <path d={`M${x} ${y1} l-3 6 h6 z M${x} ${y2} l-3 -6 h6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={x + 6} y={(y1 + y2) / 2} dy="0.35em" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
-        {label}
-      </text>
-    </g>
-  );
-}
 
 function RailFigure({ label, value }: { label: string; value: string }) {
   return (

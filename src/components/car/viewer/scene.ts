@@ -1,0 +1,605 @@
+import * as THREE from "three";
+import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+
+export type ModelFormat = "glb" | "gltf" | "obj" | "stl";
+export type ViewPreset = "iso" | "side" | "front" | "top";
+export type SceneMode = "solid" | "changes" | "explode" | "sponsors" | "wireframe";
+
+export interface LoadedPart {
+  node: string;
+  triangles: number;
+  /** Bounding size in model units, x/y/z. */
+  size: [number, number, number];
+  /** Centre in model units, used to explode outwards and to aim the camera. */
+  centre: [number, number, number];
+  /** Share of the whole car's bounding volume, 0 to 1. */
+  share: number;
+}
+
+export interface LoadResult {
+  parts: LoadedPart[];
+  triangles: number;
+  /** Bounding size in model units. */
+  size: [number, number, number];
+}
+
+export interface DecalSpec {
+  id: string;
+  label: string;
+  colour: string;
+  /** Where it was dropped, in world space. */
+  point: [number, number, number];
+  normal: [number, number, number];
+  /** Width in model units; the height follows the label. */
+  width: number;
+  rotation: number;
+}
+
+/** Where the camera sits for each preset. The nose points down -x, so the angle view looks at it. */
+const VIEW_ANGLES: Record<ViewPreset, [number, number, number]> = {
+  iso: [-1, 0.58, 1.25],
+  side: [0, 0.05, 1.6],
+  front: [-1.7, 0.08, 0],
+  top: [0.001, 1.7, 0.001],
+};
+
+/**
+ * The 3D car, kept out of React. The component hands it a host element and then talks to it in
+ * plain method calls, so orbiting never re-renders anything and a big model never blocks a paint.
+ */
+export class CarScene {
+  private readonly host: HTMLElement;
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera: THREE.PerspectiveCamera;
+  private readonly controls: OrbitControls;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
+  private readonly root = new THREE.Group();
+  private readonly decalGroup = new THREE.Group();
+  private readonly observer: ResizeObserver;
+
+  private meshes: THREE.Mesh[] = [];
+  private original = new Map<THREE.Mesh, { material: THREE.Material | THREE.Material[]; position: THREE.Vector3 }>();
+  private radius = 1;
+  private modelBox = new THREE.Box3(new THREE.Vector3(-0.5, -0.5, -0.5), new THREE.Vector3(0.5, 0.5, 0.5));
+  private centre = new THREE.Vector3();
+  private frame = 0;
+  private spinning = false;
+  private mode: SceneMode = "solid";
+  private explodeAmount = 0;
+  private changed = new Set<string>();
+  private selected: string | null = null;
+  private hovered: string | null = null;
+  private hidden = new Set<string>();
+  private disposed = false;
+
+  /** Set by the component: a part was clicked, or the empty space was. */
+  onPick: (node: string | null) => void = () => {};
+  /** Set by the component: the pointer moved onto a part, or off one. */
+  onHover: (node: string | null) => void = () => {};
+  /** Set by the component when a click lands on the car in sponsor mode. */
+  onPlace: (point: [number, number, number], normal: [number, number, number]) => void = () => {};
+
+  constructor(host: HTMLElement) {
+    this.host = host;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.95;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.domElement.style.display = "block";
+    this.renderer.domElement.style.width = "100%";
+    this.renderer.domElement.style.height = "100%";
+    this.renderer.domElement.style.touchAction = "none";
+    host.appendChild(this.renderer.domElement);
+
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.01, 1000);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.075;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.minPolarAngle = 0.12;
+    this.controls.maxPolarAngle = Math.PI - 0.12;
+    this.controls.enablePan = true;
+
+    // A neutral room gives the paint and the alloy something to reflect without shipping an HDR.
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // The room is bright enough to wash a painted body out, so it lights rather than floods.
+    this.scene.environmentIntensity = 0.42;
+    pmrem.dispose();
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.35);
+    key.position.set(1, 2.2, 1.4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.bias = -0.0015;
+    const rim = new THREE.DirectionalLight(0x9fc4ff, 0.5);
+    rim.position.set(-1.4, 0.8, -1.2);
+    const fill = new THREE.HemisphereLight(0xdce6ff, 0x0b0f17, 0.32);
+    this.scene.add(key, rim, fill, this.root, this.decalGroup);
+
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(host);
+    this.resize();
+
+    this.renderer.domElement.addEventListener("pointermove", this.handleMove);
+    this.renderer.domElement.addEventListener("pointerdown", this.handleDown);
+    this.renderer.domElement.addEventListener("pointerup", this.handleUp);
+    this.controls.addEventListener("start", () => {
+      this.spinning = false;
+    });
+
+    this.tick();
+  }
+
+  // ------------------------------------------------------------ loading
+
+  async load(url: string, format: ModelFormat): Promise<LoadResult> {
+    const object = await loadObject(url, format);
+    this.clearModel();
+
+    object.traverse((child) => {
+      if (!(child as THREE.Mesh).isMesh) return;
+      const mesh = child as THREE.Mesh;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      if (!mesh.name) mesh.name = mesh.parent?.name || "part";
+      if (!mesh.material || (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial !== true) {
+        mesh.material = new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 });
+      }
+      this.meshes.push(mesh);
+    });
+
+    this.root.add(object);
+    this.root.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(object);
+    const size = box.getSize(new THREE.Vector3());
+    // Normalise so a model in millimetres and one in metres both arrive the same size on screen.
+    const longest = Math.max(size.x, size.y, size.z) || 1;
+    const scale = 1 / longest;
+    object.scale.setScalar(scale);
+    this.root.updateMatrixWorld(true);
+
+    const scaled = new THREE.Box3().setFromObject(object);
+    scaled.getCenter(this.centre);
+    object.position.sub(this.centre);
+    this.centre.set(0, 0, 0);
+    this.root.updateMatrixWorld(true);
+
+    this.modelBox = new THREE.Box3().setFromObject(object);
+    this.radius = this.modelBox.getBoundingSphere(new THREE.Sphere()).radius;
+
+    const wholeVolume = Math.max(size.x * size.y * size.z, 1e-9);
+    const parts: LoadedPart[] = [];
+    let triangles = 0;
+    for (const mesh of this.meshes) {
+      this.original.set(mesh, { material: mesh.material, position: mesh.position.clone() });
+      const geometry = mesh.geometry;
+      const count = geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
+      triangles += count;
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox ?? new THREE.Box3();
+      const partSize = bounds.getSize(new THREE.Vector3());
+      const partCentre = bounds.getCenter(new THREE.Vector3());
+      parts.push({
+        node: mesh.name,
+        triangles: Math.round(count),
+        size: [partSize.x, partSize.y, partSize.z],
+        centre: [partCentre.x, partCentre.y, partCentre.z],
+        share: Math.min(1, (partSize.x * partSize.y * partSize.z) / wholeVolume),
+      });
+    }
+
+    this.addGround();
+    this.setView("iso", false);
+    return { parts, triangles: Math.round(triangles), size: [size.x, size.y, size.z] };
+  }
+
+  private clearModel() {
+    for (const mesh of this.meshes) {
+      mesh.geometry.dispose();
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.dispose();
+    }
+    this.meshes = [];
+    this.original.clear();
+    this.hidden.clear();
+    this.root.clear();
+    this.decalGroup.clear();
+  }
+
+  private addGround() {
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(this.radius * 2.6, 64),
+      new THREE.ShadowMaterial({ opacity: 0.34 }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -this.radius * 0.72;
+    shadow.receiveShadow = true;
+
+    const grid = new THREE.GridHelper(this.radius * 5, 20, 0x2b3648, 0x1a2130);
+    grid.position.y = -this.radius * 0.72;
+    (grid.material as THREE.Material).transparent = true;
+    (grid.material as THREE.Material).opacity = 0.5;
+
+    this.root.add(shadow, grid);
+  }
+
+  // ------------------------------------------------------------ view
+
+  setView(preset: ViewPreset, animate = true) {
+    const [x, y, z] = VIEW_ANGLES[preset];
+    const direction = new THREE.Vector3(x, y, z).normalize();
+    const target = direction.clone().multiplyScalar(this.distanceFor(direction) * (1 + this.explodeAmount * 0.8));
+    if (!animate) {
+      this.camera.position.copy(target);
+      this.controls.target.set(0, 0, 0);
+      this.controls.update();
+      return;
+    }
+    this.animateCamera(target, new THREE.Vector3(0, 0, 0));
+  }
+
+  /**
+   * How far back the camera has to sit for the whole car to fit this way round. Framing the
+   * bounding box rather than its sphere matters for a car: it is long and thin, and a sphere
+   * would leave half the panel empty above and below it.
+   */
+  private distanceFor(direction: THREE.Vector3): number {
+    const forward = direction.clone().normalize();
+    const worldUp = Math.abs(forward.y) > 0.95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+    const right = new THREE.Vector3().crossVectors(forward, worldUp).normalize();
+    const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+
+    const centre = this.modelBox.getCenter(new THREE.Vector3());
+    let across = 0;
+    let vertical = 0;
+    let depth = 0;
+    for (let i = 0; i < 8; i += 1) {
+      const corner = new THREE.Vector3(
+        i & 1 ? this.modelBox.max.x : this.modelBox.min.x,
+        i & 2 ? this.modelBox.max.y : this.modelBox.min.y,
+        i & 4 ? this.modelBox.max.z : this.modelBox.min.z,
+      ).sub(centre);
+      across = Math.max(across, Math.abs(corner.dot(right)));
+      vertical = Math.max(vertical, Math.abs(corner.dot(up)));
+      depth = Math.max(depth, corner.dot(forward));
+    }
+
+    const halfV = THREE.MathUtils.degToRad(this.camera.fov) / 2;
+    const halfH = Math.atan(Math.tan(halfV) * Math.max(this.camera.aspect, 0.3));
+    return Math.max(vertical / Math.tan(halfV), across / Math.tan(halfH)) * 1.18 + depth;
+  }
+
+  focus(node: string) {
+    const mesh = this.meshes.find((entry) => entry.name === node);
+    if (!mesh) return;
+    const box = new THREE.Box3().setFromObject(mesh);
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getBoundingSphere(new THREE.Sphere()).radius;
+    const direction = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.animateCamera(centre.clone().add(direction.multiplyScalar(Math.max(size * 4, this.radius * 1.1))), centre);
+  }
+
+  private animateCamera(position: THREE.Vector3, target: THREE.Vector3) {
+    const fromPosition = this.camera.position.clone();
+    const fromTarget = this.controls.target.clone();
+    const start = performance.now();
+    const duration = 520;
+    const step = () => {
+      if (this.disposed) return;
+      const raw = Math.min(1, (performance.now() - start) / duration);
+      const t = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      this.camera.position.lerpVectors(fromPosition, position, t);
+      this.controls.target.lerpVectors(fromTarget, target, t);
+      this.controls.update();
+      if (raw < 1) requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  setSpin(on: boolean) {
+    this.spinning = on;
+  }
+
+  // ------------------------------------------------------------ modes
+
+  setMode(mode: SceneMode) {
+    this.mode = mode;
+    this.applyLook();
+  }
+
+  setChanged(nodes: string[]) {
+    this.changed = new Set(nodes);
+    this.applyLook();
+  }
+
+  setExplode(amount: number) {
+    const previous = this.explodeAmount;
+    this.explodeAmount = amount;
+    const scale = this.meshes[0]?.parent?.scale.x || 1;
+    for (const mesh of this.meshes) {
+      const base = this.original.get(mesh)?.position;
+      if (!base) continue;
+      // Push each part straight out from the middle of the car, so nothing overlaps on the way.
+      const direction = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(this.centre);
+      if (direction.lengthSq() < 1e-8) direction.set(0, 1, 0);
+      direction.normalize().multiplyScalar((this.radius * amount) / scale);
+      mesh.position.copy(base).add(direction);
+    }
+    // Keep the whole car in frame as it comes apart rather than letting parts leave the screen.
+    if (Math.abs(amount - previous) > 0.001) {
+      const direction = this.camera.position.clone().sub(this.controls.target).normalize();
+      const wanted = this.distanceFor(direction) * (1 + amount * 0.8);
+      const current = this.camera.position.distanceTo(this.controls.target);
+      this.camera.position.sub(this.controls.target).setLength(current + (wanted - current) * 0.35).add(this.controls.target);
+    }
+  }
+
+  select(node: string | null) {
+    this.selected = node;
+    this.applyLook();
+  }
+
+  setHidden(nodes: string[]) {
+    this.hidden = new Set(nodes);
+    this.applyLook();
+  }
+
+  /** One pass over every mesh, so a mode change never leaves a part in the last mode's look. */
+  private applyLook() {
+    for (const mesh of this.meshes) {
+      const base = this.original.get(mesh);
+      if (!base) continue;
+      const material = (Array.isArray(base.material) ? base.material[0] : base.material) as THREE.MeshStandardMaterial;
+      const working = material.clone();
+      const isSelected = this.selected === mesh.name;
+      const isHovered = this.hovered === mesh.name;
+      const isChanged = this.changed.has(mesh.name);
+
+      working.wireframe = this.mode === "wireframe";
+      working.transparent = false;
+      working.opacity = 1;
+      working.emissive = new THREE.Color(0x000000);
+
+      if (this.mode === "changes") {
+        if (isChanged) {
+          working.emissive = new THREE.Color(0x2f5bbf);
+          working.emissiveIntensity = 0.7;
+        } else {
+          // Recessive means flat and dim, not merely see-through: a shiny ghost still pulls the eye.
+          working.transparent = true;
+          working.opacity = 0.12;
+          working.color = new THREE.Color(0x6d7a90);
+          working.metalness = 0;
+          working.roughness = 1;
+          working.envMapIntensity = 0.15;
+        }
+      }
+
+      if (isHovered && !isSelected) {
+        working.emissive = new THREE.Color(0x24406f);
+        working.emissiveIntensity = 0.5;
+      }
+      if (isSelected) {
+        working.emissive = new THREE.Color(0x3f6fd8);
+        working.emissiveIntensity = 0.85;
+        working.transparent = false;
+        working.opacity = 1;
+      }
+
+      mesh.visible = !this.hidden.has(mesh.name);
+      const previous = mesh.material;
+      mesh.material = working;
+      if (previous !== base.material) {
+        for (const item of Array.isArray(previous) ? previous : [previous]) item.dispose();
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ decals
+
+  setDecals(specs: DecalSpec[]) {
+    this.decalGroup.clear();
+    for (const spec of specs) {
+      const target = this.meshes.find((mesh) => mesh.visible) ?? this.meshes[0];
+      if (!target) continue;
+      const point = new THREE.Vector3(...spec.point);
+      const normal = new THREE.Vector3(...spec.normal);
+      const helper = new THREE.Object3D();
+      helper.position.copy(point);
+      helper.lookAt(point.clone().add(normal));
+      helper.rotateZ((spec.rotation * Math.PI) / 180);
+
+      const nearest = this.meshes.reduce((best, mesh) => {
+        const box = new THREE.Box3().setFromObject(mesh);
+        return box.distanceToPoint(point) < new THREE.Box3().setFromObject(best).distanceToPoint(point) ? mesh : best;
+      }, target);
+
+      const width = this.radius * spec.width;
+      const size = new THREE.Vector3(width, width * 0.32, width);
+      let geometry: THREE.BufferGeometry;
+      try {
+        geometry = new DecalGeometry(nearest, point, helper.rotation, size);
+      } catch {
+        continue;
+      }
+      const material = new THREE.MeshStandardMaterial({
+        map: labelTexture(spec.label, spec.colour),
+        transparent: true,
+        depthTest: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -6,
+        roughness: 0.6,
+        metalness: 0,
+      });
+      const decal = new THREE.Mesh(geometry, material);
+      decal.userData.decalId = spec.id;
+      this.decalGroup.add(decal);
+    }
+  }
+
+  // ------------------------------------------------------------ pointer
+
+  private downAt = { x: 0, y: 0, moved: false };
+
+  private handleDown = (event: PointerEvent) => {
+    this.downAt = { x: event.clientX, y: event.clientY, moved: false };
+  };
+
+  private handleMove = (event: PointerEvent) => {
+    if (Math.hypot(event.clientX - this.downAt.x, event.clientY - this.downAt.y) > 4) this.downAt.moved = true;
+    const hit = this.pick(event);
+    const node = hit?.object.name ?? null;
+    if (node !== this.hovered) {
+      this.hovered = node;
+      this.renderer.domElement.style.cursor = node ? "pointer" : "grab";
+      this.applyLook();
+      this.onHover(node);
+    }
+  };
+
+  private handleUp = (event: PointerEvent) => {
+    if (this.downAt.moved) return;
+    const hit = this.pick(event);
+    if (this.mode === "sponsors" && hit?.face) {
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      this.onPlace([hit.point.x, hit.point.y, hit.point.z], [normal.x, normal.y, normal.z]);
+      return;
+    }
+    this.onPick(hit?.object.name ?? null);
+  };
+
+  private pick(event: PointerEvent): THREE.Intersection<THREE.Mesh> | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const hits = this.raycaster.intersectObjects(this.meshes.filter((mesh) => mesh.visible), false);
+    return (hits[0] as THREE.Intersection<THREE.Mesh>) ?? null;
+  }
+
+  // ------------------------------------------------------------ loop
+
+  private resize() {
+    const { clientWidth, clientHeight } = this.host;
+    if (clientWidth === 0 || clientHeight === 0) return;
+    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.camera.aspect = clientWidth / clientHeight;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Puts the camera back where a fresh load would have put it. */
+  reset() {
+    this.setExplode(0);
+    this.setView("iso");
+  }
+
+  private tick = () => {
+    if (this.disposed) return;
+    this.frame = requestAnimationFrame(this.tick);
+    if (this.spinning) this.root.rotation.y += 0.004;
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  /** A still of whatever is on screen, for the portfolio and the version card. */
+  snapshot(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL("image/png");
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.observer.disconnect();
+    this.renderer.domElement.removeEventListener("pointermove", this.handleMove);
+    this.renderer.domElement.removeEventListener("pointerdown", this.handleDown);
+    this.renderer.domElement.removeEventListener("pointerup", this.handleUp);
+    this.clearModel();
+    this.controls.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}
+
+/**
+ * Reads a model's parts without drawing anything, so the viewer can measure the version before
+ * this one in the background and have a real answer ready for "what changed".
+ */
+export async function inspectModel(url: string, format: ModelFormat): Promise<LoadResult> {
+  const object = await loadObject(url, format);
+  const box = new THREE.Box3().setFromObject(object);
+  const size = box.getSize(new THREE.Vector3());
+  const whole = Math.max(size.x * size.y * size.z, 1e-9);
+  const parts: LoadedPart[] = [];
+  let triangles = 0;
+  object.traverse((child) => {
+    if (!(child as THREE.Mesh).isMesh) return;
+    const mesh = child as THREE.Mesh;
+    const geometry = mesh.geometry;
+    const count = geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
+    triangles += count;
+    geometry.computeBoundingBox();
+    const bounds = geometry.boundingBox ?? new THREE.Box3();
+    const partSize = bounds.getSize(new THREE.Vector3());
+    const centre = bounds.getCenter(new THREE.Vector3());
+    parts.push({
+      node: mesh.name || mesh.parent?.name || "part",
+      triangles: Math.round(count),
+      size: [partSize.x, partSize.y, partSize.z],
+      centre: [centre.x, centre.y, centre.z],
+      share: Math.min(1, (partSize.x * partSize.y * partSize.z) / whole),
+    });
+    geometry.dispose();
+  });
+  return { parts, triangles: Math.round(triangles), size: [size.x, size.y, size.z] };
+}
+
+// ---------------------------------------------------------------- helpers
+
+async function loadObject(url: string, format: ModelFormat): Promise<THREE.Object3D> {
+  if (format === "glb" || format === "gltf") {
+    const gltf = await new GLTFLoader().loadAsync(url);
+    return gltf.scene;
+  }
+  if (format === "obj") return new OBJLoader().loadAsync(url);
+  const geometry = await new STLLoader().loadAsync(url);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 }));
+  mesh.name = "model";
+  const group = new THREE.Group();
+  group.add(mesh);
+  return group;
+}
+
+/** A sponsor name drawn onto a canvas, so a decal can carry real words without an image upload. */
+function labelTexture(label: string, colour: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 160;
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = colour;
+  const radius = 26;
+  context.beginPath();
+  context.roundRect(6, 6, canvas.width - 12, canvas.height - 12, radius);
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.font = "700 62px Inter, system-ui, sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(label.slice(0, 18), canvas.width / 2, canvas.height / 2 + 4);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
