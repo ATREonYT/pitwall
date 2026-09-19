@@ -347,7 +347,7 @@
       "viewer": {
         "title": "3D viewer",
         "empty": "No model for this version yet.",
-        "emptyNote": "Export from Fusion, Onshape, SolidWorks or Blender as GLB, OBJ or STL and drop it here. Nothing leaves this browser until you save it.",
+        "emptyNote": "Export from Fusion, Onshape, SolidWorks, Inventor or Blender as GLB, OBJ or STL and drop it here. If it came with a .bin or a .mtl, drop those too. Nothing leaves this browser until you save it.",
         "drop": "Drop a model here",
         "dropping": "Let go to load it",
         "browse": "Choose a file",
@@ -501,7 +501,7 @@
         },
         "howTo": {
           "title": "How to export from your CAD",
-          "naming": "Keep the bodies separate and name them, because those names become the parts you can click here.",
+          "naming": "Keep the bodies separate and name them, because those names become the parts you can click. A single GLB is the easiest thing to handle; if your export made a .gltf with a .bin beside it, select both.",
           "tools": [
             {
               "tool": "Fusion",
@@ -529,7 +529,8 @@
             }
           ],
           "step": "STEP and native CAD files need converting first. That conversion is on the way; export GLB, OBJ or STL for now."
-        }
+        },
+        "sidecars": "{count} files"
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",

@@ -19,7 +19,10 @@
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
     "db:generate": "drizzle-kit generate",
-    "db:generate:custom": "drizzle-kit generate --custom"
+    "db:generate:custom": "drizzle-kit generate --custom",
+    "car:demo": "node scripts/make-demo-car.mjs",
+    "car:fixtures": "node scripts/make-fixtures.mjs .fixtures",
+    "car:imports": "node scripts/check-imports.mjs .fixtures"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

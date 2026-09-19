@@ -1,8 +1,9 @@
 "use client";
 
 import { create } from "zustand";
-import type { DecalSpec, LoadedPart, ModelFormat } from "@/components/car/viewer/scene";
+import type { DecalSpec, LoadedPart, ModelFormat, Sidecars } from "@/components/car/viewer/scene";
 import { guessUnit, type Unit } from "@/lib/car/units";
+import examples from "@/lib/car/examples.json";
 
 export interface ModelRecord {
   versionId: string;
@@ -20,6 +21,8 @@ export interface ModelRecord {
   when: string;
   /** True for the examples that ship with the app, which survive a reload. */
   example: boolean;
+  /** The .bin, .mtl or texture files dropped alongside it, by file name. */
+  sidecars?: Sidecars;
 }
 
 interface Stored {
@@ -33,10 +36,8 @@ const KEY = "pitwall.car-models";
 const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {} };
 
 /** The two example cars, so the viewer has something real in it before anyone uploads. */
-const EXAMPLES: Record<string, { file: string; name: string; format: ModelFormat; bytes: number }> = {
-  v4: { file: "/demo/car-v4.glb", name: "car-v4.glb", format: "glb", bytes: 297748 },
-  v3: { file: "/demo/car-v3.glb", name: "car-v3.glb", format: "glb", bytes: 268744 },
-};
+// Written by scripts/make-demo-car.mjs alongside the files themselves.
+const EXAMPLES = examples as Record<string, { file: string; name: string; format: ModelFormat; bytes: number }>;
 
 function read(): Stored {
   try {
@@ -111,7 +112,14 @@ export const useModels = create<ModelState>((set, get) => {
       };
     },
 
-    setModel: (record) => set((state) => ({ models: { ...state.models, [record.versionId]: record } })),
+    setModel: (record) =>
+      set((state) => {
+        // A new file gets a fresh reading of its units. Keeping the last one is how a model in
+        // metres ends up measured in millimetres, which is wrong by a factor of a thousand.
+        const units = { ...state.units };
+        delete units[record.versionId];
+        return { models: { ...state.models, [record.versionId]: record }, units };
+      }),
 
     clearModel: (versionId) =>
       set((state) => {

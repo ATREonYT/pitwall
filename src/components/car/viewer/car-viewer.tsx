@@ -4,7 +4,7 @@ import { Box, ChevronDown, Eye, EyeOff, Focus, Layers, Loader2, RotateCw, Sparkl
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
-import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type ViewPreset } from "@/components/car/viewer/scene";
+import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type ViewPreset } from "@/components/car/viewer/scene";
 import { fill, messages } from "@/lib/messages";
 import { describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
 import { useModels } from "@/lib/car/models";
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 const t = messages.screens.car.viewer;
 const MAX_BYTES = 60_000_000;
 const FORMATS: Record<string, ModelFormat> = { glb: "glb", gltf: "gltf", obj: "obj", stl: "stl" };
+/** Which file in a dropped set is the model, when more than one could be. */
+const ORDER: Record<string, number> = { glb: 0, gltf: 1, obj: 2, stl: 3 };
 /** The categorical four, spelled out: a canvas texture cannot resolve a CSS variable. */
 const SPONSOR_COLOURS = ["#5B8DEF", "#D65C9B", "#1F9AB8", "#8E7CF3"];
 
@@ -126,7 +128,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
     setStatus("loading");
     setError(null);
     instance
-      .load(record.url, record.format)
+      .load(record.url, record.format, record.sidecars)
       .then((result) => {
         if (!live) return;
         setParts(result.parts);
@@ -188,33 +190,52 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   // ---------------------------------------------------------------- files
 
   const accept = useCallback(
-    (file: File) => {
+    (incoming: File[]) => {
       setError(null);
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-      if (file.type.startsWith("image/")) {
-        if (file.size > 4_000_000) return setError(fill(t.tooBig, { size: formatBytes(file.size) }));
+      const files = incoming.filter(Boolean);
+      if (files.length === 0) return;
+
+      // A picture of a finished render is a first-class thing to push, and arrives on its own.
+      const picture = files.find((file) => file.type.startsWith("image/"));
+      if (picture && files.length === 1) {
+        if (picture.size > 4_000_000) return setError(fill(t.tooBig, { size: formatBytes(picture.size) }));
         const reader = new FileReader();
         reader.onload = () => setRender(version.id, String(reader.result));
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(picture);
         return;
       }
-      const format = FORMATS[ext];
-      if (!format) return setError(fill(t.unsupported, { ext: `.${ext}` }));
-      if (file.size > MAX_BYTES) return setError(fill(t.tooBig, { size: formatBytes(file.size) }));
+
+      const extOf = (file: File) => file.name.split(".").pop()?.toLowerCase() ?? "";
+      // glb and gltf first, then obj, then stl: the rest of the set is support for whichever wins.
+      const main = [...files].sort((a, b) => (ORDER[extOf(a)] ?? 9) - (ORDER[extOf(b)] ?? 9))[0]!;
+      const format = FORMATS[extOf(main)];
+      if (!format) return setError(fill(t.unsupported, { ext: `.${extOf(main)}` }));
+      const total = files.reduce((sum, file) => sum + file.size, 0);
+      if (total > MAX_BYTES) return setError(fill(t.tooBig, { size: formatBytes(total) }));
+
+      const sidecars: Sidecars = new Map();
+      for (const file of files) {
+        if (file === main) continue;
+        const url = URL.createObjectURL(file);
+        sidecars.set(file.name, url);
+        sidecars.set(file.name.toLowerCase(), url);
+      }
+
       setSelected(null);
       setParts([]);
       setModel({
         versionId: version.id,
-        fileName: file.name,
+        fileName: main.name,
         format,
-        url: URL.createObjectURL(file),
-        sizeBytes: file.size,
+        url: URL.createObjectURL(main),
+        sizeBytes: total,
         unit: "mm",
         parts: [],
         triangles: 0,
         size: [0, 0, 0],
         when: messages.workspace.now,
         example: false,
+        sidecars,
       });
     },
     [setError, setModel, setRender, version.id],
@@ -223,8 +244,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const onDrop = (event: React.DragEvent) => {
     event.preventDefault();
     setDragging(false);
-    const file = event.dataTransfer.files?.[0];
-    if (file) accept(file);
+    accept([...(event.dataTransfer.files ?? [])]);
   };
 
   // ---------------------------------------------------------------- render
@@ -444,7 +464,7 @@ function Toolbar({
   );
 }
 
-function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (file: File) => void }) {
+function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (files: File[]) => void }) {
   return (
     <div className={cn("absolute inset-4 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-xl border border-dashed py-4 text-center transition-colors", dragging ? "border-brand/70 bg-brand/5" : "border-border/60")}>
       <Box className="text-muted-foreground/60 size-7" aria-hidden="true" />
@@ -457,12 +477,10 @@ function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (file: File
         {t.browse}
         <input
           type="file"
-          accept=".glb,.gltf,.obj,.stl,model/gltf-binary,model/gltf+json"
+          multiple
+          accept=".glb,.gltf,.obj,.stl,.bin,.mtl,model/gltf-binary,model/gltf+json"
           className="sr-only"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) onFile(file);
-          }}
+          onChange={(event) => onFile([...(event.target.files ?? [])])}
         />
       </label>
       <span className="label-mono text-muted-foreground/60">{t.formats}</span>
@@ -514,7 +532,7 @@ function ModelCard({
   example: boolean;
   unit: Unit;
   onUnit: (unit: Unit) => void;
-  onFile: (file: File) => void;
+  onFile: (files: File[]) => void;
   onClear: () => void;
 }) {
   return (
@@ -547,12 +565,10 @@ function ModelCard({
           {t.replace}
           <input
             type="file"
-            accept=".glb,.gltf,.obj,.stl"
+            multiple
+            accept=".glb,.gltf,.obj,.stl,.bin,.mtl"
             className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onFile(file);
-            }}
+            onChange={(event) => onFile([...(event.target.files ?? [])])}
           />
         </label>
         {!example ? (
@@ -802,7 +818,7 @@ function SponsorPanel({
   );
 }
 
-function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (file: File) => void; onClear: () => void }) {
+function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (files: File[]) => void; onClear: () => void }) {
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
@@ -827,10 +843,7 @@ function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (fil
           type="file"
           accept="image/*"
           className="sr-only"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) onFile(file);
-          }}
+          onChange={(event) => onFile([...(event.target.files ?? [])])}
         />
       </label>
     </div>

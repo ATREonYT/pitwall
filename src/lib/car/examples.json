@@ -1,0 +1,14 @@
+{
+  "v4": {
+    "file": "/demo/car-v4.glb",
+    "name": "car-v4.glb",
+    "format": "glb",
+    "bytes": 348960
+  },
+  "v3": {
+    "file": "/demo/car-v3.glb",
+    "name": "car-v3.glb",
+    "format": "glb",
+    "bytes": 291064
+  }
+}

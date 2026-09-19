@@ -3,6 +3,7 @@ import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 
@@ -149,8 +150,8 @@ export class CarScene {
 
   // ------------------------------------------------------------ loading
 
-  async load(url: string, format: ModelFormat): Promise<LoadResult> {
-    const object = await loadObject(url, format);
+  async load(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<LoadResult> {
+    const object = await loadObject(url, format, sidecars);
     this.clearModel();
 
     object.traverse((child) => {
@@ -159,8 +160,18 @@ export class CarScene {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       if (!mesh.name) mesh.name = mesh.parent?.name || "part";
-      if (!mesh.material || (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial !== true) {
+      const current = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if (!current) {
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 });
+      } else if ((current as THREE.MeshStandardMaterial).isMeshStandardMaterial !== true) {
+        // A .mtl gives Phong; keep its colour and carry it onto a material the look modes understand.
+        const phong = current as THREE.MeshPhongMaterial;
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: phong.color ?? new THREE.Color(0x9aa7bd),
+          map: phong.map ?? null,
+          metalness: 0.12,
+          roughness: 0.6,
+        });
       }
       this.meshes.push(mesh);
       const part = partName(mesh);
@@ -541,8 +552,8 @@ export class CarScene {
  * Reads a model's parts without drawing anything, so the viewer can measure the version before
  * this one in the background and have a real answer ready for "what changed".
  */
-export async function inspectModel(url: string, format: ModelFormat): Promise<LoadResult> {
-  const object = await loadObject(url, format);
+export async function inspectModel(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<LoadResult> {
+  const object = await loadObject(url, format, sidecars);
   const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
   const groups = new Map<string, THREE.Mesh[]>();
   object.traverse((child) => {
@@ -596,13 +607,45 @@ function measure(groups: Map<string, THREE.Mesh[]>, whole: THREE.Vector3): { par
 
 // ---------------------------------------------------------------- helpers
 
-async function loadObject(url: string, format: ModelFormat): Promise<THREE.Object3D> {
+/**
+ * The other files that came with the model, by their plain file name. A `.gltf` keeps its buffer
+ * and its textures beside it, and an `.obj` keeps its `.mtl` beside it, so the team drops the whole
+ * set and the loader is pointed back at what it already has rather than going to the network.
+ */
+export type Sidecars = Map<string, string>;
+
+function managerFor(sidecars?: Sidecars): THREE.LoadingManager {
+  const manager = new THREE.LoadingManager();
+  if (!sidecars || sidecars.size === 0) return manager;
+  manager.setURLModifier((requested) => {
+    // A blob URL has no folder, so whatever the loader resolved, match on the file name alone.
+    const name = decodeURIComponent(requested.split("?")[0]!.split("/").pop() ?? "");
+    return sidecars.get(name) ?? sidecars.get(name.toLowerCase()) ?? requested;
+  });
+  return manager;
+}
+
+async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<THREE.Object3D> {
+  const manager = managerFor(sidecars);
   if (format === "glb" || format === "gltf") {
-    const gltf = await new GLTFLoader().loadAsync(url);
+    const gltf = await new GLTFLoader(manager).loadAsync(url);
     return gltf.scene;
   }
-  if (format === "obj") return new OBJLoader().loadAsync(url);
-  const geometry = await new STLLoader().loadAsync(url);
+  if (format === "obj") {
+    const loader = new OBJLoader(manager);
+    const mtl = [...(sidecars?.keys() ?? [])].find((name) => name.toLowerCase().endsWith(".mtl"));
+    if (mtl) {
+      try {
+        const materials = await new MTLLoader(manager).loadAsync(sidecars!.get(mtl)!);
+        materials.preload();
+        loader.setMaterials(materials);
+      } catch {
+        // A missing or broken .mtl is not a reason to refuse the geometry.
+      }
+    }
+    return loader.loadAsync(url);
+  }
+  const geometry = await new STLLoader(manager).loadAsync(url);
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 }));
   mesh.name = "model";

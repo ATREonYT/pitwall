@@ -28,3 +28,6 @@ supabase/.branches/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# generated CAD export fixtures for scripts/check-imports.mjs
+.fixtures/
