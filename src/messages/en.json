@@ -451,6 +451,12 @@
             },
             "fixing": {
               "role": "Holds two parts together."
+            },
+            "pod": {
+              "role": "Guides the air past the rear wheel instead of into it."
+            },
+            "diffuser": {
+              "role": "Pulls the air out from under the car and keeps the back planted."
             }
           },
           "shareLabel": "Share"

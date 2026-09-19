@@ -29,6 +29,8 @@ const PATTERNS: Pattern[] = [
   { match: /(front|fwd|f)[\W_]*wing|wing[\W_]*(front|f)\b/i, key: "frontWing", group: "aero" },
   { match: /(rear|back|r)[\W_]*wing|wing[\W_]*(rear|r)\b/i, key: "rearWing", group: "aero" },
   { match: /shroud|cowl|fairing/i, key: "shroud", group: "aero" },
+  { match: /pod|sidepod|side[\W_]*pod/i, key: "pod", group: "aero" },
+  { match: /diffuser|floor|plank|undertray/i, key: "diffuser", group: "aero" },
   { match: /nose|tip/i, key: "nose", group: "aero" },
   { match: /wheel|tyre|tire/i, key: "wheel", group: "running" },
   { match: /axle|bearing|hub/i, key: "axle", group: "running" },

@@ -65,6 +65,9 @@ export class CarScene {
   private readonly observer: ResizeObserver;
 
   private meshes: THREE.Mesh[] = [];
+  /** Which part each mesh belongs to. One part can be several meshes when it has several materials. */
+  private partOf = new Map<THREE.Mesh, string>();
+  private meshesFor = new Map<string, THREE.Mesh[]>();
   private original = new Map<THREE.Mesh, { material: THREE.Material | THREE.Material[]; position: THREE.Vector3 }>();
   private radius = 1;
   private modelBox = new THREE.Box3(new THREE.Vector3(-0.5, -0.5, -0.5), new THREE.Vector3(0.5, 0.5, 0.5));
@@ -78,6 +81,9 @@ export class CarScene {
   private hovered: string | null = null;
   private hidden = new Set<string>();
   private disposed = false;
+  private lastView: ViewPreset = "iso";
+  /** True once somebody has orbited or zoomed, after which we stop reframing for them. */
+  private userMoved = false;
 
   /** Set by the component: a part was clicked, or the empty space was. */
   onPick: (node: string | null) => void = () => {};
@@ -93,7 +99,7 @@ export class CarScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
@@ -135,6 +141,7 @@ export class CarScene {
     this.renderer.domElement.addEventListener("pointerup", this.handleUp);
     this.controls.addEventListener("start", () => {
       this.spinning = false;
+      this.userMoved = true;
     });
 
     this.tick();
@@ -156,6 +163,9 @@ export class CarScene {
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 });
       }
       this.meshes.push(mesh);
+      const part = partName(mesh);
+      this.partOf.set(mesh, part);
+      this.meshesFor.set(part, [...(this.meshesFor.get(part) ?? []), mesh]);
     });
 
     this.root.add(object);
@@ -178,30 +188,12 @@ export class CarScene {
     this.modelBox = new THREE.Box3().setFromObject(object);
     this.radius = this.modelBox.getBoundingSphere(new THREE.Sphere()).radius;
 
-    const wholeVolume = Math.max(size.x * size.y * size.z, 1e-9);
-    const parts: LoadedPart[] = [];
-    let triangles = 0;
-    for (const mesh of this.meshes) {
-      this.original.set(mesh, { material: mesh.material, position: mesh.position.clone() });
-      const geometry = mesh.geometry;
-      const count = geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
-      triangles += count;
-      geometry.computeBoundingBox();
-      const bounds = geometry.boundingBox ?? new THREE.Box3();
-      const partSize = bounds.getSize(new THREE.Vector3());
-      const partCentre = bounds.getCenter(new THREE.Vector3());
-      parts.push({
-        node: mesh.name,
-        triangles: Math.round(count),
-        size: [partSize.x, partSize.y, partSize.z],
-        centre: [partCentre.x, partCentre.y, partCentre.z],
-        share: Math.min(1, (partSize.x * partSize.y * partSize.z) / wholeVolume),
-      });
-    }
+    for (const mesh of this.meshes) this.original.set(mesh, { material: mesh.material, position: mesh.position.clone() });
+    const { parts, triangles } = measure(this.meshesFor, size);
 
     this.addGround();
     this.setView("iso", false);
-    return { parts, triangles: Math.round(triangles), size: [size.x, size.y, size.z] };
+    return { parts, triangles, size: [size.x, size.y, size.z] };
   }
 
   private clearModel() {
@@ -210,6 +202,8 @@ export class CarScene {
       for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.dispose();
     }
     this.meshes = [];
+    this.partOf.clear();
+    this.meshesFor.clear();
     this.original.clear();
     this.hidden.clear();
     this.root.clear();
@@ -236,6 +230,8 @@ export class CarScene {
   // ------------------------------------------------------------ view
 
   setView(preset: ViewPreset, animate = true) {
+    this.lastView = preset;
+    this.userMoved = false;
     const [x, y, z] = VIEW_ANGLES[preset];
     const direction = new THREE.Vector3(x, y, z).normalize();
     const target = direction.clone().multiplyScalar(this.distanceFor(direction) * (1 + this.explodeAmount * 0.8));
@@ -280,9 +276,10 @@ export class CarScene {
   }
 
   focus(node: string) {
-    const mesh = this.meshes.find((entry) => entry.name === node);
-    if (!mesh) return;
-    const box = new THREE.Box3().setFromObject(mesh);
+    const group = this.meshesFor.get(node);
+    if (!group || group.length === 0) return;
+    const box = new THREE.Box3();
+    for (const mesh of group) box.union(new THREE.Box3().setFromObject(mesh));
     const centre = box.getCenter(new THREE.Vector3());
     const size = box.getBoundingSphere(new THREE.Sphere()).radius;
     const direction = this.camera.position.clone().sub(this.controls.target).normalize();
@@ -326,14 +323,18 @@ export class CarScene {
     const previous = this.explodeAmount;
     this.explodeAmount = amount;
     const scale = this.meshes[0]?.parent?.scale.x || 1;
-    for (const mesh of this.meshes) {
-      const base = this.original.get(mesh)?.position;
-      if (!base) continue;
-      // Push each part straight out from the middle of the car, so nothing overlaps on the way.
-      const direction = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(this.centre);
+    for (const group of this.meshesFor.values()) {
+      // A part moves as one, even when it is several meshes with different materials.
+      const box = new THREE.Box3();
+      for (const mesh of group) box.union(new THREE.Box3().setFromObject(mesh));
+      const direction = box.getCenter(new THREE.Vector3()).sub(this.centre);
       if (direction.lengthSq() < 1e-8) direction.set(0, 1, 0);
       direction.normalize().multiplyScalar((this.radius * amount) / scale);
-      mesh.position.copy(base).add(direction);
+      for (const mesh of group) {
+        const base = this.original.get(mesh)?.position;
+        if (!base) continue;
+        mesh.position.copy(base).add(direction);
+      }
     }
     // Keep the whole car in frame as it comes apart rather than letting parts leave the screen.
     if (Math.abs(amount - previous) > 0.001) {
@@ -361,9 +362,10 @@ export class CarScene {
       if (!base) continue;
       const material = (Array.isArray(base.material) ? base.material[0] : base.material) as THREE.MeshStandardMaterial;
       const working = material.clone();
-      const isSelected = this.selected === mesh.name;
-      const isHovered = this.hovered === mesh.name;
-      const isChanged = this.changed.has(mesh.name);
+      const part = this.partOf.get(mesh) ?? mesh.name;
+      const isSelected = this.selected === part;
+      const isHovered = this.hovered === part;
+      const isChanged = this.changed.has(part);
 
       working.wireframe = this.mode === "wireframe";
       working.transparent = false;
@@ -396,7 +398,7 @@ export class CarScene {
         working.opacity = 1;
       }
 
-      mesh.visible = !this.hidden.has(mesh.name);
+      mesh.visible = !this.hidden.has(part);
       const previous = mesh.material;
       mesh.material = working;
       if (previous !== base.material) {
@@ -459,7 +461,7 @@ export class CarScene {
   private handleMove = (event: PointerEvent) => {
     if (Math.hypot(event.clientX - this.downAt.x, event.clientY - this.downAt.y) > 4) this.downAt.moved = true;
     const hit = this.pick(event);
-    const node = hit?.object.name ?? null;
+    const node = hit ? (this.partOf.get(hit.object) ?? hit.object.name) : null;
     if (node !== this.hovered) {
       this.hovered = node;
       this.renderer.domElement.style.cursor = node ? "pointer" : "grab";
@@ -476,7 +478,7 @@ export class CarScene {
       this.onPlace([hit.point.x, hit.point.y, hit.point.z], [normal.x, normal.y, normal.z]);
       return;
     }
-    this.onPick(hit?.object.name ?? null);
+    this.onPick(hit ? (this.partOf.get(hit.object) ?? hit.object.name) : null);
   };
 
   private pick(event: PointerEvent): THREE.Intersection<THREE.Mesh> | null {
@@ -496,11 +498,14 @@ export class CarScene {
     this.renderer.setSize(clientWidth, clientHeight, false);
     this.camera.aspect = clientWidth / clientHeight;
     this.camera.updateProjectionMatrix();
+    // The panel changes height when the rail beside it does, so reframe unless the view is theirs.
+    if (!this.userMoved && this.meshes.length > 0) this.setView(this.lastView, false);
   }
 
   /** Puts the camera back where a fresh load would have put it. */
   reset() {
     this.setExplode(0);
+    this.userMoved = false;
     this.setView("iso");
   }
 
@@ -538,31 +543,55 @@ export class CarScene {
  */
 export async function inspectModel(url: string, format: ModelFormat): Promise<LoadResult> {
   const object = await loadObject(url, format);
-  const box = new THREE.Box3().setFromObject(object);
-  const size = box.getSize(new THREE.Vector3());
-  const whole = Math.max(size.x * size.y * size.z, 1e-9);
-  const parts: LoadedPart[] = [];
-  let triangles = 0;
+  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+  const groups = new Map<string, THREE.Mesh[]>();
   object.traverse((child) => {
     if (!(child as THREE.Mesh).isMesh) return;
     const mesh = child as THREE.Mesh;
-    const geometry = mesh.geometry;
-    const count = geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
+    const part = partName(mesh);
+    groups.set(part, [...(groups.get(part) ?? []), mesh]);
+  });
+  const { parts, triangles } = measure(groups, size);
+  for (const group of groups.values()) for (const mesh of group) mesh.geometry.dispose();
+  return { parts, triangles, size: [size.x, size.y, size.z] };
+}
+
+/**
+ * The part a mesh belongs to. A glTF node with more than one material arrives as a Group holding
+ * `wing` and `wing_1`, and a team thinks of that as one wing, so the group's name wins.
+ */
+function partName(mesh: THREE.Mesh): string {
+  const parent = mesh.parent;
+  if (parent && parent.type === "Group" && parent.name && mesh.name.startsWith(parent.name)) return parent.name;
+  return mesh.name || parent?.name || "part";
+}
+
+/** Rolls a part's meshes into one row: triangles summed, bounding box unioned. */
+function measure(groups: Map<string, THREE.Mesh[]>, whole: THREE.Vector3): { parts: LoadedPart[]; triangles: number } {
+  const wholeVolume = Math.max(whole.x * whole.y * whole.z, 1e-9);
+  const parts: LoadedPart[] = [];
+  let triangles = 0;
+  for (const [node, meshes] of groups) {
+    let count = 0;
+    const bounds = new THREE.Box3();
+    for (const mesh of meshes) {
+      const geometry = mesh.geometry;
+      count += geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
+      geometry.computeBoundingBox();
+      if (geometry.boundingBox) bounds.union(geometry.boundingBox);
+    }
     triangles += count;
-    geometry.computeBoundingBox();
-    const bounds = geometry.boundingBox ?? new THREE.Box3();
-    const partSize = bounds.getSize(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
     const centre = bounds.getCenter(new THREE.Vector3());
     parts.push({
-      node: mesh.name || mesh.parent?.name || "part",
+      node,
       triangles: Math.round(count),
-      size: [partSize.x, partSize.y, partSize.z],
+      size: [size.x, size.y, size.z],
       centre: [centre.x, centre.y, centre.z],
-      share: Math.min(1, (partSize.x * partSize.y * partSize.z) / whole),
+      share: Math.min(1, (size.x * size.y * size.z) / wholeVolume),
     });
-    geometry.dispose();
-  });
-  return { parts, triangles: Math.round(triangles), size: [size.x, size.y, size.z] };
+  }
+  return { parts, triangles: Math.round(triangles) };
 }
 
 // ---------------------------------------------------------------- helpers

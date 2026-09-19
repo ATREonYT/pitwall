@@ -33,9 +33,9 @@ const KEY = "pitwall.car-models";
 const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {} };
 
 /** The two example cars, so the viewer has something real in it before anyone uploads. */
-const EXAMPLES: Record<string, { file: string; format: ModelFormat; bytes: number }> = {
-  v4: { file: "/demo/car-v4.glb", format: "glb", bytes: 63704 },
-  v3: { file: "/demo/car-v3.glb", format: "glb", bytes: 64992 },
+const EXAMPLES: Record<string, { file: string; name: string; format: ModelFormat; bytes: number }> = {
+  v4: { file: "/demo/car-v4.glb", name: "car-v4.glb", format: "glb", bytes: 297748 },
+  v3: { file: "/demo/car-v3.glb", name: "car-v3.glb", format: "glb", bytes: 268744 },
 };
 
 function read(): Stored {
@@ -98,7 +98,7 @@ export const useModels = create<ModelState>((set, get) => {
       if (!example) return null;
       return {
         versionId,
-        fileName: example.file.split("/").pop()!,
+        fileName: example.name,
         format: example.format,
         url: example.file,
         sizeBytes: example.bytes,

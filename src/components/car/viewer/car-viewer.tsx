@@ -315,7 +315,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
           {status === "ready" && record ? (
             <>
               <span aria-hidden="true">·</span>
-              <span className="num">{formatCount(record.triangles)} △</span>
+              <span className="num">{fill(t.parts.triangles, { count: formatCount(record.triangles) })}</span>
               <span aria-hidden="true">·</span>
               <span className="num">
                 {record.size.map((value) => formatMm(toMm(value, unit)).replace(" mm", "")).join(" × ")} mm
