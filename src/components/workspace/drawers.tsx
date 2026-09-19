@@ -23,7 +23,7 @@ const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
 /** Label/value line inside a drawer. */
 function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[13px]">
+    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[0.8125rem]">
       <span className="text-muted-foreground w-24 shrink-0">{label}</span>
       <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
     </div>
@@ -37,7 +37,7 @@ function Frame({ open, title, kicker, description, children }: { open: boolean; 
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="gap-1 border-b px-5 py-4">
           {kicker ? <div className="label-mono text-muted-foreground">{kicker}</div> : null}
-          <SheetTitle className="text-[15px] leading-snug font-semibold">{title}</SheetTitle>
+          <SheetTitle className="text-[0.9375rem] leading-snug font-semibold">{title}</SheetTitle>
           <SheetDescription className="sr-only">{description}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-1 flex-col overflow-y-auto">{children}</div>
@@ -78,7 +78,7 @@ function TaskDrawer({ id }: { id: Id }) {
             .filter((member) => member.role !== "teacher")
             .map((member) => (
               <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
-                <Who name={member.name} className="size-4 text-[9px]" />
+                <Who name={member.name} className="size-4 text-[0.5625rem]" />
                 {member.name}
               </button>
             ))}
@@ -93,7 +93,7 @@ function TaskDrawer({ id }: { id: Id }) {
         ) : null}
       </Line>
       <Line label={t.task.due}>
-        <Due days={task.dueInDays} done={task.status === "done"} className="text-[13px]" />
+        <Due days={task.dueInDays} done={task.status === "done"} className="text-[0.8125rem]" />
       </Line>
       <Line label={t.task.estimate}>
         <span className="num">{task.estimateMin} min</span>
@@ -117,10 +117,10 @@ function TaskDrawer({ id }: { id: Id }) {
       ) : null}
       <div className="row-item px-5 py-3">
         <div className="label-mono text-muted-foreground mb-1.5">{t.task.description}</div>
-        <p className={cn("text-[13px] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.noDescription}</p>
+        <p className={cn("text-[0.8125rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.noDescription}</p>
       </div>
       <div className="row-item flex items-center justify-between px-5 py-3">
-        <span className="text-[13px]">
+        <span className="text-[0.8125rem]">
           <span className="label-mono text-muted-foreground mr-2">{t.thread}</span>
           {thread ? <span className="text-xs">{fill(t.task.inThread, { name: thread.name })} <span className="num text-muted-foreground">· {threadCount}</span></span> : <span className="text-muted-foreground text-xs">{t.noThread}</span>}
         </span>
@@ -219,7 +219,7 @@ function SponsorDrawer({ id }: { id: Id }) {
       </div>
       <div className="border-t">
         {sponsor.obligations.map((obligation, index) => (
-          <label key={obligation.label} className="row-item hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[13px]">
+          <label key={obligation.label} className="row-item hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[0.8125rem]">
             <Checkbox checked={obligation.done} onCheckedChange={() => toggle(sponsor.id, index)} className="size-4 rounded-[3px]" />
             <span className={cn(obligation.done && "text-muted-foreground line-through")}>{obligation.label}</span>
           </label>
@@ -250,7 +250,7 @@ function CheckinDrawer() {
             <label htmlFor={`checkin-${field.key}`} className="label-mono text-muted-foreground">
               {field.label}
             </label>
-            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[13px] outline-none" />
+            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[0.8125rem] outline-none" />
           </div>
         ))}
         <p className="text-muted-foreground px-5 py-3 text-xs">{t.checkin.thanks}</p>
@@ -288,10 +288,10 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           <label htmlFor="new-task-title" className="label-mono text-muted-foreground mb-1.5 block">
             {t.newTask.name}
           </label>
-          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[13px] outline-none" />
+          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[0.8125rem] outline-none" />
         </div>
         <Line label={t.task.milestone}>
-          <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[13px] outline-none">
+          <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
             {season.milestones.map((entry) => (
               <option key={entry.id} value={entry.id} className="bg-popover">
                 {entry.title}
@@ -300,7 +300,7 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           </select>
         </Line>
         <Line label={t.task.assignee}>
-          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[13px] outline-none">
+          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
             <option value="" className="bg-popover">
               {t.unassigned}
             </option>
@@ -314,11 +314,11 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           </select>
         </Line>
         <Line label={t.task.estimate}>
-          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[13px] outline-none" />
+          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[0.8125rem] outline-none" />
           <span className="text-muted-foreground text-xs">min</span>
         </Line>
         <Line label={t.task.due}>
-          <input type="number" min={0} value={due} onChange={(event) => setDue(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[13px] outline-none" />
+          <input type="number" min={0} value={due} onChange={(event) => setDue(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[0.8125rem] outline-none" />
           <span className="text-muted-foreground text-xs">{t.newTask.dueUnit}</span>
         </Line>
         <div className="mt-auto flex justify-end border-t px-5 py-3">

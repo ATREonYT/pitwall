@@ -18,7 +18,7 @@ export function WorkshopScreen() {
         </>
       }
     >
-      <div className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] text-[10px]">
+      <div className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] text-[0.625rem]">
         <div className="border-r" />
         {t.days.map((day) => (
           <div key={day} className="label-mono text-muted-foreground border-r py-2 text-center last:border-r-0">

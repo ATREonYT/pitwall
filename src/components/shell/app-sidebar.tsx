@@ -35,8 +35,8 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
               const active = isActive(pathname, item.href);
               return (
                 <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-9 rounded-lg text-[13.5px] data-[active=true]:font-medium">
-                    <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[10px] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100">
+                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-9 rounded-lg text-[0.84375rem] data-[active=true]:font-medium">
+                    <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[0.625rem] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100">
                       <Icon className={active ? "text-brand-foreground" : undefined} />
                       <span>{label}</span>
                     </Link>

@@ -76,7 +76,7 @@ export function ChatScreen() {
             <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors", channel.id === active.id ? "border-brand/60 bg-brand/10 text-foreground" : "border-border/50 text-muted-foreground")}>
               {channel.kind === "channel" ? "#" : channel.kind === "thread" ? <MessageSquareText className="size-3" aria-hidden="true" /> : null}
               {channel.name}
-              {channel.unread ? <span className="num text-brand-foreground text-[10px]">{channel.unread}</span> : null}
+              {channel.unread ? <span className="num text-brand-foreground text-[0.625rem]">{channel.unread}</span> : null}
             </button>
           ))}
         </div>
@@ -85,11 +85,11 @@ export function ChatScreen() {
             <div key={group.label} className="flex flex-col pb-1.5">
               <span className="label-mono text-muted-foreground/70 px-3 py-1.5">{group.label}</span>
               {group.items.map((channel) => (
-                <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("hover:bg-accent/50 row-item relative flex h-8 w-full items-center gap-2 px-3 text-left text-[13px]", channel.id === active.id ? "bg-accent/70 font-medium" : "text-foreground/80")}>
+                <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("hover:bg-accent/50 row-item relative flex h-8 w-full items-center gap-2 px-3 text-left text-[0.8125rem]", channel.id === active.id ? "bg-accent/70 font-medium" : "text-foreground/80")}>
                   {channel.id === active.id ? <span className="bg-brand absolute inset-y-2 left-0.5 w-0.5 rounded-full" aria-hidden="true" /> : null}
-                  <span className="text-muted-foreground flex w-4 justify-center">{channel.kind === "channel" ? <Hash className="size-3.5" /> : channel.kind === "thread" ? <MessageSquareText className="size-3.5" /> : <Who name={channel.name} className="size-4 text-[9px]" />}</span>
+                  <span className="text-muted-foreground flex w-4 justify-center">{channel.kind === "channel" ? <Hash className="size-3.5" /> : channel.kind === "thread" ? <MessageSquareText className="size-3.5" /> : <Who name={channel.name} className="size-4 text-[0.5625rem]" />}</span>
                   <span className="flex-1 truncate">{channel.name}</span>
-                  {channel.unread ? <span className="num text-brand-foreground text-[11px]">{channel.unread}</span> : null}
+                  {channel.unread ? <span className="num text-brand-foreground text-[0.6875rem]">{channel.unread}</span> : null}
                 </button>
               ))}
             </div>
@@ -126,15 +126,15 @@ export function ChatScreen() {
               const compact = grouped(message, index);
               return (
                 <li key={message.id} className={cn("hover:bg-accent/40 group flex gap-3 rounded-lg px-2", compact ? "py-0.5" : "mt-2 py-1")}>
-                  {compact ? <span className="num text-muted-foreground/0 group-hover:text-muted-foreground w-6 shrink-0 pt-1 text-[10px]">{message.when}</span> : <Who name={author?.name ?? "?"} className="mt-0.5 size-6 text-[10px]" />}
+                  {compact ? <span className="num text-muted-foreground/0 group-hover:text-muted-foreground w-6 shrink-0 pt-1 text-[0.625rem]">{message.when}</span> : <Who name={author?.name ?? "?"} className="mt-0.5 size-6 text-[0.625rem]" />}
                   <div className="flex min-w-0 flex-1 flex-col">
                     {!compact ? (
                       <span className="flex items-baseline gap-2">
-                        <span className="text-[13px] font-semibold">{author?.name}</span>
-                        <span className="num text-muted-foreground text-[10px]">{message.when}</span>
+                        <span className="text-[0.8125rem] font-semibold">{author?.name}</span>
+                        <span className="num text-muted-foreground text-[0.625rem]">{message.when}</span>
                       </span>
                     ) : null}
-                    <span className={cn("text-[13px] leading-relaxed", message.body.startsWith("/") && "num text-brand-foreground text-xs")}>{message.body}</span>
+                    <span className={cn("text-[0.8125rem] leading-relaxed", message.body.startsWith("/") && "num text-brand-foreground text-xs")}>{message.body}</span>
                     {card ? (
                       <button type="button" onClick={() => open({ kind: "task", id: card.id })} className="hover:bg-accent/60 border-border/50 mt-1 flex w-fit items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors">
                         <Pill tone="brand">{card.key}</Pill>
@@ -223,7 +223,7 @@ export function ChatScreen() {
               </Button>
             </form>
           </div>
-          <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[10.5px]">{c.commands.hint}</p>
+          <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[0.65625rem]">{c.commands.hint}</p>
         </section>
       </div>
     </div>

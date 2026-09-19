@@ -36,7 +36,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
                     href={item.href}
                     onClick={() => setMoreOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={cn("hover:bg-accent row-item flex h-12 items-center gap-3 px-3 text-[15px] font-medium", active ? "text-brand-foreground" : "text-foreground")}
+                    className={cn("hover:bg-accent row-item flex h-12 items-center gap-3 px-3 text-[0.9375rem] font-medium", active ? "text-brand-foreground" : "text-foreground")}
                   >
                     <Icon className="size-5" />
                     {messages.nav[item.key]}

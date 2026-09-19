@@ -48,7 +48,7 @@ export function PlanPanel() {
         <Heading text={t.panels.plan.line} closing={t.panels.plan.closing} align="right" />
         <Reveal delay={0.1}>
           <Lift>
-            <div className="rounded-[20px]">
+            <div className="rounded-[1.25rem]">
               <PlannerScreen />
             </div>
           </Lift>
@@ -77,14 +77,14 @@ export function CarPanel() {
         <div className="grid gap-6 lg:grid-cols-12">
           <Reveal delay={0.1} className="min-w-0 lg:col-span-6">
             <Lift>
-              <div className="rounded-[20px]">
+              <div className="rounded-[1.25rem]">
                 <VersionsScreen />
               </div>
             </Lift>
           </Reveal>
           <Reveal delay={0.2} className="min-w-0 lg:col-span-6">
             <Lift>
-              <div className="rounded-[20px]">
+              <div className="rounded-[1.25rem]">
                 <SpecScreen />
               </div>
             </Lift>

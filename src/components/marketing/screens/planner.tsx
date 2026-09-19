@@ -25,14 +25,14 @@ export function PlannerScreen() {
           {t.rows.map((row) => (
             <div key={row.name} className="flex h-10 flex-col justify-center px-3 last:border-b-0">
               <span className="truncate font-medium">{row.name}</span>
-              <span className="text-muted-foreground truncate text-[10px]">{row.owner}</span>
+              <span className="text-muted-foreground truncate text-[0.625rem]">{row.owner}</span>
             </div>
           ))}
         </div>
         <div className="relative overflow-hidden">
           <div className="grid" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
             {Array.from({ length: WEEKS }, (_, week) => (
-              <div key={week} className={cn("label-mono text-muted-foreground border-r py-2 text-center text-[10px] last:border-r-0", week + 1 === TODAY && "text-brand")}>
+              <div key={week} className={cn("label-mono text-muted-foreground border-r py-2 text-center text-[0.625rem] last:border-r-0", week + 1 === TODAY && "text-brand")}>
                 <span className={cn(week % 2 === 1 && "hidden sm:inline")}>W{week + 1}</span>
               </div>
             ))}
@@ -40,7 +40,7 @@ export function PlannerScreen() {
           {t.rows.map((row) => (
             <div key={row.name} className="grid h-10 items-center last:border-b-0" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
               <div
-                className={cn("num flex h-5 min-w-0 items-center overflow-hidden rounded-sm px-1.5 text-[10px] whitespace-nowrap", tones[row.tone as keyof typeof tones], row.tone === "critical" || row.tone === "milestone" ? "text-primary-foreground" : "text-foreground/80", row.tone === "milestone" && "w-3 justify-center rounded-full px-0")}
+                className={cn("num flex h-5 min-w-0 items-center overflow-hidden rounded-sm px-1.5 text-[0.625rem] whitespace-nowrap", tones[row.tone as keyof typeof tones], row.tone === "critical" || row.tone === "milestone" ? "text-primary-foreground" : "text-foreground/80", row.tone === "milestone" && "w-3 justify-center rounded-full px-0")}
                 style={{ gridColumn: `${row.start} / span ${row.span}` }}
               >
                 <span className="truncate">{row.tone === "milestone" ? "" : row.label}</span>

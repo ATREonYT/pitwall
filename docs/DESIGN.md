@@ -46,6 +46,7 @@ Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in compo
 
 ## 3. Layout and surfaces
 - Grid: 4px base; 12 columns on desktop, 4 on phone; 16px side gutter minimum; 20px on desktop.
+- **One layout, every monitor.** The root type is fluid: `clamp(16px, 12px + 0.3125vw, 21px)`, so 16px on a laptop, 18px at 1920, 20px at 2560, capped at 21px. Everything else is written in rem and grows with it, including the hand-drawn charts, which multiply their geometry by `useRootScale()`. Phones and tablets stay at the 16px baseline. Never size type or spacing in px.
 - Radius: 12px base (`--radius`): rows 8px, panels 12px, product windows 20px, page panels 28px, avatars and status tags circular. Buttons are pills on the public site, 8px in the product.
 - **Panels and whitespace do the separating, not lines.** A section is a `--panel` surface with one soft border; rows inside it carry no rule and lift on hover. Hairlines survive only as chart and calendar grids, where they are data chrome. No box shadows beyond the stacking panels. No glow, no bloom, no backdrop blur except the phone bar.
 - Cards only for things that are objects (a task, a version, a sponsor). Lists of data are tables/rows with hairlines, not cards.

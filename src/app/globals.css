@@ -77,8 +77,8 @@
   --radius-2xl: calc(var(--radius) + 8px);
 
   /* Layout */
-  --spacing-container: 1280px;
-  --spacing-container-lg: 1536px;
+  --spacing-container: 80rem;
+  --spacing-container-lg: 96rem;
   --breakpoint-xs: 30rem;
 
   /* Shadows */
@@ -243,6 +243,13 @@
   html {
     color-scheme: dark;
     background-color: var(--background);
+    /*
+      One layout for every monitor. The root type grows with the viewport and the whole system is
+      written in rem, so spacing, radii, controls and charts grow with it: 16px on a laptop,
+      18px at 1920, 20px at 2560, capped at 21px so an ultrawide does not turn into a poster.
+      Phones and tablets stay at the 16px baseline, where the responsive layout already fits.
+    */
+    font-size: clamp(16px, 12px + 0.3125vw, 21px);
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;

@@ -39,7 +39,7 @@ export function TeamScreen() {
         <Section label={t.invite}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 py-3">
             <div className="flex flex-col gap-1.5">
-              <span className="num text-[30px] leading-none font-semibold tracking-[0.28em]">{CODE}</span>
+              <span className="num text-[1.875rem] leading-none font-semibold tracking-[0.28em]">{CODE}</span>
               <span className="text-muted-foreground text-xs">{t.inviteNote}</span>
             </div>
             <div className="ml-auto flex items-center gap-1">
@@ -84,7 +84,7 @@ export function TeamScreen() {
                     <Who name={member.name} className="size-9 text-xs" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[14px] font-medium">{member.name}</span>
+                        <span className="text-[0.875rem] font-medium">{member.name}</span>
                         {member.id === season.me ? <span className="text-muted-foreground text-xs">{t.you}</span> : null}
                       </div>
                       <div className="text-muted-foreground truncate text-xs">{member.email}</div>
@@ -96,7 +96,7 @@ export function TeamScreen() {
                     <Figure label={t.checkedIn} value={last ? `W${last.week}` : "—"} tone={last && season.team.week - last.week > 1 ? "warn" : "default"} />
                     <div className="flex flex-col gap-1.5">
                       <span className="label-mono text-muted-foreground">{t.load}</span>
-                      <span className={cn("num text-[15px] leading-none font-medium", over && "text-danger")}>
+                      <span className={cn("num text-[0.9375rem] leading-none font-medium", over && "text-danger")}>
                         {Math.round(hours * 10) / 10}
                         <span className="text-muted-foreground text-xs"> / {limit} h</span>
                       </span>
@@ -126,7 +126,7 @@ function Figure({ label, value, tone = "default" }: { label: string; value: stri
   return (
     <div className="flex flex-col gap-1.5">
       <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("num text-[15px] leading-none font-medium", tone === "warn" && "text-warn")}>{value}</span>
+      <span className={cn("num text-[0.9375rem] leading-none font-medium", tone === "warn" && "text-warn")}>{value}</span>
     </div>
   );
 }

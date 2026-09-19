@@ -27,7 +27,7 @@ export function Matrix({ items, xLabel, yLabel, size = 5, className, onSelect }:
         <div className="label-mono text-muted-foreground row-span-1 flex items-center justify-center [writing-mode:vertical-rl] rotate-180">{yLabel}</div>
         <div className="grid" style={{ gridTemplateRows: `repeat(${size}, minmax(0, 1fr))` }}>
           {[...cells].reverse().map((y) => (
-            <span key={y} className="num text-muted-foreground flex items-center justify-end pr-1 text-[10px]">
+            <span key={y} className="num text-muted-foreground flex items-center justify-end pr-1 text-[0.625rem]">
               {y}
             </span>
           ))}
@@ -49,7 +49,7 @@ export function Matrix({ items, xLabel, yLabel, size = 5, className, onSelect }:
                   }}
                 >
                   {here.map((item) => (
-                    <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} className="bg-background/80 hover:bg-background num rounded-[2px] px-1 text-[10px] font-medium">
+                    <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} className="bg-background/80 hover:bg-background num rounded-[2px] px-1 text-[0.625rem] font-medium">
                       {item.key}
                     </button>
                   ))}
@@ -62,7 +62,7 @@ export function Matrix({ items, xLabel, yLabel, size = 5, className, onSelect }:
         <div />
         <div className="grid" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
           {cells.map((x) => (
-            <span key={x} className="num text-muted-foreground text-center text-[10px]">
+            <span key={x} className="num text-muted-foreground text-center text-[0.625rem]">
               {x}
             </span>
           ))}

@@ -61,7 +61,7 @@ export function SeasonStrip({ className }: { className?: string }) {
                 className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className={cn("h-7 w-full rounded-md transition-colors", state === "past" ? "bg-brand/25" : state === "now" ? "bg-brand" : "bg-accent/70", "group-hover:brightness-125")} />
-                <span className={cn("num text-[10px] leading-none", state === "now" ? "text-foreground" : "text-muted-foreground/70")}>{week}</span>
+                <span className={cn("num text-[0.625rem] leading-none", state === "now" ? "text-foreground" : "text-muted-foreground/70")}>{week}</span>
                 <span className={cn("h-1 w-1 rounded-full", due.length === 0 ? "bg-transparent" : critical ? "bg-brand-foreground" : "bg-muted-foreground")} aria-hidden="true" />
               </button>
             );
@@ -86,7 +86,7 @@ function Countdown({ label, days, date, tone }: { label: string; days: number; d
   return (
     <div className="flex flex-col gap-1.5">
       <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("font-display text-[38px] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>
+      <span className={cn("font-display text-[2.375rem] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>
         {days}
         <span className="text-muted-foreground ml-1.5 text-base font-normal">days</span>
       </span>

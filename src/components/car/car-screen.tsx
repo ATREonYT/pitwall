@@ -59,7 +59,7 @@ export function CarScreen() {
     >
       <ViewTab value="versions">
        <Screen>
-        <div className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3">
+        <div className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
           <Trend title={`${t.versions.charts.best} · s`} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
           <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} />
           <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} />
@@ -77,7 +77,7 @@ export function CarScreen() {
         {versions.map((version) => (
           <Link key={version.id} href={`/app/car/v/${version.id}`} className="row-item hover:bg-accent/60 grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left md:grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem]">
             <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-2 text-[13px] font-medium">
+              <span className="flex items-center gap-2 text-[0.8125rem] font-medium">
                 <span className="num text-brand-foreground">{version.id}</span>
                 <span className="truncate">{version.name}</span>
               </span>
@@ -88,9 +88,9 @@ export function CarScreen() {
             <span className="hidden md:block">{version.byId ? <Who name={memberById(season, version.byId)?.name ?? "?"} /> : null}</span>
             <span className="num text-muted-foreground hidden text-xs md:block">{version.date}</span>
             <span className="hidden md:block"><Pill>{t.versions.sources[version.source]}</Pill></span>
-            <span className="num hidden text-right text-[13px] md:block">{version.massG.toFixed(1)}</span>
-            <span className="num hidden text-right text-[13px] md:block">{version.dragN.toFixed(3)}</span>
-            <span className={cn("num text-right text-[13px] font-semibold", version.id === fastest.id && "text-cat-4")}>{version.bestS.toFixed(3)}</span>
+            <span className="num hidden text-right text-[0.8125rem] md:block">{version.massG.toFixed(1)}</span>
+            <span className="num hidden text-right text-[0.8125rem] md:block">{version.dragN.toFixed(3)}</span>
+            <span className={cn("num text-right text-[0.8125rem] font-semibold", version.id === fastest.id && "text-cat-4")}>{version.bestS.toFixed(3)}</span>
           </Link>
         ))}
         </Section>
@@ -113,7 +113,7 @@ export function CarScreen() {
               <span className="label-mono text-muted-foreground ml-auto hidden sm:inline">{selected.id} · {selected.name}</span>
             </div>
             <Drawing version={selected} />
-            <p className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-[11px]">
+            <p className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-[0.6875rem]">
               <Box className="size-3.5" aria-hidden="true" />
               {t.viewer.arrives}
             </p>
@@ -144,7 +144,7 @@ export function CarScreen() {
           label={fill(t.workshop.week, { week: season.team.week })}
           action={
             <div className="flex items-center gap-3">
-              <span className="text-muted-foreground hidden items-center gap-3 text-[11px] sm:flex">
+              <span className="text-muted-foreground hidden items-center gap-3 text-[0.6875rem] sm:flex">
                 {machines.map((machine) => (
                   <span key={machine} className="flex items-center gap-1.5">
                     <span className="inline-block size-2 rounded-[2px]" style={{ background: MACHINE_COLOURS[machine] ?? "var(--muted-foreground)" }} aria-hidden="true" />
@@ -167,14 +167,14 @@ export function CarScreen() {
                 const isToday = shortDate(date) === shortDate(todayDate(season));
                 return (
                   <div key={day} className={cn("flex flex-col items-center gap-0.5 rounded-t-lg py-2", isToday && "bg-brand/10")}>
-                    <span className={cn("text-[12px] font-medium", isToday ? "text-brand-foreground" : "text-foreground")}>{day}</span>
-                    <span className="num text-muted-foreground/70 text-[11px]">{shortDate(date)}</span>
+                    <span className={cn("text-[0.75rem] font-medium", isToday ? "text-brand-foreground" : "text-foreground")}>{day}</span>
+                    <span className="num text-muted-foreground/70 text-[0.6875rem]">{shortDate(date)}</span>
                   </div>
                 );
               })}
               <div className="pt-1">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="num text-muted-foreground/70 relative h-11 pr-2 text-right text-[11px]">
+                  <div key={hour} className="num text-muted-foreground/70 relative h-11 pr-2 text-right text-[0.6875rem]">
                     <span className="absolute -top-1.5 right-2">{hour}:00</span>
                   </div>
                 ))}
@@ -196,12 +196,12 @@ export function CarScreen() {
                             className="absolute right-1.5 left-1.5 flex flex-col gap-0.5 overflow-hidden rounded-lg border-l-[3px] px-2 py-1.5 leading-tight"
                             style={{ top: `${(booking.startHour - HOURS[0]!) * 2.75 + 0.25}rem`, height: `${booking.hours * 2.75 - 0.35}rem`, borderColor: colour, background: `color-mix(in oklab, ${colour} 16%, var(--panel))` }}
                           >
-                            <span className="truncate text-[12.5px] font-medium">{booking.label}</span>
-                            <span className="text-muted-foreground truncate text-[11px]">
+                            <span className="truncate text-[0.78125rem] font-medium">{booking.label}</span>
+                            <span className="text-muted-foreground truncate text-[0.6875rem]">
                               {booking.machine}
                               {booking.memberId ? ` · ${memberById(season, booking.memberId)?.name}` : ""}
                             </span>
-                            <span className="num text-muted-foreground/70 mt-auto text-[10px]">
+                            <span className="num text-muted-foreground/70 mt-auto text-[0.625rem]">
                               {booking.startHour}:00 to {booking.startHour + booking.hours}:00
                             </span>
                           </div>
@@ -246,7 +246,7 @@ export function CarScreen() {
 
 function Trend({ title, points, unit, format }: { title: string; points: { label: string; value: number; note?: string }[]; unit: string; format: (v: number) => string }) {
   return (
-    <div className="px-3 pt-6 pb-1 md:px-4">
+    <div className="min-w-0 px-3 pt-6 pb-1 md:px-4">
       <LineChart title={title} points={points} unit={unit} format={format} height={150} best="min" />
     </div>
   );
@@ -286,7 +286,7 @@ function Drawing({ version }: { version: Version }) {
         <Dim x1={px(rearAxle)} x2={px(rearAxle + wheelbase)} y={py(0) + 54} label={`${dims.wheelbase} ${wheelbase}`} />
         <Dim x1={px(rearAxle - wheel / 2)} x2={px(rearAxle + wheel / 2)} y={py(0) + 78} label={`${dims.wheel} ${wheel}`} />
         <DimV x={px(length) + 26} y1={py(height)} y2={py(0)} label={`${dims.height} ${height.toFixed(0)}`} />
-        <text x={W - 8} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[10px]">
+        <text x={W - 8} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
           mm
         </text>
       </svg>
@@ -301,7 +301,7 @@ function Dim({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: s
       <line x1={x2} x2={x2} y1={y - 22} y2={y + 4} strokeWidth={0.75} />
       <line x1={x1} x2={x2} y1={y} y2={y} strokeWidth={0.75} />
       <path d={`M${x1} ${y} l6 -3 v6 z M${x2} ${y} l-6 -3 v6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" className="fill-foreground font-mono text-[10px]" stroke="none">
+      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
         {label}
       </text>
     </g>
@@ -315,7 +315,7 @@ function DimV({ x, y1, y2, label }: { x: number; y1: number; y2: number; label: 
       <line x1={x - 22} x2={x + 4} y1={y2} y2={y2} strokeWidth={0.75} />
       <line x1={x} x2={x} y1={y1} y2={y2} strokeWidth={0.75} />
       <path d={`M${x} ${y1} l-3 6 h6 z M${x} ${y2} l-3 -6 h6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={x + 6} y={(y1 + y2) / 2} dy="0.35em" className="fill-foreground font-mono text-[10px]" stroke="none">
+      <text x={x + 6} y={(y1 + y2) / 2} dy="0.35em" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
         {label}
       </text>
     </g>

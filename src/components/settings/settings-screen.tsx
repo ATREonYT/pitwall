@@ -75,7 +75,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
           {signOut ? <div className="px-3 py-2">{signOut}</div> : null}
           <div className="border-danger/25 bg-danger-dim/40 m-1 flex items-center gap-3 rounded-lg border px-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <div className="text-danger text-[13px] font-medium">{t.danger}</div>
+              <div className="text-danger text-[0.8125rem] font-medium">{t.danger}</div>
               <div className="text-muted-foreground text-xs">{t.dangerNote}</div>
             </div>
             <Button variant="outline" size="sm" className="border-danger/40 text-danger hover:bg-danger/10">
@@ -92,7 +92,7 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
   return (
     <div className="flex min-h-12 items-center gap-4 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <label htmlFor={htmlFor} className="text-[13.5px] font-medium">
+        <label htmlFor={htmlFor} className="text-[0.84375rem] font-medium">
           {label}
         </label>
         {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}

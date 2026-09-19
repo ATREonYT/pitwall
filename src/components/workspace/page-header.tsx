@@ -7,7 +7,7 @@ export function PageHeader({ title, example = false, tabs, actions, className }:
   return (
     <div className={cn("bg-background sticky top-12 z-10 flex flex-col md:top-0", className)}>
       <div className="flex h-14 items-center gap-3 px-4 md:px-6">
-        <h1 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h1>
+        <h1 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{title}</h1>
         {example ? <span className="label-mono text-muted-foreground/70 hidden sm:inline">{messages.workspace.example}</span> : null}
         {tabs ? <div className="ml-2 hidden md:block">{tabs}</div> : null}
         {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}

@@ -87,8 +87,8 @@ export function PlanScreen() {
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-medium">{task.title}</div>
-          <div className="num text-muted-foreground truncate text-[11px]">
+          <div className="truncate text-[0.8125rem] font-medium">{task.title}</div>
+          <div className="num text-muted-foreground truncate text-[0.6875rem]">
             {task.key} · {milestoneById(season, task.milestoneId)?.title}
             {threadCount ? ` · ${fill(t.board.threads, { count: threadCount })}` : ""}
           </div>
@@ -115,7 +115,7 @@ export function PlanScreen() {
     >
       <ViewTab value="timeline">
        <Screen>
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[0.6875rem]">
           <span className="flex items-center gap-1.5"><span className="border-brand-foreground inline-block h-2.5 w-4 rounded-[2px] border" /> {t.timeline.legend.critical}</span>
           <span className="flex items-center gap-1.5"><span className="bg-brand/85 inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.progress}</span>
           <span className="flex items-center gap-1.5"><span className="hatch inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.buffer}</span>
@@ -234,7 +234,7 @@ export function PlanScreen() {
           {season.risks.map((risk, index) => {
             const score = risk.impact * risk.probability;
             return (
-              <div key={risk.id} className="row-item hover:bg-accent/40 grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-3 py-2.5 text-[13px] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem]">
+              <div key={risk.id} className="row-item hover:bg-accent/40 grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-3 py-2.5 text-[0.8125rem] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem]">
                 <span className="num text-muted-foreground text-xs">{fill(t.risks.key, { n: index + 1 })}</span>
                 <span className="truncate font-medium">{risk.title}</span>
                 <span className="num hidden text-right md:block">{risk.impact}</span>

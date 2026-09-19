@@ -60,8 +60,8 @@ export function VersionDetail({ id }: { id: string }) {
       </Section>
       <Section label={t.detail.decision}>
         <div className="px-3 py-3">
-          <p className="text-[13px] font-medium">{version.decision}</p>
-          <p className="text-muted-foreground mt-1 text-[13px]">
+          <p className="text-[0.8125rem] font-medium">{version.decision}</p>
+          <p className="text-muted-foreground mt-1 text-[0.8125rem]">
             <span className="label-mono mr-2">{t.detail.why}</span>
             {version.why}
           </p>
@@ -86,7 +86,7 @@ export function VersionDetail({ id }: { id: string }) {
       </Section>
       <Section label={t.detail.thread} count={threadMessages.length} action={thread ? <Button variant="ghost" size="xs" className="text-brand-foreground" asChild><Link href={`/app/chat?channel=${thread.id}`}>{messages.workspace.openThread}</Link></Button> : undefined}>
         {threadMessages.slice(-3).map((message) => (
-          <Row key={message.id} leading={<Who name={memberById(season, message.authorId)?.name ?? "?"} className="size-4 text-[9px]" />} title={<span className="font-normal">{message.body}</span>} trailing={<span className="num text-muted-foreground text-xs">{message.when}</span>} />
+          <Row key={message.id} leading={<Who name={memberById(season, message.authorId)?.name ?? "?"} className="size-4 text-[0.5625rem]" />} title={<span className="font-normal">{message.body}</span>} trailing={<span className="num text-muted-foreground text-xs">{message.when}</span>} />
         ))}
       </Section>
       </Screen>

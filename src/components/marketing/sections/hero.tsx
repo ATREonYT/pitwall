@@ -16,7 +16,7 @@ export function Hero() {
   const reduced = useReducedMotion();
   return (
     <section className="hero-exit relative px-3 pt-3 sm:px-4 sm:pt-4">
-      <div className="bg-sidebar border-sidebar-border relative flex min-h-[calc(100svh-1rem)] flex-col justify-between overflow-hidden rounded-[28px] border px-6 pt-28 pb-8 sm:px-10 sm:pb-10 lg:px-16">
+      <div className="bg-sidebar border-sidebar-border relative flex min-h-[calc(100svh-1rem)] flex-col justify-between overflow-hidden rounded-[1.75rem] border px-6 pt-28 pb-8 sm:px-10 sm:pb-10 lg:px-16">
         <div className="absolute inset-0" aria-hidden="true">
           <Ribbon />
         </div>
@@ -40,7 +40,7 @@ export function Hero() {
             ))}
           </motion.h1>
           <motion.div className="flex flex-wrap items-center gap-3" variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
-            <Button size="lg" className="h-13 gap-3 rounded-full pr-2 pl-7 text-[15px]" asChild>
+            <Button size="lg" className="h-13 gap-3 rounded-full pr-2 pl-7 text-[0.9375rem]" asChild>
               <a href={siteConfig.links.beta}>
                 {t.primary}
                 <span className="bg-primary-foreground/15 flex size-9 items-center justify-center rounded-full">
@@ -48,7 +48,7 @@ export function Hero() {
                 </span>
               </a>
             </Button>
-            <Button size="lg" variant="outline" className="border-border/70 bg-background/30 h-13 gap-2 rounded-full px-7 text-[15px] backdrop-blur-[2px]" asChild>
+            <Button size="lg" variant="outline" className="border-border/70 bg-background/30 h-13 gap-2 rounded-full px-7 text-[0.9375rem] backdrop-blur-[2px]" asChild>
               <Link href="/app/today">
                 {t.secondary}
                 <ArrowRight className="size-4" />

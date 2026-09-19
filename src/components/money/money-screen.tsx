@@ -53,11 +53,11 @@ export function MoneyScreen() {
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-medium">{sponsor.name}</div>
-          <div className="text-muted-foreground truncate text-[11px]">{sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : `${t.sponsors.inKind}: ${sponsor.inKind}`}</div>
+          <div className="truncate text-[0.8125rem] font-medium">{sponsor.name}</div>
+          <div className="text-muted-foreground truncate text-[0.6875rem]">{sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : `${t.sponsors.inKind}: ${sponsor.inKind}`}</div>
           <div className="mt-1.5 flex items-center gap-2">
             <Segmented done={done} total={sponsor.obligations.length} tone="ok" className="w-16" label={t.sponsors.obligations} />
-            <span className="num text-muted-foreground text-[10px]">
+            <span className="num text-muted-foreground text-[0.625rem]">
               {done}/{sponsor.obligations.length}
             </span>
           </div>
@@ -83,7 +83,7 @@ export function MoneyScreen() {
        <Screen>
         <div className="flex flex-col gap-2.5 px-1">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <Counter value={totals.raised} format={money} className="font-display text-ok text-[32px] leading-none font-semibold" />
+            <Counter value={totals.raised} format={money} className="font-display text-ok text-[2rem] leading-none font-semibold" />
             <span className="num text-muted-foreground text-xs">
               {t.sponsors.received} · <span className="text-foreground">{money(totals.pledged)}</span> {t.sponsors.pledged} · <span className="text-foreground">{money(totals.target)}</span> {t.sponsors.targetWord}
             </span>
@@ -119,7 +119,7 @@ export function MoneyScreen() {
       <ViewTab value="budget">
        <Screen>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-1">
-          <Counter value={budget.actual} format={money} className="font-display text-[32px] leading-none font-semibold" />
+          <Counter value={budget.actual} format={money} className="font-display text-[2rem] leading-none font-semibold" />
           <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
           <span className={cn("num ml-auto text-xs", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>
             {t.budget.variance} {money(budget.planned - budget.actual)}

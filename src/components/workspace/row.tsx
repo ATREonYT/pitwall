@@ -52,7 +52,7 @@ export function Row({ leading, id, title, meta, trailing, onClick, href, classNa
       {leading ? <span className="flex w-4 shrink-0 items-center justify-center">{leading}</span> : null}
       {id ? <span className="num text-muted-foreground w-12 shrink-0 text-xs">{id}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13px] font-medium">{title}</span>
+        <span className="truncate text-[0.8125rem] font-medium">{title}</span>
         {meta ? <span className="text-muted-foreground truncate text-xs">{meta}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-3">{trailing}</span> : null}

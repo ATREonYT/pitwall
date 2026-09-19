@@ -35,7 +35,7 @@ export function HBars({ rows, series, max, format = (v: number) => String(v), cl
       {rows.map((row, index) => (
         <div key={index} className="row-item hover:bg-accent/40 grid grid-cols-[8rem_1fr] items-center gap-3 px-3 py-2.5 md:grid-cols-[11rem_1fr]">
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-medium">{row.label}</div>
+            <div className="truncate text-[0.8125rem] font-medium">{row.label}</div>
             {row.note ? <div className="text-muted-foreground truncate text-xs">{row.note}</div> : null}
           </div>
           <div className="flex flex-col gap-1">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Measured width of a container, so charts draw in pixels and text stays crisp. */
-export function useWidth<T extends HTMLElement>(fallback = 640) {
+export function useWidth<T extends HTMLElement>(fallback = 320) {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(fallback);
   useEffect(() => {

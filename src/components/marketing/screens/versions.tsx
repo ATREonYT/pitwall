@@ -22,7 +22,7 @@ export function VersionsScreen() {
               <span className="num text-brand">{row.version}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{row.name}</span>
-                <span className="num text-muted-foreground text-[10px]">
+                <span className="num text-muted-foreground text-[0.625rem]">
                   {row.drag} · {row.mass}
                 </span>
               </span>

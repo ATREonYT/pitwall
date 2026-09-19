@@ -10,7 +10,7 @@ export function Stat({ label, value, unit, tone = "default", children }: { label
   return (
     <div className="flex min-w-24 flex-col gap-1.5">
       <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("font-display flex items-baseline gap-1 text-[26px] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground", tone === "ok" && "text-ok")}>
+      <span className={cn("font-display flex items-baseline gap-1 text-[1.625rem] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground", tone === "ok" && "text-ok")}>
         {value}
         {unit ? <span className="text-muted-foreground text-xs font-normal">{unit}</span> : null}
       </span>

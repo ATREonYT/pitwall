@@ -91,7 +91,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             aria-label={t.title}
             className="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
           />
-          <kbd className="label-mono text-muted-foreground rounded border px-1.5 py-0.5 text-[10px]">esc</kbd>
+          <kbd className="label-mono text-muted-foreground rounded border px-1.5 py-0.5 text-[0.625rem]">esc</kbd>
         </div>
         <ul role="listbox" aria-label={t.title} className="max-h-72 overflow-y-auto py-1">
           {matches.length === 0 ? <li className="text-muted-foreground px-4 py-3 text-sm">{t.empty}</li> : null}
@@ -108,7 +108,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               >
                 {Icon ? <Icon className="text-muted-foreground size-4" /> : null}
                 <span className="flex-1">{command.label}</span>
-                {command.hint ? <kbd className="label-mono text-muted-foreground text-[10px]">{command.hint}</kbd> : null}
+                {command.hint ? <kbd className="label-mono text-muted-foreground text-[0.625rem]">{command.hint}</kbd> : null}
               </li>
             );
           })}
@@ -184,11 +184,11 @@ export function SearchButton({ variant }: { variant: "sidebar" | "icon" }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center flex h-8 w-full items-center gap-2 rounded-sm border px-2 text-[13px] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
+      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center flex h-8 w-full items-center gap-2 rounded-sm border px-2 text-[0.8125rem] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
     >
       <Search className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">{t.button}</span>
-      <kbd className="label-mono text-[10px] group-data-[collapsible=icon]:hidden">⌘K</kbd>
+      <kbd className="label-mono text-[0.625rem] group-data-[collapsible=icon]:hidden">⌘K</kbd>
     </button>
   );
 }

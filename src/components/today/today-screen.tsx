@@ -54,7 +54,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
     <div className={cn("flex flex-col", className)}>
       {embedded ? (
         <div className="flex h-12 items-center gap-3 px-4 md:px-6">
-          <span className="text-[17px] font-semibold tracking-[-0.01em]">{t.title}</span>
+          <span className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{t.title}</span>
           <span className="label-mono text-muted-foreground/70 ml-auto">{w.example}</span>
         </div>
       ) : (
@@ -68,7 +68,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
           {counts.map((count) => (
             <Link key={count.key} href={count.href} className="bg-panel border-border/50 hover:border-border flex flex-col gap-1.5 rounded-xl border px-3.5 py-3 transition-colors">
               <span className="label-mono text-muted-foreground">{count.label}</span>
-              <span className={cn("font-display text-[24px] leading-none font-semibold", count.value === 0 ? "text-muted-foreground/60" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
+              <span className={cn("font-display text-[1.5rem] leading-none font-semibold", count.value === 0 ? "text-muted-foreground/60" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
             </Link>
           ))}
         </div>
@@ -100,10 +100,10 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
                   transition={{ type: "spring", stiffness: 320, damping: 30 }}
                   className="row-item hover:bg-accent/60 flex min-h-11 items-center gap-3 px-3"
                 >
-                  <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-[18px] rounded-md" />
+                  <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-[1.125rem] rounded-md" />
                   <span className="num text-muted-foreground w-12 shrink-0 text-xs">{task.key}</span>
                   <button type="button" onClick={() => open({ kind: "task", id: task.id })} aria-label={`${w.openTask}: ${task.title}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
-                    <span className="truncate text-[13.5px] font-medium">{task.title}</span>
+                    <span className="truncate text-[0.84375rem] font-medium">{task.title}</span>
                     <span className="text-muted-foreground hidden truncate text-xs sm:inline">{milestoneById(season, task.milestoneId)?.title}</span>
                   </button>
                   <Due days={task.dueInDays} done={task.status === "done"} />

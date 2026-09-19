@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChartTip } from "@/components/charts/tip";
 import { linear, nearestIndex, niceTicks } from "@/components/charts/scale";
+import { useRootScale } from "@/components/charts/use-root-scale";
 import { useWidth } from "@/components/charts/use-width";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,7 @@ export function LineChart({
   points,
   unit = "",
   format = (v: number) => String(v),
-  height = 168,
+  height: baseHeight = 168,
   color = "var(--brand)",
   best = "min",
   title,
@@ -39,7 +40,9 @@ export function LineChart({
 }) {
   const { ref, width } = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { top: 30, right: 24, bottom: 26, left: 52 };
+  const scale = useRootScale();
+  const height = baseHeight * scale;
+  const pad = { top: 30 * scale, right: 24 * scale, bottom: 26 * scale, left: 52 * scale };
   const values = points.map((p) => p.value);
   const ticks = niceTicks(Math.min(...values), Math.max(...values), 3);
   const y = linear([ticks[0] ?? 0, ticks[ticks.length - 1] ?? 1], [height - pad.bottom, pad.top]);
@@ -51,7 +54,7 @@ export function LineChart({
   const bestIndex = best === "none" ? -1 : values.indexOf(best === "min" ? Math.min(...values) : Math.max(...values));
 
   return (
-    <div ref={ref} className={cn("relative select-none", className)} onPointerLeave={() => setHover(null)}>
+    <div ref={ref} className={cn("relative w-full min-w-0 select-none", className)} onPointerLeave={() => setHover(null)}>
       {title ? <div className="label-mono text-muted-foreground absolute top-0 left-0">{title}</div> : null}
       <svg
         width={width}
@@ -67,22 +70,22 @@ export function LineChart({
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-            <text x={pad.left - 8} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[10px]">
+            <text x={pad.left - 8 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
               {format(tick)}
             </text>
           </g>
         ))}
         <path d={area} style={{ fill: color }} className="opacity-10" />
         <path d={path} fill="none" style={{ stroke: color }} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        {hover !== null ? <line x1={xs[hover]} x2={xs[hover]} y1={pad.top - 6} y2={height - pad.bottom} className="stroke-muted-foreground/60" /> : null}
+        {hover !== null ? <line x1={xs[hover]} x2={xs[hover]} y1={pad.top - 6 * scale} y2={height - pad.bottom} className="stroke-muted-foreground/60" /> : null}
         {points.map((p, i) => (
           <g key={p.label}>
-            <circle cx={xs[i]} cy={y(p.value)} r={hover === i ? 5.5 : 4} style={{ fill: color }} className="stroke-background" strokeWidth={2} />
-            <text x={xs[i]} y={height - 8} textAnchor="middle" className={cn("font-mono text-[10px]", hover === i ? "fill-foreground" : "fill-muted-foreground")}>
+            <circle cx={xs[i]} cy={y(p.value)} r={(hover === i ? 5.5 : 4) * scale} style={{ fill: color }} className="stroke-background" strokeWidth={2} />
+            <text x={xs[i]} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.625rem]", hover === i ? "fill-foreground" : "fill-muted-foreground")}>
               {p.label}
             </text>
             {i === bestIndex ? (
-              <text x={xs[i]} y={y(p.value) - 11} textAnchor="middle" className="fill-foreground font-mono text-[10px] font-medium">
+              <text x={xs[i]} y={y(p.value) - 11 * scale} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem] font-medium">
                 {format(p.value)}
                 {unit}
               </text>
