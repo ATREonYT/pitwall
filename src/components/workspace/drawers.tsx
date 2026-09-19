@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Bell, Check, Pencil, Upload } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

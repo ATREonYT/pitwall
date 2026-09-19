@@ -14,7 +14,7 @@ export function Cta() {
   return (
     <Panel id="beta" tone="black">
       <div className="absolute inset-0 opacity-70" aria-hidden="true">
-        <Ribbon id="ribbon-cta" className="scale-x-[-1]" />
+        <Ribbon paused id="ribbon-cta" className="scale-x-[-1]" />
       </div>
       <div className="from-sidebar via-sidebar/60 absolute inset-0 bg-linear-to-t to-transparent" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-end gap-10 lg:grid-cols-12 lg:gap-16">

@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronsUpDown, Plus } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/lib/workspace-navigation";
+import { useRouter } from "@/lib/workspace-navigation";
 import { useTransition } from "react";
 import { switchTeamAction } from "@/app/(app)/app/actions";
 import { TeamMark } from "@/components/workspace/team-mark";

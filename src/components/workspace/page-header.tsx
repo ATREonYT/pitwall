@@ -1,19 +1,13 @@
 import type { ReactNode } from "react";
 import { messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
-
-/** The bar above a view: title, tabs, actions. It sits on the canvas with nothing ruled under it. */
 export function PageHeader({ title, subtitle, example = false, tabs, actions, className }: { title: string; subtitle?: string; example?: boolean; tabs?: ReactNode; actions?: ReactNode; className?: string }) {
-  return (
-    <div className={cn("bg-background sticky top-12 z-10 flex flex-col md:top-0", className)}>
-      <div className="gutter flex h-16 items-center gap-3 px-4 md:px-6">
-        <h1 className="page-title">{title}</h1>
-        {subtitle ? <span className="text-muted-foreground hidden truncate text-xs lg:inline">{subtitle}</span> : null}
-        {example ? <span className="label-mono text-muted-foreground/70 hidden sm:inline">{messages.workspace.example}</span> : null}
-        {tabs ? <div className="ml-2 hidden md:block">{tabs}</div> : null}
-        {actions ? <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5">{actions}</div> : null}
-      </div>
-      {tabs ? <div className="gutter overflow-x-auto px-3 pb-2 md:hidden">{tabs}</div> : null}
+  return <div className={cn("workspace-page-header bg-background sticky top-12 z-10 md:top-0", className)}>
+    <div className="gutter flex min-h-24 items-center gap-3 px-4 py-5 md:px-6">
+      <div className="min-w-0"><h1 className="page-title">{title}</h1>{subtitle && <p className="text-muted-foreground mt-1 text-xs">{subtitle}</p>}</div>
+      {example && <span className="workspace-example text-muted-foreground text-[10px]">{messages.workspace.example}</span>}
+      {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
     </div>
-  );
+    {tabs && <div className="gutter overflow-x-auto px-4 pb-4 md:px-6">{tabs}</div>}
+  </div>;
 }

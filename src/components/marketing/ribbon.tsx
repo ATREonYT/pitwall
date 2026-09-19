@@ -12,7 +12,7 @@ const BAND = "M120 1060 C 640 1000, 900 420, 1340 300 S 1860 200, 2040 60";
 const BAND_INNER = "M180 1160 C 700 1090, 980 520, 1400 410 S 1900 320, 2060 200";
 const EDGE = "M126 986 C 646 928, 906 358, 1346 240 S 1866 142, 2046 4";
 
-export function Ribbon({ className, id = "chrome" }: { className?: string; id?: string }) {
+export function Ribbon({ className, id = "chrome", paused = false }: { className?: string; id?: string; paused?: boolean }) {
   const reduced = useReducedMotion();
   const face = `${id}-face`;
   const inner = `${id}-inner`;
@@ -24,7 +24,7 @@ export function Ribbon({ className, id = "chrome" }: { className?: string; id?: 
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       className={cn("h-full w-full", className)}
-      animate={reduced ? undefined : { y: [0, -10, 0], rotate: [0, 0.35, 0] }}
+      animate={reduced || paused ? { y: 0, rotate: 0 } : { y: [0, -10, 0], rotate: [0, 0.35, 0] }}
       transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
     >
       <defs>

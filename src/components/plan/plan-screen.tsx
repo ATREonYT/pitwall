@@ -1,8 +1,8 @@
 "use client";
 
 import { GripVertical, Plus, UserPlus } from "lucide-react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@/lib/workspace-navigation";
+import { useSearchParams } from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { BurnUp } from "@/components/charts/burn-up";
 import { Matrix } from "@/components/charts/matrix";

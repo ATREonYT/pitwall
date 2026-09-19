@@ -1,8 +1,8 @@
 "use client";
 
 import { Box, GitCompare, Plus } from "lucide-react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@/lib/workspace-navigation";
+import { useSearchParams } from "@/lib/workspace-navigation";
 import { SpecCheck } from "@/components/car/spec-check";
 import { LineChart } from "@/components/charts/line-chart";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function CarScreen() {
           <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
           <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" />
         </div>
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">
+        <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">
           <div className="flex flex-col gap-5">
         <Section label={t.tabs.versions} count={versions.length}>
         <div className="text-muted-foreground hidden grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] gap-3 px-3 py-2 md:grid">

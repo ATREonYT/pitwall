@@ -1,5 +1,5 @@
 import { CalendarOff, Plus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import type React from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -104,7 +104,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
 
 function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-12 items-center gap-4 px-3 py-2.5">
+    <div className="settings-field flex min-h-12 items-center gap-4 px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <label htmlFor={htmlFor} className="row-title">
           {label}

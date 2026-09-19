@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/workspace-navigation";
 import { useEffect, useMemo, useState } from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";

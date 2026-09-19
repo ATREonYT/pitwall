@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, usePreviewMode } from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AppSidebar } from "@/components/shell/app-sidebar";
@@ -27,13 +27,15 @@ export interface AppShellProps extends TeamSwitcherProps {
  */
 export function AppShell({ team, teams, user, children }: AppShellProps) {
   const pathname = usePathname();
+  const preview = usePreviewMode();
   return (
-    <SidebarProvider>
+    <SidebarProvider className="workspace-shell">
       <a href="#main" className="bg-primary text-primary-foreground sr-only rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60">
         {messages.nav.skipToContent}
       </a>
       <AppSidebar team={team} teams={teams} user={user} />
       <SidebarInset>
+        {preview && <div className="preview-notice"><span><i />{messages.refinement.previewNotice}</span><span>{messages.refinement.previewDetail}</span></div>}
         <header className="bg-background sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 px-4 md:hidden">
           <Wordmark href="/" />
           <div className="ml-auto flex items-center gap-2">

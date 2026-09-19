@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
 import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";

@@ -1,7 +1,7 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";

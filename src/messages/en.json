@@ -1325,5 +1325,30 @@
     "left": "Left",
     "over": "Over",
     "category": "Category"
+  },
+  "refinement": {
+    "localUser": "Team member",
+    "sampleAccount": "Sample workspace",
+    "previewNotice": "Local preview",
+    "previewDetail": "Sample data · Changes reset on reload",
+    "workspace": "Open workspace",
+    "eyebrow": "THE WORK BEHIND THE RACE",
+    "headline": [
+      "Small car.",
+      "Whole team.",
+      "One direction."
+    ],
+    "less": "Less chasing.",
+    "more": "More making.",
+    "try": "Explore the workspace",
+    "sample": "Interactive sample",
+    "design": "Design. Build. Together.",
+    "early": "Request early access",
+    "pause": "Pause animation",
+    "resume": "Resume animation",
+    "local": "Preview",
+    "overview": "Workspace",
+    "focus": "Your next move, in focus.",
+    "back": "Back to site"
   }
 }

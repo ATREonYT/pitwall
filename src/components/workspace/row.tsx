@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  */
 export function Section({ label, count, action, children, className, flush = false }: { label?: string; count?: number; action?: ReactNode; children: ReactNode; className?: string; /** Content that draws its own surface, like a calendar or a chart. */ flush?: boolean }) {
   return (
-    <section className={cn("flex flex-col gap-2", className)}>
+    <section className={cn("work-section flex flex-col gap-2", className)}>
       {label || action ? (
         <div className="flex h-7 items-center gap-2.5 px-1">
           {label ? <h2 className="section-title">{label}</h2> : null}
@@ -16,7 +16,7 @@ export function Section({ label, count, action, children, className, flush = fal
           {action ? <div className="ml-auto">{action}</div> : null}
         </div>
       ) : null}
-      <div className={cn("bg-panel border-border/50 rounded-xl border", flush ? "overflow-hidden" : "p-1")}>{children}</div>
+      <div className={cn("section-body", flush ? "section-flush overflow-hidden" : "p-1")}>{children}</div>
     </section>
   );
 }

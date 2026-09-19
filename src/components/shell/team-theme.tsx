@@ -32,11 +32,16 @@ export function TeamTheme() {
     root.style.setProperty("--ribbon-2", accent.fill);
     root.style.setProperty("--ribbon-3", accent.signal);
     root.dataset.accent = accent.key;
+    return () => {
+      ["--brand", "--brand-foreground", "--primary", "--primary-foreground", "--ring", "--signal", "--ribbon-2", "--ribbon-3"].forEach(key => root.style.removeProperty(key));
+      delete root.dataset.accent;
+    };
   }, [accentKey, ready]);
 
   useEffect(() => {
     if (!ready) return;
     document.documentElement.dataset.density = density;
+    return () => { delete document.documentElement.dataset.density; };
   }, [density, ready]);
 
   return null;

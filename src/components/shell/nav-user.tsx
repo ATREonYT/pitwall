@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronsUpDown, LogOut, Settings2 } from "lucide-react";
-import Link from "next/link";
+import Link, { usePreviewMode } from "@/lib/workspace-navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -31,6 +31,7 @@ export function initialsOf(name: string, email: string): string {
 
 export function NavUser({ user }: { user: UserSummary }) {
   const t = messages.user;
+  const preview = usePreviewMode();
   const { isMobile } = useSidebar();
   const initials = initialsOf(user.name, user.email);
 
@@ -85,10 +86,10 @@ export function NavUser({ user }: { user: UserSummary }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <button type="submit" form="signout-form" className="w-full">
+              {preview ? <Link href="/">{messages.refinement.back}</Link> : <button type="submit" form="signout-form" className="w-full">
                 <LogOut />
                 {t.signOut}
-              </button>
+              </button>}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

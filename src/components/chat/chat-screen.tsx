@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, CornerDownLeft, Hash, MessageSquareText, SendHorizontal, Sparkles } from "lucide-react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import Link from "@/lib/workspace-navigation";
+import { useSearchParams } from "@/lib/workspace-navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";

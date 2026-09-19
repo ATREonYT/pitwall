@@ -1,8 +1,8 @@
 "use client";
 
 import { CircleQuestionMark, Palette } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/lib/workspace-navigation";
+import { usePathname } from "@/lib/workspace-navigation";
 import type * as React from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { NavUser, type UserSummary } from "@/components/shell/nav-user";

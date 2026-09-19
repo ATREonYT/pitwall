@@ -27,7 +27,7 @@ export function SeasonStrip({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cn("flex flex-col gap-5 md:flex-row md:items-end md:gap-12", className)}>
+    <div className={cn("season-strip flex flex-col gap-5 md:flex-row md:items-end md:gap-12", className)}>
       <div className="flex gap-10">
         <Countdown label={team.event.name} days={team.event.daysOut} date={shortDate(addDays(today, team.event.daysOut))} tone={team.event.daysOut <= 7 ? "danger" : "default"} />
         <Countdown label={t.strip.deadline} days={team.event.deadlineDaysOut} date={shortDate(addDays(today, team.event.deadlineDaysOut))} tone={team.event.deadlineDaysOut <= 7 ? "danger" : "brand"} />

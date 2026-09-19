@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
+import Link from "@/lib/workspace-navigation";
 import { ArrowRight, ClipboardPen, MessageSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,7 +55,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
   ];
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div className={cn("today-screen flex flex-col", className)}>
       {embedded ? (
         <div className="gutter flex h-12 items-center gap-3 px-4 md:px-6">
           <span className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{t.title}</span>
@@ -83,10 +83,10 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         </div>
         <div className="xl:col-span-2">
 
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <div className="attention-strip grid grid-cols-2 md:grid-cols-4">
           {counts.map((count) => (
-            <div key={count.key} className="bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised group relative flex items-end justify-between gap-2 rounded-xl border px-4 py-3.5 transition-colors">
-              <Link href={count.href} className="flex min-w-0 flex-1 flex-col gap-2 after:absolute after:inset-0 after:content-['']">
+            <div key={count.key} className="attention-item group relative flex items-center justify-between gap-2 px-4 py-3 transition-colors">
+              <Link href={count.href} className="flex min-w-0 flex-1 flex-row-reverse items-center justify-end gap-3 after:absolute after:inset-0 after:content-['']">
                 <span className="col-head truncate">{count.label}</span>
                 <span className={cn("metric-xl", count.value === 0 ? "text-muted-foreground/50" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
               </Link>
@@ -120,7 +120,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
                   <span className="num text-muted-foreground w-12 shrink-0 text-xs">{task.key}</span>
                   <button type="button" onClick={() => open({ kind: "task", id: task.id })} aria-label={`${w.openTask}: ${task.title}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
                     <span className="row-title truncate">{task.title}</span>
-                    <span className="text-muted-foreground hidden truncate text-xs sm:inline">{milestoneById(season, task.milestoneId)?.title}</span>
+                    <span className="text-muted-foreground hidden truncate text-xs 2xl:inline">{milestoneById(season, task.milestoneId)?.title}</span>
                   </button>
                   <Due days={task.dueInDays} done={task.status === "done"} />
                   <span className="num text-muted-foreground/70 hidden w-12 text-right text-xs sm:inline">
