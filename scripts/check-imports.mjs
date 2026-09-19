@@ -26,6 +26,8 @@ const CASES = [
   { tool: "Inventor · ASCII STL", files: ["inventor-ascii.stl"], parts: 1, unit: "mm" },
   { tool: "SolidWorks · STL (inches)", files: ["solidworks-inches.stl"], parts: 1, unit: "in" },
   { tool: "Onshape · STEP", files: ["onshape.step"], refused: true },
+  // The failure in Alex's screenshot: a glTF handed over without the .bin sitting next to it.
+  { tool: "glTF without its .bin", files: ["blender-separate.gltf"], says: "select the whole set" },
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -60,12 +62,16 @@ for (const testCase of CASES) {
       shown: shown ?? "",
       failed: /Could not read that file/.test(text),
       refused: /need converting first/.test(text),
+      message: (/Could not read that file[^\n]*/.exec(text) ?? [""])[0],
     };
   });
 
   const main = testCase.files[0];
   let verdict = "ok";
-  if (testCase.refused) {
+  if (testCase.says) {
+    if (!seen.failed) verdict = "should have failed";
+    else if (!seen.message.includes(testCase.says)) verdict = `said "${seen.message.slice(0, 60)}"`;
+  } else if (testCase.refused) {
     if (!seen.refused) verdict = "should have said it needs converting";
     else if (seen.shown === main) verdict = "loaded a file it cannot read";
   } else if (seen.failed) verdict = "could not read it";
@@ -84,8 +90,9 @@ await browser.close();
 const pad = (value, width) => String(value).padEnd(width);
 console.log(pad("EXPORT", 28) + pad("ON SCREEN", 26) + pad("PARTS", 7) + pad("TRIANGLES", 11) + pad("SIZE (mm)", 22) + pad("UNIT", 6) + "RESULT");
 for (const row of rows) {
-  const shown = row.refused ? "refused, kept the example" : row.shown || "-";
-  console.log(pad(row.tool, 28) + pad(shown, 26) + pad(row.refused ? "-" : row.parts || "-", 7) + pad(row.refused ? "-" : row.triangles || "-", 11) + pad(row.refused ? "-" : row.size || "-", 22) + pad(row.refused ? "-" : row.unit || "-", 6) + row.verdict);
+  const shown = row.refused ? "refused, kept the example" : row.failed ? "explained the missing file" : row.shown || "-";
+  const bare = row.refused || row.failed;
+  console.log(pad(row.tool, 28) + pad(shown, 26) + pad(bare ? "-" : row.parts || "-", 7) + pad(bare ? "-" : row.triangles || "-", 11) + pad(bare ? "-" : row.size || "-", 22) + pad(bare ? "-" : row.unit || "-", 6) + row.verdict);
 }
-console.log(failures === 0 ? "\nevery export opened" : `\n${failures} of ${CASES.length} did not open`);
+console.log(failures === 0 ? "\nevery export opened, and the one missing a companion file said so" : `\n${failures} of ${CASES.length} did not open`);
 process.exit(failures === 0 ? 0 : 1);

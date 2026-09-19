@@ -530,7 +530,9 @@
           ],
           "step": "STEP and native CAD files need converting first. That conversion is on the way; export GLB, OBJ or STL for now."
         },
-        "sidecars": "{count} files"
+        "sidecars": "{count} files",
+        "failedCompanion": "Could not read that file. A {ext} usually needs the files exported beside it, so select the whole set and drop them in together.",
+        "failedHint": "Could not read that file. If your CAD can export GLB, that is the one file that always opens."
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",

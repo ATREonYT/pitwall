@@ -138,7 +138,11 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
       .catch(() => {
         if (!live) return;
         setStatus("failed");
-        setError(t.failed);
+        // A glTF wants its .bin and an OBJ its .mtl. Handed only the one file, the loader fails on
+        // the companion it cannot fetch, so say that rather than leaving them to guess.
+        const alone = (record.sidecars?.size ?? 0) === 0;
+        const companion = record.format === "gltf" || record.format === "obj";
+        setError(alone && companion ? fill(t.failedCompanion, { ext: `.${record.format}` }) : t.failedHint);
       });
 
     return () => {
