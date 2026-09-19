@@ -44,7 +44,7 @@ export function Row({ leading, id, title, meta, trailing, onClick, href, classNa
   const interactive = Boolean(onClick || href);
   const classes = cn(
     "row-item flex w-full items-center gap-3 px-3 text-left",
-    size === "tall" ? "min-h-12 py-2" : "min-h-10 py-1.5",
+    size === "tall" ? "min-h-(--row-min-tall) py-2" : "min-h-(--row-min) py-1.5",
     wrap && "items-start py-2.5",
     interactive && "hover:bg-accent/60 cursor-pointer",
     active && "bg-accent/70",
@@ -84,7 +84,7 @@ export function EmptyRow({ children }: { children: ReactNode }) {
 
 /** The padded column every screen's body sits in. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("gutter flex flex-col gap-5 px-4 py-4 md:px-6 md:py-5", className)}>{children}</div>;
+  return <div className={cn("gutter flex flex-col gap-(--screen-gap) px-4 py-4 md:px-6 md:py-5", className)}>{children}</div>;
 }
 
 /**
@@ -93,9 +93,9 @@ export function Screen({ children, className }: { children: ReactNode; className
  */
 export function SplitScreen({ main, rail, className }: { main: ReactNode; rail: ReactNode; className?: string }) {
   return (
-    <div className={cn("gutter grid gap-5 px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(20rem,1fr)] xl:gap-6 2xl:grid-cols-[minmax(0,2.2fr)_minmax(22rem,1fr)]", className)}>
-      <div className="flex min-w-0 flex-col gap-5">{main}</div>
-      <div className="flex min-w-0 flex-col gap-5">{rail}</div>
+    <div className={cn("gutter grid gap-(--screen-gap) px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(20rem,1fr)] 2xl:grid-cols-[minmax(0,2.2fr)_minmax(22rem,1fr)]", className)}>
+      <div className="flex min-w-0 flex-col gap-(--screen-gap)">{main}</div>
+      <div className="flex min-w-0 flex-col gap-(--screen-gap)">{rail}</div>
     </div>
   );
 }

@@ -12,6 +12,10 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 > **Update, 19 Sep 2026 (Alex's reference):** the surface pass. Inter replaces Barlow and Barlow Condensed, the base radius grows to 12 px, divider lines come out of the interface in favour of panels and whitespace, glows and bloom come out of the graphics, and the hero visual is a chrome sweep rather than a lit ribbon. The workspace sits in an inset rounded panel beside the sidebar.
 
+### The team's own colour
+
+Eight accents (`src/lib/team/accents.ts`) each carry a `fill`, an `ink` for text on that fill, a `text` lifted to read on the dark ground, and a `signal` for the end of the brand gradient. Picking one rewrites `--brand`, `--brand-foreground`, `--primary`, `--primary-foreground`, `--ring`, `--signal` and the ribbon stops, and nothing else. **The status colours and the four categorical chart colours never move**, because a team's colour must never be readable as pass, warning or late, and a series must not change hue when a team changes its badge. A bar that measures the team's own work (workload, budget actual, a meter) follows the accent; a bar that identifies a series does not.
+
 ### Product UI (dark only)
 ```
 --background  #0B0F17   page ground (the inset workspace panel)
@@ -63,6 +67,7 @@ Hierarchy is carried by **weight and colour before size**: a metric and its labe
 - Grid: 4px base; 12 columns on desktop, 4 on phone; 16px side gutter minimum; 20px on desktop.
 - **Fill the screen, then stop.** Every screen body sits in `.gutter`: full width with a `120rem` cap, centred. Because the cap is in rem it grows with the root type, so a 1920 and a 2560 monitor are both filled and only an ultrawide gets side margins. Width is spent on **more columns, not wider rows**: `SplitScreen` gives a working column plus a `20rem`-plus rail from `xl` (wider again at `2xl`), lists of sections go two-up, and a card grid steps 1 → 2 → 3 as the space arrives.
 - **One layout, every monitor.** The root type is fluid: `clamp(16px, 12px + 0.3125vw, 21px)`, so 16px on a laptop, 18px at 1920, 20px at 2560, capped at 21px. Everything else is written in rem and grows with it, including the hand-drawn charts, which multiply their geometry by `useRootScale()`. Phones and tablets stay at the 16px baseline. Never size type or spacing in px.
+- **Density is a setting.** `--row-min`, `--row-min-tall` and `--screen-gap` carry the vertical rhythm; `:root[data-density="compact"]` takes a step out of all three plus row and panel padding. Never hardcode a row height.
 - Radius: 12px base (`--radius`): rows 8px, panels 12px, product windows 20px, page panels 28px, avatars and status tags circular. Buttons are pills on the public site, 8px in the product.
 - **Panels and whitespace do the separating, not lines.** A section is a `--panel` surface with one soft border; rows inside it carry no rule and lift on hover. Hairlines survive only as chart and calendar grids, where they are data chrome. No box shadows beyond the stacking panels. No glow, no bloom, no backdrop blur except the phone bar.
 - Cards only for things that are objects (a task, a version, a sponsor). Lists of data are tables/rows with hairlines, not cards.

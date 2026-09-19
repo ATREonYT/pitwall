@@ -57,7 +57,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
                       const wrap = event.currentTarget.closest("[data-workload]")?.getBoundingClientRect() ?? box;
                       setHover({ rowId: row.id, task, px: box.left - wrap.left + box.width / 2, py: box.top - wrap.top });
                     }}
-                    className={cn("h-3.5 rounded-full transition-opacity", row.id === "unassigned" ? "bg-muted-foreground/60" : over ? "bg-danger" : "bg-cat-1", hover?.task.id === task.id ? "opacity-100" : "opacity-85")}
+                    className={cn("h-3.5 rounded-full transition-opacity", row.id === "unassigned" ? "bg-muted-foreground/60" : over ? "bg-danger" : "bg-brand", hover?.task.id === task.id ? "opacity-100" : "opacity-85")}
                     style={{ width: `${(task.hours / max) * 100}%`, minWidth: 6 }}
                   />
                 ))}
@@ -72,7 +72,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
         <span className="bg-warn inline-block h-3 w-px" aria-hidden="true" />
         {labels.limit(limit)}
       </div>
-      {hover ? <ChartTip x={hover.px} y={hover.py} width={1000} title={hover.task.key} rows={[{ label: hover.task.title, value: labels.perTask(hover.task.hours), color: "var(--cat-1)" }]} className="-translate-y-full" /> : null}
+      {hover ? <ChartTip x={hover.px} y={hover.py} width={1000} title={hover.task.key} rows={[{ label: hover.task.title, value: labels.perTask(hover.task.hours), color: "var(--brand)" }]} className="-translate-y-full" /> : null}
     </div>
   );
 }

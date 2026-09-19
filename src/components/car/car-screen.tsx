@@ -45,6 +45,7 @@ export function CarScreen() {
   return (
     <ViewTabs
       title={t.title}
+      subtitle={t.blurb}
       tabs={tabs}
       defaultValue="versions"
       actions={

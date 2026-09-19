@@ -59,6 +59,7 @@ export function PortfolioScreen() {
   return (
     <ViewTabs
       title={t.title}
+      subtitle={t.blurb}
       tabs={tabs}
       defaultValue="evidence"
       actions={

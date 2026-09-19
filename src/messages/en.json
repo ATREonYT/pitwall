@@ -170,13 +170,15 @@
         "dueWeek": "Due this week",
         "blocked": "Blocked",
         "unowned": "No owner",
-        "clear": "Nothing overdue. Nothing blocked."
+        "clear": "Nothing overdue. Nothing blocked.",
+        "handOut": "Hand out"
       },
       "thisWeek": {
         "title": "Running this week",
         "none": "Nothing is scheduled for this week.",
         "weeks": "Weeks {from} to {to}"
-      }
+      },
+      "blurb": "What needs you today"
     },
     "plan": {
       "title": "Plan",
@@ -299,7 +301,8 @@
         "week": "Week {week}",
         "finished": "{done} of {scope} tasks finished",
         "note": "The shaded gap is the work the plan has asked for and not had back yet."
-      }
+      },
+      "blurb": "The season, end to end"
     },
     "car": {
       "title": "Car",
@@ -428,7 +431,8 @@
         "noRecords": "No scrutineering record yet.",
         "parts": "parts",
         "bbox": "Bounding box"
-      }
+      },
+      "blurb": "Every version and what it measured"
     },
     "money": {
       "title": "Money",
@@ -485,7 +489,8 @@
         "remaining": "Left to spend",
         "fromSponsors": "Raised against budget",
         "lines": "Budget lines"
-      }
+      },
+      "blurb": "Sponsors in, costs out"
     },
     "portfolio": {
       "title": "Portfolio",
@@ -577,7 +582,8 @@
         "by": "by",
         "pagesWord": "pages",
         "draft": "Draft"
-      }
+      },
+      "blurb": "Evidence for the judges"
     },
     "chat": {
       "title": "Chat",
@@ -601,34 +607,78 @@
       "openLinked": "Open",
       "commands": {
         "title": "Commands",
-        "hint": "Type / for commands",
+        "hint": "Type / for commands, or ↑ ↓ to pick one",
         "task": {
           "args": "/task <what needs doing>",
-          "help": "Make a task from this conversation"
+          "help": "Make a task from this conversation",
+          "group": "make",
+          "example": "/task Photograph the rig"
         },
         "decision": {
           "args": "/decision <what you decided>",
-          "help": "Record a decision as portfolio evidence"
+          "help": "Record a decision as portfolio evidence",
+          "group": "make",
+          "example": "/decision Keep v4 for CNC"
         },
         "version": {
           "args": "/version <id>",
-          "help": "Link a car version, like v4"
+          "help": "Link a car version, like v4",
+          "group": "find",
+          "example": "/version v4"
         },
         "done": {
           "args": "/done <key>",
-          "help": "Mark a task finished, like FR-12"
+          "help": "Mark a task finished",
+          "group": "change",
+          "example": "/done FR-12"
         },
         "assign": {
           "args": "/assign <key> <name>",
-          "help": "Give a task to someone"
+          "help": "Give a task to someone",
+          "group": "change",
+          "example": "/assign FR-12 Noa"
         },
         "checkin": {
           "args": "/checkin",
-          "help": "Open your weekly check-in"
+          "help": "Open your weekly check-in",
+          "group": "you",
+          "example": "/checkin"
         },
         "help": {
           "args": "/help",
-          "help": "List the commands"
+          "help": "List the commands",
+          "group": "you",
+          "example": "/help"
+        },
+        "groups": {
+          "make": "Make something",
+          "change": "Change the plan",
+          "find": "Find something",
+          "you": "You"
+        },
+        "due": {
+          "args": "/due <key> <today|tomorrow|week|days>",
+          "help": "Move when a task is due",
+          "group": "change",
+          "example": "/due FR-12 tomorrow"
+        },
+        "block": {
+          "args": "/block <key> <key>",
+          "help": "Say a task is waiting on another one",
+          "group": "change",
+          "example": "/block FR-9 FR-12"
+        },
+        "who": {
+          "args": "/who <key>",
+          "help": "Ask who owns a task and when it is due",
+          "group": "find",
+          "example": "/who FR-12"
+        },
+        "find": {
+          "args": "/find <words>",
+          "help": "Search the board from here",
+          "group": "find",
+          "example": "/find wing"
         }
       },
       "result": {
@@ -642,8 +692,18 @@
         "noTask": "No task called {key}.",
         "noVersion": "No version called {id}.",
         "noMember": "Nobody called {name} on this team.",
-        "helpTitle": "Commands you can use"
-      }
+        "helpTitle": "Commands you can use",
+        "dueMoved": "{key} is now due {when}.",
+        "dueBad": "Say today, tomorrow, week, or a number of days.",
+        "blocked": "{key} now waits on {other}.",
+        "blockedSelf": "A task cannot wait on itself.",
+        "whoOwns": "{key} belongs to {name}, {status}, due {when}.",
+        "whoNobody": "{key} has no owner yet, {status}, due {when}.",
+        "foundTitle": "Tasks matching {words}",
+        "foundNone": "Nothing on the board matches {words}.",
+        "willDo": "Enter runs this"
+      },
+      "blurb": "Talk, and change the plan from the thread"
     },
     "team": {
       "title": "Team",
@@ -690,7 +750,9 @@
       "weekShort": "W{week}",
       "nextUp": "Next up",
       "nothingNext": "Nothing assigned",
-      "prefixNote": "Tasks numbered {prefix}"
+      "prefixNote": "Tasks numbered {prefix}",
+      "blurb": "Who is on it and what they carry",
+      "giveWork": "Give work"
     },
     "settings": {
       "title": "Settings",
@@ -723,7 +785,8 @@
         "warnings": "Buffers, overloads and missed check-ins."
       },
       "profileNote": "How the rest of the team sees you.",
-      "accountNote": "Yours to take back at any time."
+      "accountNote": "Yours to take back at any time.",
+      "blurb": "You, your time, your notifications"
     }
   },
   "marketing": {
@@ -1086,7 +1149,15 @@
       "markDone": "Mark done",
       "reopen": "Reopen",
       "inThread": "#{name}",
-      "createdBy": "Created by"
+      "createdBy": "Created by",
+      "due1d": "Tomorrow",
+      "due1w": "Next week",
+      "dueToday": "Today",
+      "moveDue": "Move it",
+      "editTitle": "Rename",
+      "editDescription": "Write what needs doing, and how you will know it is done.",
+      "save": "Save",
+      "cancel": "Cancel"
     },
     "newTask": {
       "title": "New task",
@@ -1133,7 +1204,111 @@
     "taskOne": "task",
     "taskMany": "tasks",
     "openTask": "Open task",
-    "now": "Now"
+    "now": "Now",
+    "help": {
+      "button": "Help and shortcuts",
+      "title": "Where things are",
+      "description": "What each part of the workspace is for, and the keys that get you there.",
+      "sections": "The workspace",
+      "keys": "Keys",
+      "chat": "In chat",
+      "chatNote": "Type / in any channel to see these. Tab completes the one that is highlighted.",
+      "close": "Close",
+      "open": "Press ? at any time to open this.",
+      "keyList": {
+        "palette": "Open the command menu",
+        "newTask": "Start a new task",
+        "goto": "Go to a section: g then the letter beside it",
+        "help": "Open this sheet",
+        "escape": "Close whatever is open"
+      },
+      "whatFor": {
+        "today": "What needs you right now, and the one check-in a week.",
+        "plan": "The whole season: the timeline, the board you drag work across, who is loaded and what could go wrong.",
+        "car": "Every version of the car, its numbers, the rules check and the workshop calendar.",
+        "money": "Sponsors you are chasing and what the season is costing.",
+        "portfolio": "The evidence you are collecting and the gaps still open.",
+        "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
+        "team": "Who is on the team, what they carry, and the code that lets someone in.",
+        "settings": "Your name, when you cannot work, and when we may interrupt you."
+      }
+    },
+    "activity": {
+      "title": "What the team changed",
+      "none": "Nothing has changed yet today.",
+      "all": "Open the full trail",
+      "created": "{who} added {what}",
+      "status": "{who} moved {key} to {status}",
+      "done": "{who} finished {key}",
+      "assigned": "{who} gave {key} to {name}",
+      "unassigned": "{who} took the owner off {key}",
+      "commented": "{who} commented on {key}",
+      "due": "{who} changed when {key} is due",
+      "checkin": "{who} checked in for week {week}",
+      "evidence": "{who} added evidence: {title}",
+      "sponsor": "{who} moved {name} to {stage}",
+      "nudge": "{who} asked for an update on {key}",
+      "spec": "{who} saved a rules check for {version}"
+    },
+    "comment": {
+      "title": "Comments",
+      "placeholder": "Reply to the team about {key}",
+      "send": "Comment",
+      "none": "No comments yet. Say what you have tried.",
+      "nudge": "Ask for an update",
+      "nudged": "{who} asked for an update. What is the state of this?",
+      "count": "{count} in the thread"
+    },
+    "assign": {
+      "title": "Hand out work",
+      "button": "Hand out work",
+      "description": "Every open task without an owner, and the ones already late. Pick a person, then tap the tasks.",
+      "to": "Give to",
+      "tabs": {
+        "unowned": "No owner",
+        "late": "Late",
+        "open": "All open"
+      },
+      "none": "Nothing here needs an owner.",
+      "give": "Give to {name}",
+      "gave": "{key} is {name}'s now",
+      "load": "{hours} h this fortnight",
+      "pick": "Pick who it goes to",
+      "managerOnly": "Only the team manager hands out work."
+    },
+    "identity": {
+      "title": "Make it yours",
+      "button": "Team look",
+      "description": "Your name, your badge, your colour. It only changes how the workspace looks, never what the numbers mean.",
+      "name": "Team name",
+      "namePlaceholder": "What the team is called",
+      "logo": "Team badge",
+      "logoNote": "A square PNG, JPG, WebP or SVG. It is shown beside the name and on the team page.",
+      "upload": "Upload a badge",
+      "replace": "Replace",
+      "remove": "Remove",
+      "tooBig": "That file is over 2 MB. Try a smaller one.",
+      "notImage": "That is not an image.",
+      "accent": "Team colour",
+      "accentNote": "It colours buttons, links and the lines you draw. Pass, warning and late keep their own colours so nothing is ever mistaken for good news.",
+      "density": "Row height",
+      "densityNote": "Comfortable leaves room to read. Compact fits more of the plan on one screen.",
+      "comfortable": "Comfortable",
+      "compact": "Compact",
+      "reset": "Back to the defaults",
+      "preview": "Preview",
+      "colours": {
+        "blue": "Blue",
+        "cyan": "Cyan",
+        "green": "Green",
+        "lime": "Lime",
+        "orange": "Orange",
+        "pink": "Pink",
+        "violet": "Violet",
+        "steel": "Steel"
+      },
+      "done": "Done"
+    }
   },
   "charts": {
     "flat": "No change",

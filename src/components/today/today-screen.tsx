@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { ArrowRight, ClipboardPen, MessageSquare } from "lucide-react";
+import { ArrowRight, ClipboardPen, MessageSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ActivityFeed } from "@/components/workspace/activity";
 import { Callout } from "@/components/workspace/callout";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -40,6 +41,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
   const blocking = blockingFor(season, me);
   const list = warnings(season);
   const checkedIn = season.checkins.some((checkin) => checkin.memberId === me && checkin.week === season.team.week);
+  const isManager = season.members.find((member) => member.id === me)?.role === "manager";
   const running = season.milestones.filter((milestone) => milestone.start <= season.team.week && season.team.week <= milestone.end);
   const latest = [...season.messages].reverse().find((message) => season.channels.find((channel) => channel.id === message.channelId)?.kind === "channel" && message.authorId !== me);
   const latestChannel = latest ? season.channels.find((channel) => channel.id === latest.channelId) : undefined;
@@ -60,10 +62,22 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
           <span className="label-mono text-muted-foreground/70 ml-auto">{w.example}</span>
         </div>
       ) : (
-        <PageHeader title={t.title} example />
+        <PageHeader
+          title={t.title}
+          subtitle={t.blurb}
+          example
+          actions={
+            isManager ? (
+              <Button variant="outline" size="sm" onClick={() => open({ kind: "assign" })} aria-label={w.assign.button}>
+                <UserPlus />
+                <span className="hidden lg:inline">{w.assign.button}</span>
+              </Button>
+            ) : null
+          }
+        />
       )}
 
-      <div className="gutter grid gap-5 px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(21rem,1fr)] xl:gap-6 2xl:grid-cols-[minmax(0,2.3fr)_minmax(23rem,1fr)]">
+      <div className="gutter grid gap-(--screen-gap) px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(21rem,1fr)] 2xl:grid-cols-[minmax(0,2.3fr)_minmax(23rem,1fr)]">
         <div className="xl:col-span-2">
           <SeasonStrip className="px-1" />
         </div>
@@ -71,18 +85,24 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
 
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {counts.map((count) => (
-            <Link key={count.key} href={count.href} className="bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised group flex items-end justify-between gap-2 rounded-xl border px-4 py-3.5 transition-colors">
-              <span className="flex min-w-0 flex-col gap-2">
+            <div key={count.key} className="bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised group relative flex items-end justify-between gap-2 rounded-xl border px-4 py-3.5 transition-colors">
+              <Link href={count.href} className="flex min-w-0 flex-1 flex-col gap-2 after:absolute after:inset-0 after:content-['']">
                 <span className="col-head truncate">{count.label}</span>
                 <span className={cn("metric-xl", count.value === 0 ? "text-muted-foreground/50" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
-              </span>
-              <ArrowRight className="text-muted-foreground/0 group-hover:text-muted-foreground mb-1.5 size-4 shrink-0 transition-colors" aria-hidden="true" />
-            </Link>
+              </Link>
+              {count.key === "unowned" && count.value > 0 && isManager ? (
+                <Button variant="outline" size="xs" className="relative z-10 mb-1" onClick={() => open({ kind: "assign" })}>
+                  {t.needs.handOut}
+                </Button>
+              ) : (
+                <ArrowRight className="text-muted-foreground/0 group-hover:text-muted-foreground mb-1.5 size-4 shrink-0 transition-colors" aria-hidden="true" />
+              )}
+            </div>
           ))}
         </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-(--screen-gap)">
         <Section label={t.tasks.title} count={queue.length}>
           <ul className="flex flex-col" aria-label={t.tasks.title}>
             <AnimatePresence initial={false}>
@@ -160,7 +180,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
 
         </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-(--screen-gap)">
         {checkedIn ? null : (
           <Callout
             icon={<ClipboardPen className="size-4" />}
@@ -199,6 +219,10 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
               }
             />
           ))}
+        </Section>
+
+        <Section label={w.activity.title}>
+          <ActivityFeed limit={6} />
         </Section>
 
         {latest && latestChannel ? (

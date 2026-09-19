@@ -151,6 +151,18 @@ export interface Message {
   card: LinkRef | null;
 }
 
+/** One line in the team's trail: who changed what, so nobody has to ask what moved while they were out. */
+export interface ActivityEntry {
+  id: Id;
+  byId: Id;
+  /** Short, human time like "09:12" or "2 days ago". */
+  when: string;
+  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec";
+  /** Already composed from `messages`, because the store owns no copy of its own. */
+  text: string;
+  link: LinkRef | null;
+}
+
 export interface Risk {
   id: Id;
   title: string;
@@ -224,6 +236,7 @@ export interface Season {
   messages: Message[];
   risks: Risk[];
   checkins: Checkin[];
+  activity: ActivityEntry[];
   specRecords: SpecRecord[];
   portfolios: Portfolio[];
   exports: ExportRecord[];

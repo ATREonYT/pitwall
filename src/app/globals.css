@@ -494,6 +494,39 @@
  * One horizontal rhythm for every screen: full width until the line length stops being readable,
  * then centred. The cap is in rem, so it grows with the root size and a 4K monitor still fills.
  */
+/*
+  Row density. A team that lives in the plan all day wants more on screen; a team that dips in
+  wants room to read. Both are honest, so it is a setting rather than a taste we impose.
+*/
+:root {
+  --row-min: 2.5rem;
+  --row-min-tall: 3rem;
+  --screen-gap: 1.25rem;
+}
+
+:root[data-density="compact"] {
+  --row-min: 2rem;
+  --row-min-tall: 2.5rem;
+  --screen-gap: 0.875rem;
+}
+
+/*
+  Compact takes a step out of the vertical rhythm everywhere at once: rows lose their second line
+  of padding, panels lose a step of inset, and section headers close up. Nothing changes width, so
+  no column has to reflow.
+*/
+:root[data-density="compact"] .row-item {
+  padding-block: 0.125rem;
+}
+
+:root[data-density="compact"] .row-item.min-h-11 {
+  min-height: 2.25rem;
+}
+
+:root[data-density="compact"] section > .bg-panel {
+  padding: 0.125rem;
+}
+
 @utility gutter {
   margin-inline: auto;
   width: 100%;

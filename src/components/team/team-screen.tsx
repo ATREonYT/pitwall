@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, Copy, GraduationCap, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
+import { BookOpen, Check, Copy, GraduationCap, Palette, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Due } from "@/components/workspace/due";
@@ -11,9 +11,13 @@ import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { OVERLOAD_HOURS_PER_WEEK, isOpen, nextTasksFor, workload } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import { useUi } from "@/lib/season/ui-store";
+import { useIdentity } from "@/lib/team/identity";
+import { TeamMark } from "@/components/workspace/team-mark";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.team;
+const w = messages.workspace;
 const roles = messages.topbar.roles;
 const CODE = "H7K2QX";
 
@@ -30,28 +34,43 @@ export function TeamScreen() {
   const committed = load.rows.reduce((total, row) => total + row.hours, 0);
   const openWork = season.tasks.filter(isOpen).length;
   const [copied, setCopied] = useState(false);
+  const open = useUi((state) => state.open);
+  const identityName = useIdentity((state) => state.name);
+  const teamName = identityName ?? season.team.name;
+  const isManager = season.members.find((member) => member.id === season.me)?.role === "manager";
 
   return (
     <div className="flex flex-col">
       <PageHeader
         title={t.title}
+        subtitle={t.blurb}
         example
         actions={
-          <Button size="sm">
-            <UserPlus />
-            {t.teacherInvite}
-          </Button>
+          <>
+            <Button variant="outline" size="sm" onClick={() => open({ kind: "identity" })} aria-label={w.identity.button}>
+              <Palette />
+              <span className="hidden lg:inline">{w.identity.button}</span>
+            </Button>
+            {isManager ? (
+              <Button variant="outline" size="sm" onClick={() => open({ kind: "assign" })} aria-label={w.assign.button}>
+                <UserPlus />
+                <span className="hidden lg:inline">{w.assign.button}</span>
+              </Button>
+            ) : null}
+            <Button size="sm" aria-label={t.teacherInvite}>
+              <GraduationCap />
+              <span className="hidden sm:inline">{t.teacherInvite}</span>
+            </Button>
+          </>
         }
       />
 
       <div className="gutter px-4 pt-4 md:px-6 md:pt-5">
         <div className="bg-panel border-border/50 flex flex-col gap-5 rounded-xl border p-5 lg:flex-row lg:items-center lg:gap-8">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="bg-brand/15 text-brand-foreground border-brand/25 num flex size-14 shrink-0 items-center justify-center rounded-2xl border text-[1.125rem] font-semibold tracking-[0.04em]" aria-hidden="true">
-              {season.team.prefix}
-            </span>
+            <TeamMark prefix={season.team.prefix} className="size-14 text-[1.0625rem]" rounded="rounded-2xl" />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h2 className="metric truncate">{season.team.name}</h2>
+              <h2 className="metric truncate">{teamName}</h2>
               <div className="text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                 <span className="text-foreground/75 font-medium">{season.team.className}</span>
                 <span aria-hidden="true">·</span>
@@ -105,7 +124,14 @@ export function TeamScreen() {
                         <div className="text-foreground/70 truncate text-xs font-medium">{member.job}</div>
                         <div className="text-muted-foreground truncate text-xs">{member.email}</div>
                       </div>
-                      <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
+                        {isManager && member.id !== season.me ? (
+                          <Button variant="ghost" size="xs" className="text-brand-foreground -mr-1.5" onClick={() => open({ kind: "assign", memberId: member.id })}>
+                            {t.giveWork}
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                     <div className="border-hairline flex items-center gap-2 border-t pt-3">
                       <span className="col-head shrink-0">{t.nextUp}</span>

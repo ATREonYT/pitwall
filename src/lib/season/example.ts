@@ -154,6 +154,14 @@ export function exampleSeason(): Season {
       { id: "c-3d", memberId: "u-dan", week: 3, done: "Balsa ordered.", doing: "Drag comparison.", stuck: "" },
     ],
     specRecords: [{ id: "sr-1", versionId: "v3", when: ago(12), passed: 9, total: 10, penalty: 10 }],
+    activity: [
+      { id: "a-1", byId: "u-noa", when: "09:12", kind: "commented", text: "Noa wrote in #manufacturing: tp-3 broke the tool at the rear wing root", link: null },
+      { id: "a-2", byId: "u-noa", when: "08:40", kind: "created", text: "Noa added v4-front-wing", link: { type: "version", id: "v4" } },
+      { id: "a-3", byId: "u-maya", when: ago(1), kind: "evidence", text: "Maya added evidence: Test rig, run 14", link: null },
+      { id: "a-4", byId: "u-alex", when: ago(1), kind: "assigned", text: "Alex gave FR-15 to Noa", link: { type: "task", id: "t-3" } },
+      { id: "a-5", byId: "u-dan", when: ago(2), kind: "status", text: "Dan moved FR-13 to Doing", link: { type: "task", id: "t-7" } },
+      { id: "a-6", byId: "u-maya", when: ago(3), kind: "checkin", text: "Maya checked in for week 5", link: null },
+    ],
     portfolios: [
       { key: "pm", section: "project_management", pages: 7, draftPages: 5, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
       { key: "de", section: "design_engineering", pages: 11, draftPages: 8, criteria: [{ title: "Design brief", tag: "brief" }, { title: "Concept sketches", tag: "concepts" }, { title: "CFD iterations", tag: "cfd" }, { title: "Manufacturing plan", tag: "manufacturing" }, { title: "Testing and results", tag: "testing" }, { title: "Regulation compliance", tag: "compliance" }] },

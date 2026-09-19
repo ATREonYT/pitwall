@@ -1,6 +1,6 @@
 "use client";
 
-import { GripVertical, Plus } from "lucide-react";
+import { GripVertical, Plus, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -41,6 +41,7 @@ export function PlanScreen() {
   const filter = params.get("filter") ?? "all";
   const [milestoneFilter, setMilestoneFilter] = useState<string>("all");
   const { drag, handle } = useColumnDrag<TaskStatus>((id, to) => setTaskStatus(id, to));
+  const isManager = season.members.find((member) => member.id === season.me)?.role === "manager";
 
   const critical = criticalPath(season);
   const list = warnings(season);
@@ -110,13 +111,22 @@ export function PlanScreen() {
   return (
     <ViewTabs
       title={t.title}
+      subtitle={t.blurb}
       tabs={tabs}
       defaultValue="timeline"
       actions={
-        <Button size="sm" onClick={() => open({ kind: "new-task" })}>
-          <Plus />
-          {t.board.newTask}
-        </Button>
+        <>
+          {isManager ? (
+            <Button variant="outline" size="sm" onClick={() => open({ kind: "assign" })} aria-label={w.assign.button}>
+              <UserPlus />
+              <span className="hidden lg:inline">{w.assign.button}</span>
+            </Button>
+          ) : null}
+          <Button size="sm" onClick={() => open({ kind: "new-task" })}>
+            <Plus />
+            {t.board.newTask}
+          </Button>
+        </>
       }
     >
       <ViewTab value="timeline">

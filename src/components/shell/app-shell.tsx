@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomBar } from "@/components/shell/bottom-bar";
+import { TeamTheme } from "@/components/shell/team-theme";
 import type { UserSummary } from "@/components/shell/nav-user";
 import type { TeamSwitcherProps } from "@/components/shell/team-switcher";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/ui/wordmark";
 import { CommandKeys, SearchButton } from "@/components/workspace/command-palette";
 import { Drawers } from "@/components/workspace/drawers";
+import { HelpButton, Shortcuts } from "@/components/workspace/shortcuts";
 import { messages } from "@/lib/messages";
 
 export interface AppShellProps extends TeamSwitcherProps {
@@ -38,6 +40,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
             <Badge variant="outline" className="border-border/60 rounded-full font-normal" data-testid="active-team-mobile">
               {team.name}
             </Badge>
+            <HelpButton />
             <SearchButton variant="icon" />
           </div>
         </header>
@@ -48,6 +51,8 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       <BottomBar pathname={pathname} className="md:hidden" />
       <CommandKeys />
       <Drawers />
+      <TeamTheme />
+      <Shortcuts />
     </SidebarProvider>
   );
 }

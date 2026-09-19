@@ -10,7 +10,7 @@ import { replaceQuery } from "@/lib/season/url";
  * A view with underline tabs in its header. The active tab lives in the URL (?tab=board) so
  * warnings and other screens can deep-link into it.
  */
-export function ViewTabs({ title, example = true, actions, tabs, defaultValue, children }: { title: string; example?: boolean; actions?: ReactNode; tabs: { value: string; label: string }[]; defaultValue: string; children: ReactNode }) {
+export function ViewTabs({ title, subtitle, example = true, actions, tabs, defaultValue, children }: { title: string; subtitle?: string; example?: boolean; actions?: ReactNode; tabs: { value: string; label: string }[]; defaultValue: string; children: ReactNode }) {
   const params = useSearchParams();
   const current = params.get("tab");
   const value = tabs.some((tab) => tab.value === current) ? (current as string) : defaultValue;
@@ -29,7 +29,7 @@ export function ViewTabs({ title, example = true, actions, tabs, defaultValue, c
       onValueChange={(next) => replaceQuery({ tab: next === defaultValue ? null : next })}
       className="gap-0"
     >
-      <PageHeader title={title} example={example} tabs={list} actions={actions} />
+      <PageHeader title={title} subtitle={subtitle} example={example} tabs={list} actions={actions} />
       {children}
     </Tabs>
   );

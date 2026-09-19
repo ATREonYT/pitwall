@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Bell, Check, Pencil, Upload } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,13 @@ import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { Segmented } from "@/components/charts/segmented";
 import { fill, messages } from "@/lib/messages";
-import { milestoneById, milestoneProgress, taskById, tasksForMilestone } from "@/lib/season/derive";
+import { isOpen, milestoneById, milestoneProgress, taskById, tasksForMilestone, workload } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Id, TaskStatus } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
+import { ACCENTS } from "@/lib/team/accents";
+import { useIdentity } from "@/lib/team/identity";
+import { TeamMark } from "@/components/workspace/team-mark";
 import { cn } from "@/lib/utils";
 
 const t = messages.workspace;
@@ -50,40 +53,88 @@ function TaskDrawer({ id }: { id: Id }) {
   const season = useSeason((state) => state.season);
   const setTaskStatus = useSeason((state) => state.setTaskStatus);
   const assignTask = useSeason((state) => state.assignTask);
+  const setTaskDue = useSeason((state) => state.setTaskDue);
+  const editTask = useSeason((state) => state.editTask);
+  const comment = useSeason((state) => state.commentOnTask);
+  const nudge = useSeason((state) => state.nudgeTask);
   const open = useUi((state) => state.open);
   const close = useUi((state) => state.close);
+  const [editing, setEditing] = useState<"none" | "title" | "description">("none");
+  const [draft, setDraft] = useState("");
+  const [reply, setReply] = useState("");
   const task = taskById(season, id);
   if (!task) return null;
   const milestone = milestoneById(season, task.milestoneId);
   const thread = task.threadId ? season.channels.find((channel) => channel.id === task.threadId) : undefined;
-  const threadCount = thread ? season.messages.filter((message) => message.channelId === thread.id).length : 0;
+  const replies = thread ? season.messages.filter((message) => message.channelId === thread.id) : [];
+  const owner = season.members.find((member) => member.id === task.assigneeId);
+
   return (
     <Frame open title={task.title} kicker={task.key} description={t.task.title}>
+      {editing === "title" ? (
+        <div className="row-item flex items-center gap-2 px-5 py-3">
+          <input
+            autoFocus
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                editTask(task.id, { title: draft.trim() || task.title });
+                setEditing("none");
+              }
+              if (event.key === "Escape") setEditing("none");
+            }}
+            className="focus-visible:border-brand h-9 flex-1 rounded-lg border bg-transparent px-2.5 text-[0.8125rem] outline-none"
+            aria-label={t.task.editTitle}
+          />
+          <Button size="xs" onClick={() => { editTask(task.id, { title: draft.trim() || task.title }); setEditing("none"); }}>{t.task.save}</Button>
+          <Button variant="ghost" size="xs" onClick={() => setEditing("none")}>{t.task.cancel}</Button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => { setDraft(task.title); setEditing("title"); }} className="row-item hover:bg-accent/40 flex items-center gap-2 px-5 py-2 text-left">
+          <Pencil className="text-muted-foreground/70 size-3.5 shrink-0" aria-hidden="true" />
+          <span className="text-muted-foreground text-xs">{t.task.editTitle}</span>
+        </button>
+      )}
+
       <Line label={t.task.status}>
         <div className="flex flex-wrap gap-1">
           {STATUSES.map((status) => (
-            <button key={status} type="button" onClick={() => setTaskStatus(task.id, status)} className={cn("flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            <button key={status} type="button" onClick={() => setTaskStatus(task.id, status)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
               <StatusIcon status={status} label={t.status[status]} className="size-3.5" />
               {t.status[status]}
             </button>
           ))}
         </div>
       </Line>
+
       <Line label={t.task.assignee}>
         <div className="flex flex-wrap gap-1">
-          <button type="button" onClick={() => assignTask(task.id, null)} className={cn("h-7 rounded-sm border px-2 text-xs", task.assigneeId === null ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
+          <button type="button" onClick={() => assignTask(task.id, null)} className={cn("h-7 rounded-full border px-2.5 text-xs transition-colors", task.assigneeId === null ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground hover:border-border")}>
             {t.unassigned}
           </button>
           {season.members
             .filter((member) => member.role !== "teacher")
             .map((member) => (
-              <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground")}>
+              <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground hover:border-border")}>
                 <Who name={member.name} className="size-4 text-[0.5625rem]" />
                 {member.name}
               </button>
             ))}
         </div>
       </Line>
+
+      <Line label={t.task.due}>
+        <Due days={task.dueInDays} done={task.status === "done"} className="text-[0.8125rem]" />
+        <span className="ml-auto flex items-center gap-1">
+          {([["dueToday", 0], ["due1d", 1], ["due1w", 7]] as const).map(([key, days]) => (
+            <button key={key} type="button" onClick={() => setTaskDue(task.id, days)} className={cn("h-7 rounded-full border px-2.5 text-xs transition-colors", task.dueInDays === days ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground hover:border-border")}>
+              {t.task[key]}
+            </button>
+          ))}
+        </span>
+      </Line>
+
       <Line label={t.task.milestone}>
         {milestone ? (
           <button type="button" onClick={() => open({ kind: "milestone", id: milestone.id })} className="text-brand-foreground inline-flex items-center gap-1 hover:underline">
@@ -92,15 +143,12 @@ function TaskDrawer({ id }: { id: Id }) {
           </button>
         ) : null}
       </Line>
-      <Line label={t.task.due}>
-        <Due days={task.dueInDays} done={task.status === "done"} className="text-[0.8125rem]" />
-      </Line>
+
       <Line label={t.task.estimate}>
         <span className="num">{task.estimateMin} min</span>
+        <span className="text-muted-foreground ml-auto text-xs">{t.priority[String(task.priority) as "0" | "1" | "2" | "3"]}</span>
       </Line>
-      <Line label={t.task.priority}>
-        <span>{t.priority[String(task.priority) as "0" | "1" | "2" | "3"]}</span>
-      </Line>
+
       {task.blockedBy.length > 0 ? (
         <Line label={t.task.blockedBy}>
           <div className="flex flex-wrap gap-1">
@@ -115,25 +163,88 @@ function TaskDrawer({ id }: { id: Id }) {
           </div>
         </Line>
       ) : null}
+
       <div className="row-item px-5 py-3">
         <div className="col-head mb-1.5">{t.task.description}</div>
-        <p className={cn("text-[0.8125rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.noDescription}</p>
+        {editing === "description" ? (
+          <div className="flex flex-col gap-2">
+            <textarea
+              autoFocus
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              rows={4}
+              placeholder={t.task.editDescription}
+              className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.8125rem] leading-relaxed outline-none"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="xs" onClick={() => setEditing("none")}>{t.task.cancel}</Button>
+              <Button size="xs" onClick={() => { editTask(task.id, { description: draft }); setEditing("none"); }}>{t.task.save}</Button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => { setDraft(task.description); setEditing("description"); }} className="hover:bg-accent/40 -mx-1.5 block w-[calc(100%+0.75rem)] rounded-lg px-1.5 py-1 text-left">
+            <p className={cn("text-[0.8125rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.editDescription}</p>
+          </button>
+        )}
       </div>
-      <div className="row-item flex items-center justify-between px-5 py-3">
-        <span className="text-[0.8125rem]">
-          <span className="label-mono text-muted-foreground mr-2">{t.thread}</span>
-          {thread ? <span className="text-xs">{fill(t.task.inThread, { name: thread.name })} <span className="num text-muted-foreground">· {threadCount}</span></span> : <span className="text-muted-foreground text-xs">{t.noThread}</span>}
-        </span>
-        {thread ? (
-          <Button variant="ghost" size="xs" className="text-brand-foreground" asChild>
-            <Link href={`/app/chat?channel=${thread.id}`} onClick={close}>
-              {t.openThread}
-              <ArrowUpRight />
-            </Link>
+
+      <div className="flex flex-col gap-2 px-5 py-3">
+        <div className="flex items-center gap-2">
+          <span className="col-head">{t.comment.title}</span>
+          {replies.length > 0 ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.comment.count, { count: replies.length })}</span> : null}
+          {thread ? (
+            <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" asChild>
+              <Link href={`/app/chat?channel=${thread.id}`} onClick={close}>
+                {t.openThread}
+                <ArrowUpRight />
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+        {replies.length === 0 ? <p className="text-muted-foreground/70 text-xs">{t.comment.none}</p> : null}
+        <ul className="flex flex-col gap-2.5">
+          {replies.slice(-4).map((message) => (
+            <li key={message.id} className="flex gap-2.5">
+              <Who name={season.members.find((member) => member.id === message.authorId)?.name ?? "?"} className="mt-0.5 size-6 shrink-0 text-[0.5625rem]" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xs font-semibold">{season.members.find((member) => member.id === message.authorId)?.name}</span>
+                  <span className="num text-muted-foreground text-[0.625rem]">{message.when}</span>
+                </div>
+                <p className="text-[0.8125rem] leading-relaxed">{message.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form
+          className="border-border/50 focus-within:border-brand/60 mt-1 flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors"
+          onSubmit={(event) => {
+            event.preventDefault();
+            comment(task.id, reply);
+            setReply("");
+          }}
+        >
+          <input
+            value={reply}
+            onChange={(event) => setReply(event.target.value)}
+            placeholder={fill(t.comment.placeholder, { key: task.key })}
+            aria-label={fill(t.comment.placeholder, { key: task.key })}
+            className="placeholder:text-muted-foreground/70 h-8 flex-1 bg-transparent text-[0.8125rem] outline-none"
+          />
+          <Button type="submit" size="xs" disabled={!reply.trim()}>
+            {t.comment.send}
+          </Button>
+        </form>
+      </div>
+
+      <div className="mt-auto flex items-center gap-2 border-t px-5 py-3">
+        {owner && owner.id !== season.me ? (
+          <Button variant="outline" size="sm" onClick={() => nudge(task.id)}>
+            <Bell />
+            {t.comment.nudge}
           </Button>
         ) : null}
-      </div>
-      <div className="mt-auto flex justify-end gap-2 border-t px-5 py-3">
+        <span className="ml-auto" />
         {task.status === "done" ? (
           <Button variant="outline" size="sm" onClick={() => setTaskStatus(task.id, "todo")}>
             {t.task.reopen}
@@ -346,6 +457,10 @@ export function Drawers() {
       return <CheckinDrawer />;
     case "new-task":
       return <NewTaskDrawer milestoneId={drawer.milestoneId} />;
+    case "assign":
+      return <AssignDrawer memberId={drawer.memberId} />;
+    case "identity":
+      return <IdentityDrawer />;
   }
 }
 
@@ -359,3 +474,232 @@ export function TaskLink({ id, children, className }: { id: Id; children: React.
   );
 }
 
+
+/** Every open task the manager could still hand out, with the person picker above it. */
+function AssignDrawer({ memberId }: { memberId?: Id }) {
+  const season = useSeason((state) => state.season);
+  const assignTask = useSeason((state) => state.assignTask);
+  const open = useUi((state) => state.open);
+  const load = workload(season);
+  const [to, setTo] = useState<Id | null>(memberId ?? null);
+  const [tab, setTab] = useState<"unowned" | "late" | "open">("unowned");
+  const [last, setLast] = useState<string | null>(null);
+
+  const openTasks = season.tasks.filter(isOpen);
+  const lists = {
+    unowned: openTasks.filter((task) => task.assigneeId === null),
+    late: openTasks.filter((task) => task.dueInDays < 0 || task.status === "blocked"),
+    open: openTasks,
+  };
+  const tasks = lists[tab];
+  const toName = season.members.find((member) => member.id === to)?.name ?? "";
+
+  return (
+    <Frame open title={t.assign.title} kicker={t.assign.button} description={t.assign.description}>
+      <p className="text-muted-foreground px-5 pt-3 pb-1 text-xs">{t.assign.description}</p>
+
+      <div className="flex flex-col gap-2 px-5 py-3">
+        <span className="col-head">{t.assign.to}</span>
+        <div className="flex flex-wrap gap-1.5">
+          {season.members
+            .filter((member) => member.role !== "teacher")
+            .map((member) => {
+              const hours = load.rows.find((row) => row.member.id === member.id)?.hours ?? 0;
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  onClick={() => setTo(member.id === to ? null : member.id)}
+                  className={cn("flex h-9 items-center gap-2 rounded-full border px-2.5 text-xs transition-colors", member.id === to ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}
+                >
+                  <Who name={member.name} className="size-5 text-[0.5625rem]" />
+                  <span className="font-medium">{member.name}</span>
+                  <span className="num text-muted-foreground/80">{fill(t.assign.load, { hours: Math.round(hours * 10) / 10 })}</span>
+                </button>
+              );
+            })}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1 px-5 pb-2">
+        {(["unowned", "late", "open"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setTab(key)} className={cn("flex h-7 items-center gap-1.5 rounded-full px-3 text-xs transition-colors", tab === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            {t.assign.tabs[key]}
+            <span className="num opacity-70">{lists[key].length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="border-t">
+        {tasks.length === 0 ? <p className="text-muted-foreground px-5 py-6 text-sm">{t.assign.none}</p> : null}
+        {tasks.map((task) => {
+          const current = season.members.find((member) => member.id === task.assigneeId);
+          return (
+            <div key={task.id} className="row-item hover:bg-accent/40 flex min-h-12 items-center gap-3 px-5 py-2">
+              <button type="button" onClick={() => open({ kind: "task", id: task.id })} className="flex min-w-0 flex-1 flex-col text-left">
+                <span className="flex items-center gap-2">
+                  <span className="num text-muted-foreground text-xs">{task.key}</span>
+                  <span className="row-title truncate">{task.title}</span>
+                </span>
+                <span className="row-meta truncate">{milestoneById(season, task.milestoneId)?.title}</span>
+              </button>
+              <Due days={task.dueInDays} done={false} />
+              {to && task.assigneeId !== to ? (
+                <Button
+                  size="xs"
+                  onClick={() => {
+                    assignTask(task.id, to);
+                    setLast(fill(t.assign.gave, { key: task.key, name: toName }));
+                  }}
+                >
+                  {fill(t.assign.give, { name: toName })}
+                </Button>
+              ) : current ? (
+                <Who name={current.name} />
+              ) : (
+                <span className="text-muted-foreground/70 text-xs">{t.assign.pick}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {last ? <p className="text-ok border-t px-5 py-2.5 text-xs">{last}</p> : null}
+    </Frame>
+  );
+}
+
+/** Team colour, badge, name and row height. Personal to the team, saved in this browser. */
+function IdentityDrawer() {
+  const season = useSeason((state) => state.season);
+  const identity = useIdentity();
+  const close = useUi((state) => state.close);
+  const [error, setError] = useState<string | null>(null);
+  const name = identity.name ?? season.team.name;
+
+  function pickLogo(file: File | undefined) {
+    setError(null);
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setError(t.identity.notImage);
+    if (file.size > 2_000_000) return setError(t.identity.tooBig);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const source = String(reader.result);
+      // SVG scales on its own; a bitmap is squared off at 160px so it stays small in storage.
+      if (file.type === "image/svg+xml") return identity.setLogo(source);
+      const image = new Image();
+      image.onload = () => {
+        const size = 160;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const context = canvas.getContext("2d");
+        if (!context) return identity.setLogo(source);
+        const scale = Math.min(size / image.width, size / image.height);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+        identity.setLogo(canvas.toDataURL("image/png"));
+      };
+      image.onerror = () => setError(t.identity.notImage);
+      image.src = source;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  return (
+    <Frame open title={t.identity.title} kicker={t.identity.button} description={t.identity.description}>
+      <p className="text-muted-foreground px-5 pt-3 pb-1 text-xs">{t.identity.description}</p>
+
+      <div className="flex flex-col gap-2 px-5 py-3">
+        <label htmlFor="identity-name" className="col-head">
+          {t.identity.name}
+        </label>
+        <input
+          id="identity-name"
+          value={name}
+          onChange={(event) => identity.setName(event.target.value)}
+          placeholder={t.identity.namePlaceholder}
+          className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-lg border bg-transparent px-2.5 text-[0.8125rem] outline-none"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2.5 px-5 py-3">
+        <span className="col-head">{t.identity.logo}</span>
+        <div className="flex items-center gap-3">
+          <TeamMark prefix={season.team.prefix} className="size-14 text-sm" rounded="rounded-2xl" />
+          <div className="flex flex-wrap gap-1.5">
+            <label className="border-border/60 hover:border-border hover:bg-accent/50 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors">
+              <Upload className="size-3.5" aria-hidden="true" />
+              {identity.logo ? t.identity.replace : t.identity.upload}
+              <input type="file" accept="image/*" className="sr-only" onChange={(event) => pickLogo(event.target.files?.[0])} />
+            </label>
+            {identity.logo ? (
+              <Button variant="ghost" size="xs" onClick={() => identity.setLogo(null)}>
+                {t.identity.remove}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        {error ? <p className="text-danger text-xs">{error}</p> : <p className="text-muted-foreground text-xs">{t.identity.logoNote}</p>}
+      </div>
+
+      <div className="flex flex-col gap-2.5 px-5 py-3">
+        <span className="col-head">{t.identity.accent}</span>
+        <div className="flex flex-wrap gap-2">
+          {ACCENTS.map((accent) => (
+            <button
+              key={accent.key}
+              type="button"
+              onClick={() => identity.setAccent(accent.key)}
+              aria-label={t.identity.colours[accent.key]}
+              aria-pressed={identity.accent === accent.key}
+              title={t.identity.colours[accent.key]}
+              className={cn("flex size-9 items-center justify-center rounded-full border-2 transition-transform", identity.accent === accent.key ? "border-foreground/80 scale-105" : "border-transparent hover:scale-105")}
+            >
+              <span className="size-6 rounded-full" style={{ background: accent.fill }} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <p className="text-muted-foreground text-xs">{t.identity.accentNote}</p>
+      </div>
+
+      <div className="flex flex-col gap-2.5 px-5 py-3">
+        <span className="col-head">{t.identity.density}</span>
+        <div className="flex gap-1.5">
+          {(["comfortable", "compact"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => identity.setDensity(option)}
+              className={cn("h-8 rounded-full border px-3 text-xs transition-colors", identity.density === option ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}
+            >
+              {t.identity[option]}
+            </button>
+          ))}
+        </div>
+        <p className="text-muted-foreground text-xs">{t.identity.densityNote}</p>
+      </div>
+
+      <div className="flex flex-col gap-2 px-5 py-3">
+        <span className="col-head">{t.identity.preview}</span>
+        <div className="bg-panel border-border/50 flex items-center gap-3 rounded-xl border px-3 py-2.5">
+          <Button size="xs">{t.save}</Button>
+          <span className="text-brand-foreground text-xs">{name}</span>
+          <span className="bg-accent/60 ml-auto h-1.5 w-20 overflow-hidden rounded-full">
+            <span className="bg-brand block h-full w-2/3 rounded-full" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-auto flex items-center gap-2 border-t px-5 py-3">
+        <Button variant="ghost" size="sm" onClick={() => identity.reset()}>
+          {t.identity.reset}
+        </Button>
+        <Button size="sm" className="ml-auto" onClick={close}>
+          {t.identity.done}
+        </Button>
+      </div>
+    </Frame>
+  );
+}

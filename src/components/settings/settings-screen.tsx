@@ -5,18 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Row, Section, SplitScreen } from "@/components/workspace/row";
+import { TeamLookButton } from "@/components/workspace/team-look-button";
 import { Pill } from "@/components/workspace/status";
 import { messages } from "@/lib/messages";
 import { exampleSettings } from "@/lib/season/example";
 
 const t = messages.screens.settings;
+const w = messages.workspace;
 const d = exampleSettings();
 
 /** Settings (SPEC §4.9): who you are, when you cannot work, when we may interrupt you. */
 export function SettingsScreen({ email, signOut }: { email?: string; signOut?: React.ReactNode }) {
   return (
     <div className="flex flex-col">
-      <PageHeader title={t.title} example actions={<Button size="sm">{t.save}</Button>} />
+      <PageHeader title={t.title} subtitle={t.blurb} example actions={<Button size="sm">{t.save}</Button>} />
       <SplitScreen
         main={
           <>
@@ -76,6 +78,10 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         }
         rail={
           <>
+        <Section label={w.identity.button}>
+          <TeamLookButton />
+        </Section>
+
         <Section label={t.account}>
           <Row title={t.privacy} meta={t.accountNote} trailing={<Link href="/privacy" prefetch={false} className="text-brand-foreground text-xs">{t.privacy}</Link>} />
           {signOut ? <div className="px-3 py-2">{signOut}</div> : null}
@@ -109,3 +115,4 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
     </div>
   );
 }
+

@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleQuestionMark, Palette } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type * as React from "react";
@@ -10,7 +11,10 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, Si
 import { Wordmark } from "@/components/ui/wordmark";
 import { SearchButton } from "@/components/workspace/command-palette";
 import { messages } from "@/lib/messages";
+
+const w = messages.workspace;
 import { RAIL_ITEMS, isActive } from "@/lib/nav";
+import { useUi } from "@/lib/season/ui-store";
 
 export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, TeamSwitcherProps {
   user: UserSummary;
@@ -19,6 +23,8 @@ export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, T
 /** Desktop navigation: team, search, sections, you. Nothing else. */
 export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
+  const open = useUi((state) => state.open);
+  const setHelp = useUi((state) => state.setHelp);
   return (
     <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
       <SidebarHeader className="gap-2">
@@ -47,7 +53,22 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="gap-1">
+        <SidebarMenu className="gap-0.5">
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => open({ kind: "identity" })} tooltip={w.identity.button} className="h-8 rounded-lg text-[0.8125rem]">
+              <Palette />
+              <span>{w.identity.button}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => setHelp(true)} tooltip={w.help.button} className="h-8 rounded-lg text-[0.8125rem]">
+              <CircleQuestionMark />
+              <span>{w.help.button}</span>
+              <kbd className="label-mono text-muted-foreground/60 ml-auto text-[0.625rem] group-data-[collapsible=icon]:hidden">?</kbd>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />

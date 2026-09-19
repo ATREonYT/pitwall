@@ -71,6 +71,7 @@ export function MoneyScreen() {
   return (
     <ViewTabs
       title={t.title}
+      subtitle={t.blurb}
       tabs={tabs}
       defaultValue="sponsors"
       actions={
@@ -131,6 +132,7 @@ export function MoneyScreen() {
                 planLabel={t.budget.columns.planned}
                 actualLabel={t.budget.columns.actual}
                 totalLabel={t.budget.total}
+                color="var(--brand)"
                 format={money}
               />
             </Section>

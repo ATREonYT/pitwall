@@ -21,7 +21,9 @@ Where the look and feel is going, what is done, and what comes next. Update this
 | Motion | `motion` for reveals, word-by-word headlines, lifts, layout moves and counters; CSS scroll-driven shrink on the hero; a breathing SVG ribbon; a CSS-timed intro splash once per session. Everything off under reduced motion. |
 | Copy | One line per section. The product screens do the explaining. No exclamation marks, no emoji. |
 | Charts | Hand-drawn SVG, no library. 2 px lines, ring-marked points, hairline grids with tick density set by the pixels available, one axis, the extreme labelled, a tooltip on hover. A chart states its current value and the step change above the plot and its low/high/mean below it. A threshold is a dashed line plus a faint band on the failing side. Series identity uses the four validated categorical colours in fixed order; status colours never stand in for a series, and are reserved for thresholds, today lines and deadlines. |
-| Logo | The pit board mark in blue; lockups regenerated in Saira Bold (`public/brand`). |
+| Logo | The pit board mark in blue; lockups regenerated in Saira Bold (`public/brand`). A team can upload its own badge, which replaces the monogram wherever the team is named. |
+| Personalisation | Eight team accents, a team badge, the team's own name and two row densities, in `useIdentity` (browser storage now, the team row at T11). Status and categorical colours are never themed. |
+| Collaboration | Every visible change writes one line to the team's trail. Tasks carry comments and a nudge. The manager hands work out from one sheet. |
 
 ## Research: what the best workspace does well (Linear, 18 Sep)
 

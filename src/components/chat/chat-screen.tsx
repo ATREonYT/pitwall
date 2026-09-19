@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Hash, MessageSquareText, SendHorizontal, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, CornerDownLeft, Hash, MessageSquareText, SendHorizontal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
-import { COMMANDS, matchCommands, type CommandResult } from "@/lib/season/commands";
+import { COMMANDS, activeCommand, matchCommands, type CommandGroup, type CommandResult, type CommandSpec } from "@/lib/season/commands";
 import { memberById, taskById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Channel, Message } from "@/lib/season/types";
@@ -34,7 +35,21 @@ export function ChatScreen() {
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<CommandResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const reduced = useReducedMotion();
+  const [cursor, setCursor] = useState(0);
   const hints = matchCommands(draft);
+  const writing = activeCommand(draft);
+  const groupedHints = (["make", "change", "find", "you"] as CommandGroup[])
+    .map((group) => ({ group, items: hints.filter((command) => command.group === group) }))
+    .filter((entry) => entry.items.length > 0);
+  const chosen = hints[Math.min(cursor, Math.max(hints.length - 1, 0))];
+
+  function complete(command: CommandSpec | undefined) {
+    if (!command) return;
+    setDraft(`/${command.name} `);
+    setCursor(0);
+    inputRef.current?.focus();
+  }
   const active = season.channels.find((channel) => channel.id === activeId) ?? season.channels[0]!;
   const linked = active.kind === "thread" ? active.linked : null;
 
@@ -62,6 +77,7 @@ export function ChatScreen() {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title={c.title}
+        subtitle={c.blurb}
         example
         actions={
           <Button variant="ghost" size="sm" className="text-brand-foreground">
@@ -155,25 +171,71 @@ export function ChatScreen() {
             })}
           </ol>
           <div className="relative">
-            {hints.length > 0 ? (
-              <div className="bg-popover border-border/60 absolute right-1 bottom-full left-1 z-20 mb-1 overflow-hidden rounded-xl border">
-                <div className="label-mono text-muted-foreground/70 px-3 pt-2 pb-1">{c.commands.title}</div>
-                {hints.map((command) => (
-                  <button
-                    key={command.name}
-                    type="button"
-                    onClick={() => {
-                      setDraft(`/${command.name} `);
-                      inputRef.current?.focus();
-                    }}
-                    className="hover:bg-accent/60 flex w-full items-baseline gap-3 px-3 py-1.5 text-left"
-                  >
-                    <span className="num text-brand-foreground text-xs">{command.args}</span>
-                    <span className="text-muted-foreground truncate text-xs">{command.help}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
+            <AnimatePresence>
+              {hints.length > 0 ? (
+                <motion.div
+                  key="hints"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+                  animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.12, ease: "easeIn" } }}
+                  transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.7 }}
+                  style={{ transformOrigin: "bottom center" }}
+                  className="bg-popover border-border/60 absolute right-1 bottom-full left-1 z-20 mb-1.5 overflow-hidden rounded-xl border shadow-xl"
+                >
+                  <div className="flex max-h-72 flex-col overflow-y-auto py-1">
+                    {groupedHints.map(({ group, items }) => (
+                      <div key={group} className="flex flex-col">
+                        <div className="col-head px-3 pt-2 pb-1">{c.commands.groups[group]}</div>
+                        {items.map((command) => {
+                          const selected = chosen?.name === command.name;
+                          return (
+                            <motion.button
+                              key={command.name}
+                              type="button"
+                              layout={!reduced}
+                              ref={selected ? (node) => node?.scrollIntoView({ block: "nearest" }) : undefined}
+                              onMouseEnter={() => setCursor(hints.indexOf(command))}
+                              onClick={() => complete(command)}
+                              className={cn("flex w-full items-baseline gap-3 px-3 py-1.5 text-left transition-colors", selected ? "bg-accent/70" : "hover:bg-accent/40")}
+                            >
+                              <span className={cn("num shrink-0 text-xs", selected ? "text-brand-foreground" : "text-foreground/80")}>/{command.name}</span>
+                              <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">{command.help}</span>
+                              <span className="num text-muted-foreground/60 hidden shrink-0 text-[0.625rem] sm:inline">{command.args.replace(`/${command.name}`, "").trim()}</span>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="border-hairline text-muted-foreground/70 flex items-center gap-3 border-t px-3 py-1.5 text-[0.625rem]">
+                    <span className="num">↑ ↓</span>
+                    <span className="num">tab</span>
+                    <span className="num">esc</span>
+                    <span className="ml-auto truncate">{chosen?.example}</span>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {writing && hints.length === 0 ? (
+                <motion.div
+                  key="writing"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, transition: { duration: 0.1 } }}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="border-border/50 bg-panel-raised mx-1 mb-1.5 flex items-center gap-2.5 rounded-lg border px-3 py-1.5 text-xs"
+                >
+                  <span className="num text-brand-foreground shrink-0">/{writing.name}</span>
+                  <span className="text-muted-foreground min-w-0 flex-1 truncate">{writing.help}</span>
+                  <span className="text-muted-foreground/70 hidden shrink-0 items-center gap-1 sm:flex">
+                    <CornerDownLeft className="size-3" aria-hidden="true" />
+                    {c.result.willDo}
+                  </span>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
             {result && result.kind !== "sent" ? (
               <div className={cn("border-border/60 bg-panel-raised mx-1 mb-1 rounded-lg border px-3 py-2 text-xs", result.kind === "error" && "border-danger/40 text-danger")}>
                 {result.kind === "help" ? (
@@ -184,6 +246,16 @@ export function ChatScreen() {
                         <span className="num text-brand-foreground">{command.args}</span>
                         <span className="text-muted-foreground">{command.help}</span>
                       </span>
+                    ))}
+                  </div>
+                ) : result.kind === "list" ? (
+                  <div className="flex flex-col gap-1">
+                    <span className="col-head">{result.title}</span>
+                    {result.items.map((item) => (
+                      <button key={item.id} type="button" onClick={() => open({ kind: "task", id: item.id })} className="hover:bg-accent/50 -mx-1.5 flex items-baseline gap-2 rounded-md px-1.5 py-0.5 text-left">
+                        <span className="num text-brand-foreground shrink-0">{item.key}</span>
+                        <span className="truncate">{item.text}</span>
+                      </button>
                     ))}
                   </div>
                 ) : result.kind === "notice" || result.kind === "error" ? (
@@ -206,12 +278,23 @@ export function ChatScreen() {
                 value={draft}
                 onChange={(event) => {
                   setDraft(event.target.value);
+                  setCursor(0);
                   setResult(null);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Tab" && hints[0]) {
+                  if (hints.length === 0) return;
+                  if (event.key === "ArrowDown") {
                     event.preventDefault();
-                    setDraft(`/${hints[0].name} `);
+                    setCursor((current) => (current + 1) % hints.length);
+                  } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setCursor((current) => (current - 1 + hints.length) % hints.length);
+                  } else if (event.key === "Tab" || event.key === "Enter") {
+                    event.preventDefault();
+                    complete(chosen);
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    setDraft("");
                   }
                 }}
                 placeholder={fill(c.composer, { channel: name })}

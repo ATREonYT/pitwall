@@ -3,8 +3,8 @@
 import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
-import { parseCommand, type CommandResult } from "@/lib/season/commands";
-import type { Checkin, Evidence, Id, LinkRef, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
+import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
+import type { ActivityEntry, Checkin, Evidence, Id, LinkRef, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -15,6 +15,15 @@ interface SeasonState {
   completeTask: (id: Id) => void;
   setTaskStatus: (id: Id, status: TaskStatus) => void;
   assignTask: (id: Id, memberId: Id | null) => void;
+  /** Title and description, from the drawer. */
+  editTask: (id: Id, patch: { title?: string; description?: string }) => void;
+  /** Days from today; the board and the warnings recompute from it. */
+  setTaskDue: (id: Id, dueInDays: number) => void;
+  setTaskEstimate: (id: Id, estimateMin: number) => void;
+  /** Posts into the task's thread, opening one if the task has none yet. */
+  commentOnTask: (id: Id, body: string) => void;
+  /** Asks the task's owner where it stands, in the task's own thread. */
+  nudgeTask: (id: Id) => void;
   addTask: (input: { title: string; milestoneId: Id; assigneeId: Id | null; estimateMin: number; dueInDays: number; priority?: Task["priority"] }) => Task;
   submitCheckin: (input: { done: string; doing: string; stuck: string }) => void;
   toggleObligation: (sponsorId: Id, index: number) => void;
@@ -30,6 +39,16 @@ interface SeasonState {
 let counter = 100;
 const nextId = (prefix: string) => `${prefix}-${(counter += 1)}`;
 
+const a = messages.workspace.activity;
+
+/** One trail entry, newest first. Every action that changes something the team can see writes one. */
+function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
+  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: messages.workspace.now, kind, text, link };
+  return { ...season, activity: [entry, ...season.activity].slice(0, 60) };
+}
+
+const nameOf = (season: Season, id: Id | null) => season.members.find((member) => member.id === id)?.name ?? "";
+
 function nextKey(season: Season): string {
   const max = season.tasks.reduce((best, task) => Math.max(best, Number(task.key.split("-")[1] ?? 0)), 0);
   return `${season.team.prefix}-${max + 1}`;
@@ -41,10 +60,68 @@ export const useSeason = create<SeasonState>((set, get) => ({
   completeTask: (id) => get().setTaskStatus(id, "done"),
 
   setTaskStatus: (id, status) =>
-    set((state) => ({ season: { ...state.season, tasks: state.season.tasks.map((task) => (task.id === id ? { ...task, status, idleDays: 0 } : task)) } })),
+    set((state) => {
+      const task = state.season.tasks.find((entry) => entry.id === id);
+      if (!task || task.status === status) return state;
+      const season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, status, idleDays: 0, doneWeek: status === "done" ? state.season.team.week : undefined } : entry)) };
+      const who = nameOf(season, season.me);
+      const text = status === "done" ? fill(a.done, { who, key: task.key }) : fill(a.status, { who, key: task.key, status: messages.workspace.status[status] });
+      return { season: logged(season, "status", text, { type: "task", id }) };
+    }),
 
   assignTask: (id, memberId) =>
-    set((state) => ({ season: { ...state.season, tasks: state.season.tasks.map((task) => (task.id === id ? { ...task, assigneeId: memberId, idleDays: 0 } : task)) } })),
+    set((state) => {
+      const task = state.season.tasks.find((entry) => entry.id === id);
+      if (!task || task.assigneeId === memberId) return state;
+      const season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, assigneeId: memberId, idleDays: 0 } : entry)) };
+      const who = nameOf(season, season.me);
+      const text = memberId ? fill(a.assigned, { who, key: task.key, name: nameOf(season, memberId) }) : fill(a.unassigned, { who, key: task.key });
+      return { season: logged(season, "assigned", text, { type: "task", id }) };
+    }),
+
+  editTask: (id, patch) =>
+    set((state) => ({ season: { ...state.season, tasks: state.season.tasks.map((task) => (task.id === id ? { ...task, ...patch, idleDays: 0 } : task)) } })),
+
+  setTaskDue: (id, dueInDays) =>
+    set((state) => {
+      const task = state.season.tasks.find((entry) => entry.id === id);
+      if (!task || task.dueInDays === dueInDays) return state;
+      const season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, dueInDays, idleDays: 0 } : entry)) };
+      return { season: logged(season, "due", fill(a.due, { who: nameOf(season, season.me), key: task.key }), { type: "task", id }) };
+    }),
+
+  setTaskEstimate: (id, estimateMin) =>
+    set((state) => ({ season: { ...state.season, tasks: state.season.tasks.map((task) => (task.id === id ? { ...task, estimateMin } : task)) } })),
+
+  commentOnTask: (id, body) => {
+    const text = body.trim();
+    if (!text) return;
+    set((state) => {
+      const task = state.season.tasks.find((entry) => entry.id === id);
+      if (!task) return state;
+      let season = state.season;
+      let threadId = task.threadId;
+      if (!threadId) {
+        threadId = nextId("ch");
+        season = {
+          ...season,
+          channels: [...season.channels, { id: threadId, name: task.key, kind: "thread", linked: { type: "task", id }, unread: 0 }],
+          tasks: season.tasks.map((entry) => (entry.id === id ? { ...entry, threadId } : entry)),
+        };
+      }
+      const message: Message = { id: nextId("msg"), channelId: threadId, authorId: season.me, when: messages.workspace.now, body: text, card: null };
+      season = { ...season, messages: [...season.messages, message] };
+      return { season: logged(season, "commented", fill(a.commented, { who: nameOf(season, season.me), key: task.key }), { type: "task", id }) };
+    });
+  },
+
+  nudgeTask: (id) => {
+    const season = get().season;
+    const task = season.tasks.find((entry) => entry.id === id);
+    if (!task) return;
+    get().commentOnTask(id, fill(messages.workspace.comment.nudged, { who: nameOf(season, season.me) }));
+    set((state) => ({ season: logged(state.season, "nudge", fill(a.nudge, { who: nameOf(state.season, state.season.me), key: task.key }), { type: "task", id }) }));
+  },
 
   addTask: (input) => {
     const season = get().season;
@@ -63,18 +140,25 @@ export const useSeason = create<SeasonState>((set, get) => ({
       idleDays: 0,
       threadId: null,
     };
-    set({ season: { ...season, tasks: [task, ...season.tasks] } });
+    set({ season: logged({ ...season, tasks: [task, ...season.tasks] }, "created", fill(a.created, { who: nameOf(season, season.me), what: task.key }), { type: "task", id: task.id }) });
     return task;
   },
 
   submitCheckin: (input) =>
     set((state) => {
       const checkin: Checkin = { id: nextId("c"), memberId: state.season.me, week: state.season.team.week, ...input };
-      return { season: { ...state.season, checkins: [checkin, ...state.season.checkins] } };
+      const season = { ...state.season, checkins: [checkin, ...state.season.checkins] };
+      return { season: logged(season, "checkin", fill(a.checkin, { who: nameOf(season, season.me), week: season.team.week })) };
     }),
 
   setSponsorStage: (sponsorId, stage) =>
-    set((state) => ({ season: { ...state.season, sponsors: state.season.sponsors.map((sponsor) => (sponsor.id === sponsorId ? { ...sponsor, stage } : sponsor)) } })),
+    set((state) => {
+      const sponsor = state.season.sponsors.find((entry) => entry.id === sponsorId);
+      if (!sponsor || sponsor.stage === stage) return state;
+      const season = { ...state.season, sponsors: state.season.sponsors.map((entry) => (entry.id === sponsorId ? { ...entry, stage } : entry)) };
+      const text = fill(a.sponsor, { who: nameOf(season, season.me), name: sponsor.name, stage: messages.screens.money.sponsors.stages[stage] });
+      return { season: logged(season, "sponsor", text, { type: "sponsor", id: sponsorId }) };
+    }),
   toggleObligation: (sponsorId, index) =>
     set((state) => ({
       season: {
@@ -85,13 +169,17 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   saveSpecRecord: (versionId, result) =>
     set((state) => {
-      const record: SpecRecord = { id: nextId("sr"), versionId, when: "Today", ...result };
-      return { season: { ...state.season, specRecords: [record, ...state.season.specRecords] } };
+      const record: SpecRecord = { id: nextId("sr"), versionId, when: messages.workspace.today, ...result };
+      const season = { ...state.season, specRecords: [record, ...state.season.specRecords] };
+      return { season: logged(season, "spec", fill(a.spec, { who: nameOf(season, season.me), version: versionId }), { type: "version", id: versionId }) };
     }),
 
   addEvidence: (input) => {
     const evidence: Evidence = { id: nextId("e"), when: messages.workspace.today, byId: get().season.me, ...input };
-    set((state) => ({ season: { ...state.season, evidence: [evidence, ...state.season.evidence] } }));
+    set((state) => {
+      const season = { ...state.season, evidence: [evidence, ...state.season.evidence] };
+      return { season: logged(season, "evidence", fill(a.evidence, { who: nameOf(season, season.me), title: evidence.title }), input.linked) };
+    });
     return evidence;
   },
 
@@ -153,6 +241,52 @@ export const useSeason = create<SeasonState>((set, get) => ({
         get().completeTask(task.id);
         post(trimmed, { type: "task", id: task.id });
         return { kind: "notice", text: fill(r.taskDone, { key: task.key }) };
+      }
+
+      case "due": {
+        const [key, ...rest] = command.rest.split(/\s+/);
+        const task = findTask(key ?? "");
+        if (!task) return { kind: "error", text: fill(r.noTask, { key: key || "?" }) };
+        const days = parseWhen(rest.join(" "));
+        if (days === null) return { kind: "error", text: r.dueBad };
+        get().setTaskDue(task.id, days);
+        post(trimmed, { type: "task", id: task.id });
+        const when = days === 0 ? messages.workspace.today : days === 1 ? messages.workspace.tomorrow : fill(messages.workspace.days, { days });
+        return { kind: "notice", text: fill(r.dueMoved, { key: task.key, when }) };
+      }
+
+      case "block": {
+        const [key, other] = command.rest.split(/\s+/);
+        const task = findTask(key ?? "");
+        if (!task) return { kind: "error", text: fill(r.noTask, { key: key || "?" }) };
+        const blocker = findTask(other ?? "");
+        if (!blocker) return { kind: "error", text: fill(r.noTask, { key: other || "?" }) };
+        if (blocker.id === task.id) return { kind: "error", text: r.blockedSelf };
+        set((state) => ({
+          season: {
+            ...state.season,
+            tasks: state.season.tasks.map((entry) => (entry.id === task.id ? { ...entry, status: "blocked", blockedBy: [...new Set([...entry.blockedBy, blocker.id])], idleDays: 0 } : entry)),
+          },
+        }));
+        post(trimmed, { type: "task", id: task.id });
+        return { kind: "notice", text: fill(r.blocked, { key: task.key, other: blocker.key }) };
+      }
+
+      case "who": {
+        const task = findTask(command.rest);
+        if (!task) return { kind: "error", text: fill(r.noTask, { key: command.rest || "?" }) };
+        const owner = season.members.find((member) => member.id === task.assigneeId);
+        const when = task.dueInDays === 0 ? messages.workspace.today : task.dueInDays === 1 ? messages.workspace.tomorrow : task.dueInDays < 0 ? `${messages.workspace.overdue} ${fill(messages.workspace.days, { days: -task.dueInDays })}` : fill(messages.workspace.days, { days: task.dueInDays });
+        const status = messages.workspace.status[task.status].toLowerCase();
+        return { kind: "notice", text: owner ? fill(r.whoOwns, { key: task.key, name: owner.name, status, when }) : fill(r.whoNobody, { key: task.key, status, when }) };
+      }
+
+      case "find": {
+        const words = command.rest.toLowerCase();
+        if (!words) return { kind: "error", text: fill(r.needsText, { name: "/find" }) };
+        const hits = season.tasks.filter((task) => `${task.key} ${task.title} ${task.description}`.toLowerCase().includes(words)).slice(0, 6);
+        if (hits.length === 0) return { kind: "error", text: fill(r.foundNone, { words: command.rest }) };
+        return { kind: "list", title: fill(r.foundTitle, { words: command.rest }), items: hits.map((task) => ({ id: task.id, key: task.key, text: task.title })) };
       }
 
       case "assign": {
