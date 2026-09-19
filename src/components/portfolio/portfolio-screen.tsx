@@ -102,6 +102,7 @@ export function PortfolioScreen() {
           {hover ? <ChartTip x={hover.px} y={hover.py} width={900} title={`W${hover.week} · ${t.evidence.sections[hover.section as keyof typeof t.evidence.sections]}`} rows={[{ label: "", value: (byWeek[hover.section]?.[hover.week - 1] ?? 0) === 1 ? t.evidence.item : fill(t.evidence.items, { count: byWeek[hover.section]?.[hover.week - 1] ?? 0 }) }]} className="-translate-y-full" /> : null}
         </div>
         </Section>
+        <div className="grid gap-5 xl:grid-cols-2 [&>*]:min-w-0">
         {days.map((day) => (
           <Section key={day} label={day}>
             <div className="flex flex-col">
@@ -127,22 +128,24 @@ export function PortfolioScreen() {
             </div>
           </Section>
         ))}
+        </div>
        </Screen>
       </ViewTab>
 
       <ViewTab value="checklist">
        <Screen>
-        <div className="flex items-center gap-3 px-1">
-          <span className="font-display text-[1.75rem] leading-none font-bold">
+        <div className="flex items-baseline gap-3 px-1">
+          <span className="metric-xl">
             {covered}
-            <span className="text-muted-foreground">/{total}</span>
+            <span className="text-muted-foreground font-normal">/{total}</span>
           </span>
-          <span className="text-muted-foreground text-xs">{t.checklist.criteria}</span>
+          <span className="col-head">{t.checklist.criteria}</span>
           <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs">
             <input type="checkbox" checked={gapsOnly} onChange={(event) => setGapsOnly(event.target.checked)} className="accent-brand size-3.5" />
             {t.checklist.gapsOnly}
           </label>
         </div>
+        <div className="grid gap-5 2xl:grid-cols-2 [&>*]:min-w-0">
         {season.portfolios.map((portfolio) => {
           const cov = coverage.find((entry) => entry.key === portfolio.key)!;
           const done = cov.covered.filter((criterion) => criterion.has).length;
@@ -175,7 +178,7 @@ export function PortfolioScreen() {
                   <div key={criterion.tag} className="row-item hover:bg-accent/40 grid grid-cols-[4rem_1fr_auto] items-center gap-3 px-3 py-2 md:grid-cols-[4rem_1fr_10rem_auto]">
                     <Pill tone={status === "solid" ? "ok" : status === "thin" ? "muted" : "warn"} className="justify-self-start">{t.checklist.status[status]}</Pill>
                     <div className="min-w-0">
-                      <div className={cn("truncate text-[0.8125rem]", status === "none" ? "text-muted-foreground" : "font-medium")}>{criterion.title}</div>
+                      <div className={cn("truncate text-[0.8125rem]", status === "none" ? "text-muted-foreground" : "row-title")}>{criterion.title}</div>
                       <div className="num text-muted-foreground truncate text-[0.6875rem]">
                         {criterion.tag}
                         {latest ? ` · ${t.checklist.latest}: ${latest.title} · ${latest.when}` : ""}
@@ -195,6 +198,7 @@ export function PortfolioScreen() {
             </Section>
           );
         })}
+        </div>
        </Screen>
       </ViewTab>
 

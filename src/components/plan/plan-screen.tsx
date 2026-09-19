@@ -4,6 +4,7 @@ import { GripVertical, Plus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { BurnUp } from "@/components/charts/burn-up";
 import { Matrix } from "@/components/charts/matrix";
 import { Button } from "@/components/ui/button";
 import { WorkloadBars, type LoadTask } from "@/components/workspace/bars";
@@ -12,10 +13,11 @@ import { Due } from "@/components/workspace/due";
 import { Gantt, type GanttItem } from "@/components/workspace/gantt";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
 import { Row, Screen, Section } from "@/components/workspace/row";
+import { Meter } from "@/components/workspace/stat";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
-import { OVERLOAD_HOURS_PER_WEEK, criticalPath, hoursByWeek, memberById, milestoneById, milestoneProgress, shortDate, tasksForMilestone, todayDate, weekPosition, weekStart, workload } from "@/lib/season/derive";
+import { OVERLOAD_HOURS_PER_WEEK, burnUp, criticalPath, hoursByWeek, memberById, milestoneById, milestoneProgress, shortDate, tasksForMilestone, todayDate, weekPosition, weekStart, workload } from "@/lib/season/derive";
 import { exampleSettings } from "@/lib/season/example";
 import { useSeason } from "@/lib/season/store";
 import type { Task, TaskStatus } from "@/lib/season/types";
@@ -62,6 +64,10 @@ export function PlanScreen() {
   });
   const load = workload(season);
   const settings = exampleSettings();
+  const burn = burnUp(season);
+  const capacity = OVERLOAD_HOURS_PER_WEEK * season.members.filter((member) => member.role !== "teacher").length;
+  const thisWeekHours = hoursByWeek(season)[season.team.week - 1] ?? 0;
+  const nowBurn = burn.find((point) => point.week === season.team.week) ?? burn[burn.length - 1]!;
   const tabs = [
     { value: "timeline", label: t.tabs.timeline },
     { value: "board", label: t.tabs.board },
@@ -87,7 +93,7 @@ export function PlanScreen() {
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.8125rem] font-medium">{task.title}</div>
+          <div className="row-title truncate">{task.title}</div>
           <div className="num text-muted-foreground truncate text-[0.6875rem]">
             {task.key} · {milestoneById(season, task.milestoneId)?.title}
             {threadCount ? ` · ${fill(t.board.threads, { count: threadCount })}` : ""}
@@ -115,6 +121,50 @@ export function PlanScreen() {
     >
       <ViewTab value="timeline">
        <Screen>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(15rem,1fr)] [&>*]:min-w-0">
+          <div className="bg-panel border-border/50 rounded-xl border px-4 py-3.5">
+            <div className="flex h-7 items-center gap-2.5">
+              <h2 className="section-title">{t.burnup.title}</h2>
+              <span className="text-muted-foreground ml-auto hidden text-xs lg:inline">{t.burnup.note}</span>
+            </div>
+            <BurnUp
+              points={burn}
+              todayWeek={season.team.week}
+              deadlineWeek={season.team.week + Math.ceil(season.team.event.deadlineDaysOut / 7)}
+              labels={{
+                scope: t.burnup.scope,
+                done: t.burnup.done,
+                owed: t.burnup.owed,
+                today: t.burnup.today,
+                deadline: t.burnup.deadline,
+                week: (week) => fill(t.burnup.week, { week }),
+                finished: (done, scope) => fill(t.burnup.finished, { done, scope }),
+              }}
+            />
+          </div>
+          <div className="bg-panel border-border/50 flex flex-col rounded-xl border px-4 py-3.5">
+            <div className="flex h-7 items-center">
+              <h2 className="section-title">{t.timeline.health.title}</h2>
+            </div>
+            <div className="grid grid-cols-3 gap-3 pt-2 xl:grid-cols-2 xl:gap-x-4 xl:gap-y-5">
+              <Figure label={t.timeline.health.weeksLeft} value={Math.max(0, season.team.totalWeeks - season.team.week)} />
+              <Figure label={t.timeline.health.owed} value={nowBurn.scope - nowBurn.done} tone={nowBurn.scope - nowBurn.done > 0 ? "warn" : "default"} />
+              <Figure label={t.timeline.health.critical} value={critical.size} />
+              <Figure label={t.board.columns.blocked} value={season.tasks.filter((task) => task.status === "blocked").length} tone={season.tasks.some((task) => task.status === "blocked") ? "danger" : "default"} />
+              <Figure label={t.timeline.health.milestones} value={`${season.milestones.filter((milestone) => milestoneProgress(season, milestone) >= 1).length}/${season.milestones.length}`} />
+              <Figure label={t.timeline.health.warnings} value={list.length} tone={list.length > 0 ? "warn" : "default"} />
+            </div>
+            <div className="mt-auto flex flex-col gap-1.5 pt-4">
+              <div className="flex items-baseline gap-2">
+                <span className="col-head">{t.timeline.health.thisWeek}</span>
+                <span className="num text-foreground/80 ml-auto text-[0.6875rem] font-medium">
+                  {Math.round(thisWeekHours * 10) / 10} {fill(t.timeline.health.ofCapacity, { hours: capacity })}
+                </span>
+              </div>
+              <Meter value={thisWeekHours} max={capacity} tone={thisWeekHours > capacity ? "danger" : "brand"} className="h-1.5" />
+            </div>
+          </div>
+        </div>
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[0.6875rem]">
           <span className="flex items-center gap-1.5"><span className="border-brand-foreground inline-block h-2.5 w-4 rounded-[2px] border" /> {t.timeline.legend.critical}</span>
           <span className="flex items-center gap-1.5"><span className="bg-brand/85 inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.progress}</span>
@@ -131,7 +181,7 @@ export function PlanScreen() {
           weekDate={(week) => weekStart(season, week)}
           shortDate={shortDate}
           load={hoursByWeek(season)}
-          capacity={OVERLOAD_HOURS_PER_WEEK * season.members.filter((member) => member.role !== "teacher").length}
+          capacity={capacity}
           labels={{
             week: t.timeline.week,
             today: t.timeline.today,
@@ -224,9 +274,9 @@ export function PlanScreen() {
         </Section>
         <Section label={t.risks.register} count={season.risks.length}>
           <div className="text-muted-foreground hidden grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem] gap-3 px-3 py-2 md:grid">
-            <span className="label-mono">#</span>
+            <span className="col-head">#</span>
             {(["title", "impact", "probability", "score", "response", "owner", "status"] as const).map((column) => (
-              <span key={column} className={cn("label-mono", column !== "title" && column !== "response" && "text-right")}>
+              <span key={column} className={cn("col-head", column !== "title" && column !== "response" && "text-right")}>
                 {t.risks.columns[column]}
               </span>
             ))}
@@ -270,5 +320,14 @@ export function PlanScreen() {
        </Screen>
       </ViewTab>
     </ViewTabs>
+  );
+}
+
+function Figure({ label, value, tone = "default" }: { label: string; value: string | number; tone?: "default" | "warn" | "danger" }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="col-head">{label}</span>
+      <span className={cn("metric", tone === "warn" && "text-warn", tone === "danger" && "text-danger")}>{value}</span>
+    </div>
   );
 }

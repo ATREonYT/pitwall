@@ -44,8 +44,24 @@ Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in compo
 - Scale: 12 · 14 · 16 · 18 · 22 · 28 · 36 · 48 · 64 (rem equivalents). No other sizes.
 - Body line length ≤ 65ch.
 
+### Roles in the product (utilities in `globals.css`, use these rather than ad-hoc sizes)
+
+| Role | Size / weight | Used for |
+|---|---|---|
+| `page-title` | 1.375rem / 650 | the one `h1` in a page header |
+| `metric-xl` | 2.5rem / 680, tabular | the number a screen is about (cash raised, criteria covered, a Today count) |
+| `metric` | 1.75rem / 650, tabular | a headline figure inside a panel |
+| `metric-sm` | 1.0625rem / 600, tabular | a figure in a card or a chart head, and a person's name |
+| `section-title` | 0.9375rem / 600 | the heading above a panel; a column heading on a board |
+| `row-title` | 0.875rem / 520 | the first line of a row or card |
+| `row-meta` | 0.75rem / 400, muted | the second line |
+| `col-head` | mono 0.6875rem / 600, uppercase, .06em | table column headings and figure labels |
+
+Hierarchy is carried by **weight and colour before size**: a metric and its label differ by weight, not only by scale, and there are three text greys only (`foreground`, `foreground/70`, `muted-foreground`). A table runs one step smaller than body.
+
 ## 3. Layout and surfaces
 - Grid: 4px base; 12 columns on desktop, 4 on phone; 16px side gutter minimum; 20px on desktop.
+- **Fill the screen, then stop.** Every screen body sits in `.gutter`: full width with a `120rem` cap, centred. Because the cap is in rem it grows with the root type, so a 1920 and a 2560 monitor are both filled and only an ultrawide gets side margins. Width is spent on **more columns, not wider rows**: `SplitScreen` gives a working column plus a `20rem`-plus rail from `xl` (wider again at `2xl`), lists of sections go two-up, and a card grid steps 1 → 2 → 3 as the space arrives.
 - **One layout, every monitor.** The root type is fluid: `clamp(16px, 12px + 0.3125vw, 21px)`, so 16px on a laptop, 18px at 1920, 20px at 2560, capped at 21px. Everything else is written in rem and grows with it, including the hand-drawn charts, which multiply their geometry by `useRootScale()`. Phones and tablets stay at the 16px baseline. Never size type or spacing in px.
 - Radius: 12px base (`--radius`): rows 8px, panels 12px, product windows 20px, page panels 28px, avatars and status tags circular. Buttons are pills on the public site, 8px in the product.
 - **Panels and whitespace do the separating, not lines.** A section is a `--panel` surface with one soft border; rows inside it carry no rule and lift on hover. Hairlines survive only as chart and calendar grids, where they are data chrome. No box shadows beyond the stacking panels. No glow, no bloom, no backdrop blur except the phone bar.

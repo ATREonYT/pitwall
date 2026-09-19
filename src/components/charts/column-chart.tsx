@@ -27,7 +27,8 @@ export function ColumnChart({ columns, limit, limitLabel, unit = "", format = (v
   const height = baseHeight * scale;
   const pad = { top: 10 * scale, right: 8 * scale, bottom: 20 * scale, left: 32 * scale };
   const max = Math.max(limit ?? 0, ...columns.map((c) => c.value), 1);
-  const ticks = niceTicks(0, max, 2);
+  const plot = Math.max(1, height - pad.top - pad.bottom);
+  const ticks = niceTicks(0, max, Math.max(2, Math.round(plot / (40 * scale))));
   const top = ticks[ticks.length - 1] ?? max;
   const y = linear([0, top], [height - pad.bottom, pad.top]);
   const slot = (width - pad.left - pad.right) / Math.max(1, columns.length);
@@ -61,7 +62,8 @@ export function ColumnChart({ columns, limit, limitLabel, unit = "", format = (v
         })}
         {typeof limit === "number" ? (
           <g>
-            <line x1={pad.left} x2={width - pad.right} y1={y(limit)} y2={y(limit)} className="stroke-warn" strokeWidth={1} />
+            <rect x={pad.left} y={pad.top} width={Math.max(0, width - pad.left - pad.right)} height={Math.max(0, y(limit) - pad.top)} className="fill-warn opacity-[0.07]" />
+            <line x1={pad.left} x2={width - pad.right} y1={y(limit)} y2={y(limit)} className="stroke-warn" strokeWidth={1} strokeDasharray="4 3" />
             {limitLabel ? (
               <text x={width - pad.right} y={y(limit) - 4} textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
                 {limitLabel}

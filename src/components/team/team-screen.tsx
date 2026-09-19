@@ -3,12 +3,13 @@
 import { BookOpen, Check, Copy, GraduationCap, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Row, Screen, Section } from "@/components/workspace/row";
+import { Row, Section, SplitScreen } from "@/components/workspace/row";
 import { Meter } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
-import { messages } from "@/lib/messages";
-import { OVERLOAD_HOURS_PER_WEEK, isOpen, workload } from "@/lib/season/derive";
+import { fill, messages } from "@/lib/messages";
+import { OVERLOAD_HOURS_PER_WEEK, isOpen, nextTasksFor, workload } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import { cn } from "@/lib/utils";
 
@@ -16,11 +17,18 @@ const t = messages.screens.team;
 const roles = messages.topbar.roles;
 const CODE = "H7K2QX";
 
-/** Team (SPEC §4.8): who is on it, how loaded they are, who can see what. */
+/**
+ * Team (SPEC §4.8). It leads with the team itself — the name, the code that lets someone in, and how
+ * much the four of them are carrying — and then gives each person a card that says what they do,
+ * not only what they are allowed to edit.
+ */
 export function TeamScreen() {
   const season = useSeason((state) => state.season);
   const load = workload(season);
-  const limit = OVERLOAD_HOURS_PER_WEEK * 2;
+  const perPerson = OVERLOAD_HOURS_PER_WEEK * 2;
+  const capacity = perPerson * season.members.length;
+  const committed = load.rows.reduce((total, row) => total + row.hours, 0);
+  const openWork = season.tasks.filter(isOpen).length;
   const [copied, setCopied] = useState(false);
 
   return (
@@ -35,98 +43,158 @@ export function TeamScreen() {
           </Button>
         }
       />
-      <Screen>
-        <Section label={t.invite}>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 py-3">
-            <div className="flex flex-col gap-1.5">
-              <span className="num text-[1.875rem] leading-none font-semibold tracking-[0.28em]">{CODE}</span>
-              <span className="text-muted-foreground text-xs">{t.inviteNote}</span>
-            </div>
-            <div className="ml-auto flex items-center gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  navigator.clipboard?.writeText(CODE).catch(() => {});
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 1600);
-                }}
-              >
-                {copied ? <Check className="text-ok" /> : <Copy />}
-                {copied ? t.copied : t.copy}
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Share2 />
-                {t.share}
-              </Button>
-              <Button variant="ghost" size="sm">
-                <RefreshCw />
-                {t.regenerate}
-              </Button>
-            </div>
-          </div>
-        </Section>
 
-        <section className="flex flex-col gap-2">
-          <div className="flex h-6 items-center gap-2 px-1">
-            <h2 className="label-mono text-muted-foreground">{t.members}</h2>
-            <span className="num text-muted-foreground/70 text-xs">{season.members.length}</span>
+      <div className="gutter px-4 pt-4 md:px-6 md:pt-5">
+        <div className="bg-panel border-border/50 flex flex-col gap-5 rounded-xl border p-5 lg:flex-row lg:items-center lg:gap-8">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="bg-brand/15 text-brand-foreground border-brand/25 num flex size-14 shrink-0 items-center justify-center rounded-2xl border text-[1.125rem] font-semibold tracking-[0.04em]" aria-hidden="true">
+              {season.team.prefix}
+            </span>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <h2 className="metric truncate">{season.team.name}</h2>
+              <div className="text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                <span className="text-foreground/75 font-medium">{season.team.className}</span>
+                <span aria-hidden="true">·</span>
+                <span>{fill(t.weekOf, { week: season.team.week, total: season.team.totalWeeks })}</span>
+                <span aria-hidden="true">·</span>
+                <span className="num">{fill(t.prefixNote, { prefix: `${season.team.prefix}-12` })}</span>
+              </div>
+            </div>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {season.members.map((member) => {
-              const openTasks = season.tasks.filter((task) => task.assigneeId === member.id && isOpen(task)).length;
-              const last = season.checkins.filter((checkin) => checkin.memberId === member.id).sort((a, b) => b.week - a.week)[0];
-              const hours = load.rows.find((row) => row.member.id === member.id)?.hours ?? 0;
-              const over = hours > limit;
-              return (
-                <article key={member.id} className="bg-panel border-border/50 hover:border-border/90 flex flex-col gap-3 rounded-xl border p-3.5 transition-colors">
-                  <div className="flex items-start gap-3">
-                    <Who name={member.name} className="size-9 text-xs" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[0.875rem] font-medium">{member.name}</span>
-                        {member.id === season.me ? <span className="text-muted-foreground text-xs">{t.you}</span> : null}
+
+          <div className="lg:ml-auto flex flex-wrap items-end gap-x-8 gap-y-4">
+            <Figure label={t.peopleLabel} value={season.members.length} big />
+            <Figure label={t.openTasks} value={openWork} big />
+            <div className="flex min-w-[11rem] flex-col gap-2">
+              <span className="col-head">{t.capacity}</span>
+              <span className="metric-sm">
+                {Math.round(committed)}
+                <span className="text-muted-foreground font-normal"> / {capacity} h</span>
+              </span>
+              <Meter value={committed} max={capacity} tone={committed > capacity ? "danger" : "brand"} className="h-1" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <SplitScreen
+        main={
+          <section className="flex flex-col gap-2">
+            <div className="flex h-7 items-center gap-2.5 px-1">
+              <h2 className="section-title">{t.roster}</h2>
+              <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{season.members.length}</span>
+              <span className="text-muted-foreground ml-auto hidden text-xs sm:inline">{t.rosterNote}</span>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {season.members.map((member) => {
+                const openTasks = season.tasks.filter((task) => task.assigneeId === member.id && isOpen(task)).length;
+                const last = season.checkins.filter((checkin) => checkin.memberId === member.id).sort((a, b) => b.week - a.week)[0];
+                const stale = last ? season.team.week - last.week > 1 : true;
+                const hours = load.rows.find((row) => row.member.id === member.id)?.hours ?? 0;
+                const next = nextTasksFor(season, member.id)[0];
+                const over = hours > perPerson;
+                return (
+                  <article key={member.id} className="bg-panel border-border/50 hover:border-border/90 flex flex-col gap-4 rounded-xl border p-4 transition-colors">
+                    <div className="flex items-start gap-3">
+                      <Who name={member.name} className="size-10 text-[0.8125rem]" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="metric-sm truncate">{member.name}</span>
+                          {member.id === season.me ? <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.you}</span> : null}
+                        </div>
+                        <div className="text-foreground/70 truncate text-xs font-medium">{member.job}</div>
+                        <div className="text-muted-foreground truncate text-xs">{member.email}</div>
                       </div>
-                      <div className="text-muted-foreground truncate text-xs">{member.email}</div>
+                      <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
                     </div>
-                    <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <Figure label={t.openTasks} value={openTasks} />
-                    <Figure label={t.checkedIn} value={last ? `W${last.week}` : "—"} tone={last && season.team.week - last.week > 1 ? "warn" : "default"} />
-                    <div className="flex flex-col gap-1.5">
-                      <span className="label-mono text-muted-foreground">{t.load}</span>
-                      <span className={cn("num text-[0.9375rem] leading-none font-medium", over && "text-danger")}>
-                        {Math.round(hours * 10) / 10}
-                        <span className="text-muted-foreground text-xs"> / {limit} h</span>
-                      </span>
-                      <Meter value={hours} max={limit} tone={over ? "danger" : "brand"} className="h-1" />
+                    <div className="border-hairline flex items-center gap-2 border-t pt-3">
+                      <span className="col-head shrink-0">{t.nextUp}</span>
+                      {next ? (
+                        <>
+                          <span className="num text-muted-foreground shrink-0 text-xs">{next.key}</span>
+                          <span className="truncate text-xs">{next.title}</span>
+                          <Due days={next.dueInDays} done={false} className="ml-auto shrink-0" />
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground/60 text-xs">{t.nothingNext}</span>
+                      )}
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+                    <div className="grid grid-cols-3 items-end gap-3">
+                      <Figure label={t.openTasks} value={openTasks} />
+                      <Figure label={t.checkedIn} value={last ? fill(t.weekShort, { week: last.week }) : t.never} tone={stale ? "warn" : "default"} />
+                      <div className="flex flex-col gap-1.5">
+                        <span className="col-head">{t.load}</span>
+                        <span className={cn("metric-sm", over && "text-danger")}>
+                          {Math.round(hours * 10) / 10}
+                          <span className="text-muted-foreground font-normal"> h</span>
+                        </span>
+                        <Meter value={hours} max={perPerson} tone={over ? "danger" : "brand"} className="h-1" />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        }
+        rail={
+          <>
+            <Section label={t.code}>
+              <div className="flex flex-col gap-3 px-3 py-3">
+                <span className="num text-[1.75rem] leading-none font-semibold tracking-[0.3em]">{CODE}</span>
+                <span className="text-muted-foreground text-xs">{t.inviteNote}</span>
+                <div className="flex flex-wrap items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(CODE).catch(() => {});
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 1600);
+                    }}
+                  >
+                    {copied ? <Check className="text-ok" /> : <Copy />}
+                    {copied ? t.copied : t.copy}
+                  </Button>
+                  <Button variant="ghost" size="sm">
+                    <Share2 />
+                    {t.share}
+                  </Button>
+                  <Button variant="ghost" size="sm">
+                    <RefreshCw />
+                    {t.regenerate}
+                  </Button>
+                </div>
+              </div>
+            </Section>
 
-        <Section label={t.teacher}>
-          <Row leading={<GraduationCap className="text-muted-foreground size-4" aria-hidden="true" />} title="teacher@example.com" meta={t.teacherNote} size="tall" trailing={<Pill tone="warn">{t.pending}</Pill>} />
-        </Section>
+            <Section label={t.teacher}>
+              <div className="flex items-start gap-3 px-3 py-3">
+                <GraduationCap className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="row-title truncate">teacher@example.com</div>
+                  <p className="text-muted-foreground text-xs">{t.teacherNote}</p>
+                </div>
+                <Pill tone="warn">{t.pending}</Pill>
+              </div>
+            </Section>
 
-        <Section label={t.handbook}>
-          <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta={t.handbookNote} size="tall" />
-          <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} meta={t.aiLogNote} size="tall" />
-        </Section>
-      </Screen>
+            <Section label={t.handbook}>
+              <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta={t.handbookNote} size="tall" />
+              <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} meta={t.aiLogNote} size="tall" />
+            </Section>
+          </>
+        }
+      />
     </div>
   );
 }
 
-function Figure({ label, value, tone = "default" }: { label: string; value: string | number; tone?: "default" | "warn" }) {
+function Figure({ label, value, tone = "default", big = false }: { label: string; value: string | number; tone?: "default" | "warn"; big?: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("num text-[0.9375rem] leading-none font-medium", tone === "warn" && "text-warn")}>{value}</span>
+      <span className="col-head">{label}</span>
+      <span className={cn(big ? "metric" : "metric-sm", tone === "warn" && "text-warn")}>{value}</span>
     </div>
   );
 }

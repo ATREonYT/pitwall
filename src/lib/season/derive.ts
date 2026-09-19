@@ -200,3 +200,33 @@ export function evidenceByWeek(season: Season): Record<string, number[]> {
   }
   return out;
 }
+
+export interface BurnUpWeek {
+  week: number;
+  /** Tasks the plan says must be finished by the end of this week, counted from week one. */
+  scope: number;
+  /** Tasks actually finished by the end of this week. Only meaningful up to the current week. */
+  done: number;
+}
+
+/** The week a task falls due in, from its due date in days. */
+export function dueWeek(season: Season, task: Task): number {
+  return season.team.week + Math.ceil(task.dueInDays / 7);
+}
+
+/**
+ * A burn-up over the season: what the plan has committed to by each week against what is actually
+ * finished. The gap between the two at today is the work owed; the step in the scope line is the
+ * week the plan asks for most.
+ */
+export function burnUp(season: Season): BurnUpWeek[] {
+  const weeks: BurnUpWeek[] = [];
+  for (let week = 1; week <= season.team.totalWeeks; week += 1) {
+    weeks.push({
+      week,
+      scope: season.tasks.filter((task) => dueWeek(season, task) <= week).length,
+      done: season.tasks.filter((task) => task.doneWeek !== undefined && task.doneWeek <= week).length,
+    });
+  }
+  return weeks;
+}

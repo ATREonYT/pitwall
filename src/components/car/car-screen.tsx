@@ -12,11 +12,14 @@ import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
 import { addDays, memberById, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import { exampleRuleset } from "@/lib/spec/rulesets/example";
 import type { Version } from "@/lib/season/types";
 import { replaceQuery } from "@/lib/season/url";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.car;
+const massRule = exampleRuleset.rules.find((rule) => rule.kind === "numeric" && rule.key === "mass_g");
+const MASS_FLOOR_G = massRule && massRule.kind === "numeric" ? (massRule.min ?? 48) : 48;
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
 const MACHINE_COLOURS: Record<string, string> = { "CNC router": "var(--cat-3)", "3D printer": "var(--cat-4)", "Test track": "var(--cat-2)" };
 
@@ -61,15 +64,17 @@ export function CarScreen() {
        <Screen>
         <div className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
           <Trend title={`${t.versions.charts.best} · s`} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
-          <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} />
-          <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} />
+          <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
+          <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" />
         </div>
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">
+          <div className="flex flex-col gap-5">
         <Section label={t.tabs.versions} count={versions.length}>
         <div className="text-muted-foreground hidden grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] gap-3 px-3 py-2 md:grid">
-          <span className="label-mono">{t.versions.columns.name}</span>
-          <span className="label-mono">{t.versions.charts.by}</span>
+          <span className="col-head">{t.versions.columns.name}</span>
+          <span className="col-head">{t.versions.charts.by}</span>
           {(["date", "source", "mass", "drag", "best"] as const).map((column) => (
-            <span key={column} className={cn("label-mono", column !== "date" && column !== "source" && "text-right")}>
+            <span key={column} className={cn("col-head", column !== "date" && column !== "source" && "text-right")}>
               {t.versions.columns[column]}
             </span>
           ))}
@@ -77,7 +82,7 @@ export function CarScreen() {
         {versions.map((version) => (
           <Link key={version.id} href={`/app/car/v/${version.id}`} className="row-item hover:bg-accent/60 grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left md:grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem]">
             <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-2 text-[0.8125rem] font-medium">
+              <span className="row-title flex items-center gap-2">
                 <span className="num text-brand-foreground">{version.id}</span>
                 <span className="truncate">{version.name}</span>
               </span>
@@ -94,9 +99,48 @@ export function CarScreen() {
           </Link>
         ))}
         </Section>
-        <p className="label-mono text-muted-foreground/70 px-1">
-          {t.versions.charts.lower} · <span className="text-cat-4">{t.versions.best}</span>
-        </p>
+            <p className="label-mono text-muted-foreground/70 px-1">
+              {t.versions.charts.lower} · <span className="text-cat-4">{t.versions.best}</span>
+            </p>
+          </div>
+
+          <Section label={t.versions.latest}>
+            <div className="flex flex-col gap-3.5 px-3 py-3">
+              <div className="flex items-baseline gap-2">
+                <span className="num text-brand-foreground metric-sm">{latest.id}</span>
+                <span className="row-title truncate">{latest.name}</span>
+                <Pill className="ml-auto">{t.versions.sources[latest.source]}</Pill>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <RailFigure label={t.versions.columns.mass} value={`${latest.massG.toFixed(1)} g`} />
+                <RailFigure label={t.versions.columns.drag} value={latest.dragN.toFixed(3)} />
+                <RailFigure label={t.versions.columns.best} value={`${latest.bestS.toFixed(3)} s`} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="col-head">{t.detail.decision}</span>
+                <span className="text-[0.8125rem]">{latest.decision}</span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="col-head">{t.detail.why}</span>
+                <p className="text-muted-foreground text-xs leading-relaxed">{latest.why}</p>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="col-head">{t.detail.changelog}</span>
+                <p className="text-muted-foreground text-xs leading-relaxed">{latest.changelog}</p>
+              </div>
+              <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <span className="num">{latest.parts} {t.detail.parts}</span>
+                <span aria-hidden="true">·</span>
+                <span className="num">{latest.bboxMm.length} × {latest.bboxMm.width} × {latest.bboxMm.height} mm</span>
+                <span aria-hidden="true">·</span>
+                <span className="num">{latest.date}</span>
+              </div>
+              <Button variant="outline" size="sm" className="self-start" asChild>
+                <Link href={`/app/car/v/${latest.id}`}>{t.versions.open}</Link>
+              </Button>
+            </div>
+          </Section>
+        </div>
        </Screen>
       </ViewTab>
 
@@ -244,10 +288,10 @@ export function CarScreen() {
   );
 }
 
-function Trend({ title, points, unit, format }: { title: string; points: { label: string; value: number; note?: string }[]; unit: string; format: (v: number) => string }) {
+function Trend({ title, points, unit, format, target, color }: { title: string; points: { label: string; value: number; note?: string }[]; unit: string; format: (v: number) => string; target?: { value: number; label: string }; color?: string }) {
   return (
-    <div className="min-w-0 px-3 pt-6 pb-1 md:px-4">
-      <LineChart title={title} points={points} unit={unit} format={format} height={150} best="min" />
+    <div className="min-w-0 px-3 py-3 md:px-4">
+      <LineChart title={title} points={points} unit={unit} format={format} height={148} best="min" target={target} color={color} />
     </div>
   );
 }
@@ -319,5 +363,14 @@ function DimV({ x, y1, y2, label }: { x: number; y1: number; y2: number; label: 
         {label}
       </text>
     </g>
+  );
+}
+
+function RailFigure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="col-head">{label}</span>
+      <span className="num text-[0.8125rem] font-medium">{value}</span>
+    </div>
   );
 }

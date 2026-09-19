@@ -14,7 +14,7 @@ export function KanbanColumn({ column, label, count, meta, tone = "muted", over 
   const dots = { muted: "bg-muted-foreground", brand: "bg-brand", ok: "bg-ok", danger: "bg-danger" } as const;
   return (
     <section data-drop-column={column} aria-label={label} className={cn("flex flex-col gap-2", className)}>
-      <header className={cn("flex h-7 shrink-0 items-center gap-2 px-1 text-[0.8125rem] font-medium transition-colors", over && "text-brand-foreground")}>
+      <header className={cn("section-title flex h-7 shrink-0 items-center gap-2 px-1 transition-colors", over && "text-brand-foreground")}>
         {icon ?? <span className={cn("size-1.5 rounded-full", dots[tone])} aria-hidden="true" />}
         {label}
         <span className="num text-muted-foreground/70 text-xs">{count}</span>

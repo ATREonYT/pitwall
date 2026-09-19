@@ -171,6 +171,11 @@
         "blocked": "Blocked",
         "unowned": "No owner",
         "clear": "Nothing overdue. Nothing blocked."
+      },
+      "thisWeek": {
+        "title": "Running this week",
+        "none": "Nothing is scheduled for this week.",
+        "weeks": "Weeks {from} to {to}"
       }
     },
     "plan": {
@@ -201,7 +206,17 @@
         "bufferWeeks": "{weeks} week buffer",
         "todayAt": "Today · {date}",
         "owner": "Owner",
-        "hours": "h"
+        "hours": "h",
+        "health": {
+          "title": "Season health",
+          "weeksLeft": "Weeks left",
+          "critical": "On the critical path",
+          "owed": "Tasks owed",
+          "thisWeek": "Hours this week",
+          "ofCapacity": "of {hours} h",
+          "milestones": "Milestones done",
+          "warnings": "Off track"
+        }
       },
       "board": {
         "newTask": "New task",
@@ -273,6 +288,17 @@
         "impact": "Impact",
         "probability": "Probability",
         "key": "R{n}"
+      },
+      "burnup": {
+        "title": "Finished against committed",
+        "scope": "Committed",
+        "done": "Finished",
+        "owed": "{count} owed",
+        "today": "Now",
+        "deadline": "Deadline",
+        "week": "Week {week}",
+        "finished": "{done} of {scope} tasks finished",
+        "note": "The shaded gap is the work the plan has asked for and not had back yet."
       }
     },
     "car": {
@@ -309,8 +335,11 @@
           "mass": "Mass",
           "drag": "Drag",
           "lower": "Lower is better",
-          "by": "By"
-        }
+          "by": "By",
+          "floor": "Min {value}"
+        },
+        "latest": "Latest version",
+        "against": "Against {id}"
       },
       "viewer": {
         "arrives": "The viewer arrives with the CAD import. The numbers are already here.",
@@ -451,7 +480,11 @@
         "chart": "Planned against actual",
         "spent": "{actual} of {planned} spent",
         "left": "{amount} left",
-        "over": "{amount} over"
+        "over": "{amount} over",
+        "headline": "Spent so far",
+        "remaining": "Left to spend",
+        "fromSponsors": "Raised against budget",
+        "lines": "Budget lines"
       }
     },
     "portfolio": {
@@ -632,13 +665,32 @@
       "tasks": "{count} open tasks",
       "lastCheckin": "Last check-in week {week}",
       "noCheckin": "No check-in yet",
-      "inviteNote": "Share this with a teammate. It joins them straight to Falcon Racing.",
+      "inviteNote": "Anyone with this code joins straight into this workspace.",
       "load": "Load",
       "openTasks": "Open tasks",
       "checkedIn": "Last check-in",
       "handbookNote": "What went wrong and what fixed it, written down as you go.",
       "aiLogNote": "Every AI call, what it was asked and what it returned.",
-      "copied": "Copied"
+      "copied": "Copied",
+      "roster": "Roster",
+      "rosterNote": "Who is on the team and what each of them is carrying this week.",
+      "code": "Join code",
+      "weekOf": "Week {week} of {total}",
+      "classLabel": "Class",
+      "prefixLabel": "Task prefix",
+      "peopleLabel": "People",
+      "capacity": "Team capacity",
+      "capacityNote": "{used} of {total} hours committed this week",
+      "joined": "Joined week {week}",
+      "access": "Access",
+      "accessNote": "Managers edit everything. Members edit their own work. Teachers read.",
+      "coverage": "Cover",
+      "coverageNote": "Open work by the part of the season it belongs to.",
+      "never": "Never",
+      "weekShort": "W{week}",
+      "nextUp": "Next up",
+      "nothingNext": "Nothing assigned",
+      "prefixNote": "Tasks numbered {prefix}"
     },
     "settings": {
       "title": "Settings",
@@ -1082,5 +1134,21 @@
     "taskMany": "tasks",
     "openTask": "Open task",
     "now": "Now"
+  },
+  "charts": {
+    "flat": "No change",
+    "change": "Change",
+    "low": "Low",
+    "high": "High",
+    "mean": "Mean",
+    "points": "{count} readings",
+    "planned": "Planned",
+    "actual": "Actual",
+    "target": "Target",
+    "total": "Total",
+    "spent": "Spent",
+    "left": "Left",
+    "over": "Over",
+    "category": "Category"
   }
 }

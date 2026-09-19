@@ -1,14 +1,15 @@
 "use client";
 
 import { GripVertical, Plus, Receipt } from "lucide-react";
-import { HBars } from "@/components/charts/hbars";
+import { Bullet } from "@/components/charts/bullet";
 import { Counter } from "@/components/motion/counter";
 import { Grow } from "@/components/motion/grow";
 import { Segmented } from "@/components/charts/segmented";
 import { Button } from "@/components/ui/button";
 import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
-import { Screen, Section } from "@/components/workspace/row";
+import { Screen, Section, SplitScreen } from "@/components/workspace/row";
+import { Meter } from "@/components/workspace/stat";
 import { Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
@@ -53,7 +54,7 @@ export function MoneyScreen() {
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.8125rem] font-medium">{sponsor.name}</div>
+          <div className="row-title truncate">{sponsor.name}</div>
           <div className="text-muted-foreground truncate text-[0.6875rem]">{sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : `${t.sponsors.inKind}: ${sponsor.inKind}`}</div>
           <div className="mt-1.5 flex items-center gap-2">
             <Segmented done={done} total={sponsor.obligations.length} tone="ok" className="w-16" label={t.sponsors.obligations} />
@@ -83,7 +84,7 @@ export function MoneyScreen() {
        <Screen>
         <div className="flex flex-col gap-2.5 px-1">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <Counter value={totals.raised} format={money} className="font-display text-ok text-[2rem] leading-none font-semibold" />
+            <Counter value={totals.raised} format={money} className="metric-xl text-ok" />
             <span className="num text-muted-foreground text-xs">
               {t.sponsors.received} · <span className="text-foreground">{money(totals.pledged)}</span> {t.sponsors.pledged} · <span className="text-foreground">{money(totals.target)}</span> {t.sponsors.targetWord}
             </span>
@@ -96,7 +97,7 @@ export function MoneyScreen() {
           </div>
         </div>
         <div className="flex h-6 items-center gap-2 px-1">
-          <span className="label-mono text-muted-foreground">{t.sponsors.pipeline}</span>
+          <span className="section-title">{t.sponsors.pipeline}</span>
           <span className="label-mono text-muted-foreground/50 ml-auto hidden md:inline">{t.sponsors.drag}</span>
         </div>
         <Kanban>
@@ -117,34 +118,61 @@ export function MoneyScreen() {
        </Screen>
       </ViewTab>
       <ViewTab value="budget">
-       <Screen>
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-1">
-          <Counter value={budget.actual} format={money} className="font-display text-[2rem] leading-none font-semibold" />
-          <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
-          <span className={cn("num ml-auto text-xs", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>
-            {t.budget.variance} {money(budget.planned - budget.actual)}
-          </span>
-        </div>
-        <Section label={t.tabs.budget}>
-        <HBars
-          rows={season.budget.map((line) => ({ label: t.budget.categories[line.key as keyof typeof t.budget.categories], values: [line.planned, line.actual], note: <span className={cn("num", line.actual > line.planned ? "text-danger" : "text-muted-foreground")}>{line.actual > line.planned ? fill(t.budget.over, { amount: money(line.actual - line.planned) }) : fill(t.budget.left, { amount: money(line.planned - line.actual) })}</span> }))}
-          series={[
-            { name: t.budget.columns.planned, color: "var(--muted-foreground)" },
-            { name: t.budget.columns.actual, color: "var(--cat-1)" },
-          ]}
-          format={money}
+        <SplitScreen
+          main={
+            <Section label={t.budget.lines} count={season.budget.length} flush>
+              <Bullet
+                rows={season.budget.map((line) => ({
+                  label: t.budget.categories[line.key as keyof typeof t.budget.categories],
+                  note: line.actual > line.planned ? fill(t.budget.over, { amount: money(line.actual - line.planned) }) : fill(t.budget.left, { amount: money(line.planned - line.actual) }),
+                  plan: line.planned,
+                  actual: line.actual,
+                }))}
+                planLabel={t.budget.columns.planned}
+                actualLabel={t.budget.columns.actual}
+                totalLabel={t.budget.total}
+                format={money}
+              />
+            </Section>
+          }
+          rail={
+            <>
+              <div className="bg-panel border-border/50 flex flex-col gap-4 rounded-xl border px-4 py-4">
+                <div className="flex flex-col gap-1.5">
+                  <span className="col-head">{t.budget.headline}</span>
+                  <Counter value={budget.actual} format={money} className="metric-xl" />
+                  <span className="num text-muted-foreground text-xs">{fill(t.budget.spent, { actual: money(budget.actual), planned: money(budget.planned) })}</span>
+                </div>
+                <Meter value={budget.actual} max={Math.max(budget.planned, 1)} tone={budget.actual > budget.planned ? "danger" : "brand"} className="h-1.5" />
+                <div className="flex items-end justify-between gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="col-head">{t.budget.columns.planned}</span>
+                    <span className="metric-sm text-muted-foreground">{money(budget.planned)}</span>
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-right">
+                    <span className="col-head">{t.budget.remaining}</span>
+                    <span className={cn("metric-sm", budget.planned - budget.actual >= 0 ? "text-ok" : "text-danger")}>{money(budget.planned - budget.actual)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-xl border px-4 py-4">
+                <span className="col-head">{t.budget.fromSponsors}</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="metric-sm text-ok">{money(totals.raised)}</span>
+                  <span className="num text-muted-foreground text-xs">/ {money(budget.planned)}</span>
+                  <span className="num text-muted-foreground ml-auto text-xs">{fill(t.sponsors.percent, { percent: Math.round((totals.raised / Math.max(budget.planned, 1)) * 100) })}</span>
+                </div>
+                <Meter value={totals.raised} max={Math.max(budget.planned, 1)} tone="ok" className="h-1.5" />
+              </div>
+
+              <Button variant="outline" size="sm" className="self-start">
+                <Receipt />
+                {t.budget.receipt}
+              </Button>
+            </>
+          }
         />
-        </Section>
-        <div className="flex items-center justify-between px-1">
-          <span className="num text-muted-foreground text-xs">
-            {t.budget.total}: {money(budget.actual)} / {money(budget.planned)}
-          </span>
-          <Button variant="outline" size="sm">
-            <Receipt />
-            {t.budget.receipt}
-          </Button>
-        </div>
-       </Screen>
       </ViewTab>
     </ViewTabs>
   );

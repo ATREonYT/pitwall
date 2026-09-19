@@ -41,7 +41,7 @@ export function SpecCheck({ version }: { version: Version }) {
           return (
             <div key={rule.key} className="row-item hover:bg-accent/40 grid grid-cols-[1fr_7rem_auto] items-center gap-3 px-3 py-2 md:grid-cols-[1fr_8rem_10rem_9rem]">
               <span className="flex flex-col">
-                <label htmlFor={`spec-${rule.key}`} className="text-[0.8125rem] font-medium">{rule.label}</label>
+                <label htmlFor={`spec-${rule.key}`} className="row-title">{rule.label}</label>
                 <span className="num text-muted-foreground text-xs md:hidden">{describeRule(rule)}</span>
               </span>
               <span className="flex items-center gap-1.5">

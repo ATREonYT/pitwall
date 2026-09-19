@@ -85,8 +85,8 @@ export function SeasonStrip({ className }: { className?: string }) {
 function Countdown({ label, days, date, tone }: { label: string; days: number; date: string; tone: "default" | "danger" | "brand" }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="label-mono text-muted-foreground">{label}</span>
-      <span className={cn("font-display text-[2.375rem] leading-none font-semibold", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>
+      <span className="col-head">{label}</span>
+      <span className={cn("metric-xl", tone === "danger" && "text-danger", tone === "brand" && "text-brand-foreground")}>
         {days}
         <span className="text-muted-foreground ml-1.5 text-base font-normal">days</span>
       </span>

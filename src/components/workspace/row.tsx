@@ -10,9 +10,9 @@ export function Section({ label, count, action, children, className, flush = fal
   return (
     <section className={cn("flex flex-col gap-2", className)}>
       {label || action ? (
-        <div className="flex h-6 items-center gap-2 px-1">
-          {label ? <h2 className="label-mono text-muted-foreground">{label}</h2> : null}
-          {typeof count === "number" ? <span className="num text-muted-foreground/70 text-xs">{count}</span> : null}
+        <div className="flex h-7 items-center gap-2.5 px-1">
+          {label ? <h2 className="section-title">{label}</h2> : null}
+          {typeof count === "number" ? <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span> : null}
           {action ? <div className="ml-auto">{action}</div> : null}
         </div>
       ) : null}
@@ -35,25 +35,28 @@ export interface RowProps {
   className?: string;
   size?: "default" | "tall";
   active?: boolean;
+  /** Lets a long title run onto a second line instead of being cut, for prose rows like warnings. */
+  wrap?: boolean;
 }
 
 /** One row: 40 px (48 px with two lines). It lifts on hover instead of sitting on a rule. */
-export function Row({ leading, id, title, meta, trailing, onClick, href, className, size = "default", active = false }: RowProps) {
+export function Row({ leading, id, title, meta, trailing, onClick, href, className, size = "default", active = false, wrap = false }: RowProps) {
   const interactive = Boolean(onClick || href);
   const classes = cn(
     "row-item flex w-full items-center gap-3 px-3 text-left",
     size === "tall" ? "min-h-12 py-2" : "min-h-10 py-1.5",
+    wrap && "items-start py-2.5",
     interactive && "hover:bg-accent/60 cursor-pointer",
     active && "bg-accent/70",
     className,
   );
   const content = (
     <>
-      {leading ? <span className="flex w-4 shrink-0 items-center justify-center">{leading}</span> : null}
+      {leading ? <span className={cn("flex w-4 shrink-0 items-center justify-center", wrap && "mt-1")}>{leading}</span> : null}
       {id ? <span className="num text-muted-foreground w-12 shrink-0 text-xs">{id}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[0.8125rem] font-medium">{title}</span>
-        {meta ? <span className="text-muted-foreground truncate text-xs">{meta}</span> : null}
+        <span className={cn("row-title", wrap ? "text-pretty" : "truncate")}>{title}</span>
+        {meta ? <span className={cn("row-meta", !wrap && "truncate")}>{meta}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-3">{trailing}</span> : null}
     </>
@@ -81,5 +84,18 @@ export function EmptyRow({ children }: { children: ReactNode }) {
 
 /** The padded column every screen's body sits in. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex flex-col gap-5 px-4 py-4 md:px-6 md:py-5", className)}>{children}</div>;
+  return <div className={cn("gutter flex flex-col gap-5 px-4 py-4 md:px-6 md:py-5", className)}>{children}</div>;
+}
+
+/**
+ * A screen that splits into a wide working column and a narrower rail once there is room, so a
+ * large monitor shows the day in one view instead of one long column with empty sides.
+ */
+export function SplitScreen({ main, rail, className }: { main: ReactNode; rail: ReactNode; className?: string }) {
+  return (
+    <div className={cn("gutter grid gap-5 px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(20rem,1fr)] xl:gap-6 2xl:grid-cols-[minmax(0,2.2fr)_minmax(22rem,1fr)]", className)}>
+      <div className="flex min-w-0 flex-col gap-5">{main}</div>
+      <div className="flex min-w-0 flex-col gap-5">{rail}</div>
+    </div>
+  );
 }

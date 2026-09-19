@@ -8,11 +8,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Callout } from "@/components/workspace/callout";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
-import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
+import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { SeasonStrip } from "@/components/workspace/season-strip";
+import { Meter } from "@/components/workspace/stat";
 import { StatusIcon, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
-import { blockingFor, isOpen, memberById, milestoneById, nextTasksFor, unreadTotal } from "@/lib/season/derive";
+import { blockingFor, isOpen, memberById, milestoneById, nextTasksFor, tasksForMilestone, unreadTotal } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { warningText } from "@/lib/season/warning-text";
@@ -39,6 +40,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
   const blocking = blockingFor(season, me);
   const list = warnings(season);
   const checkedIn = season.checkins.some((checkin) => checkin.memberId === me && checkin.week === season.team.week);
+  const running = season.milestones.filter((milestone) => milestone.start <= season.team.week && season.team.week <= milestone.end);
   const latest = [...season.messages].reverse().find((message) => season.channels.find((channel) => channel.id === message.channelId)?.kind === "channel" && message.authorId !== me);
   const latestChannel = latest ? season.channels.find((channel) => channel.id === latest.channelId) : undefined;
 
@@ -53,7 +55,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
   return (
     <div className={cn("flex flex-col", className)}>
       {embedded ? (
-        <div className="flex h-12 items-center gap-3 px-4 md:px-6">
+        <div className="gutter flex h-12 items-center gap-3 px-4 md:px-6">
           <span className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{t.title}</span>
           <span className="label-mono text-muted-foreground/70 ml-auto">{w.example}</span>
         </div>
@@ -61,32 +63,26 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <PageHeader title={t.title} example />
       )}
 
-      <Screen>
-        <SeasonStrip className="px-1" />
+      <div className="gutter grid gap-5 px-4 py-4 md:px-6 md:py-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(21rem,1fr)] xl:gap-6 2xl:grid-cols-[minmax(0,2.3fr)_minmax(23rem,1fr)]">
+        <div className="xl:col-span-2">
+          <SeasonStrip className="px-1" />
+        </div>
+        <div className="xl:col-span-2">
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {counts.map((count) => (
-            <Link key={count.key} href={count.href} className="bg-panel border-border/50 hover:border-border flex flex-col gap-1.5 rounded-xl border px-3.5 py-3 transition-colors">
-              <span className="label-mono text-muted-foreground">{count.label}</span>
-              <span className={cn("font-display text-[1.5rem] leading-none font-semibold", count.value === 0 ? "text-muted-foreground/60" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
+            <Link key={count.key} href={count.href} className="bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised group flex items-end justify-between gap-2 rounded-xl border px-4 py-3.5 transition-colors">
+              <span className="flex min-w-0 flex-col gap-2">
+                <span className="col-head truncate">{count.label}</span>
+                <span className={cn("metric-xl", count.value === 0 ? "text-muted-foreground/50" : count.tone === "danger" ? "text-danger" : "text-warn")}>{count.value}</span>
+              </span>
+              <ArrowRight className="text-muted-foreground/0 group-hover:text-muted-foreground mb-1.5 size-4 shrink-0 transition-colors" aria-hidden="true" />
             </Link>
           ))}
         </div>
+        </div>
 
-        {checkedIn ? null : (
-          <Callout
-            icon={<ClipboardPen className="size-4" />}
-            action={
-              <Button size="xs" onClick={() => open({ kind: "checkin" })}>
-                {t.checkin.action}
-                <ArrowRight />
-              </Button>
-            }
-          >
-            <span className="font-medium">{t.checkin.title}</span> <span className="text-muted-foreground">· {fill(t.checkin.week, { week: season.team.week })} · {t.checkin.body}</span>
-          </Callout>
-        )}
-
+        <div className="flex min-w-0 flex-col gap-5">
         <Section label={t.tasks.title} count={queue.length}>
           <ul className="flex flex-col" aria-label={t.tasks.title}>
             <AnimatePresence initial={false}>
@@ -103,7 +99,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
                   <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-[1.125rem] rounded-md" />
                   <span className="num text-muted-foreground w-12 shrink-0 text-xs">{task.key}</span>
                   <button type="button" onClick={() => open({ kind: "task", id: task.id })} aria-label={`${w.openTask}: ${task.title}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
-                    <span className="truncate text-[0.84375rem] font-medium">{task.title}</span>
+                    <span className="row-title truncate">{task.title}</span>
                     <span className="text-muted-foreground hidden truncate text-xs sm:inline">{milestoneById(season, task.milestoneId)?.title}</span>
                   </button>
                   <Due days={task.dueInDays} done={task.status === "done"} />
@@ -119,6 +115,31 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
               </li>
             ) : null}
           </ul>
+        </Section>
+
+        <Section label={t.thisWeek.title} count={running.length}>
+          {running.length === 0 ? <EmptyRow>{t.thisWeek.none}</EmptyRow> : null}
+          {running.map((milestone) => {
+            const tasks = tasksForMilestone(season, milestone.id);
+            const done = tasks.filter((task) => task.status === "done").length;
+            return (
+              <Row
+                key={milestone.id}
+                title={milestone.title}
+                meta={`${milestone.ownerRole} · ${fill(t.thisWeek.weeks, { from: milestone.start, to: milestone.end })}`}
+                onClick={() => open({ kind: "milestone", id: milestone.id })}
+                size="tall"
+                trailing={
+                  <>
+                    <span className="num text-muted-foreground hidden text-xs sm:inline">
+                      {done}/{tasks.length}
+                    </span>
+                    <Meter value={done} max={Math.max(tasks.length, 1)} tone={done === tasks.length && tasks.length > 0 ? "ok" : "brand"} className="h-1 w-20" />
+                  </>
+                }
+              />
+            );
+          })}
         </Section>
 
         {blocking.length > 0 ? (
@@ -137,11 +158,28 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
           </Section>
         ) : null}
 
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+        {checkedIn ? null : (
+          <Callout
+            icon={<ClipboardPen className="size-4" />}
+            action={
+              <Button size="xs" onClick={() => open({ kind: "checkin" })}>
+                {t.checkin.action}
+                <ArrowRight />
+              </Button>
+            }
+          >
+            <span className="font-medium">{t.checkin.title}</span> <span className="text-muted-foreground">· {fill(t.checkin.week, { week: season.team.week })}</span>
+          </Callout>
+        )}
         <Section label={t.warnings.title} count={list.length}>
           {list.length === 0 ? <EmptyRow>{t.warnings.none}</EmptyRow> : null}
           {list.map((warning) => (
             <Row
               key={warning.id}
+              wrap
               leading={<span className={cn("size-1.5 rounded-full", warning.kind === "overdue_task" || warning.kind === "cnc_after_buffer" ? "bg-danger" : "bg-warn")} aria-hidden="true" />}
               title={<span className="font-normal">{warningText(warning)}</span>}
               trailing={
@@ -175,7 +213,8 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
             />
           </Section>
         ) : null}
-      </Screen>
+        </div>
+      </div>
     </div>
   );
 }

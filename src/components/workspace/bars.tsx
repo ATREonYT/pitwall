@@ -39,7 +39,7 @@ export function WorkloadBars({ rows, limit, unassigned, labels, onSelectTask }: 
             <div className="flex min-w-0 items-center gap-2">
               {row.id === "unassigned" ? <span className="border-muted-foreground/60 inline-flex size-5 shrink-0 rounded-full border border-dashed" aria-hidden="true" /> : <Who name={row.name} />}
               <div className="min-w-0">
-                <div className="truncate text-[0.8125rem] font-medium">{row.name}</div>
+                <div className="row-title truncate">{row.name}</div>
                 <div className="text-muted-foreground truncate text-[0.6875rem]">{row.blackout ? `${labels.blackout} ${row.blackout}` : row.role}</div>
               </div>
             </div>

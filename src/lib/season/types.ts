@@ -13,6 +13,10 @@ export interface Member {
   name: string;
   email: string;
   role: Role;
+  /** What they actually do on the team, which is not the same as what they can edit. */
+  job: string;
+  /** Season week they joined, 1-based. */
+  joinedWeek: number;
 }
 
 export interface Milestone {
@@ -45,6 +49,8 @@ export interface Task {
   blockedBy: Id[];
   /** Days since the last change. */
   idleDays: number;
+  /** Season week it was finished in, set once the task is done. */
+  doneWeek?: number;
   threadId: Id | null;
 }
 

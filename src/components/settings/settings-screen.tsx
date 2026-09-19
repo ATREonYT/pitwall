@@ -4,7 +4,7 @@ import type React from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Row, Screen, Section } from "@/components/workspace/row";
+import { Row, Section, SplitScreen } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { messages } from "@/lib/messages";
 import { exampleSettings } from "@/lib/season/example";
@@ -17,7 +17,9 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
   return (
     <div className="flex flex-col">
       <PageHeader title={t.title} example actions={<Button size="sm">{t.save}</Button>} />
-      <Screen className="max-w-3xl">
+      <SplitScreen
+        main={
+          <>
         <Section label={t.profile}>
           <Field label={t.displayName} hint={t.profileNote} htmlFor="settings-name">
             <input id="settings-name" defaultValue={d.name} className="focus-visible:border-brand border-border/60 h-9 w-56 rounded-lg border bg-transparent px-2.5 text-sm outline-none" />
@@ -70,6 +72,10 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
           ))}
         </Section>
 
+          </>
+        }
+        rail={
+          <>
         <Section label={t.account}>
           <Row title={t.privacy} meta={t.accountNote} trailing={<Link href="/privacy" prefetch={false} className="text-brand-foreground text-xs">{t.privacy}</Link>} />
           {signOut ? <div className="px-3 py-2">{signOut}</div> : null}
@@ -83,7 +89,9 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
             </Button>
           </div>
         </Section>
-      </Screen>
+          </>
+        }
+      />
     </div>
   );
 }
@@ -92,7 +100,7 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
   return (
     <div className="flex min-h-12 items-center gap-4 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <label htmlFor={htmlFor} className="text-[0.84375rem] font-medium">
+        <label htmlFor={htmlFor} className="row-title">
           {label}
         </label>
         {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}

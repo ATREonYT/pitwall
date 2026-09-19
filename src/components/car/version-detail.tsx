@@ -60,7 +60,7 @@ export function VersionDetail({ id }: { id: string }) {
       </Section>
       <Section label={t.detail.decision}>
         <div className="px-3 py-3">
-          <p className="text-[0.8125rem] font-medium">{version.decision}</p>
+          <p className="row-title">{version.decision}</p>
           <p className="text-muted-foreground mt-1 text-[0.8125rem]">
             <span className="label-mono mr-2">{t.detail.why}</span>
             {version.why}

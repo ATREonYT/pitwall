@@ -116,7 +116,7 @@ function TaskDrawer({ id }: { id: Id }) {
         </Line>
       ) : null}
       <div className="row-item px-5 py-3">
-        <div className="label-mono text-muted-foreground mb-1.5">{t.task.description}</div>
+        <div className="col-head mb-1.5">{t.task.description}</div>
         <p className={cn("text-[0.8125rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.noDescription}</p>
       </div>
       <div className="row-item flex items-center justify-between px-5 py-3">
@@ -214,7 +214,7 @@ function SponsorDrawer({ id }: { id: Id }) {
       </Line>
       {sponsor.inKind ? <Line label={t.sponsor.inKind}>{sponsor.inKind}</Line> : null}
       <div className="flex h-9 items-center justify-between px-5">
-        <span className="label-mono text-muted-foreground">{t.sponsor.obligations}</span>
+        <span className="col-head">{t.sponsor.obligations}</span>
         <span className="num text-muted-foreground text-xs">{fill(t.sponsor.done, { done, total: sponsor.obligations.length })}</span>
       </div>
       <div className="border-t">
@@ -247,7 +247,7 @@ function CheckinDrawer() {
       >
         {fields.map((field) => (
           <div key={field.key} className="row-item flex flex-col gap-1.5 px-5 py-3">
-            <label htmlFor={`checkin-${field.key}`} className="label-mono text-muted-foreground">
+            <label htmlFor={`checkin-${field.key}`} className="col-head">
               {field.label}
             </label>
             <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[0.8125rem] outline-none" />
@@ -285,7 +285,7 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
         }}
       >
         <div className="row-item px-5 py-3">
-          <label htmlFor="new-task-title" className="label-mono text-muted-foreground mb-1.5 block">
+          <label htmlFor="new-task-title" className="col-head mb-1.5 block">
             {t.newTask.name}
           </label>
           <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[0.8125rem] outline-none" />

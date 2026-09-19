@@ -88,7 +88,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
         <div style={{ height: HEAD }} />
         {items.map((item) => (
           <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} onPointerEnter={() => setHover({ id: item.id, x: bar(item).x1, y: HEAD + items.indexOf(item) * ROW })} className={cn("row-item hover:bg-accent/50 flex w-full flex-col justify-center px-3 text-left md:px-4", hover?.id === item.id && "bg-accent/50")} style={{ height: ROW }}>
-            <span className="truncate text-[0.8125rem] font-medium">{item.title}</span>
+            <span className="row-title truncate">{item.title}</span>
             <span className="text-muted-foreground truncate text-[0.6875rem]">{item.owner}</span>
           </button>
         ))}
