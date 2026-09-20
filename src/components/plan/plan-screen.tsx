@@ -4,6 +4,7 @@ import { GripVertical, Plus, UserPlus } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useState } from "react";
+import { CalendarTab } from "@/components/plan/calendar";
 import { BurnUp } from "@/components/charts/burn-up";
 import { Matrix } from "@/components/charts/matrix";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ export function PlanScreen() {
   const thisWeekHours = hoursByWeek(season)[season.team.week - 1] ?? 0;
   const nowBurn = burn.find((point) => point.week === season.team.week) ?? burn[burn.length - 1]!;
   const tabs = [
+    { value: "calendar", label: t.tabs.calendar },
     { value: "timeline", label: t.tabs.timeline },
     { value: "board", label: t.tabs.board },
     { value: "workload", label: t.tabs.workload },
@@ -113,7 +115,7 @@ export function PlanScreen() {
       title={t.title}
       subtitle={t.blurb}
       tabs={tabs}
-      defaultValue="timeline"
+      defaultValue="calendar"
       actions={
         <>
           {isManager ? (
@@ -129,6 +131,10 @@ export function PlanScreen() {
         </>
       }
     >
+      <ViewTab value="calendar">
+        <CalendarTab />
+      </ViewTab>
+
       <ViewTab value="timeline">
        <Screen>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(15rem,1fr)] [&>*]:min-w-0">

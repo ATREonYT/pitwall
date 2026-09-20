@@ -5,6 +5,7 @@ import Link from "@/lib/workspace-navigation";
 import { ArrowRight, ClipboardPen, MessageSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { TomorrowBand } from "@/components/plan/tomorrow-band";
 import { ActivityFeed } from "@/components/workspace/activity";
 import { Callout } from "@/components/workspace/callout";
 import { Due } from "@/components/workspace/due";
@@ -103,6 +104,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         </div>
 
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
+        <TomorrowBand />
         <Section label={t.tasks.title} count={queue.length}>
           <ul className="flex flex-col" aria-label={t.tasks.title}>
             <AnimatePresence initial={false}>

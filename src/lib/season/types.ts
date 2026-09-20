@@ -22,7 +22,10 @@ export interface Member {
 export interface Milestone {
   id: Id;
   title: string;
+  /** The job that owns it, which is what a plan is written in. */
   ownerRole: string;
+  /** The person answering for it, which is what anybody actually wants to know. */
+  ownerId: Id;
   /** Season weeks, 1-based, inclusive. */
   start: number;
   end: number;

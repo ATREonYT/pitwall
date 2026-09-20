@@ -184,6 +184,7 @@
       "title": "Plan",
       "empty": "No plan yet. Season setup comes next.",
       "tabs": {
+        "calendar": "Calendar",
         "timeline": "Timeline",
         "board": "Board",
         "workload": "Workload",
@@ -302,7 +303,71 @@
         "finished": "{done} of {scope} tasks finished",
         "note": "The shaded gap is the work the plan has asked for and not had back yet."
       },
-      "blurb": "The season, end to end"
+      "blurb": "The season, end to end",
+      "calendar": {
+        "blurb": "Every date the team has to be somewhere for, on one page.",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "yesterday": "Yesterday",
+        "jump": "Go to today",
+        "prev": "Previous month",
+        "next": "Next month",
+        "everyone": "Everyone",
+        "mine": "Just mine",
+        "unassigned": "Nobody yet",
+        "nothing": "Nothing on this day.",
+        "nothingAhead": "Nothing in the next two weeks.",
+        "more": "{count} more",
+        "ahead": "Next two weeks",
+        "inDays": "in {count} days",
+        "daysAgo": "{count} days ago",
+        "late": "{count} days late",
+        "owner": "{name} has it",
+        "noOwner": "Nobody has this yet",
+        "reminder": {
+          "title": "Due tomorrow",
+          "none": "Nothing due tomorrow.",
+          "one": "One thing is due tomorrow.",
+          "many": "{count} things are due tomorrow.",
+          "note": "The day before is when you can still do something about it."
+        },
+        "overdue": {
+          "title": "Already late",
+          "count": "{count} late"
+        },
+        "kinds": {
+          "milestone": "Milestone",
+          "task": "Task",
+          "booking": "Workshop",
+          "blackout": "Exams",
+          "event": "Event",
+          "deadline": "Deadline"
+        },
+        "legend": "What the colours mean",
+        "weekdays": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "months": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ]
+      }
     },
     "car": {
       "title": "Car",
