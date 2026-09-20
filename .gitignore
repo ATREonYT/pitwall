@@ -31,3 +31,4 @@ supabase/.branches/
 
 # generated CAD export fixtures for scripts/check-imports.mjs
 .fixtures/
+.snapshot/

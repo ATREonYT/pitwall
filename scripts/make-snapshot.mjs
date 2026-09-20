@@ -1,0 +1,182 @@
+/**
+ * Snapshots the landing page and every workspace screen from a running production server into
+ * self-contained HTML files, so the product can be walked through with no server and no sign-in.
+ *
+ * Everything the page needs is carried inside it: CSS, fonts and images as data URIs, the chunks
+ * Next fetches lazily as `window.__PW_CHUNKS`, and the example car as raw bytes in
+ * `window.__PW_FILES`, which the guard hands back from memory when the viewer asks for it. The car
+ * is deliberately NOT turned into a data: URI, because fetching one needs `data:` in the host's
+ * connect-src and a sandboxed host does not grant it, which leaves the viewer blank. Run
+ * scripts/check-snapshot.mjs after changing anything here.
+ *
+ * Run: pnpm build && pnpm start -p 3001 &
+ *      node scripts/make-snapshot.mjs out-dir
+ */
+import fs from "node:fs";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+const base = "http://localhost:3001";
+const out = process.argv[2] ?? process.env.OUT ?? ".snapshot";
+fs.mkdirSync(out, { recursive: true });
+const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "money", "portfolio", "chat", "team", "settings"];
+const MIME = { glb: "model/gltf-binary", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", css: "text/css", js: "text/javascript" };
+const cache = new Map();
+async function get(url, binary = false) {
+  const key = url + (binary ? ":b" : "");
+  if (cache.has(key)) return cache.get(key);
+  const res = await fetch(base + url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  const value = binary ? Buffer.from(await res.arrayBuffer()) : await res.text();
+  cache.set(key, value);
+  return value;
+}
+async function dataUri(url) {
+  const ext = url.split("?")[0].split(".").pop();
+  const buf = await get(url, true);
+  return `data:${MIME[ext] ?? "application/octet-stream"};base64,${buf.toString("base64")}`;
+}
+async function inlineCss(css) {
+  const refs = [...css.matchAll(/url\((['"]?)(\/_next\/[^'")]+)\1\)/g)].map((m) => m[2]);
+  for (const ref of new Set(refs)) css = css.split(ref).join(await dataUri(ref));
+  return css;
+}
+const chunkGuard = `(function(){var CH=window.__PW_CHUNKS||{};if(!Object.keys(CH).length)return;var run=function(node){var src=String(node.getAttribute("src")||"").split("?")[0];var code=CH[src];if(!code)return false;var tag=document.createElement("script");tag.textContent=code;document.head.appendChild(tag);setTimeout(function(){if(typeof node.onload==="function")node.onload({type:"load"});},0);return true;};var ac=Node.prototype.appendChild;Node.prototype.appendChild=function(n){if(n&&n.tagName==="SCRIPT"&&n.getAttribute&&run(n))return n;return ac.call(this,n);};})();`;
+
+const guardFor = (landing, force) => `(function(){var LANDING=${landing ? "true" : "false"};${force ? `if(!location.search){try{history.replaceState(null,"",location.pathname+${JSON.stringify(force)});}catch(e){}}` : ""}var q=location.search;if(q){try{history.replaceState(null,"",location.pathname);}catch(e){}window.addEventListener("load",function(){setTimeout(function(){try{history.replaceState(null,"",location.pathname+q);}catch(e){}},120);});}try{parent.postMessage({pwPage:location.pathname.split("/").pop()},"*");}catch(e){}var fix=function(n){if(!n||n.tagName!=="LINK")return;var h=String(n.getAttribute("href")||"");if(h.indexOf("/_next/")!==0)return;var rel=String(n.getAttribute("rel")||"");if(rel==="stylesheet"){n.setAttribute("href","noop.css");}else{n.removeAttribute("rel");n.setAttribute("href","noop.css");}};var ac=Node.prototype.appendChild,ib=Node.prototype.insertBefore;Node.prototype.appendChild=function(n){fix(n);return ac.call(this,n);};Node.prototype.insertBefore=function(n,r){fix(n);return ib.call(this,n,r);};var FILES=window.__PW_FILES||{};var bytesOf=function(b){var s=atob(b),n=s.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a;};var f=window.fetch;window.fetch=function(u){var s=String(u&&u.url||u);if(s.indexOf("_rsc=")!==-1)return new Promise(function(){});for(var k in FILES){if(s.indexOf(k)!==-1)return Promise.resolve(new Response(bytesOf(FILES[k]),{status:200,headers:{"Content-Type":"model/gltf-binary"}}));}return f.apply(this,arguments);};var map=function(h){if(h==="/")return LANDING?null:"landing.html";if(h.charAt(0)==="/"&&h.charAt(1)==="#")return h.slice(1);if(h==="/login"||h==="/app"||h==="/preview")return "workspace-today.html";if(h==="/preview/car?tab=viewer"||h==="/app/car?tab=viewer")return "workspace-car-viewer.html";var m=h.match(/^\\/(?:app|preview)\\/car\\/v\\/([a-z0-9]+)$/);if(m)return "workspace-version-"+m[1]+".html";m=h.match(/^\\/(?:app|preview)\\/([a-z]+)(\\?.*)?$/);if(m)return "workspace-"+m[1]+".html"+(m[2]||"");return null;};document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";var t=h.charAt(0)==="/"?map(h):h;if(t===null)return;if(t.charAt(0)==="#"){e.stopPropagation();return;}if(/^[a-z0-9-]+\\.html(\\?.*)?$/.test(t)){e.preventDefault();e.stopPropagation();location.href=t;}},true);})();`;
+
+function rewriteLinks(html, landing) {
+  const page = (screen) => `workspace-${screen}.html`;
+  const map = (href) => {
+    if (href === "/") return landing ? "./" : "landing.html";
+    if (href.startsWith("/#")) return href.slice(1);
+    if (href === "/login" || href === "/app" || href === "/preview") return page("today");
+    if (href === "/preview/car?tab=viewer" || href === "/app/car?tab=viewer") return page("car-viewer");
+    let m = href.match(/^\/(?:app|preview)\/car\/v\/([a-z0-9]+)$/);
+    if (m) return page(`version-${m[1]}`);
+    m = href.match(/^\/(?:app|preview)\/([a-z]+)(\?.*)?$/);
+    if (m) return page(m[1]) + (m[2] ?? "");
+    return href;
+  };
+  // Server-rendered attributes (queries carry &amp;).
+  html = html.replace(/href="([^"]*)"/g, (all, href) => `href="${map(href.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")}"`);
+  // The RSC payload: JSON-escaped strings inside self.__next_f.push.
+  html = html.replace(/\\"href\\":\\"([^"\\]*)\\"/g, (all, href) => `\\"href\\":\\"${map(href)}\\"`);
+  return html;
+}
+
+function escapeReplacement(html) {
+  return html.replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/g, (block) => block.replace(/�/g, "\\uFFFD")).replace(/�/g, "&#xFFFD;");
+}
+
+function chunkMap(already) {
+  const dir = ".next/static/chunks";
+  const files = [];
+  const walk = (folder, prefix) => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${folder}/${entry.name}`, `${prefix}${entry.name}/`);
+      else if (entry.name.endsWith(".js")) files.push(`${prefix}${entry.name}`);
+    }
+  };
+  walk(dir, "");
+  const map = {};
+  for (const name of files) {
+    const served = `/_next/static/chunks/${name}`;
+    if (already.has(served)) continue;
+    map[served] = fs.readFileSync(`${dir}/${name}`, "utf8");
+  }
+  return map;
+}
+
+async function snapshot(url, file, landing, withChunks = false, force = "") {
+  let html = await get(url);
+  // Stylesheets: inline with fonts as data URIs.
+  const styles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="(\/_next\/[^"]+)"[^>]*\/?>/g)];
+  const seenStyles = new Set();
+  for (const m of styles) {
+    const inline = seenStyles.has(m[1]) ? "" : `<style>${await inlineCss(await get(m[1]))}</style>`;
+    seenStyles.add(m[1]);
+    html = html.replace(m[0], () => inline);
+  }
+  // Preloads of fonts, scripts and styles: drop.
+  html = html.replace(/<link[^>]+rel="preload"[^>]*\/?>/g, "");
+  // Scripts: inline.
+  const scripts = [...html.matchAll(/<script[^>]+src="(\/_next\/[^"]+)"[^>]*><\/script>/g)];
+  const seenScripts = new Set();
+  for (const m of scripts) {
+    const js = seenScripts.has(m[1]) ? "" : `<script>${(await get(m[1])).replace(/<\/script/gi, "<\\/script")}</script>`;
+    seenScripts.add(m[1]);
+    html = html.replace(m[0], () => js);
+  }
+  // Images and other absolute assets in attributes.
+  const assets = [...html.matchAll(/(src|href)="(\/_next\/static\/media\/[^"]+|\/brand\/[^"]+|\/icon\.svg(?:\?[^"]*)?)"/g)];
+  for (const m of new Set(assets.map((a) => a[2]))) html = html.split(`"${m}"`).join(`"${await dataUri(m)}"`);
+  // The favicon also appears inside the RSC payload as an escaped JSON string; inline every form.
+  const iconMatches = [...html.matchAll(/\/icon\.svg(?:\?[A-Za-z0-9]+)?/g)].map((m) => m[0]);
+  if (iconMatches.length > 0) {
+    const iconUri = await dataUri(iconMatches[0]);
+    for (const ref of new Set(iconMatches)) html = html.split(ref).join(iconUri);
+  }
+  // The 3D viewer fetches its example car by path from inside the bundled JavaScript. The path is
+  // left alone and the bytes travel beside it, because the guard answers that fetch from memory.
+  // Turning the path into a data: URI instead needs data: in the host's connect-src, which a
+  // sandboxed host does not grant, and the model silently never arrives.
+  const files = {};
+  for (const model of withChunks ? ["/demo/car-v4.glb", "/demo/car-v3.glb"] : []) {
+    if (html.includes(model)) files[model] = (await get(model, true)).toString("base64");
+  }
+  html = rewriteLinks(html, landing);
+  const chunks = withChunks ? chunkMap(seenScripts) : null;
+  const carried = Object.keys(files).length > 0 ? `<script>window.__PW_FILES=${JSON.stringify(files)};</script>` : "";
+  const embedded = carried + (chunks
+    ? `<script>window.__PW_CHUNKS=${JSON.stringify(chunks).replace(/<\/script/gi, "<\\/script")};</script><script>${chunkGuard}</script>`
+    : "");
+  html = html.replace(/<head>/, () => `<head>${embedded}<script>${guardFor(landing, force)}</script>`);
+  html = escapeReplacement(html);
+  fs.writeFileSync(path.join(out, file), html);
+  console.log(file, Math.round(html.length / 1024), "KB");
+}
+
+fs.writeFileSync(path.join(out, "noop.css"), "/* the app re-requests its chunk stylesheets after hydrating; they are already inlined, so they land here */\n");
+
+// The shim a host embeds: it holds the frame and remembers which screen you were on.
+fs.writeFileSync(
+  path.join(out, "index.html"),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pit Wall</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #0B0F17; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: #0B0F17; }
+</style>
+</head>
+<body>
+<iframe id="pw" src="landing.html" title="Pit Wall"></iframe>
+<script>
+  (function () {
+    var frame = document.getElementById("pw");
+    try {
+      var saved = sessionStorage.getItem("pw-page");
+      if (saved && /^[a-z0-9-]+\\.html$/.test(saved)) frame.src = saved;
+    } catch (e) {}
+    window.addEventListener("message", function (event) {
+      if (event.data && typeof event.data.pwPage === "string" && /^[a-z0-9-]+\\.html$/.test(event.data.pwPage)) {
+        try { sessionStorage.setItem("pw-page", event.data.pwPage); } catch (e) {}
+      }
+    });
+  })();
+<\/script>
+</body>
+</html>
+`,
+);
+await snapshot("/", "landing.html", true);
+for (const screen of WORKSPACE) {
+  const route = screen === "car-viewer" ? "/preview/car?tab=viewer" : screen.startsWith("version-") ? `/preview/car/v/${screen.slice("version-".length)}` : `/preview/${screen}`;
+  // Car carries the 3D chunks too, so switching to the tab works in place as well as by link.
+  const needs3d = screen === "car-viewer" || screen === "car";
+  await snapshot(route, `workspace-${screen}.html`, false, needs3d, screen === "car-viewer" ? "?tab=viewer" : "");
+}
+console.log("done");

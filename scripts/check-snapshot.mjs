@@ -1,0 +1,69 @@
+/**
+ * Opens the snapshot the way a host serves it: over http, inside an iframe, under a content
+ * security policy with no `data:` in connect-src. The offline copy on file:// has no policy at all,
+ * so it hid a blank 3D viewer for a whole release: the example car was fetched as a data: URI and
+ * the policy refused the connection. This asserts the car actually arrives.
+ *
+ * Run: node scripts/make-snapshot.mjs .snapshot && node scripts/check-snapshot.mjs .snapshot
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "@playwright/test";
+
+const dir = process.argv[2] ?? ".snapshot";
+const PORT = 3102;
+// What a sandboxed host allows: no data: in connect-src, no data: stylesheets.
+const CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:";
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript" };
+
+const server = http.createServer((req, res) => {
+  const name = decodeURIComponent(req.url.split("?")[0]).replace(/^\//, "") || "index.html";
+  const file = path.join(dir, name);
+  if (!file.startsWith(path.resolve(dir)) && !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYPES[path.extname(name)] ?? "application/octet-stream", "content-security-policy": CSP });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((resolve) => server.listen(PORT, resolve));
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: "dark" });
+const problems = [];
+const page = await context.newPage();
+page.on("pageerror", (error) => problems.push(`page error: ${String(error).slice(0, 160)}`));
+page.on("console", (message) => {
+  const text = message.text();
+  if (/Refused|Content Security|Fetch API cannot load/i.test(text)) problems.push(`refused: ${text.slice(0, 160)}`);
+});
+
+// In an iframe, because that is how the page is embedded once published.
+await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: "domcontentloaded" });
+await page.evaluate((port) => { document.getElementById("pw").src = `http://localhost:${port}/workspace-car-viewer.html`; }, PORT);
+await page.waitForTimeout(12000);
+
+const frame = page.frames().find((candidate) => /car-viewer/.test(candidate.url()));
+const seen = frame
+  ? await frame.evaluate(() => {
+      const text = document.body.innerText;
+      return {
+        canvas: !!document.querySelector("canvas"),
+        parts: Number((/Parts\s+(\d+)/.exec(text) ?? [])[1] ?? 0),
+        triangles: (/([\d,]+)\s+triangles/.exec(text) ?? [])[1] ?? "",
+        failed: /Could not read that file/.test(text),
+      };
+    })
+  : { canvas: false, parts: 0, triangles: "", failed: true };
+
+await browser.close();
+server.close();
+
+const faults = [];
+if (!seen.canvas) faults.push("no canvas");
+if (seen.failed) faults.push("said it could not read the model");
+if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never arrived`);
+for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
+
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles`);
+console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
+process.exit(faults.length === 0 ? 0 : 1);
