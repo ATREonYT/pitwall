@@ -14,6 +14,7 @@ import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { useIdentity } from "@/lib/team/identity";
 import { TeamMark } from "@/components/workspace/team-mark";
+import { AiLogSection } from "@/components/team/ai-log";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.team;
@@ -209,6 +210,7 @@ export function TeamScreen() {
               <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta={t.handbookNote} size="tall" />
               <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} meta={t.aiLogNote} size="tall" />
             </Section>
+            <AiLogSection />
           </>
         }
       />

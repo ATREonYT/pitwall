@@ -73,6 +73,9 @@ export function CalendarTab() {
       <Reminder count={tomorrow.length} late={late.length} items={tomorrow} onOpen={open} />
 
       <div className="grid gap-(--screen-gap) xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        {/* The month follows you down the page at desktop widths, so the day you are reading in
+            the agenda is always beside the grid it belongs to. Phones stack and scroll as one. */}
+        <div className="xl:sticky xl:top-(--screen-gap) xl:self-start">
         <Section
           flush
           label={`${t.months[month.getUTCMonth()]} ${month.getUTCFullYear()}`}
@@ -153,6 +156,7 @@ export function CalendarTab() {
             ))}
           </div>
         </Section>
+        </div>
 
         <div className="flex flex-col gap-(--screen-gap)">
           <Section label={longDate(picked)} count={pickedItems.length}>

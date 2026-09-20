@@ -12,12 +12,19 @@ export interface PartInfo {
   group: PartGroup;
   /** One sentence on what the part is for. */
   role: string;
+  /**
+   * Sits inside or under the bodywork: the cartridge housing, ballast, axles, tether guides and
+   * fixings. The outside view hides these so the car reads as a car first; the inside view turns
+   * the bodywork glassy so they show through.
+   */
+  internal: boolean;
 }
 
 interface Pattern {
   match: RegExp;
   key: keyof typeof t.known;
   group: PartGroup;
+  internal?: boolean;
 }
 
 /**
@@ -33,13 +40,13 @@ const PATTERNS: Pattern[] = [
   { match: /diffuser|floor|plank|undertray/i, key: "diffuser", group: "aero" },
   { match: /nose|tip/i, key: "nose", group: "aero" },
   { match: /wheel|tyre|tire/i, key: "wheel", group: "running" },
-  { match: /axle|bearing|hub/i, key: "axle", group: "running" },
-  { match: /cartridge|canister|co2|chamber|housing/i, key: "cartridge", group: "body" },
-  { match: /tether|guide|eyelet|line/i, key: "tether", group: "fixings" },
-  { match: /ballast|weight|mass/i, key: "ballast", group: "ballast" },
+  { match: /axle|bearing|hub/i, key: "axle", group: "running", internal: true },
+  { match: /cartridge|canister|co2|chamber|housing/i, key: "cartridge", group: "body", internal: true },
+  { match: /tether|guide|eyelet|line/i, key: "tether", group: "fixings", internal: true },
+  { match: /ballast|weight|mass/i, key: "ballast", group: "ballast", internal: true },
   { match: /body|chassis|block|hull|main/i, key: "body", group: "body" },
   { match: /wing|aero|spoiler|diffuser|vane/i, key: "aeroOther", group: "aero" },
-  { match: /screw|bolt|pin|clip|mount|bracket/i, key: "fixing", group: "fixings" },
+  { match: /screw|bolt|pin|clip|mount|bracket/i, key: "fixing", group: "fixings", internal: true },
 ];
 
 /** "front_wing_01" becomes "Front wing 01": a readable fallback for a part we do not recognise. */
@@ -57,10 +64,10 @@ export function humanise(node: string): string {
 /** What we know about a node, whether or not we recognise the name. */
 export function describePart(node: string): PartInfo {
   const pattern = PATTERNS.find((entry) => entry.match.test(node));
-  if (!pattern) return { node, name: humanise(node), group: "other", role: t.unknownRole };
+  if (!pattern) return { node, name: humanise(node), group: "other", role: t.unknownRole, internal: false };
   const known = t.known[pattern.key];
   // A team's own name is more use than ours, so keep theirs and lend it our sentence.
-  return { node, name: humanise(node), group: pattern.group, role: known.role };
+  return { node, name: humanise(node), group: pattern.group, role: known.role, internal: pattern.internal === true };
 }
 
 export const GROUP_ORDER: PartGroup[] = ["aero", "body", "running", "ballast", "fixings", "other"];

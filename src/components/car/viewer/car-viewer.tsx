@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
-import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
+import { CarScene, inspectModel, type DecalSpec, type Layer, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
 import { fill, messages } from "@/lib/messages";
 import { describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
-import { useModels, type Credit } from "@/lib/car/models";
+import { PART_STATES, useModels, type Credit, type PartState, type PartStatus } from "@/lib/car/models";
+import { Who } from "@/components/workspace/status";
 import { useDeleteKey } from "@/lib/use-delete-key";
 import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/lib/car/units";
 import { useSeason } from "@/lib/season/store";
@@ -47,6 +48,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const setNote = useModels((state) => state.setNote);
   const setRender = useModels((state) => state.setRender);
   const setDecals = useModels((state) => state.setDecals);
+  const statuses = useModels((state) => state.status);
+  const setPartStatus = useModels((state) => state.setPartStatus);
   const showShowcase = useModels((state) => state.showShowcase);
   const modelFor = useModels((state) => state.modelFor);
 
@@ -58,6 +61,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const [mode, setMode] = useState<SceneMode>("solid");
+  // Outside first: the car as a car, before anybody is shown what is under the skin.
+  const [layer, setLayer] = useState<Layer>("outside");
   const [explode, setExplode] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -265,6 +270,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   }, [version.name]);
 
   useEffect(() => scene.current?.setMode(mode), [mode]);
+  useEffect(() => scene.current?.setLayer(layer), [layer]);
+  useEffect(() => scene.current?.setInternal(parts.filter((part) => describePart(part.node).internal).map((part) => part.node)), [parts]);
   useEffect(() => scene.current?.setSelectedDecal(decalId), [decalId, decals]);
   useEffect(() => scene.current?.select(selected), [selected]);
   useEffect(() => scene.current?.setHidden(hidden), [hidden]);
@@ -358,7 +365,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,21rem)] [&>*]:min-w-0">
       <div
-        className={cn("bg-panel border-border/50 relative flex min-h-[24rem] flex-col overflow-hidden rounded-2xl border xl:min-h-[34rem]", dragging && "border-brand/70")}
+        className={cn("bg-panel border-border/50 relative flex min-h-[24rem] flex-col overflow-hidden rounded-2xl border xl:sticky xl:top-4 xl:h-[min(72vh,46rem)] xl:self-start", dragging && "border-brand/70")}
         onDragOver={(event) => {
           event.preventDefault();
           setDragging(true);
@@ -379,6 +386,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             scene.current?.reset();
           }}
           onSave={saveImage}
+          layer={layer}
+          onLayer={setLayer}
           disabled={status !== "ready" || !webgl}
           versionId={version.id}
         />
@@ -464,6 +473,17 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
           />
         ) : null}
 
+        {status === "ready" && mode === "solid" ? (
+          <TodoPanel
+            parts={parts}
+            statuses={statuses}
+            versionId={version.id}
+            members={season.members}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        ) : null}
+
         {mode === "changes" ? (
           <ChangesPanel previous={previous?.id} summary={changed} parts={parts} onSelect={setSelected} hasPrevious={previousParts.length > 0} />
         ) : mode === "sponsors" ? (
@@ -500,6 +520,9 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             onNote={setNoteDraft}
             onSaveNote={() => setNote(version.id, selectedPart.node, noteDraft)}
             state={changed.added.includes(selectedPart.node) ? "new" : changed.changed.includes(selectedPart.node) ? "changed" : previousNodes.size > 0 ? "same" : null}
+            status={statuses[`${version.id}:${selectedPart.node}`] ?? { state: "designed", ownerId: null, next: "" }}
+            members={season.members.filter((member) => member.role !== "teacher")}
+            onStatus={(next) => setPartStatus(version.id, selectedPart.node, next)}
           />
         ) : null}
 
@@ -514,6 +537,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
 function Toolbar({
   mode,
   onMode,
+  layer,
+  onLayer,
   spinning,
   onSpin,
   onView,
@@ -524,6 +549,8 @@ function Toolbar({
 }: {
   mode: SceneMode;
   onMode: (mode: SceneMode) => void;
+  layer: Layer;
+  onLayer: (layer: Layer) => void;
   spinning: boolean;
   onSpin: () => void;
   onView: (preset: ViewPreset) => void;
@@ -534,6 +561,7 @@ function Toolbar({
 }) {
   const views: ViewPreset[] = ["iso", "side", "front", "top"];
   const modes: SceneMode[] = ["solid", "changes", "explode", "sponsors", "wireframe"];
+  const layers: Layer[] = ["outside", "inside", "all"];
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
       <div className="flex items-center gap-0.5" role="group" aria-label={t.views.label}>
@@ -549,6 +577,22 @@ function Toolbar({
           <RotateCw className="size-3.5" aria-hidden="true" />
           {spinning ? t.views.stop : t.views.spin}
         </button>
+      </div>
+
+      <div className="flex items-center gap-0.5" role="group" aria-label={t.layers.label}>
+        {layers.map((entry) => (
+          <button
+            key={entry}
+            type="button"
+            disabled={disabled}
+            onClick={() => onLayer(entry)}
+            aria-pressed={layer === entry}
+            title={t.layers[`${entry}Note`]}
+            className={cn("h-7 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", layer === entry ? "bg-brand/15 text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}
+          >
+            {t.layers[entry]}
+          </button>
+        ))}
       </div>
 
       <div className="flex items-center gap-0.5" role="group" aria-label={t.modes.label}>
@@ -785,6 +829,9 @@ function PartDetail({
   onNote,
   onSaveNote,
   state,
+  status,
+  members,
+  onStatus,
 }: {
   info: ReturnType<typeof describePart>;
   part: LoadedPart;
@@ -793,6 +840,9 @@ function PartDetail({
   onNote: (value: string) => void;
   onSaveNote: () => void;
   state: "new" | "changed" | "same" | null;
+  status: PartStatus;
+  members: { id: string; name: string }[];
+  onStatus: (status: PartStatus) => void;
 }) {
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
@@ -802,6 +852,42 @@ function PartDetail({
           <div className="row-meta">{t.parts.groups[info.group]}</div>
         </div>
         {state === "new" ? <Pill tone="ok">{t.changes.new}</Pill> : state === "changed" ? <Pill tone="brand">{t.changes.changed}</Pill> : state === "same" ? <Pill>{t.changes.same}</Pill> : null}
+      </div>
+
+      {/* Where this part is on its way to a car that runs, and who has it. This is what somebody
+          without the CAD opens the viewer to find out, so it lives on the part, not in a list. */}
+      <div className="border-hairline flex flex-col gap-2 border-t pt-2.5">
+        <div className="flex items-center gap-1" role="group" aria-label={t.todo.state}>
+          {PART_STATES.map((stage, index) => {
+            const reached = PART_STATES.indexOf(status.state) >= index;
+            return (
+              <button
+                key={stage}
+                type="button"
+                onClick={() => onStatus({ ...status, state: stage })}
+                aria-pressed={status.state === stage}
+                className={cn("h-6 flex-1 rounded-full border text-[0.6875rem] transition-colors", status.state === stage ? "border-brand bg-brand/15 text-foreground" : reached ? "border-brand/40 text-foreground/80" : "border-border/60 text-muted-foreground hover:text-foreground")}
+              >
+                {t.todo.states[stage]}
+              </button>
+            );
+          })}
+        </div>
+        <label className="flex items-center gap-2 text-[0.6875rem]">
+          <span className="col-head w-10 shrink-0">{t.todo.owner}</span>
+          <select value={status.ownerId ?? ""} onChange={(event) => onStatus({ ...status, ownerId: event.target.value || null })} className="border-border/60 bg-panel h-7 flex-1 rounded-lg border px-2 text-xs outline-none focus-visible:border-brand">
+            <option value="">{t.todo.nobody}</option>
+            {members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[0.6875rem]">
+          <span className="col-head w-10 shrink-0">{t.todo.next}</span>
+          <input value={status.next} onChange={(event) => onStatus({ ...status, next: event.target.value })} placeholder={t.todo.nextPlaceholder} className="border-border/60 h-7 flex-1 rounded-lg border bg-transparent px-2 text-xs outline-none placeholder:text-muted-foreground/60 focus-visible:border-brand" />
+        </label>
       </div>
 
       <p className="text-muted-foreground text-xs leading-relaxed">{info.role}</p>
@@ -1038,6 +1124,69 @@ function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (fil
           onChange={(event) => onFile([...(event.target.files ?? [])])}
         />
       </label>
+    </div>
+  );
+}
+
+/**
+ * The state of the car for somebody who cannot open the CAD: every part, what stage it has reached,
+ * who has it and what happens next. Click a row and the part lights up in the viewer.
+ */
+function TodoPanel({
+  parts,
+  statuses,
+  versionId,
+  members,
+  selected,
+  onSelect,
+}: {
+  parts: LoadedPart[];
+  statuses: Record<string, PartStatus>;
+  versionId: string;
+  members: { id: string; name: string }[];
+  selected: string | null;
+  onSelect: (node: string) => void;
+}) {
+  const [filter, setFilter] = useState<"open" | "all">("open");
+  const rows = parts.map((part) => ({ part, status: statuses[`${versionId}:${part.node}`] ?? { state: "designed" as PartState, ownerId: null, next: "" } }));
+  const tested = rows.filter((row) => row.status.state === "tested").length;
+  const shown = (filter === "open" ? rows.filter((row) => row.status.state !== "tested") : rows).sort((a, b) => PART_STATES.indexOf(a.status.state) - PART_STATES.indexOf(b.status.state));
+  const nameOf = (id: string | null) => members.find((member) => member.id === id)?.name ?? "";
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
+      <div className="flex items-center gap-2">
+        <h3 className="section-title">{t.todo.title}</h3>
+        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.todo.progress, { done: tested, total: rows.length })}</span>
+      </div>
+      <div className="bg-accent/40 h-1 overflow-hidden rounded-full" aria-hidden="true">
+        <div className="bg-ok h-full rounded-full transition-[width]" style={{ width: `${rows.length ? (tested / rows.length) * 100 : 0}%` }} />
+      </div>
+      <div className="flex items-center gap-1">
+        {(["open", "all"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key} className={cn("h-6 rounded-full px-2.5 text-[0.6875rem] transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            {t.todo.filter[key]}
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-ok text-xs">{t.todo.nothingOpen}</p>
+      ) : (
+        <ul className="flex max-h-72 flex-col overflow-y-auto">
+          {shown.map(({ part, status }) => (
+            <li key={part.node}>
+              <button type="button" onClick={() => onSelect(part.node)} aria-pressed={selected === part.node} className={cn("row-item flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors", selected === part.node ? "bg-brand/10" : "hover:bg-accent/40")}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[0.8125rem]">{describePart(part.node).name}</span>
+                  {status.next ? <span className="text-muted-foreground block truncate text-[0.6875rem]">{status.next}</span> : null}
+                </span>
+                <Pill tone={status.state === "tested" ? "ok" : status.state === "designed" ? "muted" : "brand"}>{t.todo.states[status.state]}</Pill>
+                {status.ownerId ? <Who name={nameOf(status.ownerId)} /> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.todo.note}</p>
     </div>
   );
 }

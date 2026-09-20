@@ -28,6 +28,7 @@
     "car:showcase": "node scripts/fetch-showcase-car.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.127.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
     "@types/three": "^0.186.0",

@@ -627,7 +627,38 @@
         "deleted": "Removed {what}",
         "undo": "Undo",
         "saveImage": "Save this view",
-        "savedImage": "Saved as an image"
+        "savedImage": "Saved as an image",
+        "layers": {
+          "label": "Layer",
+          "outside": "Outside",
+          "inside": "Inside",
+          "all": "Everything",
+          "outsideNote": "The car as you would see it on the track. What sits under the skin is hidden.",
+          "insideNote": "The bodywork goes glassy so the cartridge housing, ballast, axles and guides show through. Click any of them.",
+          "allNote": "Every part, solid, the way it came out of CAD."
+        },
+        "todo": {
+          "title": "What needs doing",
+          "note": "Where each part is on its way to a car that runs, and who has it. Set it here and anybody without the CAD can see the state of the car.",
+          "progress": "{done} of {total} parts tested",
+          "filter": {
+            "open": "Still to do",
+            "all": "Every part"
+          },
+          "state": "Stage",
+          "states": {
+            "designed": "Designed",
+            "made": "Made",
+            "fitted": "Fitted",
+            "tested": "Tested"
+          },
+          "owner": "Who",
+          "nobody": "Nobody yet",
+          "next": "Next",
+          "nextPlaceholder": "What happens next for this part",
+          "nothingOpen": "Every part is tested. Go racing.",
+          "mark": "Mark {state}"
+        }
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
@@ -696,7 +727,58 @@
         "parts": "parts",
         "bbox": "Bounding box"
       },
-      "blurb": "Every version and what it measured"
+      "blurb": "Every version and what it measured",
+      "engineer": {
+        "title": "Race engineer",
+        "blurb": "Keeps the car legal. The check below needs no AI at all; the questions do.",
+        "checkTitle": "Rules check",
+        "clean": "Every rule passes on these numbers. Save a scrutineering record so there is proof.",
+        "failing": "{count} rules fail on these numbers, costing {points} points.",
+        "unmeasured": "Not measured yet: {list}. A rule you have not measured cannot pass.",
+        "pointsUnder": "−{points} pts · {clause}",
+        "findings": {
+          "under": "{label} is {measured} {unit}; the rules want at least {limit} {unit}.",
+          "over": "{label} is {measured} {unit}; the rules allow at most {limit} {unit}.",
+          "add": "Add {gap} {unit} to the {label}.",
+          "remove": "Take {gap} {unit} off the {label}.",
+          "declared": "{label} is not ticked.",
+          "declare": "Make sure the {label} is true on the car, then tick it."
+        },
+        "askTitle": "Ask the rules",
+        "askNote": "Answers come only from the ruleset loaded here, with the clause. If the rules do not say, it says so.",
+        "placeholder": "Can the rear wing be wider than the body?",
+        "ask": "Ask",
+        "asking": "Reading the rules",
+        "draft": "AI draft. Review before use.",
+        "notInRules": "The rules loaded here do not say. Ask a scrutineer, and write down what they tell you.",
+        "suggestion": "Next step",
+        "clauses": "Rests on",
+        "notConfigured": "The engineer is not connected on this server yet. The rules check above still works; questions need an API key in the server settings.",
+        "refused": "The engineer declined that one. Try asking about the rules themselves.",
+        "budget": "Today's AI budget for the team is spent. It resets tomorrow.",
+        "failed": "Could not reach the engineer. Try again in a moment.",
+        "firstUse": {
+          "title": "You are talking to an AI",
+          "body": "It reads only the rules and the numbers on this screen, never your chat. Every question is logged, and you record how you used the answer, because the competition requires a log of every AI use in your portfolio.",
+          "ok": "Understood"
+        },
+        "howUsed": {
+          "title": "How did you use this?",
+          "as_is": "As it came",
+          "edited": "Edited it",
+          "discarded": "Did not use it",
+          "verified": "How you checked it",
+          "verifiedPlaceholder": "Read clause T3.2 in the regulations PDF",
+          "checkedBy": "Checked by",
+          "save": "Record it",
+          "saved": "Recorded in the AI log"
+        },
+        "logged": "Logged as {area}",
+        "area": "Technical regulations",
+        "principles": "What the engineer will and will not do",
+        "guidance": "The competition's own line on AI",
+        "failingOne": "One rule fails on these numbers, costing {points} points."
+      }
     },
     "money": {
       "title": "Money",
@@ -1016,7 +1098,25 @@
       "nothingNext": "Nothing assigned",
       "prefixNote": "Tasks numbered {prefix}",
       "blurb": "Who is on it and what they carry",
-      "giveWork": "Give work"
+      "giveWork": "Give work",
+      "ai": {
+        "title": "AI log",
+        "note": "Every use of AI in this workspace, in the seven columns the competition's AI Assistance and Verification Log requires. Attach the export to the portfolio as an appendix.",
+        "empty": "No AI use recorded yet.",
+        "export": "Export as CSV",
+        "count": "{count} entries",
+        "incomplete": "{count} without a verification note",
+        "columns": {
+          "when": "Date",
+          "tool": "Tool",
+          "area": "Area",
+          "prompt": "Prompt or task",
+          "used": "How used",
+          "verified": "Verification",
+          "member": "Member"
+        },
+        "rule": "A missing log where AI was used can be treated as a transparency breach. Record everything, including what you threw away."
+      }
     },
     "settings": {
       "title": "Settings",

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Engineer } from "@/components/car/engineer";
 import { Callout } from "@/components/workspace/callout";
 import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
@@ -34,6 +35,7 @@ export function SpecCheck({ version }: { version: Version }) {
         <Stat label={fill(t.forVersion, { version: version.name })} value={`${result.passed} / ${result.results.length}`} tone={result.failed === 0 ? "ok" : "default"} />
         <Stat label={t.total} value={result.total > 0 ? `−${result.total}` : "0"} unit={t.points} tone={result.total > 0 ? "danger" : "ok"} />
       </StatStrip>
+      <Engineer ruleset={exampleRuleset} values={values} evaluation={result} versionName={version.name} />
       <Section label={t.measured}>
         {numeric.map((rule) => {
           const entry = byKey.get(rule.key);

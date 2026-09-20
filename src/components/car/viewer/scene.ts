@@ -10,6 +10,8 @@ import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 export type ModelFormat = "glb" | "gltf" | "obj" | "stl";
 export type ViewPreset = "iso" | "side" | "front" | "top";
 export type SceneMode = "solid" | "changes" | "explode" | "sponsors" | "wireframe";
+/** Outside is the car as you would see it on the track; inside turns the bodywork glassy. */
+export type Layer = "outside" | "inside" | "all";
 
 export interface LoadedPart {
   node: string;
@@ -79,6 +81,8 @@ export class CarScene {
   private frame = 0;
   private spinning = false;
   private mode: SceneMode = "solid";
+  private layer: Layer = "outside";
+  private internal = new Set<string>();
   private explodeAmount = 0;
   private changed = new Set<string>();
   private selected: string | null = null;
@@ -346,6 +350,17 @@ export class CarScene {
     this.applyLook();
   }
 
+  /** Which parts live inside the bodywork, decided by name up in parts.ts rather than here. */
+  setInternal(nodes: string[]) {
+    this.internal = new Set(nodes);
+    this.applyLook();
+  }
+
+  setLayer(layer: Layer) {
+    this.layer = layer;
+    this.applyLook();
+  }
+
   setExplode(amount: number) {
     const previous = this.explodeAmount;
     this.explodeAmount = amount;
@@ -393,11 +408,29 @@ export class CarScene {
       const isSelected = this.selected === part;
       const isHovered = this.hovered === part;
       const isChanged = this.changed.has(part);
+      const isInternal = this.internal.has(part);
 
       working.wireframe = this.mode === "wireframe";
       working.transparent = false;
       working.opacity = 1;
       working.emissive = new THREE.Color(0x000000);
+
+      // Inside: the bodywork goes glassy and flat so what it hides can be seen and clicked, and
+      // the internals get a touch of light so they read as the subject rather than the leftovers.
+      if (this.layer === "inside" && this.mode !== "changes") {
+        if (isInternal) {
+          working.emissive = new THREE.Color(0x1d3a6e);
+          working.emissiveIntensity = 0.45;
+        } else {
+          working.transparent = true;
+          working.opacity = 0.16;
+          working.color = new THREE.Color(0x8b98ad);
+          working.metalness = 0;
+          working.roughness = 1;
+          working.envMapIntensity = 0.2;
+          working.depthWrite = false;
+        }
+      }
 
       if (this.mode === "changes") {
         if (isChanged) {
@@ -425,7 +458,8 @@ export class CarScene {
         working.opacity = 1;
       }
 
-      mesh.visible = !this.hidden.has(part);
+      // Outside hides what sits under the skin; a part somebody hid by hand stays hidden on every layer.
+      mesh.visible = !this.hidden.has(part) && !(this.layer === "outside" && isInternal && this.mode !== "explode");
       const previous = mesh.material;
       mesh.material = working;
       if (previous !== base.material) {
