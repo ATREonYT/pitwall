@@ -535,7 +535,8 @@
           "same": "Unchanged",
           "none": "Nothing changed between these two.",
           "summary": "{added} new, {changed} reshaped, {removed} gone",
-          "noPrevious": "This is the first model, so there is nothing to compare it with."
+          "noPrevious": "This is the first model, so there is nothing to compare it with.",
+          "by": "{percent} %"
         },
         "sponsors": {
           "title": "Sponsor placement",

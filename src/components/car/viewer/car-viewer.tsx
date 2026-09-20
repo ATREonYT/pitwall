@@ -88,22 +88,32 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   // A part is new when the previous version had no node by that name, and reshaped when it had one
   // of a noticeably different size. Without a previous model loaded we say so rather than guess.
   const changed = useMemo(() => {
-    if (previousParts.length === 0) return { added: [] as string[], changed: [] as string[], removed: [] as string[] };
+    if (previousParts.length === 0) return { added: [] as string[], changed: [] as string[], removed: [] as string[], by: {} as Record<string, number> };
     const byNode = new Map(previousParts.map((part) => [part.node, part]));
     const added: string[] = [];
     const reshaped: string[] = [];
+    const by: Record<string, number> = {};
     for (const part of parts) {
       const before = byNode.get(part.node);
       if (!before) {
         added.push(part.node);
         continue;
       }
-      const moved = part.size.some((value, index) => Math.abs(value - before.size[index]!) / Math.max(before.size[index]!, 1e-6) > 0.02);
-      if (moved) reshaped.push(part.node);
+      // The axis that moved most, kept signed, so the panel can say which way it went.
+      let biggest = 0;
+      for (const [index, value] of part.size.entries()) {
+        const was = Math.max(before.size[index]!, 1e-6);
+        const delta = (value - before.size[index]!) / was;
+        if (Math.abs(delta) > Math.abs(biggest)) biggest = delta;
+      }
+      if (Math.abs(biggest) > 0.02) {
+        reshaped.push(part.node);
+        by[part.node] = biggest;
+      }
     }
     const here = new Set(parts.map((part) => part.node));
     const removed = previousParts.filter((part) => !here.has(part.node)).map((part) => part.node);
-    return { added, changed: reshaped, removed };
+    return { added, changed: reshaped, removed, by };
   }, [parts, previousParts]);
 
   // ---------------------------------------------------------------- scene
@@ -836,7 +846,7 @@ function ChangesPanel({
   hasPrevious,
 }: {
   previous?: string;
-  summary: { added: string[]; changed: string[]; removed: string[] };
+  summary: { added: string[]; changed: string[]; removed: string[]; by: Record<string, number> };
   parts: LoadedPart[];
   onSelect: (node: string) => void;
   hasPrevious: boolean;
@@ -867,7 +877,10 @@ function ChangesPanel({
                 {row.nodes.map((node) => (
                   <button key={node} type="button" onClick={() => onSelect(node)} disabled={!parts.some((part) => part.node === node)} className="row-item hover:bg-accent/40 flex w-full items-center gap-2 px-2.5 py-1 text-left disabled:opacity-50">
                     <span className={cn("size-1.5 shrink-0 rounded-full", row.tone === "ok" ? "bg-ok" : row.tone === "brand" ? "bg-brand" : "bg-danger")} aria-hidden="true" />
-                    <span className="truncate text-[0.8125rem]">{describePart(node).name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.8125rem]">{describePart(node).name}</span>
+                    {summary.by[node] ? (
+                      <span className="num text-muted-foreground shrink-0 text-[0.6875rem]">{fill(t.changes.by, { percent: `${summary.by[node]! > 0 ? "+" : ""}${Math.round(summary.by[node]! * 100)}` })}</span>
+                    ) : null}
                   </button>
                 ))}
               </div>
