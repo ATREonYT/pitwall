@@ -219,6 +219,63 @@ export interface ExportRecord {
   byId: Id;
 }
 
+/** One phase of the marketing plan, in the order the enterprise judges read it. */
+export type MarketingPhase = "awareness" | "engagement" | "sponsorship" | "event";
+
+export interface MarketingObjective {
+  id: Id;
+  phase: MarketingPhase;
+  title: string;
+  /** How success is measured, in the team's words: "500 followers by week 10". */
+  measure: string;
+  done: boolean;
+  ownerId: Id | null;
+}
+
+/** A week of figures for one channel, typed in from the channel's own insights or imported. */
+export interface ChannelWeek {
+  week: number;
+  followers: number;
+  reach: number;
+  posts: number;
+  /** Likes, comments, saves and shares added up, which is what the channel calls engagement. */
+  interactions: number;
+}
+
+/** A social channel the team runs, distinct from a chat channel inside the workspace. */
+export interface SocialChannel {
+  id: Id;
+  name: string;
+  handle: string;
+  weeks: ChannelWeek[];
+}
+
+export type PostKind = "build" | "team" | "sponsor" | "event" | "behind";
+export type PostStatus = "idea" | "drafted" | "scheduled" | "posted";
+
+export interface Post {
+  id: Id;
+  channelId: Id;
+  title: string;
+  kind: PostKind;
+  status: PostStatus;
+  /** Days from today; negative is already published. */
+  dayOffset: number;
+  ownerId: Id | null;
+  sponsorId: Id | null;
+  /** Filled in once it is posted, from the channel's insights. */
+  reach?: number;
+  interactions?: number;
+}
+
+export interface Marketing {
+  objectives: MarketingObjective[];
+  channels: SocialChannel[];
+  posts: Post[];
+  /** Posts per week the plan promised. */
+  cadence: number;
+}
+
 export interface Season {
   team: { id: Id; name: string; prefix: string; className: string; event: { name: string; daysOut: number; deadlineDaysOut: number };
     /** ISO date of the Monday week 1 starts. */
@@ -245,4 +302,5 @@ export interface Season {
   exports: ExportRecord[];
   /** Evidence sub-tags present, used by the checklist. */
   evidenceTags: Record<Id, string>;
+  marketing: Marketing;
 }

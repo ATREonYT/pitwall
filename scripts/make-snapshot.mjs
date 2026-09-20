@@ -18,7 +18,7 @@ import path from "node:path";
 const base = "http://localhost:3001";
 const out = process.argv[2] ?? process.env.OUT ?? ".snapshot";
 fs.mkdirSync(out, { recursive: true });
-const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "money", "portfolio", "chat", "team", "settings"];
+const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "money", "marketing", "portfolio", "chat", "team", "settings"];
 const SHOWCASE = "/demo/showcase-car.glb";
 const MIME = { glb: "model/gltf-binary", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", css: "text/css", js: "text/javascript" };
 const cache = new Map();

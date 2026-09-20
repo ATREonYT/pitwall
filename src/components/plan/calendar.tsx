@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Bell, CalendarDays, ChevronLeft, ChevronRight, Flag, Hammer, ListChecks, Trophy } from "lucide-react";
+import { AlertTriangle, Bell, CalendarDays, ChevronLeft, ChevronRight, Flag, Hammer, ListChecks, Megaphone, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/workspace/row";
@@ -23,6 +23,7 @@ const KIND: Record<EntryKind, { dot: string; text: string; icon: typeof Flag }> 
   blackout: { dot: "bg-warn", text: "text-warn", icon: AlertTriangle },
   deadline: { dot: "bg-danger", text: "text-danger", icon: CalendarDays },
   event: { dot: "bg-ok", text: "text-ok", icon: Trophy },
+  post: { dot: "bg-(--cat-2)", text: "text-(--cat-2)", icon: Megaphone },
 };
 
 /** "Today", "Tomorrow", "in 4 days", "3 days late": the distance, which is what people act on. */

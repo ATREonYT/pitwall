@@ -8,6 +8,7 @@
     "plan": "Plan",
     "car": "Car",
     "money": "Money",
+    "marketing": "Marketing",
     "portfolio": "Portfolio",
     "chat": "Chat",
     "team": "Team",
@@ -341,7 +342,8 @@
           "booking": "Workshop",
           "blackout": "Exams",
           "event": "Event",
-          "deadline": "Deadline"
+          "deadline": "Deadline",
+          "post": "Post"
         },
         "legend": "What the colours mean",
         "weekdays": [
@@ -1151,6 +1153,107 @@
       "profileNote": "How the rest of the team sees you.",
       "accountNote": "Yours to take back at any time.",
       "blurb": "You, your time, your notifications"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "blurb": "What the team has done to be known, and what it has to show for it.",
+      "tabs": {
+        "progress": "Progress",
+        "channels": "Channels",
+        "posts": "Posts",
+        "sponsors": "Sponsors"
+      },
+      "phases": {
+        "awareness": "Awareness",
+        "engagement": "Engagement",
+        "sponsorship": "Sponsorship",
+        "event": "Event"
+      },
+      "phaseNotes": {
+        "awareness": "Who you are, in one look: name, colours, mark, a first post.",
+        "engagement": "A reason to keep following: the build, the people, the tests.",
+        "sponsorship": "Money and kit in, and every promise to a sponsor kept.",
+        "event": "The pit display and the story you tell on the day."
+      },
+      "objectives": "Objectives",
+      "measure": "Measured by",
+      "done": "{done} of {total}",
+      "nudges": {
+        "title": "Next, from the numbers",
+        "cadence": "Weeks {weeks} fell short of the {promised} posts a week you promised. Plan the next three now.",
+        "sponsorOwed": "{name} has paid and is still owed {count}. Tick them off in Money once done.",
+        "bestKind": "{kind} posts reach the most people. Make the next one of those.",
+        "target": "At this rate the follower target lands in {weeks} weeks.",
+        "unowned": "{count} planned posts have nobody on them.",
+        "none": "Nothing stands out. Keep posting.",
+        "unownedOne": "One planned post has nobody on it."
+      },
+      "kinds": {
+        "build": "Build",
+        "team": "Team",
+        "sponsor": "Sponsor",
+        "event": "Event",
+        "behind": "Behind the scenes"
+      },
+      "statuses": {
+        "idea": "Idea",
+        "drafted": "Drafted",
+        "scheduled": "Scheduled",
+        "posted": "Posted"
+      },
+      "channel": {
+        "followers": "Followers",
+        "gained": "This week",
+        "perWeek": "Per week",
+        "reach": "Reach",
+        "rate": "Engagement",
+        "posts": "Posts",
+        "target": "Target {target}",
+        "toTarget": "{weeks} weeks at this rate",
+        "met": "Target met",
+        "weekly": "Week by week",
+        "addWeek": "Add this week's figures",
+        "week": "Week",
+        "interactions": "Interactions",
+        "save": "Save week",
+        "saved": "Week {week} saved",
+        "fromInsights": "Type them in from the app's own Insights screen, or import the export it makes.",
+        "import": "Import an Insights export",
+        "imported": "{count} weeks imported",
+        "importFailed": "That file is not an Insights export this can read. It wants columns for week, followers, reach, posts and interactions.",
+        "connect": "Connect the account",
+        "connectTitle": "What connecting actually needs",
+        "connectNote": "Reading an account's figures automatically goes through the platform's Graph API, which wants a professional (business or creator) account, a developer app reviewed by the platform, and at least 100 followers before it will report some metrics. It keeps account metrics for 90 days. That is a week of set-up for a school team, so this screen runs on figures you type or import, and connecting is a switch we will turn on once the app review is done.",
+        "connectSoon": "Not yet available"
+      },
+      "posts": {
+        "title": "Content calendar",
+        "note": "Every planned post is a date on the team calendar too.",
+        "when": "When",
+        "owner": "Who",
+        "nobody": "Nobody yet",
+        "kind": "Kind",
+        "status": "Status",
+        "figures": "{reach} reached · {interactions} interactions",
+        "noFigures": "Figures not in yet",
+        "add": "Plan a post",
+        "titlePlaceholder": "What the post is",
+        "inDays": "in {count} days",
+        "daysAgo": "{count} days ago",
+        "today": "Today",
+        "byKind": "What works",
+        "byKindNote": "Mean reach per post, from posts with their figures back.",
+        "cadence": "Cadence",
+        "cadenceNote": "{actual} posts a week against the {promised} you promised."
+      },
+      "sponsorsTab": {
+        "title": "What sponsors were promised",
+        "note": "Obligations come from Money. A sponsor who has paid and is still owed something is the one to see to first.",
+        "delivered": "{delivered} of {promised} delivered",
+        "owed": "Still owed",
+        "square": "All square",
+        "none": "No sponsors pledged or received yet."
+      }
     }
   },
   "marketing": {
@@ -1591,6 +1694,7 @@
         "plan": "The whole season: the timeline, the board you drag work across, who is loaded and what could go wrong.",
         "car": "Every version of the car, its numbers, the rules check and the workshop calendar.",
         "money": "Sponsors you are chasing and what the season is costing.",
+        "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
         "portfolio": "The evidence you are collecting and the gaps still open.",
         "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
         "team": "Who is on the team, what they carry, and the code that lets someone in.",

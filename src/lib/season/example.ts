@@ -171,6 +171,44 @@ export function exampleSeason(): Season {
       { id: "x-1", portfolioKey: "pm", label: "PM draft v2", when: ago(14), pages: 5, byId: "u-alex" },
       { id: "x-2", portfolioKey: "de", label: "D&E draft v1", when: ago(21), pages: 6, byId: "u-noa" },
     ],
+    marketing: {
+      cadence: 3,
+      objectives: [
+        { id: "mo-1", phase: "awareness", title: "Team name, colours and mark agreed", measure: "Brand sheet in the handbook", done: true, ownerId: "u-dan" },
+        { id: "mo-2", phase: "awareness", title: "Account live with a pinned intro post", measure: "First 100 followers", done: true, ownerId: "u-dan" },
+        { id: "mo-3", phase: "engagement", title: "Three posts a week through the build", measure: "Cadence held for 6 weeks", done: false, ownerId: "u-dan" },
+        { id: "mo-4", phase: "engagement", title: "Reach 500 followers", measure: "500 by week 10", done: false, ownerId: "u-dan" },
+        { id: "mo-5", phase: "sponsorship", title: "Sponsor deck sent to twelve local businesses", measure: "12 sent, replies logged in Money", done: true, ownerId: "u-alex" },
+        { id: "mo-6", phase: "sponsorship", title: "Every sponsor mentioned as promised", measure: "Obligations ticked in Money", done: false, ownerId: "u-dan" },
+        { id: "mo-7", phase: "event", title: "Pit display designed and printed", measure: "Banner, table cloth, car stand", done: false, ownerId: "u-maya" },
+        { id: "mo-8", phase: "event", title: "Two-minute team film for the display", measure: "Filmed and cut", done: false, ownerId: null },
+      ],
+      channels: [
+        {
+          id: "ch-ig",
+          name: "Instagram",
+          handle: "@falconracing",
+          weeks: [
+            { week: 1, followers: 62, reach: 410, posts: 2, interactions: 38 },
+            { week: 2, followers: 118, reach: 1240, posts: 3, interactions: 96 },
+            { week: 3, followers: 171, reach: 980, posts: 3, interactions: 74 },
+            { week: 4, followers: 204, reach: 1620, posts: 4, interactions: 141 },
+            { week: 5, followers: 233, reach: 870, posts: 1, interactions: 52 },
+            { week: 6, followers: 268, reach: 2210, posts: 3, interactions: 188 },
+          ],
+        },
+      ],
+      posts: [
+        { id: "p-1", channelId: "ch-ig", title: "Meet the team", kind: "team", status: "posted", dayOffset: -34, ownerId: "u-dan", sponsorId: null, reach: 640, interactions: 58 },
+        { id: "p-2", channelId: "ch-ig", title: "First CFD result, colour map", kind: "build", status: "posted", dayOffset: -22, ownerId: "u-noa", sponsorId: null, reach: 1310, interactions: 120 },
+        { id: "p-3", channelId: "ch-ig", title: "Northgate Tools on the sidepod", kind: "sponsor", status: "posted", dayOffset: -15, ownerId: "u-dan", sponsorId: "s-1", reach: 720, interactions: 44 },
+        { id: "p-4", channelId: "ch-ig", title: "v4 body off the CNC", kind: "build", status: "posted", dayOffset: -9, ownerId: "u-maya", sponsorId: null, reach: 1880, interactions: 171 },
+        { id: "p-5", channelId: "ch-ig", title: "Test runs 13 to 18, slow-mo", kind: "behind", status: "posted", dayOffset: -3, ownerId: "u-maya", sponsorId: null, reach: 2210, interactions: 188 },
+        { id: "p-6", channelId: "ch-ig", title: "Wing bracket print, timelapse", kind: "build", status: "scheduled", dayOffset: 2, ownerId: "u-dan", sponsorId: null },
+        { id: "p-7", channelId: "ch-ig", title: "Thank you post for every sponsor", kind: "sponsor", status: "drafted", dayOffset: 5, ownerId: "u-dan", sponsorId: null },
+        { id: "p-8", channelId: "ch-ig", title: "Countdown: 10 days to the regional final", kind: "event", status: "idea", dayOffset: 9, ownerId: null, sponsorId: null },
+      ],
+    },
     evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
   };
 }

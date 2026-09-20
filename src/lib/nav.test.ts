@@ -8,6 +8,7 @@ describe("navigation model (SPEC §3)", () => {
       "plan",
       "car",
       "money",
+      "marketing",
       "portfolio",
       "chat",
       "team",
@@ -15,9 +16,9 @@ describe("navigation model (SPEC §3)", () => {
     ]);
   });
 
-  it("gives phones four direct slots and puts the other four behind More", () => {
+  it("gives phones four direct slots and puts the other five behind More", () => {
     expect(BAR_ITEMS.map((item) => item.key)).toEqual(["today", "plan", "car", "chat"]);
-    expect(MORE_ITEMS.map((item) => item.key)).toEqual(["money", "portfolio", "team", "settings"]);
+    expect(MORE_ITEMS.map((item) => item.key)).toEqual(["money", "marketing", "portfolio", "team", "settings"]);
     const phoneKeys = [...BAR_ITEMS, ...MORE_ITEMS].map((item) => item.key).sort();
     expect(phoneKeys).toEqual(RAIL_ITEMS.map((item) => item.key).sort());
   });

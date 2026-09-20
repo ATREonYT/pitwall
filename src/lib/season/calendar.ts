@@ -9,7 +9,7 @@
 import { addDays, memberById, milestoneById, parseShortDate, todayDate, weekStart } from "@/lib/season/derive";
 import type { Id, LinkRef, Season } from "@/lib/season/types";
 
-export type EntryKind = "milestone" | "task" | "booking" | "blackout" | "event" | "deadline";
+export type EntryKind = "milestone" | "task" | "booking" | "blackout" | "event" | "deadline" | "post";
 
 export interface CalendarEntry {
   id: string;
@@ -160,6 +160,22 @@ export function calendarEntries(season: Season, blackouts: Blackout[] = []): Cal
       link: null,
       done: false,
       heavy: true,
+      judged: false,
+    });
+  }
+
+  for (const post of season.marketing.posts) {
+    if (post.status === "posted") continue;
+    entries.push({
+      id: `p:${post.id}`,
+      kind: "post",
+      title: post.title,
+      date: startOfDay(addDays(today, post.dayOffset)),
+      ...owner(season, post.ownerId),
+      detail: season.marketing.channels.find((channel) => channel.id === post.channelId)?.name,
+      link: null,
+      done: false,
+      heavy: false,
       judged: false,
     });
   }

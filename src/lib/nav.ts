@@ -1,7 +1,7 @@
 /**
  * Product navigation (SPEC §3). Pure data so the shell and its tests share one source.
  */
-export type NavKey = "today" | "plan" | "car" | "money" | "portfolio" | "chat" | "team" | "settings";
+export type NavKey = "today" | "plan" | "car" | "money" | "marketing" | "portfolio" | "chat" | "team" | "settings";
 
 export interface NavItem {
   key: NavKey;
@@ -16,6 +16,7 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "plan", href: "/app/plan", shortcut: "p" },
   { key: "car", href: "/app/car", shortcut: "c" },
   { key: "money", href: "/app/money", shortcut: "m" },
+  { key: "marketing", href: "/app/marketing", shortcut: "k" },
   { key: "portfolio", href: "/app/portfolio", shortcut: "f" },
   { key: "chat", href: "/app/chat", shortcut: "h" },
   { key: "team", href: "/app/team", shortcut: "e" },
@@ -26,7 +27,7 @@ export const RAIL_ITEMS: readonly NavItem[] = [
 export const BAR_KEYS = ["today", "plan", "car", "chat"] as const satisfies readonly NavKey[];
 
 /** Sections behind "More" on phones. */
-export const MORE_KEYS = ["money", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
+export const MORE_KEYS = ["money", "marketing", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
 
 const BY_KEY = Object.fromEntries(RAIL_ITEMS.map((item) => [item.key, item])) as Record<NavKey, NavItem>;
 

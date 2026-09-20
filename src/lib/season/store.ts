@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
-import type { ActivityEntry, Checkin, Evidence, Id, LinkRef, Message, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
+import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -29,6 +29,10 @@ interface SeasonState {
   toggleObligation: (sponsorId: Id, index: number) => void;
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
+  toggleObjective: (id: Id) => void;
+  addChannelWeek: (channelId: Id, week: ChannelWeek) => void;
+  addPost: (post: Omit<Post, "id">) => void;
+  setPostStatus: (id: Id, status: PostStatus) => void;
   addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null }) => Evidence;
   /** Sends a message, or runs the slash command it starts with. */
   sendMessage: (channelId: Id, body: string) => CommandResult;
@@ -165,6 +169,35 @@ export const useSeason = create<SeasonState>((set, get) => ({
         ...state.season,
         sponsors: state.season.sponsors.map((sponsor) => (sponsor.id === sponsorId ? { ...sponsor, obligations: sponsor.obligations.map((obligation, i) => (i === index ? { ...obligation, done: !obligation.done } : obligation)) } : sponsor)),
       },
+    })),
+
+  toggleObjective: (id) =>
+    set((state) => ({
+      season: { ...state.season, marketing: { ...state.season.marketing, objectives: state.season.marketing.objectives.map((objective) => (objective.id === id ? { ...objective, done: !objective.done } : objective)) } },
+    })),
+
+  // A week typed in twice replaces itself rather than sitting beside the first copy.
+  addChannelWeek: (channelId, week) =>
+    set((state) => ({
+      season: {
+        ...state.season,
+        marketing: {
+          ...state.season.marketing,
+          channels: state.season.marketing.channels.map((channel) =>
+            channel.id === channelId ? { ...channel, weeks: [...channel.weeks.filter((entry) => entry.week !== week.week), week].sort((a, b) => a.week - b.week) } : channel,
+          ),
+        },
+      },
+    })),
+
+  addPost: (post) =>
+    set((state) => ({
+      season: { ...state.season, marketing: { ...state.season.marketing, posts: [...state.season.marketing.posts, { ...post, id: `p-${(counter += 1)}` }] } },
+    })),
+
+  setPostStatus: (id, status) =>
+    set((state) => ({
+      season: { ...state.season, marketing: { ...state.season.marketing, posts: state.season.marketing.posts.map((post) => (post.id === id ? { ...post, status } : post)) } },
     })),
 
   saveSpecRecord: (versionId, result) =>
