@@ -15,7 +15,7 @@ const dir = process.argv[2] ?? ".snapshot";
 const PORT = 3102;
 // What a sandboxed host allows: no data: in connect-src, no data: stylesheets.
 const CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:";
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".glb": "model/gltf-binary" };
 
 const server = http.createServer((req, res) => {
   const name = decodeURIComponent(req.url.split("?")[0]).replace(/^\//, "") || "index.html";
@@ -55,6 +55,25 @@ const seen = frame
     })
   : { canvas: false, parts: 0, triangles: "", failed: true };
 
+// The borrowed car is the one thing carried beside the page rather than inside it, so it is the
+// one thing a policy can still refuse. Check it the same way, by opening it.
+let showcase = "not offered";
+try {
+  const button = frame.locator("text=Open a finished model").first();
+  if (await button.isVisible({ timeout: 2000 })) {
+    await button.click();
+    await page.waitForTimeout(25000);
+    showcase = await frame.evaluate(() => {
+      const text = document.body.innerText;
+      const parts = Number((/Parts\s+(\d+)/.exec(text) ?? [])[1] ?? 0);
+      if (/Could not read that file/.test(text)) return "refused";
+      return parts > 50 ? "opens" : `only ${parts} parts`;
+    });
+  }
+} catch {
+  showcase = "could not be opened";
+}
+
 await browser.close();
 server.close();
 
@@ -64,6 +83,7 @@ if (seen.failed) faults.push("said it could not read the model");
 if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never arrived`);
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles`);
+if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);
