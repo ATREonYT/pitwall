@@ -19,6 +19,7 @@ const base = "http://localhost:3001";
 const out = process.argv[2] ?? process.env.OUT ?? ".snapshot";
 fs.mkdirSync(out, { recursive: true });
 const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "money", "portfolio", "chat", "team", "settings"];
+const SHOWCASE = "/demo/showcase-car.glb";
 const MIME = { glb: "model/gltf-binary", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", css: "text/css", js: "text/javascript" };
 const cache = new Map();
 async function get(url, binary = false) {
@@ -123,6 +124,13 @@ async function snapshot(url, file, landing, withChunks = false, force = "") {
   const files = {};
   for (const model of withChunks ? ["/demo/car-v4.glb", "/demo/car-v3.glb"] : []) {
     if (html.includes(model)) files[model] = (await get(model, true)).toString("base64");
+  }
+  // The borrowed showcase car is far too big to carry inside the page, so it travels beside it and
+  // is fetched from the same origin. That works wherever the snapshot is served; opened straight
+  // off a disk there is no origin to fetch from, and it is the one thing that will not load.
+  if (withChunks && html.includes(SHOWCASE)) {
+    fs.writeFileSync(path.join(out, "showcase-car.glb"), await get(SHOWCASE, true));
+    html = html.split(SHOWCASE).join("showcase-car.glb");
   }
   html = rewriteLinks(html, landing);
   const chunks = withChunks ? chunkMap(seenScripts) : null;

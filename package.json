@@ -24,7 +24,8 @@
     "car:fixtures": "node scripts/make-fixtures.mjs .fixtures",
     "car:imports": "node scripts/check-imports.mjs .fixtures",
     "snapshot": "node scripts/make-snapshot.mjs .snapshot",
-    "snapshot:check": "node scripts/check-snapshot.mjs .snapshot"
+    "snapshot:check": "node scripts/check-snapshot.mjs .snapshot",
+    "car:showcase": "node scripts/fetch-showcase-car.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

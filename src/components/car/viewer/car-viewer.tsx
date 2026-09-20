@@ -1,13 +1,15 @@
 "use client";
 
-import { Box, ChevronDown, Eye, EyeOff, Focus, Layers, Loader2, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, Loader2, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
-import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type ViewPreset } from "@/components/car/viewer/scene";
+import { CarScene, inspectModel, type DecalSpec, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
 import { fill, messages } from "@/lib/messages";
 import { describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
-import { useModels } from "@/lib/car/models";
+import { useModels, type Credit } from "@/lib/car/models";
+import { useDeleteKey } from "@/lib/use-delete-key";
 import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/lib/car/units";
 import { useSeason } from "@/lib/season/store";
 import type { Version } from "@/lib/season/types";
@@ -21,6 +23,8 @@ const FORMATS: Record<string, ModelFormat> = { glb: "glb", gltf: "gltf", obj: "o
 const ORDER: Record<string, number> = { glb: 0, gltf: 1, obj: 2, stl: 3 };
 /** The categorical four, spelled out: a canvas texture cannot resolve a CSS variable. */
 const SPONSOR_COLOURS = ["#5B8DEF", "#D65C9B", "#1F9AB8", "#8E7CF3"];
+/** The panels a sponsor actually goes on, in the order somebody would reach for them. */
+const SPOTS: SponsorSpot[] = ["nose", "sidepodLeft", "sidepodRight", "engineCover", "rearWing", "frontWing"];
 
 /**
  * The car in three dimensions: drop in what came out of CAD, spin it, click a part to find out
@@ -43,6 +47,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const setNote = useModels((state) => state.setNote);
   const setRender = useModels((state) => state.setRender);
   const setDecals = useModels((state) => state.setDecals);
+  const showShowcase = useModels((state) => state.showShowcase);
   const modelFor = useModels((state) => state.modelFor);
 
   const host = useRef<HTMLDivElement>(null);
@@ -57,6 +62,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const [spinning, setSpinning] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sponsorId, setSponsorId] = useState<string | null>(null);
+  const [decalId, setDecalId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [webgl, setWebgl] = useState(true);
 
@@ -108,21 +114,10 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
     const instance = new CarScene(host.current);
     scene.current = instance;
     instance.onPick = (node) => live && setSelected(node);
+    instance.onPickDecal = (id) => live && setDecalId(id);
     instance.onPlace = (point, normal) => {
       if (!live) return;
-      const sponsor = season.sponsors.find((entry) => entry.id === sponsorRef.current);
-      if (!sponsor) return;
-      const index = season.sponsors.indexOf(sponsor);
-      const next: DecalSpec = {
-        id: `d-${Date.now().toString(36)}`,
-        label: sponsor.name,
-        colour: SPONSOR_COLOURS[index % SPONSOR_COLOURS.length]!,
-        point,
-        normal,
-        width: 0.34,
-        rotation: 0,
-      };
-      setDecals(version.id, [...(useModels.getState().decals[version.id] ?? []), next]);
+      placeRef.current?.(point, normal);
     };
 
     setStatus("loading");
@@ -178,7 +173,89 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
     sponsorRef.current = sponsorId;
   }, [sponsorId]);
 
+  // Building a decal is the same job whether it came from a click on the bodywork or from a named
+  // panel, so it lives in one place and both routes go through it.
+  const place = useCallback(
+    (point: [number, number, number], normal: [number, number, number], where?: string) => {
+      const sponsor = season.sponsors.find((entry) => entry.id === sponsorRef.current);
+      if (!sponsor) return;
+      const index = season.sponsors.indexOf(sponsor);
+      const next: DecalSpec = {
+        id: `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        label: sponsor.name,
+        colour: SPONSOR_COLOURS[index % SPONSOR_COLOURS.length]!,
+        point,
+        normal,
+        width: 0.34,
+        rotation: 0,
+        where,
+      };
+      setDecals(version.id, [...(useModels.getState().decals[version.id] ?? []), next]);
+      setDecalId(next.id);
+    },
+    [season.sponsors, setDecals, version.id],
+  );
+  const placeRef = useRef(place);
+  useEffect(() => {
+    placeRef.current = place;
+  }, [place]);
+
+  const placeOn = useCallback(
+    (spot: SponsorSpot) => {
+      const found = scene.current?.placeAt(spot);
+      if (!found) return toast.warning(t.sponsors.spotMissed);
+      place(found.point, found.normal, t.sponsors.spots[spot]);
+    },
+    [place],
+  );
+
+  /** The other side of the car, which is where the matching sponsor almost always goes. */
+  const mirror = useCallback(
+    (decal: DecalSpec) => {
+      const flipped: DecalSpec = {
+        ...decal,
+        id: `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        point: [decal.point[0], decal.point[1], -decal.point[2]],
+        normal: [decal.normal[0], decal.normal[1], -decal.normal[2]],
+        rotation: -decal.rotation,
+        where: decal.where ? fill(t.sponsors.mirrorOf, { where: decal.where }) : undefined,
+      };
+      setDecals(version.id, [...decals, flipped]);
+      setDecalId(flipped.id);
+      toast.success(t.sponsors.mirrored);
+    },
+    [decals, setDecals, version.id],
+  );
+
+  const removeDecal = useCallback(
+    (decal: DecalSpec) => {
+      const before = useModels.getState().decals[version.id] ?? [];
+      setDecals(version.id, before.filter((entry) => entry.id !== decal.id));
+      setDecalId(null);
+      toast(fill(t.deleted, { what: decal.label }), {
+        action: { label: t.undo, onClick: () => setDecals(version.id, before) },
+      });
+    },
+    [setDecals, version.id],
+  );
+
+  const selectedDecal = decals.find((entry) => entry.id === decalId) ?? null;
+  useDeleteKey(mode === "sponsors" && selectedDecal !== null, () => {
+    if (selectedDecal) removeDecal(selectedDecal);
+  });
+
+  const saveImage = useCallback(() => {
+    const data = scene.current?.snapshot();
+    if (!data) return;
+    const link = document.createElement("a");
+    link.href = data;
+    link.download = `${version.name.replace(/\s+/g, "-").toLowerCase()}.png`;
+    link.click();
+    toast.success(t.savedImage);
+  }, [version.name]);
+
   useEffect(() => scene.current?.setMode(mode), [mode]);
+  useEffect(() => scene.current?.setSelectedDecal(decalId), [decalId, decals]);
   useEffect(() => scene.current?.select(selected), [selected]);
   useEffect(() => scene.current?.setHidden(hidden), [hidden]);
   useEffect(() => scene.current?.setSpin(spinning), [spinning]);
@@ -291,6 +368,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             setHidden([]);
             scene.current?.reset();
           }}
+          onSave={saveImage}
           disabled={status !== "ready" || !webgl}
           versionId={version.id}
         />
@@ -357,13 +435,21 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             format={record.format}
             bytes={record.sizeBytes}
             example={record.example}
+            credit={record.credit}
             unit={unit}
             onUnit={(next) => setUnit(version.id, next)}
             onFile={accept}
+            onShowcase={() => {
+              setParts([]);
+              setSelected(null);
+              setDecalId(null);
+              showShowcase(version.id);
+            }}
             onClear={() => {
               clearModel(version.id);
               setParts([]);
               setSelected(null);
+              setDecalId(null);
             }}
           />
         ) : null}
@@ -376,6 +462,11 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             picked={sponsorId}
             onPick={setSponsorId}
             decals={decals}
+            selected={selectedDecal}
+            onSelect={setDecalId}
+            onSpot={placeOn}
+            onMirror={mirror}
+            onRemove={removeDecal}
             onUpdate={(next) => setDecals(version.id, next)}
           />
         ) : (
@@ -417,6 +508,7 @@ function Toolbar({
   onSpin,
   onView,
   onReset,
+  onSave,
   disabled,
   versionId,
 }: {
@@ -426,6 +518,7 @@ function Toolbar({
   onSpin: () => void;
   onView: (preset: ViewPreset) => void;
   onReset: () => void;
+  onSave: () => void;
   disabled: boolean;
   versionId: string;
 }) {
@@ -463,7 +556,11 @@ function Toolbar({
         ))}
       </div>
 
-      <span className="label-mono text-muted-foreground/70 ml-auto hidden sm:inline">{versionId}</span>
+      <button type="button" disabled={disabled} onClick={onSave} className="text-muted-foreground hover:text-foreground hover:bg-accent/60 ml-auto flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40">
+        <Camera className="size-3.5" aria-hidden="true" />
+        <span className="hidden lg:inline">{t.saveImage}</span>
+      </button>
+      <span className="label-mono text-muted-foreground/70 hidden sm:inline">{versionId}</span>
     </div>
   );
 }
@@ -525,19 +622,23 @@ function ModelCard({
   format,
   bytes,
   example,
+  credit,
   unit,
   onUnit,
   onFile,
   onClear,
+  onShowcase,
 }: {
   fileName: string;
   format: ModelFormat;
   bytes: number;
   example: boolean;
+  credit?: Credit;
   unit: Unit;
   onUnit: (unit: Unit) => void;
   onFile: (files: File[]) => void;
   onClear: () => void;
+  onShowcase: () => void;
 }) {
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
@@ -549,8 +650,24 @@ function ModelCard({
             {format.toUpperCase()} · {formatBytes(bytes)}
           </div>
         </div>
-        {example ? <Pill>{messages.workspace.example}</Pill> : null}
+        {credit ? <Pill tone="brand">{t.showcase.badge}</Pill> : example ? <Pill>{messages.workspace.example}</Pill> : null}
       </div>
+
+      {/* Somebody else made this one, so the credit travels with it wherever it is shown. */}
+      {credit ? (
+        <div className="border-hairline text-muted-foreground flex flex-col gap-0.5 border-t pt-2.5 text-[0.6875rem] leading-relaxed">
+          <span>{fill(t.showcase.credit, { title: credit.title, artist: credit.artist, owner: credit.owner, year: credit.year })}</span>
+          <span>
+            <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
+              {credit.licence}
+            </a>
+            {" · "}
+            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
+              {credit.source}
+            </a>
+          </span>
+        </div>
+      ) : null}
 
       <div className="flex items-center gap-2">
         <span className="col-head shrink-0">{t.units.label}</span>
@@ -575,13 +692,23 @@ function ModelCard({
             onChange={(event) => onFile([...(event.target.files ?? [])])}
           />
         </label>
-        {!example ? (
+        {!example || credit ? (
           <Button variant="ghost" size="xs" onClick={onClear}>
             <Trash2 />
-            {messages.workspace.close}
+            {credit ? t.showcase.close : messages.workspace.close}
           </Button>
         ) : null}
       </div>
+
+      {!credit ? (
+        <div className="border-hairline flex flex-col gap-1.5 border-t pt-2.5">
+          <Button variant="ghost" size="xs" className="self-start" onClick={onShowcase}>
+            <Sparkles />
+            {t.showcase.open}
+          </Button>
+          <p className="text-muted-foreground/70 text-[0.6875rem] leading-relaxed">{t.showcase.note}</p>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -757,14 +884,25 @@ function SponsorPanel({
   picked,
   onPick,
   decals,
+  selected,
+  onSelect,
+  onSpot,
+  onMirror,
+  onRemove,
   onUpdate,
 }: {
   sponsors: { id: string; name: string; colour: string }[];
   picked: string | null;
   onPick: (id: string | null) => void;
   decals: DecalSpec[];
+  selected: DecalSpec | null;
+  onSelect: (id: string | null) => void;
+  onSpot: (spot: SponsorSpot) => void;
+  onMirror: (decal: DecalSpec) => void;
+  onRemove: (decal: DecalSpec) => void;
   onUpdate: (decals: DecalSpec[]) => void;
 }) {
+  const edit = (id: string, patch: Partial<DecalSpec>) => onUpdate(decals.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
@@ -778,6 +916,7 @@ function SponsorPanel({
             key={sponsor.id}
             type="button"
             onClick={() => onPick(picked === sponsor.id ? null : sponsor.id)}
+            aria-pressed={picked === sponsor.id}
             className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", picked === sponsor.id ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}
           >
             <span className="size-2.5 rounded-full" style={{ background: sponsor.colour }} aria-hidden="true" />
@@ -786,38 +925,74 @@ function SponsorPanel({
         ))}
       </div>
 
+      {/* Naming the panel beats hunting for the spot with the mouse, which is most of the work. */}
+      <div className="border-hairline flex flex-col gap-1.5 border-t pt-2.5">
+        <span className="col-head">{t.sponsors.spotsTitle}</span>
+        <div className="grid grid-cols-2 gap-1.5">
+          {SPOTS.map((spot) => (
+            <button
+              key={spot}
+              type="button"
+              disabled={!picked}
+              onClick={() => onSpot(spot)}
+              className="border-border/60 hover:border-border hover:bg-accent/50 h-7 rounded-lg border px-2 text-[0.6875rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t.sponsors.spots[spot]}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {decals.length === 0 ? (
         <p className="text-muted-foreground/70 text-xs">{t.sponsors.none}</p>
       ) : (
-        <ul className="flex flex-col gap-2.5">
-          {decals.map((decal) => (
-            <li key={decal.id} className="border-hairline flex flex-col gap-1.5 border-t pt-2.5 first:border-0 first:pt-0">
-              <div className="flex items-center gap-2">
-                <span className="size-2.5 shrink-0 rounded-full" style={{ background: decal.colour }} aria-hidden="true" />
-                <span className="truncate text-[0.8125rem]">{decal.label}</span>
-                <Button variant="ghost" size="xs" className="ml-auto" aria-label={t.sponsors.remove} onClick={() => onUpdate(decals.filter((entry) => entry.id !== decal.id))}>
-                  <Trash2 />
-                </Button>
-              </div>
-              <label className="flex items-center gap-2 text-[0.6875rem]">
-                <span className="col-head w-10 shrink-0">{t.sponsors.size}</span>
-                <input type="range" min={0.12} max={0.8} step={0.01} value={decal.width} onChange={(event) => onUpdate(decals.map((entry) => (entry.id === decal.id ? { ...entry, width: Number(event.target.value) } : entry)))} className="accent-brand h-1 flex-1" />
-              </label>
-              <label className="flex items-center gap-2 text-[0.6875rem]">
-                <span className="col-head w-10 shrink-0">{t.sponsors.angle}</span>
-                <input type="range" min={-180} max={180} step={1} value={decal.rotation} onChange={(event) => onUpdate(decals.map((entry) => (entry.id === decal.id ? { ...entry, rotation: Number(event.target.value) } : entry)))} className="accent-brand h-1 flex-1" />
-              </label>
-            </li>
-          ))}
+        <ul className="border-hairline flex flex-col border-t pt-1">
+          {decals.map((decal) => {
+            const on = selected?.id === decal.id;
+            return (
+              <li key={decal.id} className="flex flex-col">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onSelect(on ? null : decal.id)}
+                  onKeyDown={(event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), onSelect(on ? null : decal.id)) : undefined)}
+                  className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60", on ? "bg-brand/10" : "hover:bg-accent/40")}
+                >
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ background: decal.colour }} aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate text-[0.8125rem]">
+                    {decal.label}
+                    {decal.where ? <span className="text-muted-foreground"> · {decal.where}</span> : null}
+                  </span>
+                  {on ? <span className="col-head text-brand shrink-0">{t.sponsors.selected}</span> : null}
+                </div>
+                {on ? (
+                  <div className="flex flex-col gap-1.5 px-1.5 pb-2.5">
+                    <label className="flex items-center gap-2 text-[0.6875rem]">
+                      <span className="col-head w-10 shrink-0">{t.sponsors.size}</span>
+                      <input type="range" min={0.12} max={0.8} step={0.01} value={decal.width} onChange={(event) => edit(decal.id, { width: Number(event.target.value) })} className="accent-brand h-1 flex-1" />
+                    </label>
+                    <label className="flex items-center gap-2 text-[0.6875rem]">
+                      <span className="col-head w-10 shrink-0">{t.sponsors.angle}</span>
+                      <input type="range" min={-180} max={180} step={1} value={decal.rotation} onChange={(event) => edit(decal.id, { rotation: Number(event.target.value) })} className="accent-brand h-1 flex-1" />
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <Button variant="ghost" size="xs" onClick={() => onMirror(decal)}>
+                        <FlipHorizontal2 />
+                        {t.sponsors.mirror}
+                      </Button>
+                      <Button variant="ghost" size="xs" className="text-danger ml-auto" aria-label={t.sponsors.remove} onClick={() => onRemove(decal)}>
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      {decals.length > 0 ? (
-        <Button variant="ghost" size="xs" className="self-start" onClick={() => onUpdate([])}>
-          {t.sponsors.clear}
-        </Button>
-      ) : null}
-      <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.sponsors.hint}</p>
+      <p className="text-muted-foreground/70 text-xs leading-relaxed">{decals.length > 0 ? t.sponsors.selectHint : t.sponsors.hint}</p>
     </div>
   );
 }

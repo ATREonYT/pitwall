@@ -4,6 +4,19 @@ import { create } from "zustand";
 import type { DecalSpec, LoadedPart, ModelFormat, Sidecars } from "@/components/car/viewer/scene";
 import { guessUnit, type Unit } from "@/lib/car/units";
 import examples from "@/lib/car/examples.json";
+import showcase from "@/lib/car/showcase.json";
+
+/** Who made a model somebody else published, and under what terms. Shown wherever it is. */
+export interface Credit {
+  title: string;
+  artist: string;
+  owner: string;
+  year: string;
+  licence: string;
+  licenceUrl: string;
+  source: string;
+  sourceUrl: string;
+}
 
 export interface ModelRecord {
   versionId: string;
@@ -23,7 +36,13 @@ export interface ModelRecord {
   example: boolean;
   /** The .bin, .mtl or texture files dropped alongside it, by file name. */
   sidecars?: Sidecars;
+  /** Set when the units are known rather than inferred, as they are for anything we ship. */
+  declaredUnit?: Unit;
+  /** Set when somebody else made it, in which case it travels with the model. */
+  credit?: Credit;
 }
+
+export const SHOWCASE_ID = "showcase";
 
 interface Stored {
   notes: Record<string, string>;
@@ -65,6 +84,7 @@ interface ModelState extends Stored {
   clearModel: (versionId: string) => void;
   setLoaded: (versionId: string, loaded: { parts: LoadedPart[]; triangles: number; size: [number, number, number] }) => void;
   setUnit: (versionId: string, unit: Unit) => void;
+  showShowcase: (versionId: string) => void;
   setNote: (versionId: string, node: string, note: string) => void;
   setRender: (versionId: string, dataUri: string | null) => void;
   setDecals: (versionId: string, decals: DecalSpec[]) => void;
@@ -134,11 +154,45 @@ export const useModels = create<ModelState>((set, get) => {
       set((state) => {
         const existing = state.models[versionId] ?? get().modelFor(versionId);
         if (!existing) return state;
-        const unit = state.units[versionId] ?? guessUnit(Math.max(...loaded.size));
+        // A model we ship states its own units. Only a file somebody drops has to be guessed at.
+        const unit = existing.declaredUnit ?? state.units[versionId] ?? guessUnit(Math.max(...loaded.size));
         return {
           models: { ...state.models, [versionId]: { ...existing, ...loaded, unit } },
           units: { ...state.units, [versionId]: unit },
         };
+      }),
+
+    // A finished model somebody else published, so a team can see what a real render looks like
+    // long before their own car is done. It replaces what is on screen until they close it.
+    showShowcase: (versionId) =>
+      set((state) => {
+        const units = { ...state.units };
+        delete units[versionId];
+        const record: ModelRecord = {
+          versionId,
+          fileName: showcase.name,
+          format: showcase.format as ModelFormat,
+          url: showcase.file,
+          sizeBytes: showcase.bytes,
+          unit: showcase.unit as Unit,
+          declaredUnit: showcase.unit as Unit,
+          parts: [],
+          triangles: 0,
+          size: [0, 0, 0],
+          when: "",
+          example: true,
+          credit: {
+            title: showcase.title,
+            artist: showcase.artist,
+            owner: showcase.owner,
+            year: showcase.year,
+            licence: showcase.licence,
+            licenceUrl: showcase.licenceUrl,
+            source: showcase.source,
+            sourceUrl: showcase.sourceUrl,
+          },
+        };
+        return { models: { ...state.models, [versionId]: record }, units };
       }),
 
     setUnit: (versionId, unit) => {

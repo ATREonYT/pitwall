@@ -1,0 +1,15 @@
+{
+  "file": "/demo/showcase-car.glb",
+  "name": "showcase-car.glb",
+  "format": "glb",
+  "bytes": 11778688,
+  "unit": "m",
+  "title": "Car Concept",
+  "artist": "Eric Chadwick",
+  "owner": "Darmstadt Graphics Group GmbH",
+  "year": "2024",
+  "licence": "CC-BY-4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "source": "Khronos glTF sample assets",
+  "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept"
+}

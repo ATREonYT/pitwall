@@ -3,6 +3,7 @@ import { Manrope, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./refinement.css";
+import { Toaster } from "@/components/ui/sonner";
 import { messages } from "@/lib/messages";
 
 /** DESIGN.md §2: Manrope for everything you read, JetBrains Mono for every number, key and label. */
@@ -34,7 +35,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`dark ${inter.variable} ${mono.variable}`}
       style={{ colorScheme: "dark" }}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Anything that can be removed says so here, with a way back. */}
+        <Toaster position="bottom-right" closeButton />
+      </body>
     </html>
   );
 }

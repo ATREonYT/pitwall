@@ -39,6 +39,8 @@ export interface DecalSpec {
   /** Width in model units; the height follows the label. */
   width: number;
   rotation: number;
+  /** The panel it was put on, when it was placed by name rather than by clicking the bodywork. */
+  where?: string;
 }
 
 /** Where the camera sits for each preset. The nose points down -x, so the angle view looks at it. */
@@ -71,6 +73,7 @@ export class CarScene {
   private meshesFor = new Map<string, THREE.Mesh[]>();
   private original = new Map<THREE.Mesh, { material: THREE.Material | THREE.Material[]; position: THREE.Vector3 }>();
   private radius = 1;
+  private selectedDecal: string | null = null;
   private modelBox = new THREE.Box3(new THREE.Vector3(-0.5, -0.5, -0.5), new THREE.Vector3(0.5, 0.5, 0.5));
   private centre = new THREE.Vector3();
   private frame = 0;
@@ -88,6 +91,8 @@ export class CarScene {
 
   /** Set by the component: a part was clicked, or the empty space was. */
   onPick: (node: string | null) => void = () => {};
+  /** A sponsor already on the car was clicked rather than a bare panel. */
+  onPickDecal: (id: string) => void = () => {};
   /** Set by the component: the pointer moved onto a part, or off one. */
   onHover: (node: string | null) => void = () => {};
   /** Set by the component when a click lands on the car in sponsor mode. */
@@ -173,6 +178,7 @@ export class CarScene {
           roughness: 0.6,
         });
       }
+      clearcoat(mesh);
       this.meshes.push(mesh);
       const part = partName(mesh);
       this.partOf.set(mesh, part);
@@ -230,12 +236,22 @@ export class CarScene {
     shadow.position.y = -this.radius * 0.72;
     shadow.receiveShadow = true;
 
+    // The cast shadow alone leaves the car looking like it hovers. A soft dark patch under the
+    // footprint is what sells it as sitting on something, and costs one textured plane.
+    const footprint = new THREE.Mesh(
+      new THREE.PlaneGeometry(this.radius * 2.4, this.radius * 2.4),
+      new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true, opacity: 0.55, depthWrite: false }),
+    );
+    footprint.rotation.x = -Math.PI / 2;
+    footprint.position.y = -this.radius * 0.715;
+    footprint.renderOrder = -1;
+
     const grid = new THREE.GridHelper(this.radius * 5, 20, 0x2b3648, 0x1a2130);
     grid.position.y = -this.radius * 0.72;
     (grid.material as THREE.Material).transparent = true;
     (grid.material as THREE.Material).opacity = 0.5;
 
-    this.root.add(shadow, grid);
+    this.root.add(shadow, footprint, grid);
   }
 
   // ------------------------------------------------------------ view
@@ -420,6 +436,36 @@ export class CarScene {
 
   // ------------------------------------------------------------ decals
 
+  /**
+   * Where a named panel actually is on this model, found by firing a ray at it from outside rather
+   * than trusting a coordinate: any car, whatever its size or which way it was modelled, gets the
+   * decal on its surface instead of floating beside it.
+   */
+  placeAt(spot: SponsorSpot): { point: [number, number, number]; normal: [number, number, number] } | null {
+    const box = this.modelBox.clone();
+    const size = box.getSize(new THREE.Vector3());
+    const at = (fx: number, fy: number, fz: number) =>
+      new THREE.Vector3(box.min.x + size.x * fx, box.min.y + size.y * fy, box.min.z + size.z * fz);
+
+    const [from, towards] = SPONSOR_SPOTS[spot](at);
+    const direction = towards.clone().sub(from).normalize();
+    const ray = new THREE.Raycaster(from, direction, 0, from.distanceTo(towards) * 2.2);
+    const hit = ray.intersectObjects(this.meshes.filter((mesh) => mesh.visible), false)[0];
+    if (!hit?.face) return null;
+    const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+    return { point: [hit.point.x, hit.point.y, hit.point.z], normal: [normal.x, normal.y, normal.z] };
+  }
+
+  setSelectedDecal(id: string | null) {
+    this.selectedDecal = id;
+    for (const decal of this.decalGroup.children) {
+      const material = (decal as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      const on = decal.userData.decalId === id;
+      material.emissive.set(on ? 0xffffff : 0x000000);
+      material.emissiveIntensity = on ? 0.35 : 0;
+    }
+  }
+
   setDecals(specs: DecalSpec[]) {
     this.decalGroup.clear();
     for (const spec of specs) {
@@ -459,6 +505,7 @@ export class CarScene {
       decal.userData.decalId = spec.id;
       this.decalGroup.add(decal);
     }
+    this.setSelectedDecal(this.selectedDecal);
   }
 
   // ------------------------------------------------------------ pointer
@@ -484,6 +531,15 @@ export class CarScene {
   private handleUp = (event: PointerEvent) => {
     if (this.downAt.moved) return;
     const hit = this.pick(event);
+    if (this.mode === "sponsors") {
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const onDecal = this.raycaster.intersectObjects(this.decalGroup.children, false)[0];
+      // Only when it is in front of the bodywork, or a decal on the far side would steal the click.
+      if (onDecal && (!hit || onDecal.distance <= hit.distance + this.radius * 0.02)) {
+        this.onPickDecal(String(onDecal.object.userData.decalId));
+        return;
+      }
+    }
     if (this.mode === "sponsors" && hit?.face) {
       const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       this.onPlace([hit.point.x, hit.point.y, hit.point.z], [normal.x, normal.y, normal.z]);
@@ -652,6 +708,70 @@ async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars)
   const group = new THREE.Group();
   group.add(mesh);
   return group;
+}
+
+/**
+ * The panels a team actually puts a sponsor on. Each one says where to stand and what to aim at,
+ * as fractions of whatever model is loaded, so the same names work on any car.
+ */
+export type SponsorSpot = "nose" | "sidepodLeft" | "sidepodRight" | "engineCover" | "rearWing" | "frontWing";
+
+type Aim = (fx: number, fy: number, fz: number) => THREE.Vector3;
+
+const SPONSOR_SPOTS: Record<SponsorSpot, (at: Aim) => [THREE.Vector3, THREE.Vector3]> = {
+  // The nose points down -x, so the front of the car is the low end of the box and each spot fires
+  // inward from outside it: stand off the panel, aim through the car, take the first surface hit.
+  nose: (at) => [at(-0.4, 0.45, 0.5), at(0.25, 0.45, 0.5)],
+  frontWing: (at) => [at(0.04, 1.4, 0.5), at(0.04, 0.02, 0.5)],
+  sidepodLeft: (at) => [at(0.52, 0.42, 1.55), at(0.52, 0.42, 0.5)],
+  sidepodRight: (at) => [at(0.52, 0.42, -0.55), at(0.52, 0.42, 0.5)],
+  engineCover: (at) => [at(0.68, 1.6, 0.5), at(0.68, 0.3, 0.5)],
+  rearWing: (at) => [at(1.45, 0.86, 0.5), at(0.78, 0.86, 0.5)],
+};
+
+/**
+ * Painted bodywork gets a clear coat over it, which is the difference between a flat colour and
+ * something that looks sprayed. Only materials the model itself calls paint, so a team's own
+ * export is left exactly as they authored it.
+ */
+function clearcoat(mesh: THREE.Mesh) {
+  const current = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  const standard = current as THREE.MeshStandardMaterial | undefined;
+  if (!standard?.isMeshStandardMaterial || (standard as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) return;
+  if (!/paint|body|shell|livery/i.test(standard.name || "")) return;
+  const physical = new THREE.MeshPhysicalMaterial({
+    color: standard.color,
+    map: standard.map,
+    metalness: Math.max(standard.metalness, 0.35),
+    roughness: Math.min(standard.roughness, 0.36),
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+  });
+  physical.name = standard.name;
+  mesh.material = physical;
+}
+
+/** A soft dark patch for the car to sit on, drawn once rather than shipped as an image. */
+let blob: THREE.Texture | null = null;
+function blobShadow(): THREE.Texture {
+  if (blob) return blob;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext("2d")!;
+  // Wider than it is tall, because a car is, and a round blob under a long car looks wrong.
+  const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 124);
+  gradient.addColorStop(0, "rgba(0,0,0,0.75)");
+  gradient.addColorStop(0.45, "rgba(0,0,0,0.34)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+  context.fillStyle = gradient;
+  context.save();
+  context.translate(128, 128);
+  context.scale(1, 0.62);
+  context.translate(-128, -128);
+  context.fillRect(0, 0, 256, 256);
+  context.restore();
+  blob = new THREE.CanvasTexture(canvas);
+  return blob;
 }
 
 /** A sponsor name drawn onto a canvas, so a decal can carry real words without an image upload. */

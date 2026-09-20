@@ -474,14 +474,30 @@
         },
         "sponsors": {
           "title": "Sponsor placement",
-          "pick": "Pick a sponsor, then click the car",
+          "pick": "Pick a sponsor, then a panel below or a click on the car",
           "placed": "{count} placed",
           "none": "Nothing placed yet.",
           "size": "Size",
           "angle": "Angle",
           "remove": "Remove",
           "clear": "Clear all",
-          "hint": "Decals stay with the version, so the pit display and the portfolio can use the same layout."
+          "hint": "Decals stay with the version, so the pit display and the portfolio can use the same layout.",
+          "spotsTitle": "Put it on",
+          "spots": {
+            "nose": "Nose",
+            "sidepodLeft": "Left sidepod",
+            "sidepodRight": "Right sidepod",
+            "engineCover": "Engine cover",
+            "rearWing": "Rear wing",
+            "frontWing": "Front wing"
+          },
+          "spotMissed": "Nothing to land on there. Click the car where you want it instead.",
+          "mirror": "Mirror to the other side",
+          "mirrored": "Mirrored",
+          "selected": "Selected",
+          "selectHint": "Click a sponsor on the car to pick it up. Backspace removes it.",
+          "nudge": "Nudge",
+          "mirrorOf": "{where}, mirrored"
         },
         "progress": {
           "title": "The car so far",
@@ -532,7 +548,20 @@
         },
         "sidecars": "{count} files",
         "failedCompanion": "Could not read that file. A {ext} usually needs the files exported beside it, so select the whole set and drop them in together.",
-        "failedHint": "Could not read that file. If your CAD can export GLB, that is the one file that always opens."
+        "failedHint": "Could not read that file. If your CAD can export GLB, that is the one file that always opens.",
+        "showcase": {
+          "open": "Open a finished model",
+          "close": "Back to your car",
+          "note": "A finished, fully textured car somebody else published, so you can see what a real render looks like in here before your own car is done.",
+          "badge": "Borrowed",
+          "credit": "{title} by {artist}, {owner}, {year}",
+          "licence": "{licence} · from the {source}",
+          "big": "It is {size}, so it takes a moment on a slow connection."
+        },
+        "deleted": "Removed {what}",
+        "undo": "Undo",
+        "saveImage": "Save this view",
+        "savedImage": "Saved as an image"
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
