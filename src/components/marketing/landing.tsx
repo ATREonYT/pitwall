@@ -239,12 +239,11 @@ const SHOW_KEYS = Object.keys(t.showcase.tabs) as ShowKey[];
 /** Pick a part of the work and see the real screen: the way a product page lets you flip through what it does. */
 function Showcase() {
   const [key, setKey] = useState<ShowKey>(SHOW_KEYS[0]!);
-  const tab = t.showcase.tabs[key];
   return (
     <div className="site-show">
       <div className="site-show-tabs" role="tablist" aria-label={t.showcase.title}>
         {SHOW_KEYS.map((k) => (
-          <button key={k} type="button" role="tab" id={`show-tab-${k}`} aria-controls="show-panel" aria-selected={key === k} tabIndex={key === k ? 0 : -1} onClick={() => setKey(k)}
+          <button key={k} type="button" role="tab" id={`show-tab-${k}`} aria-controls={`show-panel-${k}`} aria-selected={key === k} tabIndex={key === k ? 0 : -1} onClick={() => setKey(k)}
             onKeyDown={(event) => {
               const index = SHOW_KEYS.indexOf(k);
               const next = event.key === "ArrowRight" ? SHOW_KEYS[(index + 1) % SHOW_KEYS.length] : event.key === "ArrowLeft" ? SHOW_KEYS[(index + SHOW_KEYS.length - 1) % SHOW_KEYS.length] : undefined;
@@ -254,21 +253,28 @@ function Showcase() {
           </button>
         ))}
       </div>
-      <div className="site-show-panel" id="show-panel" role="tabpanel" aria-labelledby={`show-tab-${key}`} key={key}>
-        <div className="site-show-copy">
-          <h3>{tab.title}</h3>
-          <p>{tab.body}</p>
-          <ul>
-            {tab.points.map((point) => <li key={point}><Check size={14} aria-hidden="true" />{point}</li>)}
-          </ul>
-          <Link href={`/preview/${key}`} className="site-show-open">{fill(t.showcase.open, { section: tab.label })} <ArrowRight size={14} aria-hidden="true" /></Link>
-        </div>
-        <figure className="site-show-shot">
-          {/* A real screenshot of the sample workspace, refreshed with `pnpm site:shots`. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/site/${key}.png`} width={1280} height={800} alt={tab.alt} loading={key === SHOW_KEYS[0] ? "eager" : "lazy"} />
-        </figure>
-      </div>
+      {SHOW_KEYS.map((k) => {
+        const tab = t.showcase.tabs[k];
+        // Every panel is in the page from the start, so the pictures and links are real markup
+        // rather than something the browser builds later; the inactive ones are hidden.
+        return (
+          <div key={k} className="site-show-panel" id={`show-panel-${k}`} role="tabpanel" aria-labelledby={`show-tab-${k}`} hidden={key !== k}>
+            <div className="site-show-copy">
+              <h3>{tab.title}</h3>
+              <p>{tab.body}</p>
+              <ul>
+                {tab.points.map((point) => <li key={point}><Check size={14} aria-hidden="true" />{point}</li>)}
+              </ul>
+              <Link href={`/preview/${k}`} className="site-show-open">{fill(t.showcase.open, { section: tab.label })} <ArrowRight size={14} aria-hidden="true" /></Link>
+            </div>
+            <figure className="site-show-shot">
+              {/* A real screenshot of the sample workspace, refreshed with `pnpm site:shots`. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/site/${k}.png`} width={1280} height={800} alt={tab.alt} loading={k === SHOW_KEYS[0] ? "eager" : "lazy"} />
+            </figure>
+          </div>
+        );
+      })}
     </div>
   );
 }

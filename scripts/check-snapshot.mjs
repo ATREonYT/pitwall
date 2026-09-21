@@ -94,15 +94,16 @@ const landingErrors = [];
 landing.on("pageerror", (error) => landingErrors.push(String(error).slice(0, 160)));
 await landing.goto(`http://localhost:${PORT}/landing.html`, { waitUntil: "load" });
 await landing.waitForTimeout(3000);
+const loaded = (selector) => landing.evaluate((s) => { const img = document.querySelector(s); return !!img && img.complete && img.naturalWidth > 0; }, selector);
 const front = await landing.evaluate(() => {
   const h1 = document.querySelector("h1");
-  const shot = document.querySelector(".site-show-shot img");
-  return {
-    headline: h1 ? h1.innerText.trim().slice(0, 40) : "",
-    visible: !!h1 && h1.getBoundingClientRect().height > 0 && Number(getComputedStyle(h1).opacity) > 0.9,
-    picture: !!shot && shot.complete && shot.naturalWidth > 0,
-  };
+  return { headline: h1 ? h1.innerText.trim().slice(0, 40) : "", visible: !!h1 && h1.getBoundingClientRect().height > 0 && Number(getComputedStyle(h1).opacity) > 0.9 };
 });
+front.picture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img");
+// Switch to another part of the season: its picture must come from the snapshot too, not from a path only a server would answer.
+await landing.locator(".site-show-tabs button").nth(3).click();
+await landing.waitForTimeout(2500);
+front.secondPicture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img");
 await landing.close();
 
 await browser.close();
@@ -112,6 +113,7 @@ const faults = [];
 for (const error of [...new Set(landingErrors)].slice(0, 3)) faults.push(`the landing threw: ${error}`);
 if (!front.visible) faults.push(`the landing's headline is not visible (${JSON.stringify(front.headline)})`);
 if (!front.picture) faults.push("the landing's product picture did not load");
+if (!front.secondPicture) faults.push("the landing's picture did not load after switching to another part");
 for (const error of [...new Set(hydrationErrors)].slice(0, 3)) faults.push(`Today threw while hydrating: ${error}`);
 if (!today.notice) faults.push("the preview notice is gone from Today after hydration");
 if (!today.active) faults.push("no nav item is marked active on Today after hydration");
@@ -121,6 +123,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && landingErrors.length === 0 ? "shows" : "faulty"}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && landingErrors.length === 0 ? "shows" : "faulty"}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);
