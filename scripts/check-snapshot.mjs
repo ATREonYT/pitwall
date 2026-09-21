@@ -74,16 +74,33 @@ try {
   showcase = "could not be opened";
 }
 
+// A workspace screen must hydrate against the file it is served from: React throws when the
+// server markup and the client render disagree, and then the preview notice and the lit nav item
+// vanish with the error. Open Today the same way and expect both to stay.
+const hydrated = await context.newPage();
+const hydrationErrors = [];
+hydrated.on("pageerror", (error) => hydrationErrors.push(String(error).slice(0, 160)));
+await hydrated.goto(`http://localhost:${PORT}/workspace-today.html`, { waitUntil: "load" });
+await hydrated.waitForTimeout(3000);
+const today = await hydrated.evaluate(() => ({
+  notice: !!document.querySelector(".preview-notice"),
+  active: !!document.querySelector('[data-active="true"], [aria-current="page"]'),
+}));
+await hydrated.close();
+
 await browser.close();
 server.close();
 
 const faults = [];
+for (const error of [...new Set(hydrationErrors)].slice(0, 3)) faults.push(`Today threw while hydrating: ${error}`);
+if (!today.notice) faults.push("the preview notice is gone from Today after hydration");
+if (!today.active) faults.push("no nav item is marked active on Today after hydration");
 if (!seen.canvas) faults.push("no canvas");
 if (seen.failed) faults.push("said it could not read the model");
 if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never arrived`);
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);
