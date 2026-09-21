@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, FileText, Lightbulb, Paperclip, Plus, Sparkles } from "lucide-react";
+import { Camera, FileText, Lightbulb, Paperclip, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { CoverageMap } from "@/components/charts/coverage-map";
 import { Segmented } from "@/components/charts/segmented";
@@ -67,10 +67,7 @@ export function PortfolioScreen() {
       actions={
         <QuickDialog
           trigger={
-            <Button size="sm">
-              <Plus />
-              {t.evidence.add}
-            </Button>
+            <Button size="sm">{t.evidence.add}</Button>
           }
           title={t.evidence.addDialog.title}
           description={t.evidence.addDialog.body}

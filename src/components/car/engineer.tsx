@@ -183,7 +183,7 @@ function Answer({ reply, onRecord, members, me }: { reply: Extract<Reply, { kind
   const [recorded, setRecorded] = useState(false);
   const { answer } = reply;
   return (
-    <div className="border-brand/40 bg-brand/5 flex flex-col gap-3 rounded-xl border px-3.5 py-3">
+    <div className="border-border/50 bg-panel flex flex-col gap-3 rounded-xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
         <Bot className="text-brand size-4 shrink-0" aria-hidden="true" />
         <Pill tone="brand">{t.draft}</Pill>

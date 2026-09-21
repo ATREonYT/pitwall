@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, GitCompare, Plus } from "lucide-react";
+import { Box } from "lucide-react";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { useRouter } from "@/lib/workspace-navigation";
 import Link from "@/lib/workspace-navigation";
@@ -58,15 +58,11 @@ export function CarScreen() {
       actions={
         <>
           <Button variant="ghost" size="sm" onClick={() => router.push("/app/car?tab=viewer&mode=changes")}>
-            <GitCompare />
             {t.versions.compare}
           </Button>
           <QuickDialog
             trigger={
-              <Button size="sm">
-                <Plus />
-                {t.versions.new}
-              </Button>
+              <Button size="sm">{t.versions.new}</Button>
             }
             title={t.versions.newDialog.title}
             description={t.versions.newDialog.body}
@@ -215,10 +211,7 @@ export function CarScreen() {
                   </span>
                 ))}
               </span>
-              <Button size="xs">
-                <Plus />
-                {t.workshop.book}
-              </Button>
+              <Button size="xs">{t.workshop.book}</Button>
             </div>
           }
         >

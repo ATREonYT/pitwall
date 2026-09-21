@@ -1,6 +1,6 @@
 "use client";
 
-import { GripVertical, Plus, Receipt } from "lucide-react";
+import { GripVertical, Receipt } from "lucide-react";
 import { Bullet } from "@/components/charts/bullet";
 import { Counter } from "@/components/motion/counter";
 import { Grow } from "@/components/motion/grow";
@@ -79,10 +79,7 @@ export function MoneyScreen() {
       actions={
         <QuickDialog
           trigger={
-            <Button size="sm">
-              <Plus />
-              {t.sponsors.add}
-            </Button>
+            <Button size="sm">{t.sponsors.add}</Button>
           }
           title={t.sponsors.addDialog.title}
           description={t.sponsors.addDialog.body}

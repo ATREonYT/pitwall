@@ -129,7 +129,7 @@ export function CalendarTab() {
                   )}
                 >
                   <span className="flex items-center gap-1">
-                    <span className={cn("num flex size-5 items-center justify-center rounded-full text-[0.6875rem]", isToday ? "bg-brand text-brand-ink font-semibold" : "text-muted-foreground")}>{date.getUTCDate()}</span>
+                    <span className={cn("num flex size-5 items-center justify-center rounded-full text-[0.6875rem]", isToday ? "bg-brand text-background font-semibold" : "text-muted-foreground")}>{date.getUTCDate()}</span>
                     {items.length > 2 ? <span className="num text-muted-foreground/70 ml-auto text-[0.625rem]">{items.length}</span> : null}
                   </span>
                   <span className="flex flex-col gap-0.5">
@@ -239,7 +239,7 @@ function EntryRow({ entry, today, onOpen }: { entry: CalendarEntry; today: Date;
 /** The day-before reminder, at the top where it cannot be missed. */
 export function Reminder({ count, late, items, onOpen }: { count: number; late: number; items: CalendarEntry[]; onOpen: (target: { kind: "task"; id: string }) => void }) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border px-3.5 py-3", count > 0 ? "border-brand/40 bg-brand/5" : "border-border/50 bg-panel")}>
+    <div className="border-border/50 bg-panel flex flex-col gap-2 rounded-2xl border px-3.5 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <Bell className={cn("size-4 shrink-0", count > 0 ? "text-brand" : "text-muted-foreground")} aria-hidden="true" />
         <h3 className="section-title">{t.reminder.title}</h3>

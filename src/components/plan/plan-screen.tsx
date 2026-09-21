@@ -1,6 +1,6 @@
 "use client";
 
-import { GripVertical, Plus, UserPlus } from "lucide-react";
+import { GripVertical, UserPlus } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useState } from "react";
@@ -125,7 +125,6 @@ export function PlanScreen() {
             </Button>
           ) : null}
           <Button size="sm" onClick={() => open({ kind: "new-task" })}>
-            <Plus />
             {t.board.newTask}
           </Button>
         </>

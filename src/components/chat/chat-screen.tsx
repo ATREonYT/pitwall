@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, CornerDownLeft, Hash, MessageSquareText, SendHorizontal, Sparkles } from "lucide-react";
+import { ArrowUpRight, CornerDownLeft, Hash, MessageSquareText, SendHorizontal } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useEffect, useRef, useState } from "react";
@@ -84,7 +84,6 @@ export function ChatScreen() {
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="ghost" size="sm" className="text-brand-foreground">
-                <Sparkles />
                 {c.catchUp}
               </Button>
             </DialogTrigger>
