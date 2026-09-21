@@ -8,7 +8,7 @@ If something is not in the spec, do not invent it: ask, or leave a `TODO(spec)` 
 
 1. **Never guess features.** Every screen, table, and AI feature is specified in `docs/SPEC.md` with acceptance criteria. Build to the criteria. If a criterion is ambiguous, ask one precise question and wait.
 2. **Work in the ticket order** in `docs/SPEC.md` §12. Do not start a ticket whose dependencies are unfinished. One ticket per PR/commit group.
-3. **Definition of done** for every ticket: acceptance criteria pass, `pnpm typecheck && pnpm lint && pnpm test` pass, no console errors in the browser, works at 390px width and 1280px width, dark theme (the product is dark-only, see DESIGN.md).
+3. **Definition of done** for every ticket: acceptance criteria pass, `pnpm typecheck && pnpm lint && pnpm test` pass, no console errors in the browser, works at 390px width and 1280px width, light theme (the product is white-only, see DESIGN.md).
 4. **Design is not optional.** Use the tokens in `docs/DESIGN.md`. No Tailwind default palette colours, no rounded-2xl cards, no gradients, no emoji in UI, no placeholder illustrations. `docs/reference/landing-prototype.html` is the visual reference for the marketing page.
 5. **AI never writes submitted work.** See SPEC §9. AI outputs are labelled drafts, every call is logged to `ai_log`, and nothing AI-generated flows into a portfolio export automatically.
 6. **Minors use this product.** No analytics SDKs, no third-party trackers, no ad pixels. Collect only what SPEC §10 lists. Never send raw chat messages to an AI model; send summaries built server-side.

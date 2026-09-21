@@ -1,5 +1,7 @@
 # Pit Wall — Design System
 
+> **Update, 21 Sep 2026 (Alex's decision):** the product moves from navy to **white**. A white canvas, near-black ink, warm-neutral greys, hairline borders, stacked soft shadows, and one ink for every primary action; the team's colour paints the marks only (badge, today, current week, progress), never the buttons. Type is **Geist** with **Geist Mono** for numbers. Controls are 8 px, cards 10 to 14 px, windows 16 to 18 px; pills only for the public site's calls to action. Motion follows the standards in `.claude/skills/animate` and `review-animations`: ask whether it should animate at all, `ease-out` on entrances, transform and opacity only, under 300 ms in the product, press feedback on every button, reduced motion shipped with the animation. The token table in §1 is the current one; the palette below it is history.
+
 > **Update, 16 Sep 2026 (Alex's decision):** the product is built on templates, not on the bespoke rules below. The app uses shadcn/ui components and blocks; the public site uses the open-source Launch UI sections. The tokens in §1, the fonts in §2 and the copy rules in §6 still apply and are mapped onto the templates' theme variables in `src/app/globals.css`. Where §3 to §5 and §7 conflict with the templates' own conventions (radius, shadows, glows, gradients, animated reveals), the template wins. See `docs/DECISIONS.md`.
 
 The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one accent used for state. Reference: `docs/reference/landing-prototype.html` (marketing) and formula1.com live timing (density). If a choice is not covered here, pick the quieter option.
@@ -16,35 +18,36 @@ The look is **pit-wall telemetry**, not SaaS. Data-dense, precise, dark, one acc
 
 Eight accents (`src/lib/team/accents.ts`) each carry a `fill`, an `ink` for text on that fill, a `text` lifted to read on the dark ground, and a `signal` for the end of the brand gradient. Picking one rewrites `--brand`, `--brand-foreground`, `--primary`, `--primary-foreground`, `--ring`, `--signal` and the ribbon stops, and nothing else. **The status colours and the four categorical chart colours never move**, because a team's colour must never be readable as pass, warning or late, and a series must not change hue when a team changes its badge. A bar that measures the team's own work (workload, budget actual, a meter) follows the accent; a bar that identifies a series does not.
 
-### Product UI (dark only)
+### Product UI (light only)
 ```
---background  #0B0F17   page ground (the inset workspace panel)
---sidebar     #080B12   sidebar and the phone bar
---card        #111622   cards, panels
---popover     #161C2A   menus, raised panels, muted surfaces
---accent      #1D2536   hover surfaces
---border      #222B3B   control borders (inputs, buttons)
---hairline    #1A2130   chart and calendar grids only
---panel       #10141E   the surface a section sits on
---panel-raised #161B27  a card lifted off a panel (a dragged card)
---foreground  #E9EDF4   primary text
---muted-fg    #8B95A7   secondary text, labels
---brand       #5B8DEF   the accent: CTAs, selection, progress, "new"
---brand-fg    #8FB3FF   accent as text on dark
---signal      #4FD1F9   cyan end of the brand gradient, sparingly
---primary-fg  #07101F   text on the accent
---ok          #3FCF8E   pass, done, online          dim #0F2E22
---warn        #F2B84B   warnings                    dim #3A2C10
---danger      #F0564A   penalties, overdue, late    dim #3A1614
---light       #EEF2F8   the one light surface (glass highlights)
---cat-1..4    #5B8DEF · #D65C9B · #1F9AB8 · #8E7CF3   chart series identity, in this fixed order (validated for colour-vision deficiency on the dark surface; 6 to 8 ΔE pairs need labels or gaps, which every chart has)
+--background   #FFFFFF   page ground (the inset workspace panel) and cards
+--sidebar      #F7F7F5   the shell around the workspace, the phone bar
+--panel        #FFFFFF   the surface a section sits on, with a hairline
+--panel-raised #F7F7F5   a lifted or sticky surface, the preview notice
+--accent       #F0F0ED   hover fills, tinted pills
+--muted        #F3F3F1   quiet fills
+--border       #E4E4E0   card and control borders
+--input        #D6D6D1   input borders
+--hairline     #ECECE9   row dividers, chart and calendar grids
+--foreground   #161616   primary text
+--muted-fg     #66665F   secondary text, labels (5.8:1 on white)
+--primary      #171717   every primary button; hover #2E2E2E; ink on it #FFFFFF
+--brand        team accent fill, default graphite #1F1F1F (see src/lib/team/accents.ts)
+--brand-fg     the accent as text on white
+--ring         the accent; focus rings
+--ok           #197A43   pass, done, online          dim #E6F4EA
+--warn         #A45F08   warnings                    dim #FFF2DA
+--danger       #CF3B31   penalties, overdue, late    dim #FDEAE8
+--cat-1..4     #2F6BD6 · #C2417F · #0E7C99 · #6B58D9   chart series identity, in this fixed order (all clear 4.5:1 on white)
+shadows        stacked: 0 1px 2px .04 + 0 2px 4px .03 (sm) · 0 2px 4px .04 + 0 8px 16px -4px .06 (md) · 0 8px 16px -4px .06 + 0 24px 32px -8px .10 (xl); cards may add a 1px ring at .06
 ```
+
 Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in components; only tokens.
 
 ## 2. Typography
-- Display/headings: **Inter** 600, sentence case, `letter-spacing: -0.038em` at display sizes, line-height ~1, `text-wrap: balance`. The wordmark is the one exception: uppercase, letterspaced; the footer sets it in black italic.
-- Body/UI: **Inter** 400/500/600, 13–14px in the product, 16px base on the public site, line-height 1.5.
-- Numbers, codes, timestamps, labels: **JetBrains Mono**, `font-variant-numeric: tabular-nums`. Every number in the product is mono. Labels are 11–12px uppercase with `.1em` tracking.
+- Display/headings: **Geist** 600, sentence case, `letter-spacing: -0.038em` at display sizes, line-height ~1, `text-wrap: balance`. The wordmark is the one exception: uppercase, letterspaced; the footer sets it in black italic.
+- Body/UI: **Geist** 400/500/600, 13–14px in the product, 16px base on the public site, line-height 1.5.
+- Numbers, codes, timestamps, labels: **Geist Mono**, `font-variant-numeric: tabular-nums`. Every number in the product is mono. Labels are 11–12px uppercase with `.1em` tracking.
 - Scale: 12 · 14 · 16 · 18 · 22 · 28 · 36 · 48 · 64 (rem equivalents). No other sizes.
 - Body line length ≤ 65ch.
 
@@ -68,7 +71,7 @@ Hierarchy is carried by **weight and colour before size**: a metric and its labe
 - **Fill the screen, then stop.** Every screen body sits in `.gutter`: full width with a `120rem` cap, centred. Because the cap is in rem it grows with the root type, so a 1920 and a 2560 monitor are both filled and only an ultrawide gets side margins. Width is spent on **more columns, not wider rows**: `SplitScreen` gives a working column plus a `20rem`-plus rail from `xl` (wider again at `2xl`), lists of sections go two-up, and a card grid steps 1 → 2 → 3 as the space arrives.
 - **One layout, every monitor.** The root type is fluid: `clamp(16px, 12px + 0.3125vw, 21px)`, so 16px on a laptop, 18px at 1920, 20px at 2560, capped at 21px. Everything else is written in rem and grows with it, including the hand-drawn charts, which multiply their geometry by `useRootScale()`. Phones and tablets stay at the 16px baseline. Never size type or spacing in px.
 - **Density is a setting.** `--row-min`, `--row-min-tall` and `--screen-gap` carry the vertical rhythm; `:root[data-density="compact"]` takes a step out of all three plus row and panel padding. Never hardcode a row height.
-- Radius: 12px base (`--radius`): rows 8px, panels 12px, product windows 20px, page panels 28px, avatars and status tags circular. Buttons are pills on the public site, 8px in the product.
+- Radius: 10px base (`--radius`): controls 8px, rows and cards 10px, panels 14px, dialogs and the product frame 16px, avatars and status tags circular. Buttons are 8px in the product and pills only for the public site's calls to action.
 - **Panels and whitespace do the separating, not lines.** A section is a `--panel` surface with one soft border; rows inside it carry no rule and lift on hover. Hairlines survive only as chart and calendar grids, where they are data chrome. No box shadows beyond the stacking panels. No glow, no bloom, no backdrop blur except the phone bar.
 - Cards only for things that are objects (a task, a version, a sponsor). Lists of data are tables/rows with hairlines, not cards.
 - Left rail on ≥1024px (64px collapsed / 220px expanded); bottom bar (5 items, 56px + safe-area) on phones.
@@ -87,12 +90,13 @@ Hierarchy is carried by **weight and colour before size**: a metric and its labe
 - **Toast**: bottom-centre on phones, bottom-right on desktop, 4s, hairline, no icon.
 
 ## 5. Motion
-- Product: 150–250 ms ease-out transforms/opacity for state changes; list reorders via layout animation; nothing loops. Task tick: checkbox fills accent, row fades out over 200 ms.
-- Marketing: one orchestrated moment (start lights via GSAP timeline: 5 × 900 ms on, random 400–1300 ms hold, all off), scroll progress bar, numbers count up once on scroll, transform-only reveals from a visible state. Nothing floats, glows continuously, or parallaxes.
-- `prefers-reduced-motion`: all of the above become instant; lights show the final "lights out" state.
+- First ask whether it should animate at all: nothing on a keyboard shortcut or a thing seen a hundred times a day; hover and list navigation near-imperceptible; modals, drawers and toasts standard; delight only on rare, first-time moments.
+- Product: transform and opacity only, `ease-out` on entrances (`--ease-out: cubic-bezier(.23,1,.32,1)`), `ease-in-out` for movement on screen, drawers on `--ease-drawer`; 100 to 160 ms for press feedback, 150 to 250 ms for menus, 200 to 300 ms for dialogs and drawers, nothing over 300 ms. Every button scales to 0.98 on press. Nothing loops.
+- Public site: one arrival pass on load, top to bottom, 550 ms `ease-out` with a 70 ms stagger, then still. The product frame walks through its screens every 6 s until touched, and can be paused.
+- `prefers-reduced-motion`: fewer and gentler, never zero; position changes go, opacity stays.
 
 ## 6. Copy
 Write like a teammate: "Book the CNC before your buffer runs out", not "Streamline your workflow". Buttons say what happens ("Build my season", "Save scrutineering record"). Errors say what went wrong and what to do. No exclamation marks. Racing vocabulary is welcome when accurate (scrutineering, parc fermé, sector), never as decoration.
 
 ## 7. Do-not list (what makes it look generated)
-Purple/blue gradients · Inter/Space Grotesk · identical rounded cards with icons · emoji as section markers · centred everything · glowing orbs/blobs · stock illustrations · "Streamline/Supercharge/Unlock" copy · drop shadows on everything · animated backgrounds without purpose.
+Purple/blue gradients · blue-on-navy dark themes · Inter/Space Grotesk · identical rounded cards with icons · emoji as section markers · centred everything · glowing orbs/blobs · stock illustrations · "Streamline/Supercharge/Unlock" copy · drop shadows on everything · animated backgrounds without purpose.

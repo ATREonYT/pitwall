@@ -13,7 +13,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   if (reduced) return <>{children}</>;
   return (
-    <motion.div key={pathname} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }} className="flex flex-1 flex-col">
+    <motion.div key={pathname} initial={{ opacity: 0, transform: "translateY(4px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }} transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }} className="flex flex-1 flex-col">
       {children}
     </motion.div>
   );

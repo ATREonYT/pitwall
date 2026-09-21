@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./refinement.css";
 import { Toaster } from "@/components/ui/sonner";
 import { messages } from "@/lib/messages";
 
-/** DESIGN.md §2: Manrope for everything you read, JetBrains Mono for every number, key and label. */
-const inter = Manrope({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jetbrains", display: "swap" });
+/** DESIGN.md §2: Geist for everything you read, Geist Mono for every number, key and label. */
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -24,21 +24,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F17",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
-/** Dark only: the "dark" class drives the templates' dark: variants (see globals.css). */
+/** Light only: a white canvas, near-black ink, the team's colour on the marks (see globals.css). */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`dark ${inter.variable} ${mono.variable}`}
-      style={{ colorScheme: "dark" }}
-    >
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} style={{ colorScheme: "light" }}>
       <body>
         {children}
         {/* Anything that can be removed says so here, with a way back. */}

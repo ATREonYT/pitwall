@@ -137,9 +137,9 @@ export class CarScene {
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0015;
-    const rim = new THREE.DirectionalLight(0x9fc4ff, 0.5);
+    const rim = new THREE.DirectionalLight(0xdfe6f0, 0.45);
     rim.position.set(-1.4, 0.8, -1.2);
-    const fill = new THREE.HemisphereLight(0xdce6ff, 0x0b0f17, 0.32);
+    const fill = new THREE.HemisphereLight(0xffffff, 0xe6e6e2, 0.42);
     this.scene.add(key, rim, fill, this.root, this.decalGroup);
 
     this.observer = new ResizeObserver(() => this.resize());
@@ -250,7 +250,7 @@ export class CarScene {
     footprint.position.y = -this.radius * 0.715;
     footprint.renderOrder = -1;
 
-    const grid = new THREE.GridHelper(this.radius * 5, 20, 0x2b3648, 0x1a2130);
+    const grid = new THREE.GridHelper(this.radius * 5, 20, 0xd6d6d1, 0xe9e9e5);
     grid.position.y = -this.radius * 0.72;
     (grid.material as THREE.Material).transparent = true;
     (grid.material as THREE.Material).opacity = 0.5;
@@ -794,8 +794,8 @@ function blobShadow(): THREE.Texture {
   const context = canvas.getContext("2d")!;
   // Wider than it is tall, because a car is, and a round blob under a long car looks wrong.
   const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 124);
-  gradient.addColorStop(0, "rgba(0,0,0,0.75)");
-  gradient.addColorStop(0.45, "rgba(0,0,0,0.34)");
+  gradient.addColorStop(0, "rgba(0,0,0,0.42)");
+  gradient.addColorStop(0.45, "rgba(0,0,0,0.16)");
   gradient.addColorStop(1, "rgba(0,0,0,0)");
   context.fillStyle = gradient;
   context.save();

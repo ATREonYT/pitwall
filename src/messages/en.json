@@ -1555,7 +1555,7 @@
       "tooBig": "That file is over 2 MB. Try a smaller one.",
       "notImage": "That is not an image.",
       "accent": "Team colour",
-      "accentNote": "It colours buttons, links and the lines you draw. Pass, warning and late keep their own colours so nothing is ever mistaken for good news.",
+      "accentNote": "It colours the marks: the badge, today on the calendar, the current week, the lines you draw. Buttons stay ink. Pass, warning and late keep their own colours so nothing is ever mistaken for good news.",
       "density": "Row height",
       "densityNote": "Comfortable leaves room to read. Compact fits more of the plan on one screen.",
       "comfortable": "Comfortable",
@@ -1563,6 +1563,7 @@
       "reset": "Back to the defaults",
       "preview": "Preview",
       "colours": {
+        "graphite": "Graphite",
         "blue": "Blue",
         "cyan": "Cyan",
         "green": "Green",
@@ -1674,6 +1675,191 @@
           "p": "You can delete your account, and a manager can delete a team, at any time, from Settings. We may end the beta with notice and an export of your data."
         }
       ]
+    }
+  },
+  "site": {
+    "nav": {
+      "product": "Product",
+      "early": "Early access",
+      "signIn": "Sign in",
+      "open": "Open the workspace",
+      "menu": "Open menu",
+      "close": "Close menu"
+    },
+    "hero": {
+      "lines": [
+        "Small car. Whole team.",
+        "One direction."
+      ],
+      "lead": "Plan the season, build the car, and keep the money and the marketing honest, in one workspace the whole team actually opens.",
+      "primary": "Explore the workspace",
+      "secondary": "Request early access"
+    },
+    "frame": {
+      "workspace": "Sample workspace",
+      "open": "Open",
+      "pause": "Pause the tour",
+      "resume": "Resume the tour",
+      "more": "Try it with sample data",
+      "views": {
+        "today": {
+          "tab": "Today",
+          "title": "Make room for the work.",
+          "rows": [
+            [
+              "01",
+              "Book the CNC slot",
+              "Tomorrow"
+            ],
+            [
+              "02",
+              "Review the front wing",
+              "Design"
+            ],
+            [
+              "03",
+              "Finish the sponsor deck",
+              "Marketing"
+            ]
+          ]
+        },
+        "plan": {
+          "tab": "Plan",
+          "title": "A shared path to race day.",
+          "rows": [
+            [
+              "06",
+              "CAD freeze",
+              "In progress"
+            ],
+            [
+              "08",
+              "Machining",
+              "Up next"
+            ],
+            [
+              "12",
+              "Portfolio draft",
+              "Planned"
+            ]
+          ]
+        },
+        "car": {
+          "tab": "Car",
+          "title": "Every iteration, together.",
+          "rows": [
+            [
+              "v4",
+              "Front wing",
+              "Latest version"
+            ],
+            [
+              "v3",
+              "Body development",
+              "Under review"
+            ],
+            [
+              "v2",
+              "Wheel assembly",
+              "Tested"
+            ]
+          ]
+        }
+      }
+    },
+    "product": {
+      "title": "Less chasing. More making.",
+      "lead": "Everything a season needs is on one screen each, and every screen knows what the others are doing.",
+      "calendar": {
+        "title": "A calendar the whole team can read",
+        "body": "Milestones, workshop slots, exams and posts on one month, with who owns what and a reminder the day before anything is due.",
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "labels": {
+          "freeze": "CAD freeze",
+          "cnc": "CNC",
+          "regional": "Regional",
+          "post": "Post"
+        }
+      },
+      "versions": {
+        "title": "Every version, measured",
+        "body": "Mass, drag and best time for each car, with the change since the last one, so a decision is a number rather than a feeling.",
+        "stats": [
+          [
+            "1.198 s",
+            "best time"
+          ],
+          [
+            "49.1 g",
+            "mass"
+          ],
+          [
+            "0.142 N",
+            "drag"
+          ]
+        ]
+      },
+      "rules": {
+        "title": "The rules, checked as you go",
+        "body": "Type the measurements and see which clauses pass, which cost points, and what the engineer has to say about the rest.",
+        "rows": [
+          [
+            "Mass",
+            "49.1 g · 48 g minimum",
+            "pass"
+          ],
+          [
+            "Team number on both sides",
+            "T8.2",
+            "-2 pts"
+          ],
+          [
+            "Rear wing width",
+            "within limit",
+            "pass"
+          ]
+        ],
+        "pass": "Pass"
+      },
+      "money": {
+        "title": "Money and marketing in the same room",
+        "body": "Sponsors, what they were promised, what it cost, and how the team is being seen, on the same screen as the car.",
+        "meters": [
+          [
+            "Raised",
+            "1,240 of 2,000",
+            62
+          ],
+          [
+            "Sponsor promises kept",
+            "5 of 7",
+            71
+          ],
+          [
+            "Posts this month",
+            "6 of 8",
+            75
+          ]
+        ]
+      }
+    },
+    "beta": {
+      "title": "Start on the front row.",
+      "lead": "A small number of teams are in the beta this season. Tell us about yours and we will be in touch before your regional."
+    },
+    "footer": {
+      "tagline": "Built around the team.",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "top": "Back to top"
     }
   }
 }

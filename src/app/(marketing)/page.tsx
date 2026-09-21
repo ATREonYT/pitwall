@@ -1,4 +1,4 @@
-import { RefinedLanding } from "@/components/marketing/refined-landing";
+import { Landing } from "@/components/marketing/landing";
 import { regionOptions } from "@/lib/regions";
 
 /**
@@ -7,5 +7,5 @@ import { regionOptions } from "@/lib/regions";
  * fails to hydrate.
  */
 export default function LandingPage() {
-  return <RefinedLanding regions={regionOptions()} />;
+  return <Landing regions={regionOptions()} />;
 }

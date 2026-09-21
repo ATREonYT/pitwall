@@ -2,17 +2,17 @@
 @import "tw-animate-css";
 
 /*
-  Theme: shadcn/ui semantic variables (the app template) plus the Launch UI additions
-  (the marketing template), filled with the Pit Wall brand: near-black ground, marshal
-  yellow as the primary colour, Barlow for text, Barlow Condensed for display headings,
-  JetBrains Mono for numbers. The product is dark-only, so the values live on :root and
-  <html> carries the "dark" class for the templates' dark: variants.
+  Theme: shadcn/ui semantic variables (the app template) filled with the Pit Wall system: a white
+  canvas, near-black ink, warm-neutral greys, hairline borders and stacked soft shadows. Primary
+  actions are ink. The team's own colour paints the marks only (see src/lib/team/accents.ts).
+  The product is light-only; the values live on :root.
 */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   /* Colors */
   --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-foreground: var(--brand-foreground);
   --color-light: var(--light);
   --color-light-foreground: var(--light-foreground);
@@ -65,11 +65,11 @@
   --color-cat-4: var(--cat-4);
 
   /* Fonts (next/font sets the variables on <html>) */
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-heading: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Radius */
+  /* Radius: 8 for controls, 10 for rows and cards, 14 for panels, 18 for windows */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -81,22 +81,28 @@
   --spacing-container-lg: 96rem;
   --breakpoint-xs: 30rem;
 
-  /* Shadows */
-  --shadow-md: 0 4px 6px -1px var(--shadow), 0 2px 4px -2px var(--shadow);
-  --shadow-xl: 0 20px 25px -5px var(--shadow), 0 8px 10px -6px var(--shadow);
-  --shadow-2xl: 0 25px 50px -12px var(--shadow);
-  --shadow-mockup: -12px 16px 48px var(--shadow-strong);
+  /* Shadows: stacked small offsets plus a hairline ring, never one heavy drop (DESIGN.md §3) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 24px -6px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 8px 16px -4px rgba(0, 0, 0, 0.06), 0 24px 32px -8px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 24px 48px -12px rgba(0, 0, 0, 0.16);
+  --shadow-ring: 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  /* Motion: strong curves (the built-in ones are too weak to read), and fast by default */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Separators */
   --line-width: 1px;
 
-  /* Animations */
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-appear: appear 0.6s forwards ease-out;
-  --animate-appear-zoom: appear-zoom 0.6s forwards ease-out;
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  /* Animations the library components still use */
+  --animate-accordion-down: accordion-down 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-accordion-up: accordion-up 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 
   @keyframes accordion-down {
     from {
@@ -114,128 +120,80 @@
       height: 0;
     }
   }
-  @keyframes appear {
-    0% {
-      opacity: 0;
-      transform: translateY(1rem);
-      filter: blur(0.5rem);
-    }
-    50% {
-      filter: blur(0);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-  @keyframes appear-zoom {
-    0% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @keyframes rise {
-    from {
-      transform: translateY(110%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
 }
 
 :root {
-  /* Brand (DESIGN.md tokens) */
-  --brand: #5B8DEF;
-  --brand-foreground: #8FB3FF;
-  --signal: #4FD1F9;
-  --ribbon-1: #0F2A6B;
-  --ribbon-2: #5B8DEF;
-  --ribbon-3: #4FD1F9;
-  --ribbon-4: #C9D6FF;
-  --ribbon-5: #7C6CF0;
-  --page: #151B26;
-  --light: #EEF2F8;
-  --light-foreground: #EEF2F8;
+  /* The team's colour, on the marks only. The default is graphite: ink, like the buttons. */
+  --brand: #1f1f1f;
+  --brand-ink: #ffffff;
+  --brand-foreground: #1f1f1f;
+  --signal: #7a7a75;
+  --light: #f7f7f5;
+  --light-foreground: #161616;
 
   /* shadcn/ui semantic colours */
-  --background: #0B0F17;
-  --foreground: #E9EDF4;
-  --card: #111622;
-  --card-foreground: #E9EDF4;
-  --popover: #161C2A;
-  --popover-foreground: #E9EDF4;
-  --primary: #5B8DEF;
-  --primary-hover: #6F9CF2;
-  --primary-foreground: #07101F;
-  --secondary: #161C2A;
-  --secondary-hover: #1E2638;
-  --secondary-foreground: #E9EDF4;
-  --muted: #161C2A;
-  --muted-foreground: #8B95A7;
-  --accent: #1D2536;
-  --accent-foreground: #E9EDF4;
-  --destructive: #F0564A;
-  --destructive-foreground: #E9EDF4;
-  --border: #222B3B;
-  --input: #222B3B;
-  --hairline: #1A2130;
-  --panel: #10141E;
-  --panel-raised: #161B27;
-  --ring: #5B8DEF;
-  --chart-1: #5B8DEF;
-  --chart-2: #D65C9B;
-  --chart-3: #1F9AB8;
-  --chart-4: #8E7CF3;
-  --chart-5: #8B95A7;
-  --radius: 0.75rem;
-  --sidebar: #080B12;
-  --sidebar-foreground: #E9EDF4;
-  --sidebar-primary: #5B8DEF;
-  --sidebar-primary-foreground: #07101F;
-  --sidebar-accent: #161C2A;
-  --sidebar-accent-foreground: #E9EDF4;
-  --sidebar-border: #1A2130;
-  --sidebar-ring: #5B8DEF;
+  --background: #ffffff;
+  --foreground: #161616;
+  --card: #ffffff;
+  --card-foreground: #161616;
+  --popover: #ffffff;
+  --popover-foreground: #161616;
+  --primary: #171717;
+  --primary-hover: #2e2e2e;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f3f1;
+  --secondary-hover: #e9e9e6;
+  --secondary-foreground: #161616;
+  --muted: #f3f3f1;
+  --muted-foreground: #66665f;
+  --accent: #f0f0ed;
+  --accent-foreground: #161616;
+  --destructive: #cf3b31;
+  --destructive-hover: #b93228;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e0;
+  --input: #d6d6d1;
+  --hairline: #ecece9;
+  --panel: #ffffff;
+  --panel-raised: #f7f7f5;
+  --ring: #1f1f1f;
+  --chart-1: #2f6bd6;
+  --chart-2: #c2417f;
+  --chart-3: #0e7c99;
+  --chart-4: #6b58d9;
+  --chart-5: #8b8b86;
+  --radius: 0.625rem;
+  --sidebar: #f7f7f5;
+  --sidebar-foreground: #161616;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebebe7;
+  --sidebar-accent-foreground: #161616;
+  --sidebar-border: #e4e4e0;
+  --sidebar-ring: #1f1f1f;
 
-  /* Categorical chart colours (validated for CVD on the dark surface, see docs/DESIGN.md) */
-  --cat-1: #5B8DEF;
-  --cat-2: #D65C9B;
-  --cat-3: #1F9AB8;
-  --cat-4: #8E7CF3;
+  /* Categorical chart colours (all clear 4.5:1 on white; the same four hues as before, deepened) */
+  --cat-1: #2f6bd6;
+  --cat-2: #c2417f;
+  --cat-3: #0e7c99;
+  --cat-4: #6b58d9;
 
-  /* Status */
-  --ok: #3FCF8E;
-  --ok-dim: #0F2E22;
-  --warn: #F2B84B;
-  --warn-dim: #3A2C10;
-  --danger: #F0564A;
-  --danger-dim: #3A1614;
-
-  /* Marketing light sections (DESIGN.md), kept for later use */
-  --paper: #e8eae6;
-  --paper-2: #dde0db;
-  --paper-ink: #14181d;
-  --paper-muted: #565e66;
-  --paper-line: #c9cdc6;
-  --accent-on-paper: #8a6a00;
+  /* Status: text that clears 4.5:1 on white, and a tint to sit it on */
+  --ok: #197a43;
+  --ok-dim: #e6f4ea;
+  --warn: #a45f08;
+  --warn-dim: #fff2da;
+  --danger: #cf3b31;
+  --danger-dim: #fdeae8;
 
   /* Shadows */
-  --shadow: #00000040;
-  --shadow-strong: #00000088;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-strong: rgba(0, 0, 0, 0.16);
+
+  /* Rhythm. Density is a setting (see below). */
+  --row-min: 2.5rem;
+  --row-min-tall: 3rem;
+  --screen-gap: 1.25rem;
 }
 
 @layer base {
@@ -243,8 +201,11 @@
     @apply border-border;
   }
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background-color: var(--background);
+    /* Phones: no grey flash on tap, no font inflation in landscape (mobile-native §2) */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     /*
       One layout for every monitor. The root type grows with the viewport and the whole system is
       written in rem, so spacing, radii, controls and charts grow with it: 16px on a laptop,
@@ -256,6 +217,7 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     min-height: 100dvh;
+    font-feature-settings: "ss01", "cv11";
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -264,6 +226,24 @@
   ::selection {
     background-color: var(--primary);
     color: var(--primary-foreground);
+  }
+  /* Controls answer on press, not on release, and never wait for a double tap (mobile-native §5, §8) */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* iOS zooms into any field under 16px and never zooms back out (mobile-native §4) */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -277,7 +257,7 @@
   }
 }
 
-/* Display headings: Barlow Condensed, uppercase, tight (the racing voice on top of the template) */
+/* Display headings: the same face as the text, one weight up, tight, balanced */
 @utility font-display {
   font-family: var(--font-heading);
   font-weight: 600;
@@ -286,7 +266,7 @@
   text-wrap: balance;
 }
 
-/* Mono label: 11px uppercase, .1em tracking, tabular numbers */
+/* Mono label: 11px uppercase, .08em tracking, tabular numbers */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -308,161 +288,28 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Launch UI: glass surfaces */
-@utility glass-1 {
-  @apply border-border from-card/80 to-card/40 dark:border-border/10 dark:border-b-border/5 dark:border-t-border/20 dark:from-card/5 dark:to-card/0 border bg-linear-to-b;
-}
-@utility glass-2 {
-  @apply border-border from-card/100 to-card/80 dark:border-border/10 dark:border-b-border/5 dark:border-t-border/20 dark:from-card/10 dark:to-card/5 border bg-linear-to-b;
-}
-@utility glass-3 {
-  @apply border-border from-card/30 to-card/20 dark:border-border/10 dark:border-t-border/20 dark:border-b-border/5 dark:from-primary/5 dark:to-primary/2 border bg-linear-to-b;
-}
-@utility glass-4 {
-  @apply border-border border-b-input/90 from-card/60 to-card/20 dark:border-border/10 dark:border-t-border/30 dark:from-primary/10 dark:to-primary/5 border bg-linear-to-b dark:border-b-0;
-}
-@utility glass-5 {
-  @apply border-border border-b-input from-card/100 to-card/20 dark:border-border/10 dark:border-t-border/30 dark:from-primary/15 dark:to-primary/5 border bg-linear-to-b dark:border-b-0;
-}
-
-/* Launch UI: fade masks */
-@utility fade-x {
-  mask-image: linear-gradient(to right, transparent 0%, black 25%, black 75%, transparent 100%);
-}
-@utility fade-y {
-  mask-image: linear-gradient(to top, transparent 0%, black 25%, black 75%, transparent 100%);
-}
-@utility fade-top {
-  mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
-}
-@utility fade-bottom {
-  mask-image: linear-gradient(to top, transparent 0%, black 35%);
-}
-@utility fade-top-lg {
-  mask-image: linear-gradient(to bottom, transparent 15%, black 100%);
-}
-@utility fade-bottom-lg {
-  mask-image: linear-gradient(to top, transparent 15%, black 100%);
-}
-@utility fade-left {
-  mask-image: linear-gradient(to right, transparent 0%, black 35%);
-}
-@utility fade-right {
-  mask-image: linear-gradient(to left, transparent 0%, black 35%);
-}
-
-/* Launch UI: hairlines */
-@utility line-y {
-  @apply border-border dark:border-border/10;
-  border-width: 0 var(--line-width, 0);
-}
-@utility line-x {
-  @apply border-border dark:border-border/10;
-  border-width: var(--line-width, 0) 0;
-}
+/* Hairlines */
 @utility line-b {
-  @apply border-border dark:border-border/10;
+  @apply border-border;
   border-width: 0 0 var(--line-width, 0);
 }
 @utility line-t {
-  @apply border-border dark:border-border/10;
+  @apply border-border;
   border-width: var(--line-width, 0) 0;
 }
 @utility line-dashed {
   @apply border-dashed;
 }
 
-/* Scroll reveal: elements start visible (no JS, no reveal), hide once observed, then slide in */
-[data-reveal="pending"] {
-  opacity: 0;
-  transform: translateY(24px);
-}
-[data-reveal="in"] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Outlined display type for kinetic strips */
-@utility text-outline-brand {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--brand);
-}
-@utility text-outline-ink {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--foreground);
-}
-
-/* Signal: the brand blue running into cyan */
-@utility bg-signal {
-  background-image: linear-gradient(90deg, var(--brand) 0%, var(--signal) 100%);
-}
-@utility text-signal {
-  background-image: linear-gradient(90deg, var(--brand-foreground) 0%, var(--signal) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-/* Ambient dot grid that fades out towards the edges */
-@utility dot-grid {
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 80%);
-}
-/* A whisper of light behind hero media. Never a bloom. */
-@utility glow-brand {
-  box-shadow: 0 30px 80px -60px color-mix(in oklab, var(--brand) 45%, transparent);
-}
-
-/* Hero: let the type sit on the visual */
-.hero-fade {
-  background: linear-gradient(to top, var(--background) 0%, color-mix(in oklab, var(--background) 55%, transparent) 45%, transparent 100%);
-}
-
-/* Media panels drift slightly against the scroll where the browser supports scroll-driven animation */
-@supports (animation-timeline: view()) {
-  .parallax-media {
-    animation: parallax linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
-  @keyframes parallax {
-    from {
-      transform: translateY(3%);
-    }
-    to {
-      transform: translateY(-3%);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .parallax-media,
-  .animate-rise {
-    animation: none;
-  }
-}
-
-/* Reference-style page: a lit grey-blue ground that the dark panels stack over */
-.page-bg {
-  background: linear-gradient(180deg, var(--page) 0%, var(--background) 55%, var(--sidebar) 100%);
-}
+/* The big line on the public site */
 @utility display-caps {
   font-family: var(--font-heading);
   font-weight: 600;
-  letter-spacing: -0.038em;
+  letter-spacing: -0.04em;
   line-height: 0.98;
   text-wrap: balance;
-  font-feature-settings: "cv01", "ss03";
 }
+
 /* Underlined form fields for the public site */
 .field-lines [data-slot="input"],
 .field-lines [data-slot="textarea"],
@@ -478,46 +325,26 @@
 .field-lines [data-slot="input"]:focus-visible,
 .field-lines [data-slot="textarea"]:focus-visible,
 .field-lines [data-slot="native-select"]:focus-visible {
-  border-color: var(--brand);
+  border-color: var(--foreground);
   box-shadow: none;
   outline: none;
 }
 
-/* ---- Type scale. Weight carries the hierarchy; size and colour support it. ---- */
-/* The name of the screen. */
-/**
- * One horizontal rhythm for every screen: full width until the line length stops being readable,
- * then centred. The cap is in rem, so it grows with the root size and a 4K monitor still fills.
- */
 /*
   Row density. A team that lives in the plan all day wants more on screen; a team that dips in
   wants room to read. Both are honest, so it is a setting rather than a taste we impose.
 */
-:root {
-  --row-min: 2.5rem;
-  --row-min-tall: 3rem;
-  --screen-gap: 1.25rem;
-}
-
 :root[data-density="compact"] {
   --row-min: 2rem;
   --row-min-tall: 2.5rem;
   --screen-gap: 0.875rem;
 }
-
-/*
-  Compact takes a step out of the vertical rhythm everywhere at once: rows lose their second line
-  of padding, panels lose a step of inset, and section headers close up. Nothing changes width, so
-  no column has to reflow.
-*/
 :root[data-density="compact"] .row-item {
   padding-block: 0.125rem;
 }
-
 :root[data-density="compact"] .row-item.min-h-11 {
   min-height: 2.25rem;
 }
-
 :root[data-density="compact"] section > .bg-panel {
   padding: 0.125rem;
 }
@@ -528,16 +355,18 @@
   max-width: 120rem;
 }
 
+/* ---- Type scale. Weight carries the hierarchy; size and colour support it. ---- */
+/* The name of the screen. */
 @utility page-title {
   font-size: 1.375rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1.1;
 }
 /* A headline number: the one figure a panel exists to show. */
 @utility metric-xl {
   font-size: 2.5rem;
-  font-weight: 680;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
@@ -545,7 +374,7 @@
 /* A supporting figure in a strip of them. */
 @utility metric {
   font-size: 1.75rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -568,7 +397,7 @@
 /* The first line of a row: the thing itself. */
 @utility row-title {
   font-size: 0.875rem;
-  font-weight: 520;
+  font-weight: 500;
   letter-spacing: -0.004em;
 }
 /* The second line of a row: who, when, where. */
@@ -589,52 +418,10 @@
 
 /* Workspace rows */
 @utility row-item {
-  border-radius: calc(var(--radius) - 4px);
-  transition: background-color 0.12s ease;
+  border-radius: calc(var(--radius) - 2px);
+  transition: background-color 150ms var(--ease-out);
 }
 /* Diagonal hatch for buffers and blackouts: 45 degrees only, tone on tone */
 @utility hatch {
   background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in oklab, var(--muted-foreground) 35%, transparent) 4px 5px);
-}
-/* Stacked panels: each one overlaps the previous by its rounded top, like cards put down in turn */
-.stack-panel {
-  position: relative;
-  margin-top: -32px;
-}
-.stack-panel:first-child {
-  margin-top: 0;
-}
-/* The hero scrolls away shrinking, like a card being put down */
-@supports (animation-timeline: view()) {
-  .hero-exit {
-    animation: hero-exit linear both;
-    animation-timeline: view();
-    animation-range: exit 0% exit 100%;
-    transform-origin: 50% 0%;
-  }
-  @keyframes hero-exit {
-    to {
-      transform: scale(0.92);
-      opacity: 0.35;
-    }
-  }
-}
-/* Intro splash: CSS-timed so it never blocks rendering; removed for reduced motion */
-.intro {
-  animation: intro-out 1.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-.intro-mark {
-  animation: intro-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes intro-out {
-  0%, 60% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
-}
-@keyframes intro-in {
-  from { opacity: 0; transform: scale(0.92); filter: blur(12px); }
-  to { opacity: 1; transform: scale(1); filter: blur(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro { display: none; }
-  .hero-exit { animation: none; }
 }

@@ -188,7 +188,7 @@ export function ChatScreen() {
                   key="hints"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
                   animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.12, ease: "easeIn" } }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.12, ease: "easeOut" } }}
                   transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.7 }}
                   style={{ transformOrigin: "bottom center" }}
                   className="bg-popover border-border/60 absolute right-1 bottom-full left-1 z-20 mb-1.5 overflow-hidden rounded-xl border shadow-xl"
