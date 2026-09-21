@@ -57,3 +57,7 @@ docs/                          SPEC.md, DESIGN.md, reference/
 1. Read the ticket in SPEC §12 you are on; restate its acceptance criteria in your first message.
 2. Check `docs/DECISIONS.md` (create it if missing) and append any decision you make that the spec did not cover, with date and reason.
 3. Do not refactor unrelated code. Do not add dependencies not listed above without asking.
+
+## Installed skills
+
+`.claude/skills/` holds the design skills from `Leonxlnx/taste-skill`, installed with `npx skills add Leonxlnx/taste-skill` and pinned in `skills-lock.json`. They are guidance for landing pages and redesigns, not law. Where a skill disagrees with this file or `docs/DESIGN.md`, this file wins: no new dependencies without asking (several skills say to install official design-system packages), no placeholder photos, no grain or noise textures, no perpetual or scroll-triggered motion, no GSAP. The relevant ones for this product are `design-taste-frontend` and `redesign-existing-projects`; the image-generation skills need tools this environment does not have.

@@ -304,3 +304,7 @@ Found while packaging the site as a file: every workspace page in the static pre
 - **Fix.** The navigation wrapper that already maps preview routes onto app routes now also reads a snapshot file name as the preview route it was captured from, in one function with unit tests. The snapshot keeps its rewritten links because a clean hydration leaves attributes alone.
 - **Guard.** The snapshot check opens Today beside the viewer and fails on a hydration error, a missing notice or no active item, so a page that stops matching its own markup cannot be published again.
 - **Evidence after the fix:** every page clean from disk and over a local server, the walk from the landing into the workspace clean, the checker passing.
+
+## 2026-09-21 · Design skills from taste-skill
+
+Alex ran `npx skills add Leonxlnx/taste-skill`. Thirteen skills landed in `.claude/skills/` with a lockfile; they were read before being committed and contain design guidance only, no commands that fetch or send anything. Several of them push the other way from decisions already taken here (grain, scroll-triggered motion, placeholder photography, installing design-system packages), so `CLAUDE.md` now says the project's own rules win where they disagree.
