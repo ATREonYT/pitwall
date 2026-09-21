@@ -409,7 +409,17 @@
           "floor": "Min {value}"
         },
         "latest": "Latest version",
-        "against": "Against {id}"
+        "against": "Against {id}",
+        "newDialog": {
+          "title": "New version",
+          "body": "It starts from the latest version's numbers; change them once it is measured.",
+          "name": "Name",
+          "namePlaceholder": "v5-rear-wing",
+          "notes": "What changed",
+          "notesPlaceholder": "Rear wing chord down 3 mm, endplates thinner",
+          "submit": "Add version",
+          "added": "{name} added. It is at the top of the list."
+        }
       },
       "viewer": {
         "title": "3D viewer",
@@ -807,7 +817,17 @@
         "targetWord": "target",
         "drag": "Drag between stages",
         "percent": "{percent}% of target",
-        "contact": "Contact"
+        "contact": "Contact",
+        "addDialog": {
+          "title": "Add a sponsor",
+          "body": "Where they are in the pipeline now; drag the card as it moves.",
+          "name": "Company",
+          "contact": "Contact",
+          "stage": "Stage",
+          "amount": "Amount",
+          "submit": "Add sponsor",
+          "added": "{name} added to the pipeline."
+        }
       },
       "budget": {
         "receipt": "Add receipt",
@@ -865,7 +885,17 @@
         "items": "{count} items",
         "item": "1 item",
         "none": "No evidence",
-        "linked": "Linked"
+        "linked": "Linked",
+        "addDialog": {
+          "title": "Add evidence",
+          "body": "A photo, a note, a decision or a file, filed under the portfolio it belongs to.",
+          "name": "Title",
+          "namePlaceholder": "Test rig photographed with the drag numbers",
+          "type": "Type",
+          "section": "Portfolio",
+          "submit": "Add evidence",
+          "added": "Evidence added."
+        }
       },
       "checklist": {
         "pages": "pages",
@@ -1051,7 +1081,15 @@
         "foundNone": "Nothing on the board matches {words}.",
         "willDo": "Enter runs this"
       },
-      "blurb": "Talk, and change the plan from the thread"
+      "blurb": "Talk, and change the plan from the thread",
+      "catchUpDialog": {
+        "title": "Since you last looked",
+        "body": "#{channel}, the messages you had not read, mentions of you first. Nothing here comes from a model.",
+        "mentions": "Mentions of you",
+        "rest": "Everything else",
+        "none": "You were up to date.",
+        "done": "Marked as read"
+      }
     },
     "team": {
       "title": "Team",
@@ -1118,7 +1156,19 @@
           "member": "Member"
         },
         "rule": "A missing log where AI was used can be treated as a transparency breach. Record everything, including what you threw away."
-      }
+      },
+      "teacherDialog": {
+        "title": "Invite a teacher",
+        "body": "They can read the plan, the car, money and the portfolio, and the AI log. They cannot read chat or private check-in text.",
+        "email": "Teacher's school email",
+        "submit": "Send invite",
+        "sent": "Invite recorded for {email}.",
+        "none": "No teacher invited yet.",
+        "invited": "Invited {when}"
+      },
+      "shared": "Invite copied. Paste it wherever the team talks.",
+      "shareText": "Join {team} on Pit Wall with the code {code}.",
+      "regenerated": "New code: {code}. The old one no longer works."
     },
     "settings": {
       "title": "Settings",
@@ -1152,7 +1202,27 @@
       },
       "profileNote": "How the rest of the team sees you.",
       "accountNote": "Yours to take back at any time.",
-      "blurb": "You, your time, your notifications"
+      "blurb": "You, your time, your notifications",
+      "saved": "Saved.",
+      "blackoutDialog": {
+        "title": "Add a blackout",
+        "body": "Your task due dates move around it. Milestones do not.",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason",
+        "reasonPlaceholder": "Mock exams",
+        "submit": "Add blackout",
+        "added": "Blackout added: {reason}.",
+        "order": "The end has to come after the start.",
+        "remove": "Remove"
+      },
+      "deleteDialog": {
+        "title": "Delete my account",
+        "body": "Your name and email are removed and what you wrote is anonymised, so the team's record survives without you in it. This cannot be undone.",
+        "confirm": "Delete my account",
+        "sample": "This is the sample workspace, so there is no account to delete. Your own is deleted from here once you are signed in.",
+        "notYet": "Account deletion is not switched on in the beta yet. Ask your team manager to remove you from the team, and we will erase what is left."
+      }
     },
     "marketing": {
       "title": "Marketing",
@@ -1716,7 +1786,11 @@
       "evidence": "{who} added evidence: {title}",
       "sponsor": "{who} moved {name} to {stage}",
       "nudge": "{who} asked for an update on {key}",
-      "spec": "{who} saved a rules check for {version}"
+      "spec": "{who} saved a rules check for {version}",
+      "version": "{who} added {name}",
+      "sponsorAdded": "{who} added {name} to sponsors",
+      "teacher": "{who} invited {email} as teacher",
+      "blackout": "{who} added a blackout: {reason}"
     },
     "comment": {
       "title": "Comments",
@@ -1776,7 +1850,14 @@
         "steel": "Steel"
       },
       "done": "Done"
-    }
+    },
+    "quick": {
+      "cancel": "Cancel",
+      "required": "{field} is needed.",
+      "draft": "Draft",
+      "invalidEmail": "That does not look like an email address."
+    },
+    "strip": {}
   },
   "charts": {
     "flat": "No change",
@@ -1818,5 +1899,76 @@
     "overview": "Workspace",
     "focus": "Your next move, in focus.",
     "back": "Back to site"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is nothing at this address. It may have moved, or the link may have a typo in it.",
+    "home": "Go to the front page",
+    "workspace": "Open the sample workspace"
+  },
+  "legal": {
+    "draft": "Beta draft. Written from how the product actually works today; not yet reviewed by a lawyer or by the school. Read it as a plain statement of what we do, not a contract.",
+    "updated": "Last updated {date}",
+    "contact": "Questions go to the team manager who set up your workspace. A contact address for the product itself is on its way.",
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Pit Wall is a workspace for a school racing team. This page says what it keeps, where, who can see it, and how to take it back.",
+      "sections": [
+        {
+          "h": "What we keep",
+          "p": "Your name, your email address and which team you are in, because that is how you sign in and how the team sees who did what. Everything you and your team put into the workspace: tasks, milestones, check-ins, car versions and the files behind them, sponsors and budget lines, evidence, chat messages, marketing figures. Nothing is collected from your phone or computer beyond what you type or upload."
+        },
+        {
+          "h": "Where it lives",
+          "p": "In a database hosted by Supabase, with row-level security, so a person can only read the rows of the team they belong to. The region is chosen by the team that runs the product. Car models and pictures you upload are stored alongside it."
+        },
+        {
+          "h": "Who can see what",
+          "p": "Your teammates see the team's shared work. Your teacher can read the plan, the board, the car, money and the portfolio and the AI log, and cannot read chat or the private text of a check-in. The people who run the product can see what is needed to keep it working and nothing more."
+        },
+        {
+          "h": "The AI race engineer",
+          "p": "When somebody asks the engineer a question, the server sends the rules, the car's numbers and the question to Anthropic, the model provider, and nothing else: never chat, never a check-in, never a name. Every use is logged with the fields the competition's AI Assistance and Verification Log requires, and the log is yours to export."
+        },
+        {
+          "h": "Cookies and storage",
+          "p": "A sign-in cookie, so you stay signed in. Browser storage for things like which tab you had open, your team's colours and the notes on a car model. No advertising, no tracking pixels, no analytics scripts from other companies."
+        },
+        {
+          "h": "Under sixteen",
+          "p": "Most people using Pit Wall are students. A teacher or a parent should know a student is using it, and the team manager who created the workspace is responsible for who is invited. We do not sell or share personal data, and we do not use it to train models."
+        },
+        {
+          "h": "Taking it back",
+          "p": "You can leave a team at any time. Deleting your account removes your name and email and anonymises what you wrote, so the team's record survives without you being in it. A team manager can delete the whole team. Exports are yours to keep."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms",
+      "intro": "The short version: it is your team's work, we keep it safe and available, and you use it honestly.",
+      "sections": [
+        {
+          "h": "Your work is yours",
+          "p": "Everything your team puts in belongs to your team. We hold it only to show it back to you, and we never put it into a judged submission or use it to train anything."
+        },
+        {
+          "h": "What we promise",
+          "p": "To keep the workspace running through the season, to keep your data where this privacy page says it is, and to tell you before anything about that changes. It is a beta: things will break sometimes, and we will say so when they do."
+        },
+        {
+          "h": "What we ask",
+          "p": "Use your own name. Do not upload anything you do not have the right to upload, including other teams' cars or sponsors' logos without permission. Treat teammates the way your school expects. The manager can remove a message or a member, and we can close a team that is being used to harm somebody."
+        },
+        {
+          "h": "AI, honestly",
+          "p": "The engineer coaches and checks; it never writes anything that goes to the judges. It is your responsibility to record how you used its answers and to attach the AI log to your portfolio where the competition requires it."
+        },
+        {
+          "h": "Ending it",
+          "p": "You can delete your account, and a manager can delete a team, at any time, from Settings. We may end the beta with notice and an export of your data."
+        }
+      ]
+    }
   }
 }

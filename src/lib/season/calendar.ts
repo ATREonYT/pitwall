@@ -7,7 +7,7 @@
  * Dates are UTC throughout, matching derive.ts, so the example never shifts with the reader's zone.
  */
 import { addDays, memberById, milestoneById, parseShortDate, todayDate, weekStart } from "@/lib/season/derive";
-import type { Id, LinkRef, Season } from "@/lib/season/types";
+import type { Blackout, Id, LinkRef, Season } from "@/lib/season/types";
 
 export type EntryKind = "milestone" | "task" | "booking" | "blackout" | "event" | "deadline" | "post";
 
@@ -35,13 +35,6 @@ export interface CalendarEntry {
    * one of the two would be wrong.
    */
   judged: boolean;
-}
-
-export interface Blackout {
-  id: string;
-  from: string;
-  to: string;
-  reason: string;
 }
 
 const DAY = 86_400_000;

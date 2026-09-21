@@ -5,6 +5,7 @@ import { ChartTip } from "@/components/charts/tip";
 import { fill, messages } from "@/lib/messages";
 import { addDays, monthName, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import { useRouter } from "@/lib/workspace-navigation";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.today;
@@ -14,6 +15,7 @@ const t = messages.screens.today;
  * current week lit. Months are named above so a week number means a date.
  */
 export function SeasonStrip({ className }: { className?: string }) {
+  const router = useRouter();
   const season = useSeason((state) => state.season);
   const [hover, setHover] = useState<{ week: number; px: number } | null>(null);
   const { team } = season;
@@ -53,6 +55,7 @@ export function SeasonStrip({ className }: { className?: string }) {
                 key={week}
                 type="button"
                 aria-label={`${fill(t.strip.week, { week })}: ${due.map((m) => m.title).join(", ") || t.strip.none}`}
+                onClick={() => router.push("/app/plan?tab=timeline")}
                 onPointerEnter={(event) => {
                   const box = event.currentTarget.getBoundingClientRect();
                   const wrap = event.currentTarget.closest("[data-strip]")?.parentElement?.getBoundingClientRect() ?? box;

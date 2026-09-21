@@ -4,13 +4,12 @@ import { BetaForm } from "@/components/marketing/beta-form";
 import { Ribbon } from "@/components/marketing/ribbon";
 import { Panel } from "@/components/marketing/ui/panel";
 import { messages } from "@/lib/messages";
-import { regionOptions } from "@/lib/regions";
+import type { RegionOption } from "@/lib/regions";
 
 const t = messages.marketing.beta;
 
 /** Panel seven: the ribbon again, one line, the form. Not pinned: it can be taller than the screen. */
-export function Cta() {
-  const regions = regionOptions();
+export function Cta({ regions }: { regions: RegionOption[] }) {
   return (
     <Panel id="beta" tone="black">
       <div className="absolute inset-0 opacity-70" aria-hidden="true">

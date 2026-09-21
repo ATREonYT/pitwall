@@ -6,6 +6,7 @@ import { CoverageMap } from "@/components/charts/coverage-map";
 import { Segmented } from "@/components/charts/segmented";
 import { ChartTip } from "@/components/charts/tip";
 import { Button } from "@/components/ui/button";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
@@ -30,6 +31,7 @@ const ICON: Record<Evidence["type"], ReactNode> = {
  */
 export function PortfolioScreen() {
   const season = useSeason((state) => state.season);
+  const addEvidence = useSeason((state) => state.addEvidence);
   const open = useUi((state) => state.open);
   const [gapsOnly, setGapsOnly] = useState(false);
   const [hover, setHover] = useState<{ section: string; week: number; px: number; py: number } | null>(null);
@@ -63,10 +65,26 @@ export function PortfolioScreen() {
       tabs={tabs}
       defaultValue="evidence"
       actions={
-        <Button size="sm">
-          <Plus />
-          {t.evidence.add}
-        </Button>
+        <QuickDialog
+          trigger={
+            <Button size="sm">
+              <Plus />
+              {t.evidence.add}
+            </Button>
+          }
+          title={t.evidence.addDialog.title}
+          description={t.evidence.addDialog.body}
+          fields={[
+            { key: "title", label: t.evidence.addDialog.name, placeholder: t.evidence.addDialog.namePlaceholder, required: true },
+            { key: "type", label: t.evidence.addDialog.type, type: "select", options: (Object.keys(t.evidence.types) as (keyof typeof t.evidence.types)[]).map((key) => ({ value: key, label: t.evidence.types[key] })) },
+            { key: "section", label: t.evidence.addDialog.section, type: "select", options: (Object.keys(t.evidence.sections) as (keyof typeof t.evidence.sections)[]).map((key) => ({ value: key, label: t.evidence.sections[key] })) },
+          ]}
+          submit={t.evidence.addDialog.submit}
+          onSubmit={(values) => {
+            addEvidence({ title: values.title!.trim(), type: values.type as Evidence["type"], section: values.section as Evidence["section"], linked: null });
+          }}
+          success={t.evidence.addDialog.added}
+        />
       }
     >
       <ViewTab value="evidence">

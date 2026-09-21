@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   },
   description: messages.app.tagline,
   applicationName: messages.app.name,
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/app-icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/brand/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

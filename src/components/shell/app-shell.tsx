@@ -37,7 +37,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       <SidebarInset>
         {preview && <div className="preview-notice"><span><i />{messages.refinement.previewNotice}</span><span>{messages.refinement.previewDetail}</span></div>}
         <header className="bg-background sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 px-4 md:hidden">
-          <Wordmark href="/" />
+          <Wordmark href="/app/today" />
           <div className="ml-auto flex items-center gap-2">
             <Badge variant="outline" className="border-border/60 rounded-full font-normal" data-testid="active-team-mobile">
               {team.name}

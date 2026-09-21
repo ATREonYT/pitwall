@@ -277,7 +277,7 @@ export interface Marketing {
 }
 
 export interface Season {
-  team: { id: Id; name: string; prefix: string; className: string; event: { name: string; daysOut: number; deadlineDaysOut: number };
+  team: { id: Id; name: string; prefix: string; className: string; inviteCode: string; event: { name: string; daysOut: number; deadlineDaysOut: number };
     /** ISO date of the Monday week 1 starts. */
     startDate: string;
     /** ISO date of "today" in the example. Real teams use the clock. */
@@ -303,4 +303,15 @@ export interface Season {
   /** Evidence sub-tags present, used by the checklist. */
   evidenceTags: Record<Id, string>;
   marketing: Marketing;
+  /** Teachers asked to join and not yet signed in. */
+  teacherInvites: { email: string; when: string }[];
+  /** Exam weeks and holidays, in the "8 Oct" form the rest of the app writes dates in. */
+  blackouts: Blackout[];
+}
+
+export interface Blackout {
+  id: Id;
+  from: string;
+  to: string;
+  reason: string;
 }

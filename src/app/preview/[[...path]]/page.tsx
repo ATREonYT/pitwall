@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { messages } from "@/lib/messages";
 import { TodayScreen } from "@/components/today/today-screen";
 import { PlanScreen } from "@/components/plan/plan-screen";
 import { CarScreen } from "@/components/car/car-screen";
@@ -13,3 +15,13 @@ export default async function Preview({params}:{params:Promise<{path?:string[]}>
  if(path[0]==='car'&&path[1]==='v'&&path[2])return <VersionDetail id={path[2]}/>;
  const screens={today:TodayScreen,plan:PlanScreen,car:CarScreen,money:MoneyScreen,marketing:MarketingScreen,portfolio:PortfolioScreen,chat:ChatScreen,team:TeamScreen,settings:SettingsScreen};
  const Screen=screens[(path[0]??'today') as keyof typeof screens];if(!Screen||path.length>1)notFound();return <Screen/>;}
+
+
+/** Each preview screen carries its own title and one line about it, the way the signed-in app does. */
+export async function generateMetadata({ params }: { params: Promise<{ path?: string[] }> }): Promise<Metadata> {
+  const { path = [] } = await params;
+  const key = (path[0] ?? "today") as keyof typeof messages.screens;
+  const screen = messages.screens[key] as { title?: string; blurb?: string } | undefined;
+  if (!screen?.title) return {};
+  return { title: screen.title, description: screen.blurb ?? messages.app.tagline };
+}

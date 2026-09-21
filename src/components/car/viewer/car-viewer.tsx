@@ -2,6 +2,7 @@
 
 import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, Loader2, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "@/lib/workspace-navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
@@ -60,7 +61,12 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
-  const [mode, setMode] = useState<SceneMode>("solid");
+  // "Compare" on the Car header lands here with ?mode=changes; anything else starts solid.
+  const params = useSearchParams();
+  const [mode, setMode] = useState<SceneMode>(() => {
+    const wanted = params.get("mode");
+    return wanted && (["solid", "changes", "explode", "sponsors", "wireframe"] as const).some((entry) => entry === wanted) ? (wanted as SceneMode) : "solid";
+  });
   // Outside first: the car as a car, before anybody is shown what is under the skin.
   const [layer, setLayer] = useState<Layer>("outside");
   const [explode, setExplode] = useState(0);

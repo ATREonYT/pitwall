@@ -1,6 +1,8 @@
 "use client";
 
 import { Box, GitCompare, Plus } from "lucide-react";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
+import { useRouter } from "@/lib/workspace-navigation";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { SpecCheck } from "@/components/car/spec-check";
@@ -26,6 +28,8 @@ const MACHINE_COLOURS: Record<string, string> = { "CNC router": "var(--cat-3)", 
 
 /** Car (SPEC §4.4) on the season: Versions with their trends, the drawing, Spec check, Workshop. */
 export function CarScreen() {
+  const router = useRouter();
+  const addVersion = useSeason((state) => state.addVersion);
   const season = useSeason((state) => state.season);
   const models = useModels((state) => state.models);
   const modelFor = useModels((state) => state.modelFor);
@@ -53,14 +57,29 @@ export function CarScreen() {
       defaultValue="versions"
       actions={
         <>
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" onClick={() => router.push("/app/car?tab=viewer&mode=changes")}>
             <GitCompare />
             {t.versions.compare}
           </Button>
-          <Button size="sm">
-            <Plus />
-            {t.versions.new}
-          </Button>
+          <QuickDialog
+            trigger={
+              <Button size="sm">
+                <Plus />
+                {t.versions.new}
+              </Button>
+            }
+            title={t.versions.newDialog.title}
+            description={t.versions.newDialog.body}
+            fields={[
+              { key: "name", label: t.versions.newDialog.name, placeholder: t.versions.newDialog.namePlaceholder, required: true },
+              { key: "notes", label: t.versions.newDialog.notes, placeholder: t.versions.newDialog.notesPlaceholder },
+            ]}
+            submit={t.versions.newDialog.submit}
+            onSubmit={(values) => {
+              addVersion({ name: values.name!.trim(), notes: values.notes?.trim() ?? "" });
+            }}
+            success={(values) => fill(t.versions.newDialog.added, { name: values.name!.trim() })}
+          />
         </>
       }
     >

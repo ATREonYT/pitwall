@@ -30,13 +30,18 @@ const ago = (days: number) => label(new Date(ANCHOR.today.getTime() - days * DAY
 const ahead = (days: number) => label(new Date(ANCHOR.today.getTime() + days * DAY));
 
 
+const BLACKOUTS = [
+  { id: "b1", from: ahead(4), to: ahead(6), reason: "Maths exam" },
+  { id: "b2", from: ahead(25), to: ahead(29), reason: "Mock exams" },
+];
+
 /**
  * The example season: Falcon Racing, week 6 of 14, nineteen days to the regional final. Every id
  * here is referenced somewhere else here, so the screens can link to each other.
  */
 export function exampleSeason(): Season {
   return {
-    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, startDate: isoDay(ANCHOR.start), today: isoDay(ANCHOR.today), week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
+    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", inviteCode: "H7K2QX", event: { name: "Regional final", daysOut: 19, deadlineDaysOut: 12 }, startDate: isoDay(ANCHOR.start), today: isoDay(ANCHOR.today), week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
     me: "u-alex",
     members: [
       { id: "u-alex", name: "Alex", email: "alex@example.com", role: "manager", job: "Team manager", joinedWeek: 1 },
@@ -209,6 +214,8 @@ export function exampleSeason(): Season {
         { id: "p-8", channelId: "ch-ig", title: "Countdown: 10 days to the regional final", kind: "event", status: "idea", dayOffset: 9, ownerId: null, sponsorId: null },
       ],
     },
+    teacherInvites: [],
+    blackouts: BLACKOUTS,
     evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
   };
 }
@@ -218,10 +225,7 @@ export function exampleSettings() {
   return {
     name: "Alex",
     email: "alex@example.com",
-    blackouts: [
-      { id: "b1", from: ahead(4), to: ahead(6), reason: "Maths exam" },
-      { id: "b2", from: ahead(25), to: ahead(29), reason: "Mock exams" },
-    ],
+    blackouts: BLACKOUTS,
     quiet: { from: "21:00", to: "07:00" },
     notify: { mentions: true, digest: true, warnings: false },
   };

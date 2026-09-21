@@ -6,6 +6,7 @@ import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
@@ -80,10 +81,21 @@ export function ChatScreen() {
         subtitle={c.blurb}
         example
         actions={
-          <Button variant="ghost" size="sm" className="text-brand-foreground">
-            <Sparkles />
-            {c.catchUp}
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-brand-foreground">
+                <Sparkles />
+                {c.catchUp}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{c.catchUpDialog.title}</DialogTitle>
+                <DialogDescription>{fill(c.catchUpDialog.body, { channel: active.name })}</DialogDescription>
+              </DialogHeader>
+              <CatchUp messages={list} unread={active.unread} me={season.me} members={season.members} />
+            </DialogContent>
+          </Dialog>
         }
       />
       <div className="grid flex-1 grid-rows-[auto_1fr] gap-3 px-4 pb-4 md:grid-cols-[13rem_1fr] md:grid-rows-1 md:px-6 md:pb-5">
@@ -309,6 +321,43 @@ export function ChatScreen() {
           <p className="text-muted-foreground/70 px-4 pb-2 font-mono text-[0.65625rem]">{c.commands.hint}</p>
         </section>
       </div>
+    </div>
+  );
+}
+
+
+/**
+ * The unread messages, compacted, mentions of you first. It is the catch-up the spec calls A7,
+ * without the model: the messages are all here, so a list of them is a summary a person can trust.
+ */
+function CatchUp({ messages: list, unread, me, members }: { messages: Message[]; unread: number; me: string; members: { id: string; name: string }[] }) {
+  const mine = members.find((member) => member.id === me)?.name ?? "";
+  const recent = list.slice(-Math.max(unread, 5));
+  const mentions = recent.filter((message) => mine && message.body.includes(`@${mine}`));
+  const rest = recent.filter((message) => !mentions.includes(message));
+  const nameOf = (id: string) => members.find((member) => member.id === id)?.name ?? "";
+  const line = (message: Message) => (
+    <li key={message.id} className="flex gap-2 text-sm">
+      <span className="text-muted-foreground w-12 shrink-0 truncate text-xs">{nameOf(message.authorId)}</span>
+      <span className="min-w-0 flex-1">{message.body.length > 140 ? `${message.body.slice(0, 140)}…` : message.body}</span>
+    </li>
+  );
+  if (recent.length === 0) return <p className="text-muted-foreground text-sm">{c.catchUpDialog.none}</p>;
+  return (
+    <div className="flex flex-col gap-3">
+      {mentions.length > 0 ? (
+        <div className="flex flex-col gap-1.5">
+          <span className="col-head">{c.catchUpDialog.mentions}</span>
+          <ul className="flex flex-col gap-1.5">{mentions.map(line)}</ul>
+        </div>
+      ) : null}
+      {rest.length > 0 ? (
+        <div className="flex flex-col gap-1.5">
+          <span className="col-head">{c.catchUpDialog.rest}</span>
+          <ul className="flex flex-col gap-1.5">{rest.map(line)}</ul>
+        </div>
+      ) : null}
+      <p className="text-muted-foreground text-xs">{c.catchUpDialog.done}</p>
     </div>
   );
 }

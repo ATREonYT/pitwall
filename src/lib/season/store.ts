@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
-import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus } from "@/lib/season/types";
+import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, Version } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -29,6 +29,13 @@ interface SeasonState {
   toggleObligation: (sponsorId: Id, index: number) => void;
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
+  addVersion: (input: { name: string; notes: string }) => Version;
+  addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number }) => void;
+  inviteTeacher: (email: string) => void;
+  regenerateCode: () => string;
+  updateProfile: (input: { name: string }) => void;
+  addBlackout: (input: { from: string; to: string; reason: string }) => void;
+  removeBlackout: (id: Id) => void;
   toggleObjective: (id: Id) => void;
   addChannelWeek: (channelId: Id, week: ChannelWeek) => void;
   addPost: (post: Omit<Post, "id">) => void;
@@ -199,6 +206,67 @@ export const useSeason = create<SeasonState>((set, get) => ({
     set((state) => ({
       season: { ...state.season, marketing: { ...state.season.marketing, posts: state.season.marketing.posts.map((post) => (post.id === id ? { ...post, status } : post)) } },
     })),
+
+  // A new version starts from the last one's numbers, because that is what the next one is measured against.
+  addVersion: (input) => {
+    const latest = get().season.versions[0];
+    const version: Version = {
+      id: `v${get().season.versions.length + 1}`,
+      name: input.name,
+      byId: get().season.me,
+      date: messages.workspace.today,
+      source: "upload",
+      massG: latest?.massG ?? 0,
+      dragN: latest?.dragN ?? 0,
+      bestS: latest?.bestS ?? 0,
+      decision: messages.workspace.quick.draft,
+      why: input.notes,
+      changelog: input.notes,
+      parts: latest?.parts ?? 0,
+      bboxMm: latest?.bboxMm ?? { length: 0, width: 0, height: 0 },
+      threadId: null,
+    };
+    set((state) => {
+      const season = { ...state.season, versions: [version, ...state.season.versions] };
+      return { season: logged(season, "created", fill(a.version, { who: nameOf(season, season.me), name: version.name }), { type: "version", id: version.id }) };
+    });
+    return version;
+  },
+
+  addSponsor: (input) =>
+    set((state) => {
+      const sponsor: Sponsor = { id: nextId("s"), name: input.name, contact: input.contact, stage: input.stage, amount: input.amount, inKind: "", obligations: [] };
+      const season = { ...state.season, sponsors: [...state.season.sponsors, sponsor] };
+      return { season: logged(season, "sponsor", fill(a.sponsorAdded, { who: nameOf(season, season.me), name: sponsor.name }), { type: "sponsor", id: sponsor.id }) };
+    }),
+
+  inviteTeacher: (email) =>
+    set((state) => {
+      if (state.season.teacherInvites.some((invite) => invite.email === email)) return state;
+      const season = { ...state.season, teacherInvites: [...state.season.teacherInvites, { email, when: messages.workspace.today }] };
+      return { season: logged(season, "created", fill(a.teacher, { who: nameOf(season, season.me), email })) };
+    }),
+
+  regenerateCode: () => {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+    set((state) => ({ season: { ...state.season, team: { ...state.season.team, inviteCode: code } } }));
+    return code;
+  },
+
+  updateProfile: (input) =>
+    set((state) => ({
+      season: { ...state.season, members: state.season.members.map((member) => (member.id === state.season.me ? { ...member, name: input.name } : member)) },
+    })),
+
+  addBlackout: (input) =>
+    set((state) => {
+      const season = { ...state.season, blackouts: [...state.season.blackouts, { id: nextId("bl"), ...input }] };
+      return { season: logged(season, "created", fill(a.blackout, { who: nameOf(season, season.me), reason: input.reason })) };
+    }),
+
+  removeBlackout: (id) =>
+    set((state) => ({ season: { ...state.season, blackouts: state.season.blackouts.filter((blackout) => blackout.id !== id) } })),
 
   saveSpecRecord: (versionId, result) =>
     set((state) => {

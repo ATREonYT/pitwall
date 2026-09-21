@@ -28,7 +28,7 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" variant="inset" data-testid="app-sidebar" {...props}>
       <SidebarHeader className="gap-2">
-        <Wordmark href="/" className="h-8 px-2 group-data-[collapsible=icon]:px-0" />
+        <Wordmark href="/app/today" className="h-8 px-2 group-data-[collapsible=icon]:px-0" />
         <TeamSwitcher team={team} teams={teams} />
         <SearchButton variant="sidebar" />
       </SidebarHeader>

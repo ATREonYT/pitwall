@@ -2,7 +2,9 @@
 
 import { BookOpen, Check, Copy, GraduationCap, Palette, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Row, Section, SplitScreen } from "@/components/workspace/row";
@@ -20,7 +22,6 @@ import { cn } from "@/lib/utils";
 const t = messages.screens.team;
 const w = messages.workspace;
 const roles = messages.topbar.roles;
-const CODE = "H7K2QX";
 
 /**
  * Team (SPEC §4.8). It leads with the team itself — the name, the code that lets someone in, and how
@@ -28,6 +29,8 @@ const CODE = "H7K2QX";
  * not only what they are allowed to edit.
  */
 export function TeamScreen() {
+  const regenerateCode = useSeason((state) => state.regenerateCode);
+  const inviteTeacher = useSeason((state) => state.inviteTeacher);
   const season = useSeason((state) => state.season);
   const load = workload(season);
   const perPerson = OVERLOAD_HOURS_PER_WEEK * 2;
@@ -58,11 +61,24 @@ export function TeamScreen() {
                 <span className="hidden lg:inline">{w.assign.button}</span>
               </Button>
             ) : null}
+            <QuickDialog
+              trigger={
             <Button size="sm" aria-label={t.teacherInvite}>
               <GraduationCap />
               <span className="hidden sm:inline">{t.teacherInvite}</span>
             </Button>
-          </>
+              }
+              title={t.teacherDialog.title}
+              description={t.teacherDialog.body}
+              fields={[{ key: "email", label: t.teacherDialog.email, type: "email", required: true }]}
+              submit={t.teacherDialog.submit}
+              onSubmit={(values) => {
+                const email = values.email!.trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return messages.workspace.quick.invalidEmail;
+                inviteTeacher(email);
+              }}
+              success={(values) => fill(t.teacherDialog.sent, { email: values.email!.trim().toLowerCase() })}
+            />          </>
         }
       />
 
@@ -123,7 +139,7 @@ export function TeamScreen() {
                           {member.id === season.me ? <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.you}</span> : null}
                         </div>
                         <div className="text-foreground/70 truncate text-xs font-medium">{member.job}</div>
-                        <div className="text-muted-foreground truncate text-xs">{member.email}</div>
+                        <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-foreground block truncate text-xs">{member.email}</a>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
@@ -168,14 +184,14 @@ export function TeamScreen() {
           <>
             <Section label={t.code}>
               <div className="flex flex-col gap-3 px-3 py-3">
-                <span className="num text-[1.75rem] leading-none font-semibold tracking-[0.3em]">{CODE}</span>
+                <span className="num text-[1.75rem] leading-none font-semibold tracking-[0.3em]">{season.team.inviteCode}</span>
                 <span className="text-muted-foreground text-xs">{t.inviteNote}</span>
                 <div className="flex flex-wrap items-center gap-1">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      navigator.clipboard?.writeText(CODE).catch(() => {});
+                      navigator.clipboard?.writeText(season.team.inviteCode).catch(() => {});
                       setCopied(true);
                       window.setTimeout(() => setCopied(false), 1600);
                     }}
@@ -183,11 +199,26 @@ export function TeamScreen() {
                     {copied ? <Check className="text-ok" /> : <Copy />}
                     {copied ? t.copied : t.copy}
                   </Button>
-                  <Button variant="ghost" size="sm">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      const text = fill(t.shareText, { team: season.team.name, code: season.team.inviteCode });
+                      try {
+                        if (navigator.share) await navigator.share({ title: season.team.name, text });
+                        else {
+                          await navigator.clipboard?.writeText(text);
+                          toast.success(t.shared);
+                        }
+                      } catch {
+                        // Closing the share sheet is not an error.
+                      }
+                    }}
+                  >
                     <Share2 />
                     {t.share}
                   </Button>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" onClick={() => toast.success(fill(t.regenerated, { code: regenerateCode() }))}>
                     <RefreshCw />
                     {t.regenerate}
                   </Button>
@@ -196,14 +227,26 @@ export function TeamScreen() {
             </Section>
 
             <Section label={t.teacher}>
-              <div className="flex items-start gap-3 px-3 py-3">
-                <GraduationCap className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <div className="row-title truncate">teacher@example.com</div>
-                  <p className="text-muted-foreground text-xs">{t.teacherNote}</p>
+              {season.teacherInvites.length === 0 ? (
+                <div className="flex items-start gap-3 px-3 py-3">
+                  <GraduationCap className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <div className="row-title">{t.teacherDialog.none}</div>
+                    <p className="text-muted-foreground text-xs">{t.teacherNote}</p>
+                  </div>
                 </div>
-                <Pill tone="warn">{t.pending}</Pill>
-              </div>
+              ) : (
+                season.teacherInvites.map((invite) => (
+                  <div key={invite.email} className="flex items-start gap-3 px-3 py-3">
+                    <GraduationCap className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <a href={`mailto:${invite.email}`} className="row-title hover:text-foreground block truncate">{invite.email}</a>
+                      <p className="text-muted-foreground text-xs">{fill(t.teacherDialog.invited, { when: invite.when })}</p>
+                    </div>
+                    <Pill tone="warn">{t.pending}</Pill>
+                  </div>
+                ))
+              )}
             </Section>
 
             <Section label={t.handbook}>

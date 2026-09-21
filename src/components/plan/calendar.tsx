@@ -7,7 +7,6 @@ import { Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
 import { addMonths, byDay, calendarEntries, dayKey, daysBetween, dueTomorrow, isWeekend, monthMatrix, overdue, sameDay, startOfDay, weekdayName, type CalendarEntry, type EntryKind } from "@/lib/season/calendar";
 import { addDays, todayDate } from "@/lib/season/derive";
-import { exampleSettings } from "@/lib/season/example";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { fill, messages } from "@/lib/messages";
@@ -52,7 +51,7 @@ export function CalendarTab() {
   const [picked, setPicked] = useState<Date>(today);
   const [onlyMine, setOnlyMine] = useState(false);
 
-  const all = useMemo(() => calendarEntries(season, exampleSettings().blackouts), [season]);
+  const all = useMemo(() => calendarEntries(season, season.blackouts), [season]);
   const entries = useMemo(() => (onlyMine ? all.filter((entry) => entry.ownerId === season.me) : all), [all, onlyMine, season.me]);
   const days = useMemo(() => byDay(entries), [entries]);
   const grid = useMemo(() => monthMatrix(month), [month]);

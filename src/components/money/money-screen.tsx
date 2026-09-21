@@ -6,6 +6,7 @@ import { Counter } from "@/components/motion/counter";
 import { Grow } from "@/components/motion/grow";
 import { Segmented } from "@/components/charts/segmented";
 import { Button } from "@/components/ui/button";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { DragGhost, useColumnDrag } from "@/components/workspace/drag";
 import { Kanban, KanbanColumn } from "@/components/workspace/kanban";
 import { Screen, Section, SplitScreen } from "@/components/workspace/row";
@@ -28,6 +29,7 @@ const money = (value: number) => value.toLocaleString("en-GB", { style: "currenc
 export function MoneyScreen() {
   const season = useSeason((state) => state.season);
   const setSponsorStage = useSeason((state) => state.setSponsorStage);
+  const addSponsor = useSeason((state) => state.addSponsor);
   const open = useUi((state) => state.open);
   const { drag, handle } = useColumnDrag<Stage>((id, to) => setSponsorStage(id, to));
   const totals = sponsorTotals(season);
@@ -75,10 +77,27 @@ export function MoneyScreen() {
       tabs={tabs}
       defaultValue="sponsors"
       actions={
-        <Button size="sm">
-          <Plus />
-          {t.sponsors.add}
-        </Button>
+        <QuickDialog
+          trigger={
+            <Button size="sm">
+              <Plus />
+              {t.sponsors.add}
+            </Button>
+          }
+          title={t.sponsors.addDialog.title}
+          description={t.sponsors.addDialog.body}
+          fields={[
+            { key: "name", label: t.sponsors.addDialog.name, required: true },
+            { key: "contact", label: t.sponsors.addDialog.contact },
+            { key: "stage", label: t.sponsors.addDialog.stage, type: "select", options: STAGES.map((stage) => ({ value: stage, label: t.sponsors.stages[stage] })) },
+            { key: "amount", label: t.sponsors.addDialog.amount, type: "number", initial: "0" },
+          ]}
+          submit={t.sponsors.addDialog.submit}
+          onSubmit={(values) => {
+            addSponsor({ name: values.name!.trim(), contact: values.contact?.trim() ?? "", stage: values.stage as Stage, amount: Math.max(0, Number(values.amount) || 0) });
+          }}
+          success={(values) => fill(t.sponsors.addDialog.added, { name: values.name!.trim() })}
+        />
       }
     >
       <ViewTab value="sponsors">

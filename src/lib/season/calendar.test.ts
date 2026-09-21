@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, byDay, calendarEntries, dayKey, daysBetween, dueTomorrow, isWeekend, monthMatrix, overdue, startOfDay, weekdayName } from "@/lib/season/calendar";
 import { todayDate, addDays } from "@/lib/season/derive";
-import { exampleSeason, exampleSettings } from "@/lib/season/example";
+import { exampleSeason } from "@/lib/season/example";
 
 const season = exampleSeason();
-const settings = exampleSettings();
-const entries = calendarEntries(season, settings.blackouts);
+const entries = calendarEntries(season, season.blackouts);
 const today = todayDate(season);
 
 describe("calendar entries", () => {

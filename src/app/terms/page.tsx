@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal/legal-page";
+import { messages } from "@/lib/messages";
+
+export const metadata: Metadata = { title: messages.legal.terms.title, description: messages.legal.terms.intro };
+
+export default function Page() {
+  return <LegalPage kind="terms" />;
+}
