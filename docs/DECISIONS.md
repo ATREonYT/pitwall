@@ -308,3 +308,5 @@ Found while packaging the site as a file: every workspace page in the static pre
 ## 2026-09-21 · Design skills from taste-skill
 
 Alex ran `npx skills add Leonxlnx/taste-skill`. Thirteen skills landed in `.claude/skills/` with a lockfile; they were read before being committed and contain design guidance only, no commands that fetch or send anything. Several of them push the other way from decisions already taken here (grain, scroll-triggered motion, placeholder photography, installing design-system packages), so `CLAUDE.md` now says the project's own rules win where they disagree.
+
+Later the same day Alex added `emilkowalski/skills`: thirteen more, read the same way. These are motion and polish guidance from the author of the toast and drawer libraries, and they pull in the same direction as `docs/DESIGN.md`: ask whether something should animate at all, keep UI motion under 300 ms, `ease-out` on entrances, transform and opacity only, reduced motion shipped with the animation. `CLAUDE.md` names which to reach for.
