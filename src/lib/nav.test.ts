@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BAR_ITEMS, MORE_ITEMS, RAIL_ITEMS, activeKey, isActive } from "@/lib/nav";
+import { BAR_ITEMS, MORE_ITEMS, RAIL_GROUPS, RAIL_ITEMS, activeKey, isActive } from "@/lib/nav";
 
 describe("navigation model (SPEC §3)", () => {
   it("lists every product section once, in IA order", () => {
@@ -37,5 +37,11 @@ describe("navigation model (SPEC §3)", () => {
     expect(activeKey("/app/team/handbook")).toBe("team");
     expect(activeKey("/app")).toBeNull();
     expect(activeKey("/")).toBeNull();
+  });
+
+  it("puts every section in exactly one of the three groups, in rail order", () => {
+    const keys = RAIL_GROUPS.flatMap((group) => group.items.map((item) => item.key));
+    expect(keys).toEqual(RAIL_ITEMS.map((item) => item.key));
+    expect(RAIL_GROUPS.map((group) => group.key)).toEqual(["build", "enterprise", "people"]);
   });
 });

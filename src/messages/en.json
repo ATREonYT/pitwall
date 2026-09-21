@@ -19,7 +19,13 @@
     "moreSheet": "More sections",
     "closeMore": "Close",
     "toggleSidebar": "Toggle sidebar",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "groups": {
+      "build": "Build",
+      "enterprise": "Enterprise",
+      "people": "People"
+    },
+    "breadcrumb": "Where you are"
   },
   "topbar": {
     "teamSwitcher": "Active team",
@@ -1581,7 +1587,8 @@
       "draft": "Draft",
       "invalidEmail": "That does not look like an email address."
     },
-    "strip": {}
+    "strip": {},
+    "rowOpen": "Open"
   },
   "charts": {
     "flat": "No change",
@@ -1691,7 +1698,7 @@
         "Small car. Whole team.",
         "One direction."
       ],
-      "lead": "Plan the season, build the car, and keep the money and the marketing honest, in one workspace the whole team actually opens.",
+      "lead": "Plan the season, build the car, and keep money and marketing honest, in one workspace the whole team opens.",
       "primary": "Explore the workspace",
       "secondary": "Request early access"
     },
@@ -1769,7 +1776,7 @@
     },
     "product": {
       "title": "Less chasing. More making.",
-      "lead": "Everything a season needs is on one screen each, and every screen knows what the others are doing.",
+      "lead": "Everything a season needs is on one screen each, and every screen knows what the others are doing. The figures are sample data.",
       "calendar": {
         "title": "A calendar the whole team can read",
         "body": "Milestones, workshop slots, exams and posts on one month, with who owns what and a reminder the day before anything is due.",
@@ -1860,6 +1867,125 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "top": "Back to top"
+    },
+    "showcase": {
+      "title": "Every part of the season, one screen each.",
+      "lead": "Pick a part of the work. This is the real product, with sample data, the way a team sees it.",
+      "open": "Open {section} with sample data",
+      "tabs": {
+        "plan": {
+          "label": "Plan",
+          "title": "The season, end to end",
+          "body": "Milestones on a timeline with buffers, tasks on a board, a calendar the whole team can read, and workload per person so nobody carries the build alone.",
+          "points": [
+            "Calendar, timeline, board, workload and risks are views of the same plan",
+            "A reminder the day before anything is due",
+            "Exam blackouts move task due dates, never the race"
+          ],
+          "alt": "The Plan screen: a month calendar with milestones, tasks and workshop slots, and the next two weeks listed beside it."
+        },
+        "car": {
+          "label": "Car",
+          "title": "Every version, measured and checked",
+          "body": "Upload each car, see it in 3D, compare versions, and check the measurements against the rules before scrutineering does.",
+          "points": [
+            "Mass, drag and best time per version, with the change since the last",
+            "Outside view first, then the internals, with a to-do per part",
+            "A rules check that always works, and an engineer to ask"
+          ],
+          "alt": "The Car screen: a 3D model of the car with view controls, and a list of parts with what needs doing on each."
+        },
+        "money": {
+          "label": "Money",
+          "title": "Sponsors in, costs out",
+          "body": "A pipeline for sponsors, what each of them was promised, and a budget that shows what the season costs before it is spent.",
+          "points": [
+            "Drag a sponsor between stages as the conversation moves",
+            "Every promise to a sponsor tracked until it is kept",
+            "Raised against target, always on screen"
+          ],
+          "alt": "The Money screen: money raised against target, and sponsors on a pipeline from prospect to received."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "title": "What the team has done to be known",
+          "body": "Objectives by phase, a channel's figures week by week, a content calendar, and insights that come from your own numbers.",
+          "points": [
+            "Followers against target, drawn by hand from your figures",
+            "Posts land on the team calendar",
+            "What kind of post earns its reach"
+          ],
+          "alt": "The Marketing screen: objectives by phase with progress, headline figures, and the next steps suggested from the numbers."
+        },
+        "portfolio": {
+          "label": "Portfolio",
+          "title": "Evidence as you go",
+          "body": "A feed of what the team made and learned, against the checklist the judges read, so the portfolio is written by the season rather than the night before.",
+          "points": [
+            "Photos, notes and test results tagged to criteria",
+            "Gaps show before the deadline does",
+            "Exports that never include a chat"
+          ],
+          "alt": "The Portfolio screen: a feed of evidence from the season and a checklist showing which criteria are covered."
+        },
+        "chat": {
+          "label": "Chat",
+          "title": "Talk, and change the plan from the thread",
+          "body": "Channels per department, a thread per task, commands that turn a message into work, and a catch-up for when you have been away.",
+          "points": [
+            "A slash command turns a message into a task",
+            "Mentions come first when you catch up",
+            "Quiet hours you set yourself"
+          ],
+          "alt": "The Chat screen: channels and threads on the left, a conversation with a task created from a message."
+        }
+      }
+    },
+    "steps": {
+      "title": "The season, in four moves.",
+      "items": [
+        [
+          "Set up",
+          "Pick the date of your regional and the template builds the season backwards from it, buffers included."
+        ],
+        [
+          "Build",
+          "Versions, tests and the workshop calendar, with the rules checked as the numbers come in."
+        ],
+        [
+          "Fund and promote",
+          "Sponsors, budget and posts in the same place as the car they pay for."
+        ],
+        [
+          "Race and show",
+          "The portfolio and the pit display come from the evidence you kept all along."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "Questions teams ask.",
+      "items": [
+        [
+          "Who is it for?",
+          "School teams building a small car for a competition season, their teachers, and the people who sponsor them."
+        ],
+        [
+          "Does the AI write our portfolio?",
+          "No. It checks measurements against the rules and answers questions from the ruleset, and every use is logged for the portfolio appendix. The writing is yours."
+        ],
+        [
+          "What does it cost?",
+          "Nothing during the beta. A small number of teams are in this season."
+        ],
+        [
+          "Can a teacher see everything?",
+          "A teacher invited to the team reads the plan, the car, the money and the portfolio, and never the chat."
+        ],
+        [
+          "Where does our data live?",
+          "In your team's own workspace. You can export it at any time and ask for it to be deleted."
+        ]
+      ]
     }
   }
 }

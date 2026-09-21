@@ -6,6 +6,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { TeamTheme } from "@/components/shell/team-theme";
+import { WorkspaceBar } from "@/components/shell/workspace-bar";
 import type { UserSummary } from "@/components/shell/nav-user";
 import type { TeamSwitcherProps } from "@/components/shell/team-switcher";
 import { Badge } from "@/components/ui/badge";
@@ -22,8 +23,9 @@ export interface AppShellProps extends TeamSwitcherProps {
 }
 
 /**
- * Product shell: a compact sidebar with the search row from 768px up, a slim bar with the
- * wordmark below that, a floating pill bottom bar on phones. Views bring their own header.
+ * Product shell: a compact sidebar with the search row from 768px up, a breadcrumb bar over
+ * every screen, a slim bar with the wordmark on phones, a bottom bar on phones. Views bring
+ * their own header.
  */
 export function AppShell({ team, teams, user, children }: AppShellProps) {
   const pathname = usePathname();
@@ -35,7 +37,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       </a>
       <AppSidebar team={team} teams={teams} user={user} />
       <SidebarInset>
-        {preview && <div className="preview-notice"><span><i />{messages.refinement.previewNotice}</span><span>{messages.refinement.previewDetail}</span></div>}
+        <WorkspaceBar teamName={team.name} pathname={pathname} preview={preview} />
         <header className="bg-background sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 px-4 md:hidden">
           <Wordmark href="/app/today" />
           <div className="ml-auto flex items-center gap-2">

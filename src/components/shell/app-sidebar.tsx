@@ -7,20 +7,20 @@ import type * as React from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { NavUser, type UserSummary } from "@/components/shell/nav-user";
 import { TeamSwitcher, type TeamSwitcherProps } from "@/components/shell/team-switcher";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/ui/wordmark";
 import { SearchButton } from "@/components/workspace/command-palette";
 import { messages } from "@/lib/messages";
 
 const w = messages.workspace;
-import { RAIL_ITEMS, isActive } from "@/lib/nav";
+import { RAIL_GROUPS, isActive } from "@/lib/nav";
 import { useUi } from "@/lib/season/ui-store";
 
 export interface AppSidebarProps extends React.ComponentProps<typeof Sidebar>, TeamSwitcherProps {
   user: UserSummary;
 }
 
-/** Desktop navigation: team, search, sections, you. Nothing else. */
+/** Desktop navigation: team, search, the sections in three groups, you. Nothing else. */
 export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
   const open = useUi((state) => state.open);
@@ -33,25 +33,28 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
         <SearchButton variant="sidebar" />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup className="pt-0">
-          <SidebarMenu className="gap-0.5">
-            {RAIL_ITEMS.map((item) => {
-              const Icon = NAV_ICONS[item.key];
-              const label = messages.nav[item.key];
-              const active = isActive(pathname, item.href);
-              return (
-                <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-9 rounded-lg text-[0.84375rem] data-[active=true]:font-medium">
-                    <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[0.625rem] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100">
-                      <Icon className={active ? "text-brand-foreground" : undefined} />
-                      <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
+        {RAIL_GROUPS.map((group) => (
+          <SidebarGroup key={group.key} className="py-0">
+            <SidebarGroupLabel className="label-mono text-muted-foreground/70 h-7 px-2">{messages.nav.groups[group.key]}</SidebarGroupLabel>
+            <SidebarMenu className="gap-px">
+              {group.items.map((item) => {
+                const Icon = NAV_ICONS[item.key];
+                const label = messages.nav[item.key];
+                const active = isActive(pathname, item.href);
+                return (
+                  <SidebarMenuItem key={item.key}>
+                    <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-8 rounded-md text-[0.84375rem] data-[active=true]:font-medium">
+                      <Link href={item.href} aria-current={active ? "page" : undefined} data-hint={`g${item.shortcut}`} className="after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[0.625rem] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100">
+                        <Icon className={active ? "text-brand-foreground" : undefined} />
+                        <span>{label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter className="gap-1">
         <SidebarMenu className="gap-0.5">

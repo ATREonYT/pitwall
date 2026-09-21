@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Circle, Menu, Pause, Play, X } from "lucide-react";
+import { ArrowRight, Check, Circle, Menu, Pause, Play, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BetaForm } from "@/components/marketing/beta-form";
 import { Wordmark } from "@/components/ui/wordmark";
-import { messages } from "@/lib/messages";
+import { fill, messages } from "@/lib/messages";
 import type { RegionOption } from "@/lib/regions";
 
 const t = messages.site;
@@ -78,6 +78,14 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
 
       <section id="product" className="site-section">
         <div className="site-wrap">
+          <h2>{t.showcase.title}</h2>
+          <p>{t.showcase.lead}</p>
+          <Showcase />
+        </div>
+      </section>
+
+      <section className="site-section">
+        <div className="site-wrap">
           <h2>{t.product.title}</h2>
           <p>{t.product.lead}</p>
           <div className="site-grid">
@@ -86,6 +94,35 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
             <Cell title={t.product.rules.title} body={t.product.rules.body}><RulesFragment /></Cell>
             <Cell wide title={t.product.money.title} body={t.product.money.body}><MoneyFragment /></Cell>
           </div>
+        </div>
+      </section>
+
+      <section className="site-section">
+        <div className="site-wrap">
+          <h2>{t.steps.title}</h2>
+          <ol className="site-steps">
+            {t.steps.items.map(([name, body], i) => (
+              <li key={name}>
+                <span className="site-step-n">{String(i + 1).padStart(2, "0")}</span>
+                <strong>{name}</strong>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="site-section">
+        <div className="site-wrap">
+          <h2>{t.faq.title}</h2>
+          <dl className="site-faq">
+            {t.faq.items.map(([q, a]) => (
+              <div key={q}>
+                <dt>{q}</dt>
+                <dd>{a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -191,6 +228,46 @@ function Frame() {
           </div>
           <Link className="frame-more" href={`/preview/${view}`}>{t.frame.more}</Link>
         </div>
+      </div>
+    </div>
+  );
+}
+
+type ShowKey = keyof typeof t.showcase.tabs;
+const SHOW_KEYS = Object.keys(t.showcase.tabs) as ShowKey[];
+
+/** Pick a part of the work and see the real screen: the way a product page lets you flip through what it does. */
+function Showcase() {
+  const [key, setKey] = useState<ShowKey>(SHOW_KEYS[0]!);
+  const tab = t.showcase.tabs[key];
+  return (
+    <div className="site-show">
+      <div className="site-show-tabs" role="tablist" aria-label={t.showcase.title}>
+        {SHOW_KEYS.map((k) => (
+          <button key={k} type="button" role="tab" id={`show-tab-${k}`} aria-controls="show-panel" aria-selected={key === k} tabIndex={key === k ? 0 : -1} onClick={() => setKey(k)}
+            onKeyDown={(event) => {
+              const index = SHOW_KEYS.indexOf(k);
+              const next = event.key === "ArrowRight" ? SHOW_KEYS[(index + 1) % SHOW_KEYS.length] : event.key === "ArrowLeft" ? SHOW_KEYS[(index + SHOW_KEYS.length - 1) % SHOW_KEYS.length] : undefined;
+              if (next) { event.preventDefault(); setKey(next); document.getElementById(`show-tab-${next}`)?.focus(); }
+            }}>
+            {t.showcase.tabs[k].label}
+          </button>
+        ))}
+      </div>
+      <div className="site-show-panel" id="show-panel" role="tabpanel" aria-labelledby={`show-tab-${key}`} key={key}>
+        <div className="site-show-copy">
+          <h3>{tab.title}</h3>
+          <p>{tab.body}</p>
+          <ul>
+            {tab.points.map((point) => <li key={point}><Check size={14} aria-hidden="true" />{point}</li>)}
+          </ul>
+          <Link href={`/preview/${key}`} className="site-show-open">{fill(t.showcase.open, { section: tab.label })} <ArrowRight size={14} aria-hidden="true" /></Link>
+        </div>
+        <figure className="site-show-shot">
+          {/* A real screenshot of the sample workspace, refreshed with `pnpm site:shots`. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/site/${key}.png`} width={1280} height={800} alt={tab.alt} loading={key === SHOW_KEYS[0] ? "eager" : "lazy"} />
+        </figure>
       </div>
     </div>
   );

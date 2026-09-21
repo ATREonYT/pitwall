@@ -23,6 +23,17 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "settings", href: "/app/settings", shortcut: "s" },
 ];
 
+export type NavGroupKey = "build" | "enterprise" | "people";
+
+/** The rail in three groups: the car and its season, the enterprise side, the people. */
+export const RAIL_GROUPS: readonly { key: NavGroupKey; keys: readonly NavKey[]; items: readonly NavItem[] }[] = (
+  [
+    { key: "build", keys: ["today", "plan", "car"] },
+    { key: "enterprise", keys: ["money", "marketing", "portfolio"] },
+    { key: "people", keys: ["chat", "team", "settings"] },
+  ] as const
+).map((group) => ({ ...group, items: group.keys.map((key) => RAIL_ITEMS.find((item) => item.key === key)!) }));
+
 /** Phone bottom bar: four direct slots; the fifth is "More" (SPEC §3). */
 export const BAR_KEYS = ["today", "plan", "car", "chat"] as const satisfies readonly NavKey[];
 

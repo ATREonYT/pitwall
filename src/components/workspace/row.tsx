@@ -1,5 +1,6 @@
 import Link from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
+import { messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,7 +47,7 @@ export function Row({ leading, id, title, meta, trailing, onClick, href, classNa
     "row-item flex w-full items-center gap-3 px-3 text-left",
     size === "tall" ? "min-h-(--row-min-tall) py-2" : "min-h-(--row-min) py-1.5",
     wrap && "items-start py-2.5",
-    interactive && "hover:bg-accent/60 cursor-pointer",
+    interactive && "group hover:bg-accent/60 cursor-pointer",
     active && "bg-accent/70",
     className,
   );
@@ -59,6 +60,7 @@ export function Row({ leading, id, title, meta, trailing, onClick, href, classNa
         {meta ? <span className={cn("row-meta", !wrap && "truncate")}>{meta}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-3">{trailing}</span> : null}
+      {interactive && !wrap ? <span className="row-open" aria-hidden="true">{messages.workspace.rowOpen}</span> : null}
     </>
   );
   if (href) {

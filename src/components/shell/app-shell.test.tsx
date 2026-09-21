@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/app/plan",
   useRouter: () => ({ refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(""),
 }));
 
 vi.mock("@/app/(app)/app/actions", () => ({
@@ -53,6 +54,9 @@ describe("AppShell", () => {
     );
     expect(bar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("main")).toHaveTextContent("content");
+    const crumbs = within(screen.getByTestId("workspace-bar"));
+    expect(crumbs.getByRole("navigation", { name: "Where you are" })).toHaveTextContent("Team Alpha");
+    expect(crumbs.getByRole("link", { name: "Plan" })).toHaveAttribute("href", "/app/plan");
   });
 
   it("shows the active team and the signed-in user in the sidebar", () => {

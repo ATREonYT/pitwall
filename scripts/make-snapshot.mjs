@@ -62,7 +62,18 @@ function rewriteLinks(html, landing) {
   html = html.replace(/href="([^"]*)"/g, (all, href) => `href="${map(href.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")}"`);
   // The RSC payload: JSON-escaped strings inside self.__next_f.push.
   html = html.replace(/\\"href\\":\\"([^"\\]*)\\"/g, (all, href) => `\\"href\\":\\"${map(href)}\\"`);
+  // The site's product pictures live beside the page as files (see siteImages).
+  html = html.replace(/src="\/site\/([^"]+)"/g, 'src="site/$1"');
+  html = html.replace(/\\"src\\":\\"\/site\/([^"\\]*)\\"/g, '\\"src\\":\\"site/$1\\"');
   return html;
+}
+
+/** Copies public/site/* next to the pages, so the product switcher's pictures load from the snapshot. */
+function siteImages() {
+  const from = path.join("public", "site");
+  if (!fs.existsSync(from)) return;
+  fs.mkdirSync(path.join(out, "site"), { recursive: true });
+  for (const file of fs.readdirSync(from)) fs.copyFileSync(path.join(from, file), path.join(out, "site", file));
 }
 
 function escapeReplacement(html) {
@@ -150,7 +161,10 @@ async function snapshot(url, file, landing, withChunks = false, force = "") {
 
 fs.writeFileSync(path.join(out, "noop.css"), "/* the app re-requests its chunk stylesheets after hydrating; they are already inlined, so they land here */\n");
 
-// The shim a host embeds: it holds the frame and remembers which screen you were on.
+// The shim a host embeds: it holds the frame and, for a little while, remembers which screen you
+// were on, so a republish or a reload puts you back where you were. It forgets after twenty
+// minutes: opening the preview afresh should land on the site's front door, not in a workspace
+// you happened to visit last week.
 fs.writeFileSync(
   path.join(out, "index.html"),
   `<!doctype html>
@@ -160,8 +174,8 @@ fs.writeFileSync(
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pit Wall</title>
 <style>
-  html, body { height: 100%; margin: 0; background: #0B0F17; }
-  iframe { display: block; width: 100%; height: 100%; border: 0; background: #0B0F17; }
+  html, body { height: 100%; margin: 0; background: #ffffff; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: #ffffff; }
 </style>
 </head>
 <body>
@@ -169,13 +183,14 @@ fs.writeFileSync(
 <script>
   (function () {
     var frame = document.getElementById("pw");
+    var KEEP = 20 * 60 * 1000;
     try {
-      var saved = sessionStorage.getItem("pw-page");
-      if (saved && /^[a-z0-9-]+\\.html$/.test(saved)) frame.src = saved;
+      var saved = JSON.parse(sessionStorage.getItem("pw-page") || "null");
+      if (saved && typeof saved.page === "string" && /^[a-z0-9-]+\\.html$/.test(saved.page) && Date.now() - saved.at < KEEP) frame.src = saved.page;
     } catch (e) {}
     window.addEventListener("message", function (event) {
       if (event.data && typeof event.data.pwPage === "string" && /^[a-z0-9-]+\\.html$/.test(event.data.pwPage)) {
-        try { sessionStorage.setItem("pw-page", event.data.pwPage); } catch (e) {}
+        try { sessionStorage.setItem("pw-page", JSON.stringify({ page: event.data.pwPage, at: Date.now() })); } catch (e) {}
       }
     });
   })();
@@ -184,6 +199,7 @@ fs.writeFileSync(
 </html>
 `,
 );
+siteImages();
 await snapshot("/", "landing.html", true);
 for (const screen of WORKSPACE) {
   const route = screen === "car-viewer" ? "/preview/car?tab=viewer" : screen.startsWith("version-") ? `/preview/car/v/${screen.slice("version-".length)}` : `/preview/${screen}`;

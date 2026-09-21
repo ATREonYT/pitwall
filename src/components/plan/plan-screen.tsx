@@ -90,9 +90,9 @@ export function PlanScreen() {
         tabIndex={ghost ? undefined : 0}
         onClick={ghost ? undefined : () => open({ kind: "task", id: task.id })}
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "task", id: task.id })) : undefined)}
-        className={cn("bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === task.id && !ghost && "opacity-30")}
+        className={cn("group bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === task.id && !ghost && "opacity-30")}
       >
-        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none" aria-hidden="true">
+        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
