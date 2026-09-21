@@ -32,3 +32,6 @@ supabase/.branches/
 # generated CAD export fixtures for scripts/check-imports.mjs
 .fixtures/
 .snapshot/
+
+# Playwright MCP writes page snapshots and traces here while it runs
+.playwright-mcp/
