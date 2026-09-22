@@ -131,6 +131,13 @@
   --light: #f7f7f5;
   --light-foreground: #161616;
 
+  /* The public site's front page only (stage.css): the sample car's cobalt, its signal orange,
+     and the near-black the car is photographed on. Never in the workspace. */
+  --site-cobalt: #1c37ee;
+  --site-cobalt-hover: #2b4cff;
+  --site-signal: #ff5a1f;
+  --site-night: #0b0c10;
+
   /* shadcn/ui semantic colours */
   --background: #ffffff;
   --foreground: #161616;

@@ -2,16 +2,18 @@
  * Snapshots the landing page and every workspace screen from a running production server into
  * self-contained HTML files, so the product can be walked through with no server and no sign-in.
  *
- * Everything the page needs is carried inside it: CSS, fonts and images as data URIs, the chunks
- * Next fetches lazily as `window.__PW_CHUNKS`, and the example car as raw bytes in
- * `window.__PW_FILES`, which the guard hands back from memory when the viewer asks for it. The car
- * is deliberately NOT turned into a data: URI, because fetching one needs `data:` in the host's
- * connect-src and a sandboxed host does not grant it, which leaves the viewer blank. Run
- * scripts/check-snapshot.mjs after changing anything here.
+ * Everything the page needs is carried inside it: CSS, fonts and images as data URIs and the chunks
+ * Next fetches lazily as `window.__PW_CHUNKS`. The cars are too big to repeat in every page that
+ * might show one, so each travels once beside the pages as base64 in a text file, and the guard
+ * answers the viewer's fetch from it (`window.__PW_LAZY`). A car is deliberately NOT turned into a
+ * data: URI, because fetching one needs `data:` in the host's connect-src and a sandboxed host does
+ * not grant it, which leaves the viewer blank. Run scripts/check-snapshot.mjs after changing
+ * anything here.
  *
  * Run: pnpm build && pnpm start -p 3001 &
  *      node scripts/make-snapshot.mjs out-dir
  */
+import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
@@ -20,6 +22,8 @@ const out = process.argv[2] ?? process.env.OUT ?? ".snapshot";
 fs.mkdirSync(out, { recursive: true });
 const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "money", "marketing", "portfolio", "chat", "team", "settings"];
 const SHOWCASE = "/demo/showcase-car.glb";
+/** Every car a page can open, and the text file each travels in beside the pages. */
+const CARS = { "/demo/car-v4.glb": "car-v4.b64.txt", "/demo/car-v3.glb": "car-v3.b64.txt", [SHOWCASE]: "showcase-car.b64.txt" };
 const MIME = { glb: "model/gltf-binary", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", css: "text/css", js: "text/javascript" };
 const cache = new Map();
 async function get(url, binary = false) {
@@ -43,7 +47,7 @@ async function inlineCss(css) {
 }
 const chunkGuard = `(function(){var CH=window.__PW_CHUNKS||{};if(!Object.keys(CH).length)return;var run=function(node){var src=String(node.getAttribute("src")||"").split("?")[0];var code=CH[src];if(!code)return false;var tag=document.createElement("script");tag.textContent=code;document.head.appendChild(tag);setTimeout(function(){if(typeof node.onload==="function")node.onload({type:"load"});},0);return true;};var ac=Node.prototype.appendChild;Node.prototype.appendChild=function(n){if(n&&n.tagName==="SCRIPT"&&n.getAttribute&&run(n))return n;return ac.call(this,n);};})();`;
 
-const guardFor = (landing, force) => `(function(){var LANDING=${landing ? "true" : "false"};${force ? `if(!location.search){try{history.replaceState(null,"",location.pathname+${JSON.stringify(force)});}catch(e){}}` : ""}var q=location.search;if(q){try{history.replaceState(null,"",location.pathname);}catch(e){}window.addEventListener("load",function(){setTimeout(function(){try{history.replaceState(null,"",location.pathname+q);}catch(e){}},120);});}try{parent.postMessage({pwPage:location.pathname.split("/").pop()},"*");}catch(e){}var fix=function(n){if(!n||n.tagName!=="LINK")return;var h=String(n.getAttribute("href")||"");if(h.indexOf("/_next/")!==0)return;var rel=String(n.getAttribute("rel")||"");if(rel==="stylesheet"){n.setAttribute("href","noop.css");}else{n.removeAttribute("rel");n.setAttribute("href","noop.css");}};var ac=Node.prototype.appendChild,ib=Node.prototype.insertBefore;Node.prototype.appendChild=function(n){fix(n);return ac.call(this,n);};Node.prototype.insertBefore=function(n,r){fix(n);return ib.call(this,n,r);};var FILES=window.__PW_FILES||{};var LAZY=window.__PW_LAZY||{};var CACHE={};var bytesOf=function(b){var s=atob(b),n=s.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a;};var model=function(a){return new Response(a,{status:200,headers:{"Content-Type":"model/gltf-binary"}});};var f=window.fetch;window.fetch=function(u){var s=String(u&&u.url||u);if(s.indexOf("_rsc=")!==-1)return new Promise(function(){});for(var k in FILES){if(s.indexOf(k)!==-1)return Promise.resolve(model(bytesOf(FILES[k])));}for(var j in LAZY){if(s.indexOf(j)!==-1){if(CACHE[j])return Promise.resolve(model(CACHE[j]));return f.call(window,LAZY[j]).then(function(r){return r.text();}).then(function(t){CACHE[j]=bytesOf(t);return model(CACHE[j]);});}}return f.apply(this,arguments);};var PAGES={"/guide":"guide.html","/privacy":"privacy.html","/terms":"terms.html"};var map=function(h){if(h==="/")return LANDING?null:"landing.html";if(h.charAt(0)==="/"&&h.charAt(1)==="#")return LANDING?h.slice(1):"landing.html"+h.slice(1);var hb=h.split("#");if(PAGES[hb[0]])return PAGES[hb[0]]+(hb.length>1?"#"+hb[1]:"");if(h==="/login"||h==="/app"||h==="/preview")return "workspace-today.html";if(h==="/preview/car?tab=viewer"||h==="/app/car?tab=viewer")return "workspace-car-viewer.html";var m=h.match(/^\\/(?:app|preview)\\/car\\/v\\/([a-z0-9]+)$/);if(m)return "workspace-version-"+m[1]+".html";m=h.match(/^\\/(?:app|preview)\\/([a-z]+)(\\?.*)?$/);if(m)return "workspace-"+m[1]+".html"+(m[2]||"");return null;};document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";var t=h.charAt(0)==="/"?map(h):h;if(t===null)return;if(t.charAt(0)==="#"){e.stopPropagation();return;}if(/^[a-z0-9-]+\\.html(\\?[^#]*)?(#.*)?$/.test(t)){e.preventDefault();e.stopPropagation();location.href=t;}},true);})();`;
+const guardFor = (landing, force) => `(function(){var LANDING=${landing ? "true" : "false"};${force ? `if(!location.search){try{history.replaceState(null,"",location.pathname+${JSON.stringify(force)});}catch(e){}}` : ""}var q=location.search;if(q){try{history.replaceState(null,"",location.pathname);}catch(e){}window.addEventListener("load",function(){setTimeout(function(){try{history.replaceState(null,"",location.pathname+q);}catch(e){}},120);});}try{parent.postMessage({pwPage:location.pathname.split("/").pop()},"*");}catch(e){}var fix=function(n){if(!n||n.tagName!=="LINK")return;var h=String(n.getAttribute("href")||"");if(h.indexOf("/_next/")!==0)return;var rel=String(n.getAttribute("rel")||"");if(rel==="stylesheet"){n.setAttribute("href","noop.css");}else{n.removeAttribute("rel");n.setAttribute("href","noop.css");}};var ac=Node.prototype.appendChild,ib=Node.prototype.insertBefore;Node.prototype.appendChild=function(n){fix(n);return ac.call(this,n);};Node.prototype.insertBefore=function(n,r){fix(n);return ib.call(this,n,r);};var LAZY=window.__PW_LAZY||{};var CACHE={};var bytesOf=function(b){var s=atob(b),n=s.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a;};var model=function(a){return new Response(a,{status:200,headers:{"Content-Type":"model/gltf-binary"}});};var f=window.fetch;window.fetch=function(u){var s=String(u&&u.url||u);if(s.indexOf("_rsc=")!==-1)return new Promise(function(){});for(var j in LAZY){if(s.indexOf(j)!==-1){if(CACHE[j])return Promise.resolve(model(CACHE[j]));return f.call(window,LAZY[j]).then(function(r){return r.text();}).then(function(t){CACHE[j]=bytesOf(t);return model(CACHE[j]);});}}return f.apply(this,arguments);};var PAGES={"/guide":"guide.html","/privacy":"privacy.html","/terms":"terms.html"};var map=function(h){if(h==="/")return LANDING?null:"landing.html";if(h.charAt(0)==="/"&&h.charAt(1)==="#")return LANDING?h.slice(1):"landing.html"+h.slice(1);var hb=h.split("#");if(PAGES[hb[0]])return PAGES[hb[0]]+(hb.length>1?"#"+hb[1]:"");if(h==="/login"||h==="/app"||h==="/preview")return "workspace-today.html";if(h==="/preview/car?tab=viewer"||h==="/app/car?tab=viewer")return "workspace-car-viewer.html";var m=h.match(/^\\/(?:app|preview)\\/car\\/v\\/([a-z0-9]+)$/);if(m)return "workspace-version-"+m[1]+".html";m=h.match(/^\\/(?:app|preview)\\/([a-z]+)(\\?.*)?$/);if(m)return "workspace-"+m[1]+".html"+(m[2]||"");return null;};document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";var t=h.charAt(0)==="/"?map(h):h;if(t===null)return;if(t.charAt(0)==="#"){e.stopPropagation();return;}if(/^[a-z0-9-]+\\.html(\\?[^#]*)?(#.*)?$/.test(t)){e.preventDefault();e.stopPropagation();location.href=t;}},true);})();`;
 
 /** The site's other pages, each captured as a file of its own. */
 const PAGES = { "/guide": "guide.html", "/privacy": "privacy.html", "/terms": "terms.html" };
@@ -86,7 +90,26 @@ function escapeReplacement(html) {
   return html.replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/g, (block) => block.replace(/�/g, "\\uFFFD")).replace(/�/g, "&#xFFFD;");
 }
 
-function chunkMap(already) {
+/**
+ * The chunks a page fetches by the time it has settled, the lazily loaded ones included. The
+ * landing loads three and the car only after its first paint, so this is how it learns which few
+ * chunks to carry rather than the whole app's.
+ */
+async function chunksFetchedBy(route, ready) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const seen = new Set();
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/_next/static/chunks/")) seen.add(pathname);
+  });
+  await page.goto(base + route, { waitUntil: "networkidle" });
+  await page.waitForSelector(ready, { timeout: 60000 });
+  await browser.close();
+  return seen;
+}
+
+function chunkMap(already, only = null) {
   const dir = ".next/static/chunks";
   const files = [];
   const walk = (folder, prefix) => {
@@ -99,13 +122,13 @@ function chunkMap(already) {
   const map = {};
   for (const name of files) {
     const served = `/_next/static/chunks/${name}`;
-    if (already.has(served)) continue;
+    if (already.has(served) || (only && !only.has(served))) continue;
     map[served] = fs.readFileSync(`${dir}/${name}`, "utf8");
   }
   return map;
 }
 
-async function snapshot(url, file, landing, withChunks = false, force = "") {
+async function snapshot(url, file, landing, withChunks = false, force = "", only = null) {
   let html = await get(url);
   // Stylesheets: inline with fonts as data URIs.
   const styles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="(\/_next\/[^"]+)"[^>]*\/?>/g)];
@@ -134,28 +157,22 @@ async function snapshot(url, file, landing, withChunks = false, force = "") {
     const iconUri = await dataUri(iconMatches[0]);
     for (const ref of new Set(iconMatches)) html = html.split(ref).join(iconUri);
   }
-  // The 3D viewer fetches its example car by path from inside the bundled JavaScript. The path is
-  // left alone and the bytes travel beside it, because the guard answers that fetch from memory.
-  // Turning the path into a data: URI instead needs data: in the host's connect-src, which a
-  // sandboxed host does not grant, and the model silently never arrives.
-  const files = {};
-  for (const model of withChunks ? ["/demo/car-v4.glb", "/demo/car-v3.glb"] : []) {
-    if (html.includes(model)) files[model] = (await get(model, true)).toString("base64");
-  }
-  // The borrowed showcase car is far too big to carry inside the page, and a host that serves the
-  // snapshot will not serve a .glb at all, so it travels beside the page as base64 in a text file
-  // and the guard decodes it the first time somebody actually asks for it. Opened straight off a
-  // disk there is no origin to fetch from, and it is the one thing that will not load.
+  // The 3D viewer fetches its cars by path from inside the bundled JavaScript. The paths are left
+  // alone; a host that serves the snapshot will not serve a .glb at all, so each car travels once
+  // beside the pages as base64 in a text file, and the guard decodes it the first time somebody
+  // actually asks for it. Opened straight off a disk there is no origin to fetch from, so there the
+  // viewer says it could not open the file.
   let lazy = null;
-  if (withChunks && html.includes(SHOWCASE)) {
-    fs.writeFileSync(path.join(out, "showcase-car.b64.txt"), (await get(SHOWCASE, true)).toString("base64"));
-    lazy = { [SHOWCASE]: "showcase-car.b64.txt" };
+  if (withChunks) {
+    for (const [model, name] of Object.entries(CARS)) {
+      if (!html.includes(model)) continue;
+      if (!fs.existsSync(path.join(out, name))) fs.writeFileSync(path.join(out, name), (await get(model, true)).toString("base64"));
+      lazy = { ...lazy, [model]: name };
+    }
   }
   html = rewriteLinks(html, landing);
-  const chunks = withChunks ? chunkMap(seenScripts) : null;
-  const carried =
-    (Object.keys(files).length > 0 ? `<script>window.__PW_FILES=${JSON.stringify(files)};</script>` : "") +
-    (lazy ? `<script>window.__PW_LAZY=${JSON.stringify(lazy)};</script>` : "");
+  const chunks = withChunks ? chunkMap(seenScripts, only) : null;
+  const carried = lazy ? `<script>window.__PW_LAZY=${JSON.stringify(lazy)};</script>` : "";
   const embedded = carried + (chunks
     ? `<script>window.__PW_CHUNKS=${JSON.stringify(chunks).replace(/<\/script/gi, "<\\/script")};</script><script>${chunkGuard}</script>`
     : "");
@@ -206,7 +223,8 @@ fs.writeFileSync(
 `,
 );
 siteImages();
-await snapshot("/", "landing.html", true);
+// The landing carries the chunks its live car loads, and only those.
+await snapshot("/", "landing.html", true, true, "", await chunksFetchedBy("/", ".stage-car[data-live=true]"));
 for (const [route, file] of Object.entries(PAGES)) await snapshot(route, file, false);
 for (const screen of WORKSPACE) {
   const route = screen === "car-viewer" ? "/preview/car?tab=viewer" : screen.startsWith("version-") ? `/preview/car/v/${screen.slice("version-".length)}` : `/preview/${screen}`;

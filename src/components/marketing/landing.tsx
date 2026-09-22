@@ -1,129 +1,258 @@
 "use client";
 
-import { ArrowRight, Check, Circle, Pause, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Circle, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BetaForm } from "@/components/marketing/beta-form";
 import { EngineeringBand } from "@/components/marketing/engineering";
+import { FillText, Lines, useReveal } from "@/components/marketing/motion";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
+import { Stage } from "@/components/marketing/stage";
+import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Wordmark } from "@/components/ui/wordmark";
 import { fill, messages } from "@/lib/messages";
 import type { RegionOption } from "@/lib/regions";
+import { AREAS, AREA_POINTS, PHASES, PLAYS } from "@/lib/season/playbook";
 
 const t = messages.site;
 type ViewKey = keyof typeof t.frame.views;
 const VIEW_KEYS = Object.keys(t.frame.views) as ViewKey[];
 const TOUR_STEP_MS = 6000;
+/** Where each of the four moves is done in the product. */
+const MOVES = ["plan", "car", "money", "portfolio"] as const;
 
 /**
- * The public site: a white page that leads with the product. One headline, one sentence, one
- * primary action, then the workspace itself in a frame, then four honest fragments of it, then
- * the early-access form. Everything arrives once, top to bottom, and then holds still.
+ * The public site. A dark stage with the sample team's car on it, held while the car turns, then
+ * a cobalt panel that slides over it with what the product does and the workspace itself. After
+ * that the page is white again: the real screens, the car drawn to the millimetre, how a season is
+ * judged, the four moves, questions, and a dark panel to ask for early access. Things arrive once
+ * as they come into view and then hold still; with reduced motion they simply appear.
  */
 export function Landing({ regions }: { regions: RegionOption[] }) {
   return (
     <main className="site" id="top">
       <SiteHeader />
 
-      <section className="site-hero">
-        <div className="site-wrap">
-          <div className="site-hero-copy">
-            <h1 data-in style={{ "--i": 0 } as React.CSSProperties}>
-              {t.hero.lines[0]}
-              <br />
-              {t.hero.lines[1]}
-            </h1>
-            <p data-in style={{ "--i": 1 } as React.CSSProperties}>{t.hero.lead}</p>
-            <div className="site-cta" data-in style={{ "--i": 2 } as React.CSSProperties}>
-              <Link href="/preview" className="site-button site-button-ink site-button-lg">{t.hero.primary}</Link>
-              <a href="#beta" className="site-button site-button-outline site-button-lg">{t.hero.secondary}</a>
+      <Stage>
+        <Statement />
+      </Stage>
+
+      <Section id="product" eyebrow={t.showcase.eyebrow} title={t.showcase.title} lead={t.showcase.lead}>
+        <Showcase />
+      </Section>
+
+      <Section id="car" eyebrow={t.engineering.eyebrow} title={t.engineering.title} lead={t.engineering.lead}>
+        <EngineeringBand />
+      </Section>
+
+      <Judged />
+
+      <Section eyebrow={t.product.eyebrow} title={t.product.title} lead={t.product.lead}>
+        <div className="site-grid">
+          <Cell wide title={t.product.calendar.title} body={t.product.calendar.body}><CalendarFragment /></Cell>
+          <Cell title={t.product.versions.title} body={t.product.versions.body}><VersionsFragment /></Cell>
+          <Cell title={t.product.rules.title} body={t.product.rules.body}><RulesFragment /></Cell>
+          <Cell wide title={t.product.money.title} body={t.product.money.body}><MoneyFragment /></Cell>
+        </div>
+      </Section>
+
+      <Moves />
+
+      <Section id="faq" eyebrow={t.faq.eyebrow} title={t.faq.title}>
+        <dl className="site-faq">
+          {t.faq.items.map(([q, a]) => (
+            <div key={q}>
+              <dt>{q}</dt>
+              <dd>{a}</dd>
             </div>
-          </div>
-          <figure className="site-hero-art" data-in style={{ "--i": 2 } as React.CSSProperties}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/site/car-hero.jpg" alt={t.hero.alt} width={1200} height={800} fetchPriority="high" />
-          </figure>
-        </div>
-      </section>
+          ))}
+        </dl>
+      </Section>
 
-      <section className="site-frame-wrap" aria-label={t.frame.workspace}>
-        <div className="site-wrap" data-in style={{ "--i": 3 } as React.CSSProperties}>
-          <Frame />
-        </div>
-      </section>
-
-      <section id="product" className="site-section">
-        <div className="site-wrap">
-          <h2>{t.showcase.title}</h2>
-          <p>{t.showcase.lead}</p>
-          <Showcase />
-        </div>
-      </section>
-
-      <section id="car" className="site-section">
-        <div className="site-wrap">
-          <h2>{t.engineering.title}</h2>
-          <p>{t.engineering.lead}</p>
-          <EngineeringBand />
-        </div>
-      </section>
-
-      <section className="site-section">
-        <div className="site-wrap">
-          <h2>{t.product.title}</h2>
-          <p>{t.product.lead}</p>
-          <div className="site-grid">
-            <Cell wide title={t.product.calendar.title} body={t.product.calendar.body}><CalendarFragment /></Cell>
-            <Cell title={t.product.versions.title} body={t.product.versions.body}><VersionsFragment /></Cell>
-            <Cell title={t.product.rules.title} body={t.product.rules.body}><RulesFragment /></Cell>
-            <Cell wide title={t.product.money.title} body={t.product.money.body}><MoneyFragment /></Cell>
-          </div>
-        </div>
-      </section>
-
-      <section className="site-section">
-        <div className="site-wrap">
-          <h2>{t.steps.title}</h2>
-          <ol className="site-steps">
-            {t.steps.items.map(([name, body], i) => (
-              <li key={name}>
-                <span className="site-step-n">{String(i + 1).padStart(2, "0")}</span>
-                <strong>{name}</strong>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="site-section" id="faq">
-        <div className="site-wrap">
-          <h2>{t.faq.title}</h2>
-          <dl className="site-faq">
-            {t.faq.items.map(([q, a]) => (
-              <div key={q}>
-                <dt>{q}</dt>
-                <dd>{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section id="beta" className="site-beta">
-        <div className="site-wrap">
-          <div className="site-beta-panel">
-            <div>
-              <h2>{t.beta.title}</h2>
-              <p>{t.beta.lead}</p>
-            </div>
-            <BetaForm regions={regions} />
-          </div>
-        </div>
-      </section>
+      <EarlyAccess regions={regions} />
 
       <SiteFooter />
     </main>
+  );
+}
+
+/** A white section: eyebrow, a heading that rises line by line, a lead, and what it introduces. */
+function Section({ id, eyebrow, title, lead, children }: { id?: string; eyebrow: string; title: string; lead?: string; children: React.ReactNode }) {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <section id={id} className="site-section">
+      <div className="site-wrap" ref={ref}>
+        <span className="site-eyebrow rv">{eyebrow}</span>
+        <h2>
+          <Lines lines={[title]} />
+        </h2>
+        {lead ? <p className="rv" style={{ "--i": 1 } as React.CSSProperties}>{lead}</p> : null}
+        <div className="rv" style={{ "--i": 2 } as React.CSSProperties}>
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The cobalt panel that slides over the stage: what the product does, read word by word as it
+ * scrolls, three figures from the playbook itself, and the workspace in a frame.
+ */
+function Statement() {
+  const s = t.statement;
+  const points = AREAS.reduce((sum, area) => sum + AREA_POINTS[area], 0);
+  const stats: [string, string][] = [
+    [String(PLAYS.length), s.stats.plays],
+    [String(PHASES.length), s.stats.phases],
+    [points.toLocaleString("en-GB"), s.stats.points],
+  ];
+  const ref = useReveal<HTMLDListElement>();
+  return (
+    <section className="statement" aria-labelledby="statement-title">
+      <div className="statement-inner">
+        <h2 id="statement-title" className="statement-eyebrow">{s.eyebrow}</h2>
+        <FillText className="statement-text" text={s.text} />
+        <dl className="statement-stats" ref={ref}>
+          {stats.map(([value, label], i) => (
+            <div key={label} className="rv" style={{ "--i": i } as React.CSSProperties}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href="/guide" className="statement-guide">
+          {s.guide}
+          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+        <div className="statement-frame" aria-label={t.frame.workspace} role="region">
+          <Frame />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * How a season is judged, as an editorial list: each area, what its points are made of, and a
+ * bar for its share against the biggest. Largest first, so the eye meets the weight of the
+ * scorecard in order.
+ */
+function Judged() {
+  const j = t.judged;
+  const ref = useReveal<HTMLDivElement>();
+  const order = [...AREAS].sort((a, b) => AREA_POINTS[b] - AREA_POINTS[a]);
+  const most = AREA_POINTS[order[0]!];
+  return (
+    <section id="judged" className="site-section">
+      <div className="site-wrap" ref={ref}>
+        <span className="site-eyebrow rv">{j.eyebrow}</span>
+        <h2>
+          <Lines lines={j.lines} />
+        </h2>
+        <p className="rv" style={{ "--i": 1 } as React.CSSProperties}>{j.lead}</p>
+        <ol className="judged-list">
+          {order.map((area, i) => (
+            <li key={area} className="rv" style={{ "--i": i + 2, "--share": AREA_POINTS[area] / most } as React.CSSProperties}>
+              <span className="judged-n">{String(i + 1).padStart(2, "0")}</span>
+              <strong>{messages.playbook.areas[area]}</strong>
+              <span className="judged-split">{messages.guide.points.split[area]}</span>
+              <span className="judged-pts">{fill(messages.guide.points.pts, { points: AREA_POINTS[area] })}</span>
+              <span className="judged-bar" aria-hidden="true" />
+            </li>
+          ))}
+        </ol>
+        <div className="judged-foot rv" style={{ "--i": 8 } as React.CSSProperties}>
+          <Link href="/guide#judging" className="judged-link">
+            {j.link}
+            <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+          <p>{messages.guide.points.note}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The season in four moves, each a card that opens the screen where the move is made. */
+function Moves() {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <section className="site-section">
+      <div className="site-wrap" ref={ref}>
+        <span className="site-eyebrow rv">{t.steps.eyebrow}</span>
+        <h2>
+          <Lines lines={[t.steps.title]} />
+        </h2>
+        <ol className="moves">
+          {t.steps.items.map(([name, body], i) => {
+            const key = MOVES[i]!;
+            const Icon = NAV_ICONS[key];
+            const section = t.nav.productMenu.items[key].title;
+            return (
+              <li key={name} className="rv" style={{ "--i": i + 1 } as React.CSSProperties}>
+                <Link href={`/preview/${key}`} className="move">
+                  <span className="move-top">
+                    <span className="move-n">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="move-icon" aria-hidden="true">
+                      <Icon />
+                    </span>
+                  </span>
+                  <strong>{name}</strong>
+                  <span className="move-body">{body}</span>
+                  <span className="move-go">
+                    {fill(t.steps.open, { section })}
+                    <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** The last word: a dark panel with the same light as the stage, and the form on a white card. */
+function EarlyAccess({ regions }: { regions: RegionOption[] }) {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <section id="beta" className="site-beta">
+      <div className="site-wrap">
+        <div className="beta-stage" ref={ref}>
+          <svg className="beta-trails" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="beta-trail" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#2b4cff" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#2b4cff" stopOpacity="0.85" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="beta-trail-signal" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#ff5a1f" stopOpacity="0" />
+                <stop offset="0.6" stopColor="#ff5a1f" stopOpacity="0.8" />
+                <stop offset="1" stopColor="#ff5a1f" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M-60 640 C 300 610, 640 520, 1260 470" stroke="url(#beta-trail)" strokeWidth="12" opacity="0.16" pathLength={1} />
+            <path d="M-60 640 C 300 610, 640 520, 1260 470" stroke="url(#beta-trail)" strokeWidth="2" pathLength={1} />
+            <path d="M-60 590 C 340 566, 700 470, 1260 420" stroke="url(#beta-trail-signal)" strokeWidth="1.3" pathLength={1} />
+          </svg>
+          <div className="beta-copy">
+            <span className="stage-eyebrow rv">{t.beta.eyebrow}</span>
+            <h2>
+              <Lines lines={t.beta.lines} />
+            </h2>
+            <p className="rv" style={{ "--i": 2 } as React.CSSProperties}>{t.beta.lead}</p>
+          </div>
+          <div className="beta-card rv" style={{ "--i": 3 } as React.CSSProperties}>
+            <div className="beta-card-core">
+              <BetaForm regions={regions} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

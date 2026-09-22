@@ -3,14 +3,20 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { CarScene } from "@/components/car/viewer/scene";
+import { paintRaceCar } from "@/lib/car/livery";
 import { describePart } from "@/lib/car/parts";
+import { buildRaceCar, type RaceCarVersion } from "@/lib/car/race-car";
+import { CarStudio, type StudioPose } from "@/lib/car/studio";
 
 const MODELS: Record<string, string> = { v4: "/demo/car-v4.glb", v3: "/demo/car-v3.glb" };
+/** The sample car built from its source rather than loaded, for the studio pictures and the export. */
+const RACE: Record<string, RaceCarVersion> = { race: "v4", "race-v3": "v3" };
 /** Camera directions for the stills, in the scene's axes: the nose points down negative x. */
 const DIRECTIONS: Record<string, [number, number, number]> = {
   hero: [-1.15, 0.34, 1.05],
@@ -23,6 +29,10 @@ const DIRECTIONS: Record<string, [number, number, number]> = {
  * One still of the sample car. `look` is studio, exploded, inside or drawing; `view` is a camera
  * direction for the first three and side or top for the drawing. It sets data-ready on the body once
  * the frame is final, and data-info with the model's measured box for the drawing's dimensions.
+ *
+ * Two more looks build the car from its source: `hero` photographs it in the studio (mood dark or
+ * light, yaw, pitch and zoom in the query, and `window.pose` to move it without a reload), and
+ * `export` writes it as a binary glTF, base64 on `window.glb`, which is how the sample files are made.
  */
 export function CarStill() {
   const params = useSearchParams();
@@ -31,6 +41,15 @@ export function CarStill() {
   const view = params.get("view") ?? (look === "drawing" ? "side" : "hero");
   const model = MODELS[params.get("model") ?? "v4"] ?? MODELS.v4!;
   const zoom = Math.min(2, Math.max(0.3, Number(params.get("zoom") ?? "1") || 1));
+  const race = RACE[params.get("model") ?? ""] ?? "v4";
+  const mood = params.get("mood") === "light" ? "light" : "dark";
+  const number = (key: string, fallback: number) => {
+    const value = Number(params.get(key));
+    return params.has(key) && Number.isFinite(value) ? value : fallback;
+  };
+  const pose = { yaw: number("yaw", 38), pitch: number("pitch", 14), zoom, shift: [number("sx", 0), number("sy", 0)] as [number, number] };
+  const poseKey = JSON.stringify(pose);
+  const glow = params.get("glow") !== "0";
 
   useEffect(() => {
     document.body.style.background = "#ffffff";
@@ -44,7 +63,14 @@ export function CarStill() {
       // Two frames after the last change, so the picture is the settled one.
       requestAnimationFrame(() => requestAnimationFrame(() => (document.body.dataset.ready = "1")));
     };
-    if (look === "drawing") {
+    if (look === "hero") {
+      studio(host, race, mood, JSON.parse(poseKey) as StudioPose, glow).then(({ dispose: stop }) => {
+        dispose = stop;
+        done({});
+      });
+    } else if (look === "export") {
+      exportCar(race).then((info) => done(info));
+    } else if (look === "drawing") {
       drawing(host, model, view === "top" ? "top" : "side").then(({ info, dispose: stop }) => {
         dispose = stop;
         done(info);
@@ -68,9 +94,56 @@ export function CarStill() {
       cancelled = true;
       dispose();
     };
-  }, [look, view, model, zoom]);
+  }, [look, view, model, zoom, race, mood, poseKey, glow]);
 
-  return <div ref={stage} id="stage" style={{ position: "fixed", inset: 0, background: "#ffffff" }} />;
+  return <div ref={stage} id="stage" style={{ position: "fixed", inset: 0, background: look === "hero" && mood === "dark" ? "#0b0c10" : "#ffffff" }} />;
+}
+
+declare global {
+  interface Window {
+    pose?: (pose: StudioPose) => void;
+    /** The current picture with its transparency, as a data URL: how the stage's poster is made. */
+    still?: (type: string, quality: number) => string;
+    glb?: string;
+  }
+}
+
+/** The car in the studio, framed by `pose`; `window.pose` re-frames it for the next picture. */
+async function studio(host: HTMLElement, version: RaceCarVersion, mood: "dark" | "light", pose: StudioPose, floorGlow: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  host.appendChild(canvas);
+  const room = new CarStudio(canvas, mood, { preserveDrawingBuffer: true, floorGlow });
+  const paint = await paintRaceCar();
+  room.setCar(buildRaceCar(version, paint.materials, paint.regions));
+  room.resize(host.clientWidth, host.clientHeight, window.devicePixelRatio);
+  window.pose = (next) => {
+    room.pose(next);
+    room.render();
+  };
+  window.pose(pose);
+  window.still = (type, quality) => canvas.toDataURL(type, quality);
+  return {
+    dispose: () => {
+      paint.dispose();
+      room.dispose();
+      canvas.remove();
+    },
+  };
+}
+
+/** The car as a binary glTF with its livery baked in, the way a team's CAD export would arrive. */
+async function exportCar(version: RaceCarVersion) {
+  const paint = await paintRaceCar();
+  const car = buildRaceCar(version, paint.materials, paint.regions);
+  car.updateMatrixWorld(true);
+  const result = (await new GLTFExporter().parseAsync(car, { binary: true })) as ArrayBuffer;
+  const bytes = new Uint8Array(result);
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  window.glb = btoa(text);
+  paint.dispose();
+  return { bytes: bytes.length };
 }
 
 /**
@@ -140,9 +213,13 @@ async function drawing(host: HTMLElement, url: string, view: "side" | "top") {
   const ink = new LineMaterial({ color: 0x1b1b1b, linewidth: 1.1, worldUnits: false });
   const outline = new LineMaterial({ color: 0x141414, linewidth: 1.8, worldUnits: false });
   for (const material of [ink, outline]) material.resolution.set(width * window.devicePixelRatio, height * window.devicePixelRatio);
+  // Decals are paint, not shape: in a line drawing their edges would scribble over the body.
   const meshes: THREE.Mesh[] = [];
   object.traverse((child) => {
-    if ((child as THREE.Mesh).isMesh) meshes.push(child as THREE.Mesh);
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (!Array.isArray(mesh.material) && mesh.material.name === "decals") mesh.visible = false;
+    else meshes.push(mesh);
   });
   scene.add(object);
   object.updateMatrixWorld(true);

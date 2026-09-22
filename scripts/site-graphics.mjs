@@ -14,8 +14,9 @@ import path from "node:path";
 
 const BASE = process.env.BASE ?? "http://localhost:3001";
 const OUT = path.join(process.cwd(), "public", "site");
+/** The front page's poster: the live car's first frame, transparent, at the stage's 16:10 box. */
+const POSTER = { file: "stage-car.webp", query: "look=hero&model=race&mood=dark&glow=0&yaw=38&pitch=14&zoom=1", width: 1600, height: 1000 };
 const STILLS = [
-  { file: "car-hero.jpg", query: "look=studio&view=hero&zoom=0.8", width: 1200, height: 800, scale: 1.5 },
   { file: "car-card.jpg", query: "look=studio&view=card&zoom=0.78", width: 640, height: 400, scale: 2 },
   { file: "car-exploded.jpg", query: "look=exploded&view=iso&zoom=0.88", width: 1200, height: 800, scale: 1.5 },
   { file: "car-inside.jpg", query: "look=inside&view=hero&zoom=0.84", width: 1200, height: 800, scale: 1.5 },
@@ -25,6 +26,16 @@ const STILLS = [
 
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+{
+  const context = await browser.newContext({ viewport: { width: POSTER.width, height: POSTER.height }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/render/car?${POSTER.query}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("body[data-ready='1']", { timeout: 60000 });
+  const url = await page.evaluate(() => window.still("image/webp", 0.9));
+  fs.writeFileSync(path.join(OUT, POSTER.file), Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
+  console.log(`${POSTER.file}: ${Math.round(fs.statSync(path.join(OUT, POSTER.file)).size / 1024)} KB`);
+  await context.close();
+}
 const drawings = {};
 for (const still of STILLS) {
   const context = await browser.newContext({ viewport: { width: still.width, height: still.height }, deviceScaleFactor: still.scale, colorScheme: "light" });

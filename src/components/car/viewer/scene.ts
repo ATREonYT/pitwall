@@ -387,18 +387,28 @@ export class CarScene {
   setExplode(amount: number) {
     const previous = this.explodeAmount;
     this.explodeAmount = amount;
-    const scale = this.meshes[0]?.parent?.scale.x || 1;
+    const toLocal = new THREE.Matrix3();
     for (const group of this.meshesFor.values()) {
-      // A part moves as one, even when it is several meshes with different materials.
+      // A part moves as one, even when it is several meshes with different materials. Measure
+      // from where the parts sit now back to where they started, so the direction is the same
+      // whatever the amount was before.
       const box = new THREE.Box3();
-      for (const mesh of group) box.union(new THREE.Box3().setFromObject(mesh));
-      const direction = box.getCenter(new THREE.Vector3()).sub(this.centre);
-      if (direction.lengthSq() < 1e-8) direction.set(0, 1, 0);
-      direction.normalize().multiplyScalar((this.radius * amount) / scale);
       for (const mesh of group) {
         const base = this.original.get(mesh)?.position;
-        if (!base) continue;
-        mesh.position.copy(base).add(direction);
+        if (base) mesh.position.copy(base);
+        mesh.updateMatrixWorld(true);
+        box.union(new THREE.Box3().setFromObject(mesh));
+      }
+      const direction = box.getCenter(new THREE.Vector3()).sub(this.centre);
+      if (direction.lengthSq() < 1e-8) direction.set(0, 1, 0);
+      direction.normalize().multiplyScalar(this.radius * amount);
+      for (const mesh of group) {
+        const base = this.original.get(mesh)?.position;
+        if (!base || !mesh.parent) continue;
+        // The offset is in the world; a mesh moves in its parent's space, which may be scaled
+        // (the model is shrunk to fit) and nested (a part with several finishes is a group).
+        toLocal.setFromMatrix4(mesh.parent.matrixWorld).invert();
+        mesh.position.copy(base).add(direction.clone().applyMatrix3(toLocal));
       }
     }
     // Keep the whole car in frame as it comes apart rather than letting parts leave the screen.

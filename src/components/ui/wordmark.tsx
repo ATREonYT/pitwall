@@ -27,7 +27,7 @@ export interface WordmarkProps {
 /** Primary lockup: yellow mark, the name in condensed extrabold, mark height matched to the cap height. */
 export function Wordmark({ href = "/app/today", compact = false, className }: WordmarkProps) {
   return (
-    <Link href={href} className={cn("text-foreground inline-flex items-center gap-2", className)}>
+    <Link href={href} className={cn("text-foreground inline-flex shrink-0 items-center gap-2 whitespace-nowrap", className)}>
       <Mark className="text-brand size-[1.125rem]" />
       <span className={cn("text-[1.0625rem] leading-none font-bold tracking-[0.14em] uppercase", compact && "sr-only")}>
         {messages.app.name}

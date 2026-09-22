@@ -43,6 +43,8 @@ const PATTERNS: Pattern[] = [
   { match: /axle|bearing|hub/i, key: "axle", group: "running", internal: true },
   { match: /cartridge|canister|co2|chamber|housing/i, key: "cartridge", group: "body", internal: true },
   { match: /tether|guide|eyelet|line/i, key: "tether", group: "fixings", internal: true },
+  { match: /halo/i, key: "halo", group: "body" },
+  { match: /helmet|driver/i, key: "helmet", group: "body" },
   { match: /ballast|weight|mass/i, key: "ballast", group: "ballast", internal: true },
   { match: /body|chassis|block|hull|main/i, key: "body", group: "body" },
   { match: /wing|aero|spoiler|diffuser|vane/i, key: "aeroOther", group: "aero" },

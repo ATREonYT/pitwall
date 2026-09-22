@@ -58,7 +58,7 @@ docs/                          SPEC.md, DESIGN.md, reference/
 
 `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm e2e` · `pnpm supabase:start` · `pnpm supabase:reset` · `pnpm db:generate`
 
-With the built app on :3001: `pnpm site:shots` (the site's product screenshots) · `pnpm site:graphics` (the car renders and line drawings, photographed from `/render/car`) · `pnpm snapshot .snapshot` then `pnpm snapshot:check .snapshot` (the packaged site, checked under a content security policy).
+With the built app on :3001: `pnpm car:demo` (the sample car's two GLB files, built and painted in the browser from `src/lib/car/race-car.ts` and `livery.ts`) · `pnpm site:shots` (the site's product screenshots) · `pnpm site:graphics` (the front page's poster, the car renders and line drawings, photographed from `/render/car`) · `pnpm snapshot .snapshot` then `pnpm snapshot:check .snapshot` (the packaged site, checked under a content security policy). After changing the car: `car:demo`, rebuild, then `site:graphics` and `site:shots`.
 
 ## Before you start each session
 

@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowRight, BookOpen, CircleHelp, Compass, Menu, Scale, X, type LucideIcon } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MenuBar, NavMenu } from "@/components/marketing/nav-menu";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Wordmark } from "@/components/ui/wordmark";
@@ -147,6 +148,35 @@ export function SiteFooter() {
         <Link href="/terms">{t.footer.terms}</Link>
         <a href="#top">{t.footer.top}</a>
       </div>
+      <FooterMark />
     </footer>
+  );
+}
+
+/**
+ * The name, the width of the page, rising into place as the footer arrives: the last thing on
+ * the site, set like the lettering on a pit wall. Drawn as SVG so it fits the width exactly at
+ * any size; the real, readable name is the wordmark above it. With reduced motion it simply
+ * stands there (stage.css).
+ */
+function FooterMark() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const rise = useTransform(scrollYProgress, [0, 1], ["translate3d(0, 42%, 0)", "translate3d(0, 0%, 0)"]);
+  return (
+    <div ref={ref} className="site-mark" aria-hidden="true">
+      {/* Cut off below the letters' feet, so the name stands on the bottom edge of the page. */}
+      <motion.svg viewBox="0 0 1000 132" style={{ transform: rise }}>
+        <defs>
+          <linearGradient id="site-mark-fill" x1="0" x2="0" y1="12" y2="132" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="var(--foreground)" />
+            <stop offset="1" stopColor="var(--foreground)" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <text x="0" y="150" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#site-mark-fill)">
+          {messages.app.name.toUpperCase()}
+        </text>
+      </motion.svg>
+    </div>
   );
 }

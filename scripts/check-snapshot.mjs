@@ -104,8 +104,10 @@ front.picture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img
 await landing.locator(".site-show-tabs button").nth(3).click();
 await landing.waitForTimeout(2500);
 front.secondPicture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img");
-// The car's own pictures: the render beside the headline, and both drawings in the engineering band.
-front.render = await loaded(".site-hero-art img");
+// The car's own pictures: the poster on the stage, the live car that takes over from it, and both
+// drawings in the engineering band.
+front.render = await loaded(".stage-car img");
+front.live = await landing.waitForSelector(".stage-car[data-live=true]", { timeout: 20000 }).then(() => true, () => false);
 await landing.locator("#eng-view-side").scrollIntoViewIfNeeded();
 await landing.waitForTimeout(1500);
 front.drawing = await loaded("#eng-view-side img");
@@ -152,7 +154,8 @@ for (const error of [...new Set(landingErrors)].slice(0, 3)) faults.push(`the la
 if (!front.visible) faults.push(`the landing's headline is not visible (${JSON.stringify(front.headline)})`);
 if (!front.picture) faults.push("the landing's product picture did not load");
 if (!front.secondPicture) faults.push("the landing's picture did not load after switching to another part");
-if (!front.render) faults.push("the car render beside the headline did not load");
+if (!front.render) faults.push("the car's poster on the landing did not load");
+if (!front.live) faults.push("the live car on the landing never took over from its poster");
 if (!front.drawing) faults.push("the side drawing did not load");
 if (!front.topDrawing) faults.push("the top drawing did not load after switching to it");
 for (const error of [...new Set(guideErrors)].slice(0, 3)) faults.push(`the guide threw: ${error}`);
@@ -170,6 +173,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows, car live" : "faulty"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

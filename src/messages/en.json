@@ -697,6 +697,12 @@
             },
             "diffuser": {
               "role": "Pulls the air out from under the car and keeps the back planted."
+            },
+            "halo": {
+              "role": "The standard crash structure over the cockpit. It fits as supplied, seated in a pocket in the body."
+            },
+            "helmet": {
+              "role": "The standard driver helmet. It goes in as supplied, with nothing changed about its size."
             }
           },
           "shareLabel": "Share"
@@ -1934,6 +1940,22 @@
       "secondary": "Request early access",
       "alt": "The sample team's car, rendered from its own 3D model."
     },
+    "stage": {
+      "eyebrow": "For school racing teams",
+      "car": "Sample car · Falcon Racing 07",
+      "size": "{length} × {width} × {height} mm",
+      "cue": "Scroll to turn the car"
+    },
+    "statement": {
+      "eyebrow": "What it does",
+      "text": "A season is a long list of small jobs shared by a few busy people. Pit Wall puts them in order, gives each one a name, and keeps the car, the money and the portfolio on the same page, so the work gets done in time and the evidence is there when the judges ask for it.",
+      "stats": {
+        "plays": "steps in the season playbook, in the order they have to happen",
+        "phases": "phases, from forming the team to race day",
+        "points": "judged points, each tied to the work that earns them"
+      },
+      "guide": "Read the season guide"
+    },
     "frame": {
       "workspace": "Sample workspace",
       "open": "Open",
@@ -2008,6 +2030,7 @@
     },
     "product": {
       "title": "Less chasing. More making.",
+      "eyebrow": "Day to day",
       "lead": "Everything a season needs is on one screen each, and every screen knows what the others are doing. The figures are sample data.",
       "calendar": {
         "title": "A calendar the whole team can read",
@@ -2092,6 +2115,11 @@
     },
     "beta": {
       "title": "Start on the front row.",
+      "eyebrow": "Early access",
+      "lines": [
+        "Start on the",
+        "front row."
+      ],
       "lead": "A small number of teams are in the beta this season. Tell us about yours and we will be in touch before your regional."
     },
     "footer": {
@@ -2102,6 +2130,7 @@
     },
     "showcase": {
       "title": "Every part of the season, one screen each.",
+      "eyebrow": "The product",
       "lead": "Pick a part of the work. This is the real product, with sample data, the way a team sees it.",
       "open": "Open {section} with sample data",
       "tabs": {
@@ -2175,6 +2204,7 @@
     },
     "steps": {
       "title": "The season, in four moves.",
+      "eyebrow": "How it works",
       "items": [
         [
           "Set up",
@@ -2192,10 +2222,12 @@
           "Race and show",
           "The portfolio and the pit display come from the evidence you kept all along."
         ]
-      ]
+      ],
+      "open": "Open {section}"
     },
     "faq": {
       "title": "Questions teams ask.",
+      "eyebrow": "Questions",
       "items": [
         [
           "Who is it for?",
@@ -2221,6 +2253,7 @@
     },
     "engineering": {
       "title": "The car, drawn to the millimetre",
+      "eyebrow": "The car",
       "lead": "Every version is measured the moment it is uploaded, so the drawings, the rules check and the renders all come from the same model.",
       "viewsLabel": "Drawing view",
       "views": {
@@ -2234,8 +2267,8 @@
       "modelValue": "v4, front wing",
       "mm": "{value} mm",
       "drawingAlt": {
-        "side": "Side view of the sample car, drawn from its 3D model, 207 mm long and 65 mm high.",
-        "top": "Top view of the sample car, drawn from its 3D model, 207 mm long and 80 mm wide."
+        "side": "Side view of the sample car, drawn from its 3D model, 210 mm long and 58 mm high.",
+        "top": "Top view of the sample car, drawn from its 3D model, 210 mm long and 65 mm wide."
       },
       "exploded": {
         "title": "Every part, apart",
@@ -2248,6 +2281,15 @@
         "alt": "The sample car with its body made transparent to show the parts inside."
       },
       "note": "Pictures of the sample team's car, made by the workspace from the same file the team uploads."
+    },
+    "judged": {
+      "eyebrow": "How a season is judged",
+      "lines": [
+        "Built around the scorecard,",
+        "not just the car."
+      ],
+      "lead": "A thousand points across six areas, and three quarters of them are won off the track. Every step in the playbook says which area it scores in.",
+      "link": "See where the points are"
     }
   },
   "playbook": {

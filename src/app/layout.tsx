@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./refinement.css";
+import "./stage.css";
 import { Toaster } from "@/components/ui/sonner";
 import { messages } from "@/lib/messages";
 
