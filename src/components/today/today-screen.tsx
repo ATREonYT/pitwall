@@ -1,21 +1,24 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import Link from "@/lib/workspace-navigation";
 import { ArrowRight, ClipboardPen, MessageSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { TomorrowBand } from "@/components/plan/tomorrow-band";
+import { NextMove } from "@/components/today/next-move";
+import { WeekCard } from "@/components/today/week-card";
+import { GettingStarted } from "@/components/tour/getting-started";
+import { TourWelcome } from "@/components/tour/welcome";
 import { ActivityFeed } from "@/components/workspace/activity";
 import { Callout } from "@/components/workspace/callout";
-import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
 import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { SeasonStrip } from "@/components/workspace/season-strip";
 import { Meter } from "@/components/workspace/stat";
 import { StatusIcon, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
-import { blockingFor, isOpen, memberById, milestoneById, nextTasksFor, tasksForMilestone, unreadTotal } from "@/lib/season/derive";
+import { blockingFor, isOpen, memberById, tasksForMilestone, unreadTotal } from "@/lib/season/derive";
+import { nextUp } from "@/lib/season/plan";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { warningText } from "@/lib/season/warning-text";
@@ -24,21 +27,23 @@ import { cn } from "@/lib/utils";
 
 const t = messages.screens.today;
 const w = messages.workspace;
-const VISIBLE = 3;
+/** Warnings shown before "show more": the two that matter most, not the whole list. */
+const ATTENTION = 2;
 
 /**
- * Today (SPEC §4.2). It opens with what still needs doing, never with what is finished: the season
- * strip, the four counts that matter, my next three tasks, who I am holding up, and what is off track.
+ * Today (SPEC §4.2). It opens with the one thing to do next, never with everything at once: the
+ * season strip, the next move with why it matters, who is waiting on me, this week's progress,
+ * and only the two warnings that matter most. Managers also get the four team counts.
  */
 export function TodayScreen({ embedded = false, className }: { embedded?: boolean; className?: string }) {
   const season = useSeason((state) => state.season);
-  const completeTask = useSeason((state) => state.completeTask);
+  const later = useSeason((state) => state.later);
   const open = useUi((state) => state.open);
-  const reduced = useReducedMotion();
+  const [allWarnings, setAllWarnings] = useState(false);
 
   const me = season.me;
-  const queue = nextTasksFor(season, me);
-  const visible = queue.slice(0, VISIBLE);
+  const queue = nextUp(season, me, later);
+  const shownTasks = [queue.focus?.id, ...queue.then.map((task) => task.id)].filter((id): id is string => Boolean(id));
   const blocking = blockingFor(season, me);
   const list = warnings(season);
   const checkedIn = season.checkins.some((checkin) => checkin.memberId === me && checkin.week === season.team.week);
@@ -82,8 +87,8 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <div className="xl:col-span-2">
           <SeasonStrip className="px-1" />
         </div>
+        {isManager ? (
         <div className="xl:col-span-2">
-
         <div className="attention-strip grid grid-cols-2 md:grid-cols-4">
           {counts.map((count) => (
             <div key={count.key} className="attention-item group relative flex items-center justify-between gap-2 px-4 py-3 transition-colors">
@@ -102,43 +107,12 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
           ))}
         </div>
         </div>
+        ) : null}
 
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
-        <TomorrowBand />
-        <Section label={t.tasks.title} count={queue.length}>
-          <ul className="flex flex-col" aria-label={t.tasks.title}>
-            <AnimatePresence initial={false}>
-              {visible.map((task) => (
-                <motion.li
-                  key={task.id}
-                  layout={!reduced}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? undefined : { opacity: 0, x: 20, transition: { duration: 0.18 } }}
-                  transition={{ type: "spring", stiffness: 320, damping: 30 }}
-                  className="row-item hover:bg-accent/60 flex min-h-11 items-center gap-3 px-3"
-                >
-                  <Checkbox id={`task-${task.id}`} aria-label={`${t.tasks.done}: ${task.title}`} onCheckedChange={() => completeTask(task.id)} className="size-[1.125rem] rounded-md" />
-                  <span className="num text-muted-foreground w-12 shrink-0 text-xs">{task.key}</span>
-                  <button type="button" onClick={() => open({ kind: "task", id: task.id })} aria-label={`${w.openTask}: ${task.title}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
-                    <span className="row-title truncate">{task.title}</span>
-                    <span className="text-muted-foreground hidden truncate text-xs 2xl:inline">{milestoneById(season, task.milestoneId)?.title}</span>
-                  </button>
-                  <Due days={task.dueInDays} done={task.status === "done"} />
-                  <span className="num text-muted-foreground/70 hidden w-12 text-right text-xs sm:inline">
-                    {task.estimateMin} {t.tasks.estimate}
-                  </span>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-            {visible.length === 0 ? (
-              <li>
-                <EmptyRow>{t.tasks.allDone}</EmptyRow>
-              </li>
-            ) : null}
-          </ul>
-        </Section>
-
+        {embedded ? null : <TourWelcome />}
+        <NextMove />
+        <TomorrowBand skip={shownTasks} />
         <Section label={t.thisWeek.title} count={running.length}>
           {running.length === 0 ? <EmptyRow>{t.thisWeek.none}</EmptyRow> : null}
           {running.map((milestone) => {
@@ -183,6 +157,8 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         </div>
 
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
+        <WeekCard />
+        {embedded ? null : <GettingStarted />}
         {checkedIn ? null : (
           <Callout
             icon={<ClipboardPen className="size-4" />}
@@ -193,12 +169,22 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
               </Button>
             }
           >
-            <span className="font-medium">{t.checkin.title}</span> <span className="text-muted-foreground">· {fill(t.checkin.week, { week: season.team.week })}</span>
+            <span className="font-medium">{t.checkin.title}</span> <span className="text-muted-foreground whitespace-nowrap">· {fill(t.checkin.week, { week: season.team.week })}</span>
           </Callout>
         )}
-        <Section label={t.warnings.title} count={list.length}>
+        <Section
+          label={t.attention.title}
+          count={list.length}
+          action={
+            list.length > ATTENTION ? (
+              <button type="button" onClick={() => setAllWarnings((value) => !value)} aria-expanded={allWarnings} className="text-muted-foreground hover:text-foreground rounded-md px-1.5 text-xs transition-colors">
+                {allWarnings ? t.attention.fewer : fill(t.attention.more, { count: list.length - ATTENTION })}
+              </button>
+            ) : null
+          }
+        >
           {list.length === 0 ? <EmptyRow>{t.warnings.none}</EmptyRow> : null}
-          {list.map((warning) => (
+          {(allWarnings ? list : list.slice(0, ATTENTION)).map((warning) => (
             <Row
               key={warning.id}
               wrap
@@ -224,7 +210,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         </Section>
 
         <Section label={w.activity.title}>
-          <ActivityFeed limit={6} />
+          <ActivityFeed limit={4} />
         </Section>
 
         {latest && latestChannel ? (

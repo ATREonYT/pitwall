@@ -104,7 +104,45 @@ front.picture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img
 await landing.locator(".site-show-tabs button").nth(3).click();
 await landing.waitForTimeout(2500);
 front.secondPicture = await loaded(".site-show-panel:not([hidden]) .site-show-shot img");
+// The car's own pictures: the render beside the headline, and both drawings in the engineering band.
+front.render = await loaded(".site-hero-art img");
+await landing.locator("#eng-view-side").scrollIntoViewIfNeeded();
+await landing.waitForTimeout(1500);
+front.drawing = await loaded("#eng-view-side img");
+await landing.locator("#eng-tab-top").click();
+await landing.waitForTimeout(1500);
+front.topDrawing = await loaded("#eng-view-top img");
 await landing.close();
+
+// The season guide: a page of its own, with its chart drawn and its picture loaded.
+const guide = await context.newPage();
+const guideErrors = [];
+guide.on("pageerror", (error) => guideErrors.push(String(error).slice(0, 160)));
+await guide.goto(`http://localhost:${PORT}/guide.html`, { waitUntil: "load" });
+await guide.waitForTimeout(3000);
+const guidePage = await guide.evaluate(() => ({
+  headline: !!document.querySelector("h1") && document.querySelector("h1").getBoundingClientRect().height > 0,
+  chart: document.querySelectorAll(".guide-chart svg rect").length,
+  picture: (() => { const img = document.querySelector(".site-hero-art img"); return !!img && img.complete && img.naturalWidth > 0; })(),
+}));
+await guide.close();
+
+// The tour goes from screen to screen in files that load from scratch, carrying its place in the address.
+const tour = await context.newPage();
+const tourErrors = [];
+tour.on("pageerror", (error) => tourErrors.push(String(error).slice(0, 160)));
+await tour.goto(`http://localhost:${PORT}/workspace-today.html?tour=1`, { waitUntil: "load" });
+await tour.waitForTimeout(3000);
+const tourSteps = [];
+for (let i = 0; i < 3; i += 1) {
+  tourSteps.push(await tour.evaluate(() => document.querySelector(".tour-card .label-mono")?.textContent?.trim() ?? ""));
+  if (i === 2) break;
+  const card = tour.locator(".tour-card");
+  await card.getByRole("button", { name: "Next", exact: true }).or(card.getByRole("link", { name: "Next", exact: true })).first().click();
+  await tour.waitForTimeout(3500);
+}
+const tourPage = tour.url().split("/").pop();
+await tour.close();
 
 await browser.close();
 server.close();
@@ -114,6 +152,15 @@ for (const error of [...new Set(landingErrors)].slice(0, 3)) faults.push(`the la
 if (!front.visible) faults.push(`the landing's headline is not visible (${JSON.stringify(front.headline)})`);
 if (!front.picture) faults.push("the landing's product picture did not load");
 if (!front.secondPicture) faults.push("the landing's picture did not load after switching to another part");
+if (!front.render) faults.push("the car render beside the headline did not load");
+if (!front.drawing) faults.push("the side drawing did not load");
+if (!front.topDrawing) faults.push("the top drawing did not load after switching to it");
+for (const error of [...new Set(guideErrors)].slice(0, 3)) faults.push(`the guide threw: ${error}`);
+if (!guidePage.headline) faults.push("the guide's headline is not visible");
+if (guidePage.chart < 9) faults.push(`the guide's season chart drew ${guidePage.chart} bars`);
+if (!guidePage.picture) faults.push("the guide's picture did not load");
+for (const error of [...new Set(tourErrors)].slice(0, 3)) faults.push(`the tour threw: ${error}`);
+if (tourSteps.join("|") !== "1 of 6|2 of 6|3 of 6") faults.push(`the tour went ${JSON.stringify(tourSteps)}, ending on ${tourPage}`);
 for (const error of [...new Set(hydrationErrors)].slice(0, 3)) faults.push(`Today threw while hydrating: ${error}`);
 if (!today.notice) faults.push("the preview notice is gone from Today after hydration");
 if (!today.active) faults.push("no nav item is marked active on Today after hydration");
@@ -123,6 +170,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && landingErrors.length === 0 ? "shows" : "faulty"}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

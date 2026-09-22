@@ -26,7 +26,8 @@
     "snapshot": "node scripts/make-snapshot.mjs .snapshot",
     "snapshot:check": "node scripts/check-snapshot.mjs .snapshot",
     "car:showcase": "node scripts/fetch-showcase-car.mjs",
-    "site:shots": "node scripts/site-shots.mjs"
+    "site:shots": "node scripts/site-shots.mjs",
+    "site:graphics": "node scripts/site-graphics.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",

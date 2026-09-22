@@ -15,9 +15,9 @@ describe("season store", () => {
   });
 
   it("a /task message creates a task with the next key and posts a card", () => {
-    useSeason.getState().sendMessage("ch-manufacturing", "/task Check the balsa density");
+    useSeason.getState().sendMessage("ch-manufacturing", "/task Check the block density");
     const { season } = useSeason.getState();
-    const task = season.tasks.find((entry) => entry.title === "Check the balsa density");
+    const task = season.tasks.find((entry) => entry.title === "Check the block density");
     expect(task?.key).toBe("FR-21");
     const message = season.messages[season.messages.length - 1];
     expect(message?.card).toEqual({ type: "task", id: task?.id });
@@ -152,7 +152,8 @@ describe("the team's trail", () => {
 
   it("finishing a task reads as finished, not as a status change", () => {
     useSeason.getState().completeTask("t-1");
-    expect(useSeason.getState().season.activity[0]!.text).toBe("Alex finished FR-12");
+    // The line after it is FR-9 being freed, which is newer.
+    expect(useSeason.getState().season.activity.slice(0, 2).map((entry) => entry.text)).toEqual(["FR-9 can start now that FR-12 is done", "Alex finished FR-12"]);
     expect(useSeason.getState().season.tasks.find((task) => task.id === "t-1")?.doneWeek).toBe(6);
   });
 
@@ -174,5 +175,53 @@ describe("the team's trail", () => {
     const { season } = useSeason.getState();
     expect(season.activity[0]).toMatchObject({ kind: "nudge" });
     expect(season.messages[season.messages.length - 1]!.body).toContain("Alex asked for an update");
+  });
+});
+
+describe("playbook actions", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("finishing the work a blocked task waits on frees it and says so", () => {
+    useSeason.getState().completeTask("t-1");
+    const { season } = useSeason.getState();
+    expect(season.tasks.find((task) => task.id === "t-5")?.status).toBe("todo");
+    expect(season.activity[0]?.text).toBe("FR-9 can start now that FR-12 is done");
+  });
+
+  it("plans missing steps as owned, dated tasks and logs one line for them", () => {
+    const before = useSeason.getState().season.tasks.length;
+    const report = useSeason.getState().planPlays(["renders", "drawings"]);
+    const { season } = useSeason.getState();
+    expect(report.count).toBe(2);
+    expect(season.tasks).toHaveLength(before + 2);
+    const renders = season.tasks.find((task) => task.playId === "renders")!;
+    expect(renders.title).toBe("Render the car");
+    expect(renders.assigneeId).not.toBeNull();
+    expect(season.activity[0]?.text).toBe("Alex planned 2 steps from the playbook");
+  });
+
+  it("marks a step done or left out, and clears the mark", () => {
+    useSeason.getState().markPlay("renders", "done");
+    expect(useSeason.getState().season.playbook.marks.renders).toBe("done");
+    expect(useSeason.getState().season.activity[0]?.text).toBe("Alex marked Render the car as done");
+    useSeason.getState().markPlay("renders", null);
+    expect(useSeason.getState().season.playbook.marks.renders).toBeUndefined();
+  });
+
+  it("puts a task off to the back of the queue until it is done", () => {
+    useSeason.getState().putOff("t-1");
+    expect(useSeason.getState().later).toEqual(["t-1"]);
+    useSeason.getState().completeTask("t-1");
+    expect(useSeason.getState().later).toEqual([]);
+  });
+
+  it("sets a season up from the playbook for a team starting out", () => {
+    const report = useSeason.getState().setupSeason({ stage: "starting", eventName: "Regional final", daysOut: 100, deadlineDaysOut: 85, className: "Development", hoursPerWeek: 5, stretch: false, done: [] });
+    const { season } = useSeason.getState();
+    expect(season.team.week).toBe(1);
+    expect(season.playbook.hoursPerWeek).toBe(5);
+    expect(report.count).toBe(season.tasks.length);
+    expect(season.tasks.every((task) => task.playId)).toBe(true);
+    expect(season.activity[0]?.text).toBe(`Alex set up the season from the playbook, ${report.count} steps planned`);
   });
 });

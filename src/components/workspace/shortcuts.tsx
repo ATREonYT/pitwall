@@ -1,13 +1,16 @@
 "use client";
 
-import { CircleQuestionMark } from "lucide-react";
+import { CircleQuestionMark, Compass } from "lucide-react";
+import Link from "@/lib/workspace-navigation";
 import { useEffect } from "react";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { messages } from "@/lib/messages";
 import { RAIL_ITEMS } from "@/lib/nav";
 import { COMMANDS } from "@/lib/season/commands";
 import { useUi } from "@/lib/season/ui-store";
+import { tourHref, useTour } from "@/lib/tour";
 
 const h = messages.workspace.help;
 
@@ -62,6 +65,23 @@ export function Shortcuts() {
 
           <div className="flex flex-col gap-6">
             <section className="flex flex-col gap-2">
+              <h3 className="col-head">{h.tour}</h3>
+              <p className="text-muted-foreground text-xs text-pretty">{h.tourBody}</p>
+              <Button variant="outline" size="sm" className="self-start" asChild>
+                <Link
+                  href={tourHref(0)}
+                  onClick={() => {
+                    setOpen(false);
+                    useTour.getState().start();
+                  }}
+                >
+                  <Compass />
+                  {h.tour}
+                </Link>
+              </Button>
+            </section>
+
+            <section className="flex flex-col gap-2">
               <h3 className="col-head">{h.keys}</h3>
               <ul className="flex flex-col gap-1.5">
                 <Key combo="⌘ K" label={h.keyList.palette} />
@@ -104,7 +124,7 @@ function Key({ combo, label }: { combo: string; label: string }) {
 export function HelpButton({ className }: { className?: string }) {
   const setHelp = useUi((state) => state.setHelp);
   return (
-    <button type="button" onClick={() => setHelp(true)} aria-label={h.button} title={h.button} className={className ?? "text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-full"}>
+    <button type="button" onClick={() => setHelp(true)} aria-label={h.button} title={h.button} data-tour="help" className={className ?? "text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-full"}>
       <CircleQuestionMark className="size-4" aria-hidden="true" />
     </button>
   );

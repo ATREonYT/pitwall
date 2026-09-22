@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowRight, Check, Circle, Menu, Pause, Play, X } from "lucide-react";
+import { ArrowRight, Check, Circle, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BetaForm } from "@/components/marketing/beta-form";
+import { EngineeringBand } from "@/components/marketing/engineering";
+import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
 import { Wordmark } from "@/components/ui/wordmark";
 import { fill, messages } from "@/lib/messages";
 import type { RegionOption } from "@/lib/regions";
@@ -19,54 +21,28 @@ const TOUR_STEP_MS = 6000;
  * the early-access form. Everything arrives once, top to bottom, and then holds still.
  */
 export function Landing({ regions }: { regions: RegionOption[] }) {
-  const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <main className="site" id="top">
-      <header className="site-nav" data-scrolled={scrolled}>
-        <div className="site-wrap flex w-full items-center gap-7" style={{ position: "relative" }}>
-          <Wordmark href="/" />
-          <nav className="site-nav-links" aria-label="Main navigation">
-            <a href="#product">{t.nav.product}</a>
-            <a href="#beta">{t.nav.early}</a>
-          </nav>
-          <div className="site-nav-actions">
-            <Link href="/login" className="site-button site-button-quiet">{t.nav.signIn}</Link>
-            <Link href="/preview" className="site-button site-button-ink">{t.nav.open}</Link>
-            <button type="button" className="site-menu-button" aria-label={menu ? t.nav.close : t.nav.menu} aria-expanded={menu} onClick={() => setMenu(!menu)}>
-              {menu ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-          {menu && (
-            <div className="site-menu">
-              <a href="#product" onClick={() => setMenu(false)}>{t.nav.product}</a>
-              <a href="#beta" onClick={() => setMenu(false)}>{t.nav.early}</a>
-              <Link href="/login">{t.nav.signIn}</Link>
-            </div>
-          )}
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="site-hero">
         <div className="site-wrap">
-          <h1 data-in style={{ "--i": 0 } as React.CSSProperties}>
-            {t.hero.lines[0]}
-            <br />
-            {t.hero.lines[1]}
-          </h1>
-          <p data-in style={{ "--i": 1 } as React.CSSProperties}>{t.hero.lead}</p>
-          <div className="site-cta" data-in style={{ "--i": 2 } as React.CSSProperties}>
-            <Link href="/preview" className="site-button site-button-ink site-button-lg">{t.hero.primary}</Link>
-            <a href="#beta" className="site-button site-button-outline site-button-lg">{t.hero.secondary}</a>
+          <div className="site-hero-copy">
+            <h1 data-in style={{ "--i": 0 } as React.CSSProperties}>
+              {t.hero.lines[0]}
+              <br />
+              {t.hero.lines[1]}
+            </h1>
+            <p data-in style={{ "--i": 1 } as React.CSSProperties}>{t.hero.lead}</p>
+            <div className="site-cta" data-in style={{ "--i": 2 } as React.CSSProperties}>
+              <Link href="/preview" className="site-button site-button-ink site-button-lg">{t.hero.primary}</Link>
+              <a href="#beta" className="site-button site-button-outline site-button-lg">{t.hero.secondary}</a>
+            </div>
           </div>
+          <figure className="site-hero-art" data-in style={{ "--i": 2 } as React.CSSProperties}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/site/car-hero.jpg" alt={t.hero.alt} width={1200} height={800} fetchPriority="high" />
+          </figure>
         </div>
       </section>
 
@@ -81,6 +57,14 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
           <h2>{t.showcase.title}</h2>
           <p>{t.showcase.lead}</p>
           <Showcase />
+        </div>
+      </section>
+
+      <section id="car" className="site-section">
+        <div className="site-wrap">
+          <h2>{t.engineering.title}</h2>
+          <p>{t.engineering.lead}</p>
+          <EngineeringBand />
         </div>
       </section>
 
@@ -112,7 +96,7 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
         </div>
       </section>
 
-      <section className="site-section">
+      <section className="site-section" id="faq">
         <div className="site-wrap">
           <h2>{t.faq.title}</h2>
           <dl className="site-faq">
@@ -138,16 +122,7 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="site-wrap">
-          <Wordmark href="/" />
-          <span>{t.footer.tagline}</span>
-          <span className="site-copyright">© {new Date().getFullYear()} {messages.app.name}</span>
-          <Link href="/privacy">{t.footer.privacy}</Link>
-          <Link href="/terms">{t.footer.terms}</Link>
-          <a href="#top">{t.footer.top}</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

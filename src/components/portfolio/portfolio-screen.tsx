@@ -87,7 +87,7 @@ export function PortfolioScreen() {
       <ViewTab value="evidence">
        <Screen>
         <Section label={t.evidence.byWeek}>
-        <div className="relative px-3 py-3" data-heat onPointerLeave={() => setHover(null)}>
+        <div className="relative px-3 py-3" data-heat data-tour="portfolio" onPointerLeave={() => setHover(null)}>
           <div className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 md:grid-cols-[11rem_1fr]">
             {season.portfolios.map((portfolio) => (
               <div key={portfolio.key} className="contents">

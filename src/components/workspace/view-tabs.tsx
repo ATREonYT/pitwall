@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, CalendarDays, Camera, ChartGantt, ClipboardCheck, Columns3, Download, Gauge, Handshake, Image as ImageIcon, Layers, ListChecks, Radio, Receipt, Target, TriangleAlert, Wrench, type LucideIcon } from "lucide-react";
+import { BookOpen, Box, CalendarDays, Camera, ChartGantt, ClipboardCheck, Columns3, Download, Gauge, Handshake, Image as ImageIcon, Layers, ListChecks, Radio, Receipt, Target, TriangleAlert, Wrench, type LucideIcon } from "lucide-react";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
 import type * as React from "react";
@@ -12,6 +12,7 @@ import { replaceQuery } from "@/lib/season/url";
 /** The mark beside each view, so a row of views reads the way a database's views do. */
 const TAB_ICONS: Record<string, LucideIcon> = {
   calendar: CalendarDays,
+  playbook: BookOpen,
   timeline: ChartGantt,
   board: Columns3,
   workload: Gauge,

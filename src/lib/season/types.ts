@@ -1,3 +1,5 @@
+import type { PhaseKey } from "@/lib/season/playbook";
+
 /**
  * One connected model of a team's season (SPEC §10, shaped for the screens). Every screen reads
  * from it; every id in it points at something else in it. The tickets replace the example seed
@@ -34,6 +36,10 @@ export interface Milestone {
   critical: boolean;
   /** A point in time rather than a span. */
   point?: boolean;
+  /** The playbook phase it belongs to, which is where a newly planned step lands. */
+  phase?: PhaseKey;
+  /** The playbook step this milestone is, when it is one: the design freeze, the submission. */
+  playId?: string;
 }
 
 export interface Task {
@@ -55,6 +61,8 @@ export interface Task {
   /** Season week it was finished in, set once the task is done. */
   doneWeek?: number;
   threadId: Id | null;
+  /** The playbook step it delivers, which is where its reason and its finish line come from. */
+  playId?: string;
 }
 
 export interface Version {
@@ -307,6 +315,20 @@ export interface Season {
   teacherInvites: { email: string; when: string }[];
   /** Exam weeks and holidays, in the "8 Oct" form the rest of the app writes dates in. */
   blackouts: Blackout[];
+  /** How the team is working through the playbook. */
+  playbook: PlaybookState;
+}
+
+/** The team's own settings for the playbook: what is behind them, what they chose to leave out, how much time they have. */
+export interface PlaybookState {
+  /** Steps finished before the team kept them here, or left out on purpose. Steps with tasks need no mark. */
+  marks: Record<string, "done" | "skip">;
+  /** Hours each person can give in a normal week. Plans are checked against it. */
+  hoursPerWeek: number;
+  /** Set up from the start of a season, or part of the way through one. */
+  stage: "starting" | "underway";
+  /** Include the steps that winning teams add. */
+  stretch: boolean;
 }
 
 export interface Blackout {

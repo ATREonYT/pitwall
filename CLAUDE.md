@@ -41,6 +41,12 @@ src/components/ui/*            primitives
 src/components/<feature>/*     feature components (plan, board, car, money, portfolio, chat, ai)
 src/lib/db/*                   drizzle schema + queries
 src/lib/planner/*              pure season-planner logic (unit tested)
+src/lib/season/*               the season model: sample data, derivations, warnings, the store;
+                               playbook.ts is every step a season asks for (words in en.json
+                               under `playbook`), plan.ts the engine that dates and owns them,
+                               reads coverage and picks each person's next move (plan.test.ts)
+src/components/tour/*          the guided tour and the getting-started list
+docs/research/season.md        what a season asks of a team, with sources and how sure we are
 src/lib/spec/*                 spec rules per year (JSON) + evaluator (unit tested)
 src/lib/cad/*                  loaders, STEP worker, version diff
 src/workers/*                  web workers
@@ -51,6 +57,8 @@ docs/                          SPEC.md, DESIGN.md, reference/
 ## Commands
 
 `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm e2e` · `pnpm supabase:start` · `pnpm supabase:reset` · `pnpm db:generate`
+
+With the built app on :3001: `pnpm site:shots` (the site's product screenshots) · `pnpm site:graphics` (the car renders and line drawings, photographed from `/render/car`) · `pnpm snapshot .snapshot` then `pnpm snapshot:check .snapshot` (the packaged site, checked under a content security policy).
 
 ## Before you start each session
 

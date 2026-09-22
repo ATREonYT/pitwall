@@ -14,22 +14,42 @@ describe("TodayScreen", () => {
   });
   beforeEach(() => useSeason.getState().reset());
 
-  it("shows the countdown, three tasks from my queue, blocking and computed warnings", () => {
+  it("leads with one next move, why it matters and what done looks like, then two at most", () => {
     render(<TodayScreen />);
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
-    const list = screen.getByRole("list", { name: "My next three tasks" });
-    expect(within(list).getAllByRole("checkbox")).toHaveLength(3);
-    expect(within(list).getByText("FR-12")).toBeInTheDocument();
+    const next = screen.getByRole("region", { name: "Your next move" });
+    const card = within(next).getByRole("article", { name: "Book the CNC slot for body v4" });
+    expect(within(card).getByText("Why it matters")).toBeInTheDocument();
+    expect(within(card).getByText(/Losing access to a machine/)).toBeInTheDocument();
+    expect(within(card).getByText(/Machine time booked before the design freeze/)).toBeInTheDocument();
+    const after = within(next).getByRole("list", { name: "After that" });
+    expect(within(after).getAllByRole("listitem").length).toBeLessThanOrEqual(2);
+    expect(within(after).getByText("FR-14")).toBeInTheDocument();
     expect(screen.getByText(/FR-9 waits on|waits on FR-12/)).toBeInTheDocument();
     expect(screen.getByText(/CNC slot is in week 12/)).toBeInTheDocument();
   });
 
-  it("ticking a task removes it and the next one steps up", () => {
+  it("finishing the next move brings the one after it up in its place", () => {
     render(<TodayScreen />);
-    const list = screen.getByRole("list", { name: "My next three tasks" });
-    expect(within(list).queryByText("FR-15")).not.toBeInTheDocument();
-    fireEvent.click(within(list).getByRole("checkbox", { name: /Done: Book the CNC slot/ }));
-    expect(within(list).queryByText("FR-12")).not.toBeInTheDocument();
-    expect(within(list).getByText("FR-14")).toBeInTheDocument();
+    const next = screen.getByRole("region", { name: "Your next move" });
+    fireEvent.click(within(next).getByRole("button", { name: "Done" }));
+    expect(within(next).getByRole("article", { name: "Upload the wing bracket STL" })).toBeInTheDocument();
+    expect(useSeason.getState().season.tasks.find((task) => task.key === "FR-12")?.status).toBe("done");
+  });
+
+  it("puts the next move off for now without losing it", () => {
+    render(<TodayScreen />);
+    const next = screen.getByRole("region", { name: "Your next move" });
+    fireEvent.click(within(next).getByRole("button", { name: "Not now" }));
+    expect(within(next).getByRole("article", { name: "Upload the wing bracket STL" })).toBeInTheDocument();
+    expect(within(within(next).getByRole("list", { name: "After that" })).getByText("FR-12")).toBeInTheDocument();
+  });
+
+  it("shows the two warnings that matter most and the rest on request", () => {
+    render(<TodayScreen />);
+    const more = screen.getByRole("button", { name: /Show \d+ more/ });
+    const before = screen.getAllByText(/./, { selector: ".row-title .font-normal" }).length;
+    fireEvent.click(more);
+    expect(screen.getAllByText(/./, { selector: ".row-title .font-normal" }).length).toBeGreaterThan(before);
   });
 });

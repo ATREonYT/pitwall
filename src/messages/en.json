@@ -185,7 +185,45 @@
         "none": "Nothing is scheduled for this week.",
         "weeks": "Weeks {from} to {to}"
       },
-      "blurb": "What needs you today"
+      "blurb": "What needs you today",
+      "focus": {
+        "title": "Your next move",
+        "why": "Why it matters",
+        "doneLooks": "Done looks like",
+        "start": "Start",
+        "done": "Done",
+        "open": "Open",
+        "notNow": "Not now",
+        "inProgress": "In progress",
+        "then": "After that",
+        "later": "{count} more ready. They come up here as these are done.",
+        "laterOne": "1 more ready. It comes up here as these are done.",
+        "waiting": "{count} waiting on someone else first",
+        "waitingOne": "1 waiting on someone else first",
+        "board": "See it all on the board",
+        "clearTitle": "Nothing is yours to do right now",
+        "clearBody": "Your list is clear. Plan the next step from the playbook, or pick something up from the board.",
+        "openPlaybook": "Open the playbook",
+        "wip": "{count} things are in progress. Finishing one before starting another keeps the rest moving.",
+        "minutes": "about {n} min",
+        "hours": "about {n} h",
+        "part": "Part of {milestone}",
+        "critical": "on the critical path"
+      },
+      "week": {
+        "title": "This week",
+        "of": "Week {week} of {total}",
+        "you": "You finished",
+        "left": "Due this week",
+        "team": "Team finished",
+        "phase": "Now",
+        "playbook": "Open the playbook"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "more": "Show {count} more",
+        "fewer": "Show fewer"
+      }
     },
     "plan": {
       "title": "Plan",
@@ -195,7 +233,8 @@
         "timeline": "Timeline",
         "board": "Board",
         "workload": "Workload",
-        "risks": "Risks"
+        "risks": "Risks",
+        "playbook": "Playbook"
       },
       "timeline": {
         "week": "W",
@@ -375,6 +414,124 @@
           "November",
           "December"
         ]
+      },
+      "playbook": {
+        "points": "Where the points are",
+        "pointsNote": "Bar length is the points an area carries. The fill is how many of its steps are done or planned.",
+        "pts": "{points} pts",
+        "steps": "{done} of {total} done",
+        "stepsPlanned": "{done} of {total} done, {planned} planned",
+        "legend": {
+          "done": "Done",
+          "planned": "Planned",
+          "missing": "Not planned yet"
+        },
+        "all": "All areas",
+        "filtered": "Showing {area}",
+        "clear": "Show every area",
+        "planAll": "Plan the {count} missing steps",
+        "planAllOne": "Plan the missing step",
+        "nothingMissing": "Every step is planned or done",
+        "setup": "Set up the season",
+        "status": {
+          "done": "Done",
+          "planned": "Planned",
+          "missing": "Not planned",
+          "skipped": "Left out",
+          "late": "Late"
+        },
+        "planIt": "Plan it",
+        "markDone": "Already done",
+        "skip": "Leave out",
+        "undo": "Undo",
+        "open": "Open",
+        "due": "Due {date}",
+        "should": "By {date}",
+        "phaseCount": "{done} of {total}",
+        "stretch": "Show the steps winning teams add",
+        "insight": "Worth knowing",
+        "empty": "No steps in this area yet.",
+        "fit": {
+          "title": "How the plan fits",
+          "adds": "Adds {count} steps, {hours} hours of work, weeks {from} to {to}.",
+          "addsOne": "Adds 1 step, {hours} hours of work, in week {from}.",
+          "fits": "Every week fits the {hours} hours the team has.",
+          "over": "{count} weeks ask for more than the {hours} hours the team has. The busiest is week {week}, at {needed} hours.",
+          "overOne": "Week {week} asks for {needed} of the {hours} hours the team has.",
+          "heavy": "{name} would carry {hours} hours in week {week}.",
+          "tight": "{count} steps are squeezed against their deadline.",
+          "confirm": "Plan them",
+          "confirmOne": "Plan it",
+          "cancel": "Not yet",
+          "chart": "Hours of open work per week with the new steps, against the hours the team has",
+          "existing": "Already planned",
+          "added": "New steps",
+          "capacity": "Team hours",
+          "capacityValue": "{hours} h",
+          "week": "W{week}",
+          "weekLong": "Week {week}",
+          "hoursValue": "{hours} h",
+          "planned": "{count} steps planned. Each one is on its owner's list with a date.",
+          "plannedOne": "Planned. It is on {name}'s list, due {date}."
+        },
+        "setupSheet": {
+          "title": "Set up the season",
+          "description": "Four questions, and the playbook becomes your plan: every step dated back from your event, each with an owner.",
+          "progress": "Step {n} of {total}",
+          "steps": {
+            "stage": "Where you are",
+            "dates": "Your dates",
+            "done": "What is behind you",
+            "time": "Your time",
+            "review": "Your plan"
+          },
+          "stage": {
+            "question": "Where is the team?",
+            "starting": "Starting out",
+            "startingBody": "A new team or a new season. The whole plan is drawn from your event date.",
+            "underway": "Already underway",
+            "underwayBody": "Your plan and tasks stay. Only the steps you have not planned yet are added."
+          },
+          "dates": {
+            "eventName": "Event",
+            "eventDate": "Event date",
+            "deadline": "Portfolio deadline",
+            "deadlineHint": "Usually two to three weeks before the event.",
+            "class": "Class",
+            "classes": {
+              "Development": "Development",
+              "Professional": "Professional"
+            },
+            "classHint": "Development for a first season, Professional once the team has machined a car before.",
+            "weeks": "{weeks} weeks to the event",
+            "tooSoon": "The event needs to be at least a week away.",
+            "deadlineAfter": "The deadline has to come before the event."
+          },
+          "done": {
+            "question": "Tick what the team has already done",
+            "hint": "Steps that are already planned stay as they are.",
+            "planned": "Planned",
+            "count": "{count} ticked"
+          },
+          "time": {
+            "hours": "Hours each person can give in a normal week",
+            "hoursValue": "{hours} h a week",
+            "hint": "Most school teams manage four to eight. The plan is checked against it, week by week.",
+            "stretch": "Add the steps winning teams add",
+            "stretchHint": "Outreach, sustainability and the wheel change: more work, and more places to earn points."
+          },
+          "review": {
+            "starting": "This replaces the plan and tasks with a new season drawn from your event date.",
+            "startingPreview": "This replaces the sample team's plan and tasks. Reload the page to bring the sample back.",
+            "underway": "Your tasks stay as they are. These steps are added around them."
+          },
+          "back": "Back",
+          "next": "Next",
+          "apply": "Build the plan",
+          "applied": "Season set up. {count} steps planned."
+        },
+        "summaryOf": "of {total} steps done",
+        "summaryDetail": "{planned} planned, {missing} not planned yet"
       }
     },
     "car": {
@@ -1498,7 +1655,9 @@
         "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
         "team": "Who is on the team, what they carry, and the code that lets someone in.",
         "settings": "Your name, when you cannot work, and when we may interrupt you."
-      }
+      },
+      "tour": "Take the tour",
+      "tourBody": "Two minutes through the workspace, one part at a time."
     },
     "activity": {
       "title": "What the team changed",
@@ -1519,7 +1678,13 @@
       "version": "{who} added {name}",
       "sponsorAdded": "{who} added {name} to sponsors",
       "teacher": "{who} invited {email} as teacher",
-      "blackout": "{who} added a blackout: {reason}"
+      "blackout": "{who} added a blackout: {reason}",
+      "planned": "{who} planned {count} steps from the playbook",
+      "plannedOne": "{who} planned {title}",
+      "ready": "{key} can start now that {blocker} is done",
+      "marked": "{who} marked {title} as done",
+      "skipped": "{who} left out {title}",
+      "setup": "{who} set up the season from the playbook, {count} steps planned"
     },
     "comment": {
       "title": "Comments",
@@ -1588,7 +1753,11 @@
       "invalidEmail": "That does not look like an email address."
     },
     "strip": {},
-    "rowOpen": "Open"
+    "rowOpen": "Open",
+    "milestoneDone": "{title} is done.",
+    "milestoneNext": "{title} is done. Next: {next}, {when}.",
+    "weekRange": "weeks {from} to {to}",
+    "weekOne": "week {week}"
   },
   "charts": {
     "flat": "No change",
@@ -1691,7 +1860,69 @@
       "signIn": "Sign in",
       "open": "Open the workspace",
       "menu": "Open menu",
-      "close": "Close menu"
+      "close": "Close menu",
+      "resources": "Resources",
+      "main": "Main navigation",
+      "productMenu": {
+        "label": "Every part of the season",
+        "items": {
+          "today": {
+            "title": "Today",
+            "body": "One next move for each of you, and nothing piled on top."
+          },
+          "plan": {
+            "title": "Plan",
+            "body": "The season end to end: calendar, timeline, board and the playbook."
+          },
+          "car": {
+            "title": "Car",
+            "body": "Versions, the 3D viewer, the rules check and the workshop."
+          },
+          "money": {
+            "title": "Money",
+            "body": "Sponsors, what they were promised, and the budget."
+          },
+          "marketing": {
+            "title": "Marketing",
+            "body": "Objectives, channels and a content calendar from your own figures."
+          },
+          "portfolio": {
+            "title": "Portfolio",
+            "body": "Evidence as you go, against the criteria the judges read."
+          },
+          "chat": {
+            "title": "Chat",
+            "body": "Talk, and turn a message into work with a slash command."
+          }
+        },
+        "featured": {
+          "title": "Take the tour",
+          "body": "Two minutes through a sample team's workspace, six weeks into a season.",
+          "cta": "Start the tour",
+          "alt": "The sample team's car, rendered from its own 3D model."
+        }
+      },
+      "resourcesMenu": {
+        "label": "Help for your season",
+        "items": {
+          "guide": {
+            "title": "The season guide",
+            "body": "What a team has to make, and when, from the first meeting to race day."
+          },
+          "judging": {
+            "title": "What the judges look for",
+            "body": "Where the points are, and the evidence that earns them."
+          },
+          "tutorial": {
+            "title": "Tutorial",
+            "body": "A guided walk through the workspace, step by step."
+          },
+          "faq": {
+            "title": "Questions teams ask",
+            "body": "Who it is for, what it costs, what a teacher can see."
+          }
+        }
+      }
     },
     "hero": {
       "lines": [
@@ -1700,7 +1931,8 @@
       ],
       "lead": "Plan the season, build the car, and keep money and marketing honest, in one workspace the whole team opens.",
       "primary": "Explore the workspace",
-      "secondary": "Request early access"
+      "secondary": "Request early access",
+      "alt": "The sample team's car, rendered from its own 3D model."
     },
     "frame": {
       "workspace": "Sample workspace",
@@ -1986,6 +2218,498 @@
           "In your team's own workspace. You can export it at any time and ask for it to be deleted."
         ]
       ]
+    },
+    "engineering": {
+      "title": "The car, drawn to the millimetre",
+      "lead": "Every version is measured the moment it is uploaded, so the drawings, the rules check and the renders all come from the same model.",
+      "viewsLabel": "Drawing view",
+      "views": {
+        "side": "Side",
+        "top": "Top"
+      },
+      "length": "Length",
+      "width": "Width",
+      "height": "Height",
+      "model": "Drawn from",
+      "modelValue": "v4, front wing",
+      "mm": "{value} mm",
+      "drawingAlt": {
+        "side": "Side view of the sample car, drawn from its 3D model, 207 mm long and 65 mm high.",
+        "top": "Top view of the sample car, drawn from its 3D model, 207 mm long and 80 mm wide."
+      },
+      "exploded": {
+        "title": "Every part, apart",
+        "body": "The assembly pulled apart, so a new member sees what the car is made of before touching it.",
+        "alt": "The sample car with its parts pulled apart."
+      },
+      "inside": {
+        "title": "What sits inside",
+        "body": "Axles, bearings and the cartridge housing, with the body turned to glass.",
+        "alt": "The sample car with its body made transparent to show the parts inside."
+      },
+      "note": "Pictures of the sample team's car, made by the workspace from the same file the team uploads."
+    }
+  },
+  "playbook": {
+    "title": "Playbook",
+    "blurb": "Everything the season asks of your team, in the order it has to happen.",
+    "phases": {
+      "setup": {
+        "title": "Set up the team",
+        "blurb": "Roles, rules, registration and a plan that starts from the event and works back."
+      },
+      "identity": {
+        "title": "Identity and funding",
+        "blurb": "Who you are, what it costs, and who pays for it."
+      },
+      "concept": {
+        "title": "Research and concept",
+        "blurb": "What the rules allow, what fast looks like, and one concept chosen for reasons."
+      },
+      "design": {
+        "title": "CAD and analysis",
+        "blurb": "The car in CAD, measured, improved, checked against the rules and frozen."
+      },
+      "make": {
+        "title": "Manufacture",
+        "blurb": "Blocks, toolpaths, machining, wheels, paint and assembly."
+      },
+      "test": {
+        "title": "Test and prove",
+        "blurb": "Runs logged, cars checked against every rule, launches practised."
+      },
+      "portfolio": {
+        "title": "Portfolios and submission",
+        "blurb": "The evidence turned into pages, inside the limits, in on time."
+      },
+      "present": {
+        "title": "Pit display and presentation",
+        "blurb": "The stand, the kit and the talk."
+      },
+      "race": {
+        "title": "Race week and after",
+        "blurb": "Travel, packing, the day itself, then thanks and handover."
+      }
+    },
+    "areas": {
+      "scrutineering": "Specification and scrutineering",
+      "engineering": "Design and engineering",
+      "project": "Project management",
+      "enterprise": "Enterprise",
+      "presentation": "Verbal presentation",
+      "racing": "Racing"
+    },
+    "roles": {
+      "manager": "Team manager",
+      "design": "Design engineer",
+      "manufacturing": "Manufacturing engineer",
+      "graphics": "Graphic designer",
+      "resources": "Resource manager"
+    },
+    "tiers": {
+      "core": "Must do",
+      "strong": "Strong teams do",
+      "stretch": "Winning teams add"
+    },
+    "plays": {
+      "team-roles": {
+        "title": "Agree roles and who owns what",
+        "done": "Each of you has a job (manager, design, manufacturing, graphics, resources) written down, with a deputy for each.",
+        "why": "Starting the project well is worth 35 of the 90 project-management points, and clear roles are the first thing judges ask about."
+      },
+      "read-rules": {
+        "title": "Read the rules, one section at a time",
+        "done": "Everyone has read the competition and technical rules and the scorecards, and the open questions are in one list.",
+        "why": "Most lost points are rules nobody read. The scorecards are the judges' own checklist."
+      },
+      "register": {
+        "title": "Register the team and choose the class",
+        "done": "Registered, fee paid, class chosen: Development for a first season, Professional once you have CNC experience.",
+        "why": "The class decides which rules apply to your car and how long your portfolios can be."
+      },
+      "project-charter": {
+        "title": "Write the project charter",
+        "done": "One page: aims, scope, what success means in numbers, who has a stake in it, and the limits you work within.",
+        "why": "It is the core of the score for starting the project, and every later decision can point back to it."
+      },
+      "season-plan": {
+        "title": "Plan the season back from the event",
+        "done": "Milestones dated backwards from the event, with a buffer before machining and before the portfolio deadline.",
+        "why": "Planning is worth 25 project-management points, and buffers are what keep the last month calm."
+      },
+      "meeting-rhythm": {
+        "title": "Set a weekly rhythm",
+        "done": "One short meeting a week that ends with decisions and owners, and a check-in each of you fills in.",
+        "why": "Short, regular meetings beat long late nights. Burnout is the most common reason teams fall behind."
+      },
+      "risk-register": {
+        "title": "Start a risk register",
+        "done": "The five risks most likely to hurt, each with an owner and a response.",
+        "why": "Judges name risk analysis as evidence that a team monitors and controls its project."
+      },
+      "team-identity": {
+        "title": "Create the team identity",
+        "done": "Name, logo, colours and a one-page brand guide the whole team uses.",
+        "why": "Team identity is scored on its own, and it runs through the portfolio, the car and the pit display."
+      },
+      "budget": {
+        "title": "Build the season budget",
+        "done": "Every cost listed, from entry fees and materials to travel and the display, with a target to raise.",
+        "why": "Resource management is judged, and a budget tells sponsors exactly what their money does."
+      },
+      "sponsor-pack": {
+        "title": "Make the sponsor pack",
+        "done": "Tiers, what each sponsor gets back, and the team's story, in a short deck.",
+        "why": "Judges reward partnerships that benefit both sides, not donations."
+      },
+      "social-accounts": {
+        "title": "Open the team's social channels",
+        "done": "Accounts set up in the brand, with a pinned introduction post.",
+        "why": "Marketing is judged on reach you can show, and reach takes weeks to build."
+      },
+      "marketing-plan": {
+        "title": "Write the marketing plan",
+        "done": "Objectives by phase, channels, a posting rhythm and how each will be measured.",
+        "why": "A plan with measures turns posting into evidence for the enterprise portfolio."
+      },
+      "sponsor-outreach": {
+        "title": "Contact at least twelve businesses",
+        "done": "Twelve or more approached, replies logged, follow-ups dated.",
+        "why": "Most teams hear several refusals for each yes. Starting early is what makes the budget real."
+      },
+      "outreach": {
+        "title": "Plan an outreach activity",
+        "done": "A session with a younger class or a community group, dated and photographed.",
+        "why": "Collaboration and social impact count in enterprise, and it makes a strong portfolio page."
+      },
+      "sustainability": {
+        "title": "Record your sustainability choices",
+        "done": "Materials, travel and display choices written down with the reasons.",
+        "why": "Sustainability is assessed in enterprise and has its own award."
+      },
+      "aero-research": {
+        "title": "Research the rules' limits and past cars",
+        "done": "Notes on the allowed dimensions, the main sources of drag and mass, and what fast cars have in common.",
+        "why": "Research is the first thing the design and engineering judges look for."
+      },
+      "design-goals": {
+        "title": "Set measurable design goals",
+        "done": "Targets for mass, drag and finish time that every version is measured against.",
+        "why": "Goals let you show the judges that each change was a decision, not a guess."
+      },
+      "concepts": {
+        "title": "Sketch three concepts and choose one",
+        "done": "At least three concepts compared in a decision matrix, one chosen, with the reasons.",
+        "why": "Concept development is scored, and the matrix is ready-made portfolio evidence."
+      },
+      "cad-model": {
+        "title": "Model the car in CAD",
+        "done": "A full assembly inside the rules: body, wings, wheels, axles, halo, helmet and tether guides.",
+        "why": "CAD is the backbone of the design and engineering score and of the drawings."
+      },
+      "cfd": {
+        "title": "Run CFD on each version",
+        "done": "The same set-up for every version, so the drag numbers compare, with the results saved.",
+        "why": "Analysis is scored, and consistent numbers are what make your improvements believable."
+      },
+      "iterate": {
+        "title": "Improve through at least two versions",
+        "done": "Two or more versions, each measured against the goals, with what changed and why.",
+        "why": "Judges reward development: a record of what you tried and what it taught you."
+      },
+      "rules-check": {
+        "title": "Check the CAD against every dimension",
+        "done": "Every dimension in the technical rules checked on the model, with a margin left for paint.",
+        "why": "Breaches come off the 100 specification points, and paint counts in every dimension."
+      },
+      "cad-freeze": {
+        "title": "Freeze the design",
+        "done": "One version marked final. Changes after this need the whole team to agree.",
+        "why": "Machining and printing need a fixed design, and the freeze protects the buffer."
+      },
+      "renders": {
+        "title": "Render the car",
+        "done": "3D renders of the final car for the portfolio, the pit display and social posts.",
+        "why": "Renders are scored on their own, 20 points, and they are reused everywhere."
+      },
+      "drawings": {
+        "title": "Make the engineering drawings",
+        "done": "Orthographic drawings with every dimension and material, and the virtual cargo and wing supports hatched.",
+        "why": "Drawings are scored, and they must be detailed enough for someone else to build the car."
+      },
+      "order-blocks": {
+        "title": "Order model blocks and parts",
+        "done": "Official model blocks, cartridges, bearings and axles in hand, with spares.",
+        "why": "Bodies must come from the official block, and a late order stalls everything after it."
+      },
+      "book-machine": {
+        "title": "Book the CNC machine early",
+        "done": "Machine time booked before the design freeze, with a second slot as a buffer.",
+        "why": "Losing access to a machine is one of the most common reasons teams fall behind."
+      },
+      "cam": {
+        "title": "Program the toolpaths",
+        "done": "Toolpaths made and simulated, with the simulation saved for the portfolio.",
+        "why": "CAM and CNC are scored, and a simulation catches a broken tool before it happens."
+      },
+      "dry-run": {
+        "title": "Dry run on a spare block",
+        "done": "The toolpath run once on foam or a spare block, and fixed if it needed fixing.",
+        "why": "A failed cut on the real block costs a block and a machine slot."
+      },
+      "machine-body": {
+        "title": "Machine the bodies",
+        "done": "Bodies for every race car and the display car, cut and cleaned.",
+        "why": "Two identical race cars are needed from national level upwards."
+      },
+      "wheels-wings": {
+        "title": "Make the wheels and wings",
+        "done": "Wheels and wings printed or cut, bearings fitted, every wheel spinning freely.",
+        "why": "Broken or binding wheels are among the most common scrutineering failures."
+      },
+      "finish-paint": {
+        "title": "Finish, paint and add decals",
+        "done": "A smooth finish, the livery painted, decals flat, then every dimension measured again.",
+        "why": "Finish and assembly are scored, and paint and decals count in every dimension."
+      },
+      "assemble": {
+        "title": "Assemble and set the mass",
+        "done": "Axles, halo, helmet and tether guides fitted, ballast only under the halo, mass at or just above the minimum.",
+        "why": "Mass and ballast are checked on the scale, and a car under the minimum is penalised."
+      },
+      "spare-car": {
+        "title": "Build the second race car and the display car",
+        "done": "A second identical race car ready to race, and a display car for the pit.",
+        "why": "A spare is what saves the day when a car breaks in the knockout."
+      },
+      "track-test": {
+        "title": "Track test and log every run",
+        "done": "Timed runs in the same conditions, logged against each version.",
+        "why": "Testing is scored, and a log turns one fast run into evidence."
+      },
+      "self-scrutineer": {
+        "title": "Scrutineer your own cars",
+        "done": "Both race cars checked against every rule with jigs, after painting.",
+        "why": "A performance breach rules a car out of the fastest car and best engineered car awards."
+      },
+      "test-evidence": {
+        "title": "Turn tests into evidence",
+        "done": "Photos, results and what each test decided, tagged to the portfolio criteria.",
+        "why": "Evidence written as you go is the difference between a portfolio and a scramble."
+      },
+      "reaction-practice": {
+        "title": "Practise launches",
+        "done": "Reaction time practised until it is consistent, by whoever will launch.",
+        "why": "Reaction time is worth as much as race time: 105 points each."
+      },
+      "pit-stop": {
+        "title": "Practise the wheel change",
+        "done": "Wheels on reusable mounts, and one wheel changed in under a minute.",
+        "why": "It is an optional challenge with its own award, and it forces sturdier wheels."
+      },
+      "pm-evidence": {
+        "title": "Gather the project-management evidence",
+        "done": "The plan and how it changed, the risk register, meeting records and who did what.",
+        "why": "Project management is worth 90 points, judged on evidence rather than claims."
+      },
+      "de-portfolio": {
+        "title": "Write the design and engineering portfolio",
+        "done": "A draft inside the page limit that walks a judge from research to the finished car.",
+        "why": "It carries the largest single engineering score: 180 points with the interview."
+      },
+      "enterprise-portfolio": {
+        "title": "Write the enterprise portfolio",
+        "done": "A draft inside the page limit: identity, marketing with results, sponsors, budget and outreach.",
+        "why": "The enterprise portfolio alone is worth 100 points."
+      },
+      "ai-log": {
+        "title": "Complete the AI log",
+        "done": "Every use of AI recorded in the official log, with how it was checked, ready to attach.",
+        "why": "A missing log can cap the affected scores at 80 %."
+      },
+      "proofread": {
+        "title": "Proofread against the scorecards",
+        "done": "Every page checked against the page limit and each line of the scorecards.",
+        "why": "Judges score what is on the page. A missed criterion is points left behind."
+      },
+      "submit": {
+        "title": "Submit the portfolios",
+        "done": "Digital portfolios uploaded before the deadline, with the receipt saved.",
+        "why": "A late upload has cost teams 20 points."
+      },
+      "print": {
+        "title": "Print the portfolio copies",
+        "done": "Printed copies bound and packed.",
+        "why": "Printed copies are needed at the event, and printers get busy."
+      },
+      "pit-design": {
+        "title": "Design the pit display",
+        "done": "A layout to the size of the space, telling the story, with the car and the sponsors.",
+        "why": "The pit display is worth 60 points and is the first thing judges see."
+      },
+      "uniform": {
+        "title": "Order the team kit",
+        "done": "Team kit in the brand, ordered with time to spare.",
+        "why": "Identity is judged on the team as well as the car."
+      },
+      "presentation": {
+        "title": "Write the presentation",
+        "done": "A talk to the time limit in which every member speaks.",
+        "why": "The verbal presentation is worth 140 points: technique, composition and subject matter."
+      },
+      "pit-build": {
+        "title": "Build the display and practise setting it up",
+        "done": "The display built, packed, and set up once against the clock.",
+        "why": "Points come off for a late or unsafe set-up."
+      },
+      "rehearse": {
+        "title": "Rehearse and practise the questions",
+        "done": "Three full run-throughs to time, and answers to the hardest questions.",
+        "why": "Judges value honest answers about what was hardest."
+      },
+      "logistics": {
+        "title": "Plan travel and the packing list",
+        "done": "Travel, rooms and a packing list with an owner for each item.",
+        "why": "The last week should be for racing, not for finding a room."
+      },
+      "pack": {
+        "title": "Pack for race day",
+        "done": "Cars, spares, tools, portfolios and the display packed and checked.",
+        "why": "A forgotten spare wheel can cost a race."
+      },
+      "race-day": {
+        "title": "Race day",
+        "done": "Cars through scrutineering, the presentation given, the races run.",
+        "why": "Everything above arrives here."
+      },
+      "thank-sponsors": {
+        "title": "Thank sponsors and share the results",
+        "done": "Every sponsor thanked with photos and results, and the season shared.",
+        "why": "This is how next season's sponsors are kept."
+      },
+      "handover": {
+        "title": "Write down what you learned",
+        "done": "A short handbook for next season: what worked, and what to start earlier.",
+        "why": "Winning usually takes several seasons, and continuity is what carries a team."
+      }
+    },
+    "insights": [
+      "Reaction time is worth as much as race time: practise launches.",
+      "Paint and decals count in every dimension: measure again after painting.",
+      "Starting the project well is worth 35 of the 90 project-management points.",
+      "A missing AI log can cap the affected scores at 80 %.",
+      "A late portfolio upload has cost teams 20 points."
+    ]
+  },
+  "tour": {
+    "label": "Tour",
+    "step": "{n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "close": "End the tour",
+    "welcome": {
+      "title": "New here?",
+      "body": "This is a sample team six weeks into its season. A two-minute tour shows how the workspace carries a season from the first meeting to race day.",
+      "start": "Take the tour",
+      "later": "Not now"
+    },
+    "steps": {
+      "next": {
+        "title": "One thing at a time",
+        "body": "Your next move, with why it matters and what done looks like. Two more wait behind it, and the rest stays out of sight until it is your turn."
+      },
+      "strip": {
+        "title": "The season on one line",
+        "body": "This week, the portfolio deadline and the event, with every milestone in the week it lands."
+      },
+      "playbook": {
+        "title": "Everything the season asks",
+        "body": "Every step a team has to take, in order, with the points each judged area carries. Plan a missing step and it lands on the right person's list with a date."
+      },
+      "car": {
+        "title": "The car, version by version",
+        "body": "Every version with its best time, mass and drag, checked against the rules before anything is cut. Open one to see it in 3D."
+      },
+      "portfolio": {
+        "title": "Evidence as you go",
+        "body": "Photos, decisions and results collect here while the team works, filed against what the judges look for."
+      },
+      "help": {
+        "title": "Come back any time",
+        "body": "Help has this tour and every shortcut. Press ? on any screen to open it."
+      }
+    },
+    "show": "Show me"
+  },
+  "start": {
+    "title": "Getting started",
+    "progress": "{done} of {total}",
+    "hide": "Hide",
+    "doneTitle": "You are set up",
+    "doneBody": "That is the whole loop. The rest of the season runs the same way.",
+    "steps": {
+      "tour": "Take the two-minute tour",
+      "finish": "Finish your next move",
+      "plan": "Plan a missing step from the playbook",
+      "checkin": "Write this week's check-in",
+      "handout": "Hand a task to a teammate",
+      "evidence": "Add a piece of evidence"
+    }
+  },
+  "guide": {
+    "meta": {
+      "title": "The season guide",
+      "description": "What a team has to make, and when, from the first meeting to race day, and where the points are."
+    },
+    "kicker": "Season guide",
+    "title": "The season, step by step",
+    "lead": "What a team has to make, and when, from the first meeting to race day. The same playbook runs inside the workspace, dated from your own event.",
+    "tour": "Take the tour",
+    "explore": "Explore the workspace",
+    "artAlt": "The sample team's car with its parts pulled apart.",
+    "timeline": {
+      "title": "The season at a glance",
+      "lead": "Nine phases, dated back from the event. Most of them overlap: the car is being built while the sponsors are being found.",
+      "axis": "Weeks before the event",
+      "out": "{weeks} weeks out",
+      "event": "Event",
+      "freeze": "Design freeze",
+      "deadline": "Portfolio deadline",
+      "window": "{from} to {to} weeks out",
+      "windowAfter": "{from} weeks out to {to} weeks after",
+      "steps": "{count} steps",
+      "phase": "Phase",
+      "when": "When",
+      "note": "For a season of about twenty weeks. A shorter season keeps the same order and squeezes the gaps."
+    },
+    "points": {
+      "title": "Where the points are",
+      "lead": "A thousand points across six judged areas. Racing carries the most, and three quarters of the score is still won off the track.",
+      "note": "Points at the 2025 international final. National competitions split them differently, so check your own scorecards.",
+      "pts": "{points} pts",
+      "split": {
+        "scrutineering": "Specification 100 · Drawings 20 · Renders 20 · Finish 20",
+        "engineering": "Portfolio and interview 180",
+        "project": "Starting 35 · Planning 25 · Running 20 · Keeping control 10",
+        "enterprise": "Portfolio 100 · Pit display 60 · Identity 20",
+        "presentation": "Technique 60 · Composition 40 · Subject 40",
+        "racing": "Race time 105 · Reaction time 105 · Knockout 30 · Fastest car 10"
+      }
+    },
+    "phases": {
+      "title": "Every step, phase by phase",
+      "lead": "What a team takes on in each phase, in the order it has to happen. The steps marked are the ones strong and winning teams add.",
+      "count": "{count} steps"
+    },
+    "insights": {
+      "title": "Worth knowing"
+    },
+    "cta": {
+      "title": "Run your season from the playbook",
+      "lead": "Four questions set it up, and every step lands on the right person's list with a date.",
+      "primary": "Take the tour",
+      "secondary": "Request early access"
     }
   }
 }

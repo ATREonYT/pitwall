@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomBar } from "@/components/shell/bottom-bar";
+import { SeasonSignals } from "@/components/shell/season-signals";
 import { TeamTheme } from "@/components/shell/team-theme";
 import { WorkspaceBar } from "@/components/shell/workspace-bar";
 import type { UserSummary } from "@/components/shell/nav-user";
@@ -15,6 +16,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 import { CommandKeys, SearchButton } from "@/components/workspace/command-palette";
 import { Drawers } from "@/components/workspace/drawers";
 import { HelpButton, Shortcuts } from "@/components/workspace/shortcuts";
+import { Tour } from "@/components/tour/tour";
 import { messages } from "@/lib/messages";
 
 export interface AppShellProps extends TeamSwitcherProps {
@@ -57,6 +59,8 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       <Drawers />
       <TeamTheme />
       <Shortcuts />
+      <SeasonSignals />
+      <Tour />
     </SidebarProvider>
   );
 }

@@ -65,7 +65,7 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => setHelp(true)} tooltip={w.help.button} className="h-8 rounded-lg text-[0.8125rem]">
+            <SidebarMenuButton onClick={() => setHelp(true)} tooltip={w.help.button} className="h-8 rounded-lg text-[0.8125rem]" data-tour="help">
               <CircleQuestionMark />
               <span>{w.help.button}</span>
               <kbd className="label-mono text-muted-foreground/60 ml-auto text-[0.625rem] group-data-[collapsible=icon]:hidden">?</kbd>

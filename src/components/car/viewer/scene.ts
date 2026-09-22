@@ -92,6 +92,8 @@ export class CarScene {
   private lastView: ViewPreset = "iso";
   /** True once somebody has orbited or zoomed, after which we stop reframing for them. */
   private userMoved = false;
+  private grid: THREE.GridHelper | null = null;
+  private gridVisible = true;
 
   /** Set by the component: a part was clicked, or the empty space was. */
   onPick: (node: string | null) => void = () => {};
@@ -254,6 +256,8 @@ export class CarScene {
     grid.position.y = -this.radius * 0.72;
     (grid.material as THREE.Material).transparent = true;
     (grid.material as THREE.Material).opacity = 0.5;
+    grid.visible = this.gridVisible;
+    this.grid = grid;
 
     this.root.add(shadow, footprint, grid);
   }
@@ -304,6 +308,25 @@ export class CarScene {
     const halfV = THREE.MathUtils.degToRad(this.camera.fov) / 2;
     const halfH = Math.atan(Math.tan(halfV) * Math.max(this.camera.aspect, 0.3));
     return Math.max(vertical / Math.tan(halfV), across / Math.tan(halfH)) * 1.18 + depth;
+  }
+
+  /**
+   * Looks at the car from any direction, framed the same way as the presets. The site's stills use
+   * it for a lower, longer three-quarter view than the working presets.
+   */
+  /** Puts the camera on a direction at framing distance; `zoom` under 1 comes closer, for a still that fills its frame. */
+  setViewDirection(direction: [number, number, number], zoom = 1) {
+    this.userMoved = true;
+    const vector = new THREE.Vector3(...direction).normalize();
+    this.camera.position.copy(vector.multiplyScalar(this.distanceFor(vector) * (1 + this.explodeAmount * 0.8) * zoom));
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
+  /** The floor grid helps when working and gets in the way of a still. */
+  setGrid(visible: boolean) {
+    this.gridVisible = visible;
+    if (this.grid) this.grid.visible = visible;
   }
 
   focus(node: string) {

@@ -1,0 +1,44 @@
+/**
+ * The site's pictures of the car, photographed from the product's own 3D sample car so they are
+ * the real thing rather than an illustration of it. Run with the built app serving on :3001
+ * (`pnpm build && pnpm start -p 3001`):
+ *
+ *   pnpm site:graphics
+ *
+ * Writes public/site/car-*.jpg and car-drawing-*.png, plus car-drawing.json with where the car
+ * sits in each drawing, which the page uses to lay dimension lines over it.
+ */
+import { chromium } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE = process.env.BASE ?? "http://localhost:3001";
+const OUT = path.join(process.cwd(), "public", "site");
+const STILLS = [
+  { file: "car-hero.jpg", query: "look=studio&view=hero&zoom=0.8", width: 1200, height: 800, scale: 1.5 },
+  { file: "car-card.jpg", query: "look=studio&view=card&zoom=0.78", width: 640, height: 400, scale: 2 },
+  { file: "car-exploded.jpg", query: "look=exploded&view=iso&zoom=0.88", width: 1200, height: 800, scale: 1.5 },
+  { file: "car-inside.jpg", query: "look=inside&view=hero&zoom=0.84", width: 1200, height: 800, scale: 1.5 },
+  { file: "car-drawing-side.png", query: "look=drawing&view=side", width: 1400, height: 520, scale: 2, info: "side" },
+  { file: "car-drawing-top.png", query: "look=drawing&view=top", width: 1400, height: 520, scale: 2, info: "top" },
+];
+
+fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const drawings = {};
+for (const still of STILLS) {
+  const context = await browser.newContext({ viewport: { width: still.width, height: still.height }, deviceScaleFactor: still.scale, colorScheme: "light" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.goto(`${BASE}/render/car?${still.query}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("body[data-ready='1']", { timeout: 60000 });
+  const file = path.join(OUT, still.file);
+  await page.screenshot({ path: file, type: still.file.endsWith(".png") ? "png" : "jpeg", quality: still.file.endsWith(".png") ? undefined : 86 });
+  if (still.info) drawings[still.info] = JSON.parse((await page.evaluate(() => document.body.dataset.info)) ?? "{}");
+  console.log(`${still.file}: ${Math.round(fs.statSync(file).size / 1024)} KB${errors.length ? " ERRORS " + errors.join(" | ") : ""}`);
+  await context.close();
+}
+fs.writeFileSync(path.join(OUT, "car-drawing.json"), JSON.stringify(drawings, null, 2) + "\n");
+console.log("car-drawing.json:", JSON.stringify(drawings));
+await browser.close();

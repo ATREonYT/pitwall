@@ -5,6 +5,7 @@ import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { CalendarTab } from "@/components/plan/calendar";
+import { PlaybookTab } from "@/components/plan/playbook-tab";
 import { BurnUp } from "@/components/charts/burn-up";
 import { Matrix } from "@/components/charts/matrix";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ const w = messages.workspace;
 const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
 const hours = (tasks: Task[]) => Math.round((tasks.reduce((sum, task) => sum + task.estimateMin, 0) / 60) * 10) / 10;
 
-/** Plan (SPEC §4.3) on the season: Timeline, Board with drag, Workload, Risks. Deep-linkable by ?tab= and ?filter=. */
+/** Plan (SPEC §4.3) on the season: Calendar, the Playbook, Timeline, Board with drag, Workload, Risks. Deep-linkable by ?tab= and ?filter=. */
 export function PlanScreen() {
   const season = useSeason((state) => state.season);
   const setTaskStatus = useSeason((state) => state.setTaskStatus);
@@ -72,6 +73,7 @@ export function PlanScreen() {
   const nowBurn = burn.find((point) => point.week === season.team.week) ?? burn[burn.length - 1]!;
   const tabs = [
     { value: "calendar", label: t.tabs.calendar },
+    { value: "playbook", label: t.tabs.playbook },
     { value: "timeline", label: t.tabs.timeline },
     { value: "board", label: t.tabs.board },
     { value: "workload", label: t.tabs.workload },
@@ -132,6 +134,12 @@ export function PlanScreen() {
     >
       <ViewTab value="calendar">
         <CalendarTab />
+      </ViewTab>
+
+      <ViewTab value="playbook">
+        <Screen>
+          <PlaybookTab />
+        </Screen>
       </ViewTab>
 
       <ViewTab value="timeline">

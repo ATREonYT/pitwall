@@ -31,12 +31,17 @@ export function nextTasksFor(season: Season, memberId: Id): Task[] {
     .sort((a, b) => a.dueInDays - b.dueInDays || b.priority - a.priority);
 }
 
-/** Tasks assigned to others whose blockedBy includes one of my open tasks (SPEC §4.2). */
+/**
+ * Tasks assigned to others whose blockedBy includes one of my open tasks (SPEC §4.2). Only work
+ * that is stuck or due within the workload window counts: a whole season planned ahead waits on
+ * plenty, and saying so every morning would drown the waits that matter this fortnight.
+ */
 export function blockingFor(season: Season, memberId: Id): { task: Task; waitsOn: Task }[] {
   const mine = new Set(nextTasksFor(season, memberId).map((task) => task.id));
   const out: { task: Task; waitsOn: Task }[] = [];
   for (const task of season.tasks) {
     if (task.assigneeId === memberId || !isOpen(task)) continue;
+    if (task.status !== "blocked" && task.dueInDays > WORKLOAD_WINDOW_DAYS) continue;
     const blocker = task.blockedBy.map((id) => taskById(season, id)).find((candidate) => candidate && mine.has(candidate.id));
     if (blocker) out.push({ task, waitsOn: blocker });
   }

@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
+import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, Version } from "@/lib/season/types";
 
 /**
@@ -12,6 +13,17 @@ import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Messag
  */
 interface SeasonState {
   season: Season;
+  /** Tasks the signed-in person put off for now. They go to the back of their queue, not away. */
+  later: Id[];
+  putOff: (id: Id) => void;
+  /** Plans playbook steps as dated, owned tasks, and says how the plan fits the team's hours. */
+  planPlays: (ids: string[]) => FitReport;
+  /** Marks a step done without a task, leaves it out, or clears the mark. */
+  markPlay: (id: string, mark: "done" | "skip" | null) => void;
+  /** Sets the season up from the playbook, for a team starting out or part of the way through. */
+  setupSeason: (input: SetupInput) => FitReport;
+  /** Shows or hides the steps winning teams add. */
+  setStretch: (on: boolean) => void;
   completeTask: (id: Id) => void;
   setTaskStatus: (id: Id, status: TaskStatus) => void;
   assignTask: (id: Id, memberId: Id | null) => void;
@@ -67,6 +79,39 @@ function nextKey(season: Season): string {
 
 export const useSeason = create<SeasonState>((set, get) => ({
   season: exampleSeason(),
+  later: [],
+
+  putOff: (id) => set((state) => ({ later: [...state.later.filter((entry) => entry !== id), id] })),
+
+  planPlays: (ids) => {
+    const season = get().season;
+    const { tasks, milestones, report } = schedule(season, ids);
+    if (tasks.length === 0) return report;
+    const who = nameOf(season, season.me);
+    const text = tasks.length === 1 ? fill(a.plannedOne, { who, title: tasks[0]!.title }) : fill(a.planned, { who, count: tasks.length });
+    const next = { ...season, tasks: [...season.tasks, ...tasks], milestones: [...season.milestones, ...milestones] };
+    set({ season: logged(next, "created", text, tasks.length === 1 ? { type: "task", id: tasks[0]!.id } : null) });
+    return report;
+  },
+
+  markPlay: (id, mark) =>
+    set((state) => {
+      const marks = { ...state.season.playbook.marks };
+      if (mark) marks[id] = mark;
+      else delete marks[id];
+      const season = { ...state.season, playbook: { ...state.season.playbook, marks } };
+      const title = playCopy(id)?.title ?? id;
+      if (!mark) return { season };
+      return { season: logged(season, "status", fill(mark === "done" ? a.marked : a.skipped, { who: nameOf(season, season.me), title })) };
+    }),
+
+  setStretch: (on) => set((state) => ({ season: { ...state.season, playbook: { ...state.season.playbook, stretch: on } } })),
+
+  setupSeason: (input) => {
+    const { season, report } = buildSetup(get().season, input);
+    set({ later: [], season: logged(season, "created", fill(a.setup, { who: nameOf(season, season.me), count: report.count })) });
+    return report;
+  },
 
   completeTask: (id) => get().setTaskStatus(id, "done"),
 
@@ -74,10 +119,20 @@ export const useSeason = create<SeasonState>((set, get) => ({
     set((state) => {
       const task = state.season.tasks.find((entry) => entry.id === id);
       if (!task || task.status === status) return state;
-      const season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, status, idleDays: 0, doneWeek: status === "done" ? state.season.team.week : undefined } : entry)) };
+      let season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, status, idleDays: 0, doneWeek: status === "done" ? state.season.team.week : undefined } : entry)) };
       const who = nameOf(season, season.me);
       const text = status === "done" ? fill(a.done, { who, key: task.key }) : fill(a.status, { who, key: task.key, status: messages.workspace.status[status] });
-      return { season: logged(season, "status", text, { type: "task", id }) };
+      season = logged(season, "status", text, { type: "task", id });
+      if (status === "done") {
+        // Work that was blocked only by this one can start now, and says so.
+        const finished = new Set(season.tasks.filter((entry) => entry.status === "done").map((entry) => entry.id));
+        for (const waiting of season.tasks) {
+          if (waiting.status !== "blocked" || !waiting.blockedBy.includes(id) || !waiting.blockedBy.every((blocker) => finished.has(blocker))) continue;
+          season = { ...season, tasks: season.tasks.map((entry) => (entry.id === waiting.id ? { ...entry, status: "todo" as const, idleDays: 0 } : entry)) };
+          season = logged(season, "status", fill(a.ready, { key: waiting.key, blocker: task.key }), { type: "task", id: waiting.id });
+        }
+      }
+      return { season, later: state.later.filter((entry) => entry !== id) };
     }),
 
   assignTask: (id, memberId) =>
@@ -409,5 +464,5 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   markRead: (channelId) => set((state) => ({ season: { ...state.season, channels: state.season.channels.map((channel) => (channel.id === channelId ? { ...channel, unread: 0 } : channel)) } })),
 
-  reset: () => set({ season: exampleSeason() }),
+  reset: () => set({ season: exampleSeason(), later: [] }),
 }));
