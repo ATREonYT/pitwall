@@ -15,7 +15,7 @@ import {
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
 
 /**
- * Pit Wall data model, T2 slice: users, teams, members, invites (SPEC §10).
+ * SubOne data model, T2 slice: users, teams, members, invites (SPEC §10).
  * Row-level security is declared here so `pnpm db:generate` emits it into supabase/migrations.
  * The predicates it calls (is_member, is_manager, shares_team_with) and the RPC functions are
  * hand-written custom migrations in the same folder.

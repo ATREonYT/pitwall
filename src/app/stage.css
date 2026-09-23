@@ -133,7 +133,7 @@
 /* ---------- The name at the bottom of every page ---------- */
 .site-mark{overflow:hidden;max-width:1200px;margin:40px auto 0;padding:0 24px;pointer-events:none;user-select:none}
 .site-mark svg{display:block;width:100%;height:auto;overflow:visible}
-.site-mark text{font-family:var(--font-geist),ui-sans-serif,system-ui,sans-serif;font-size:196px;font-weight:700;letter-spacing:-.04em}
+.site-mark text{font-family:var(--font-geist),ui-sans-serif,system-ui,sans-serif;font-size:253px;font-weight:700;letter-spacing:-.04em}
 
 /* ---------- Tablets and phones ---------- */
 @media (max-width:1023px){

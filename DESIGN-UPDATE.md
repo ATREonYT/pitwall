@@ -1,4 +1,4 @@
-# Pit Wall — visual refinement
+# SubOne — visual refinement
 
 This project is based on the September 19 pitwall-source.zip. The earlier mock-up and original downloads have not been overwritten.
 

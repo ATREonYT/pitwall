@@ -163,7 +163,7 @@ if (!guidePage.headline) faults.push("the guide's headline is not visible");
 if (guidePage.chart < 9) faults.push(`the guide's season chart drew ${guidePage.chart} bars`);
 if (!guidePage.picture) faults.push("the guide's picture did not load");
 for (const error of [...new Set(tourErrors)].slice(0, 3)) faults.push(`the tour threw: ${error}`);
-if (tourSteps.join("|") !== "1 of 6|2 of 6|3 of 6") faults.push(`the tour went ${JSON.stringify(tourSteps)}, ending on ${tourPage}`);
+if (tourSteps.join("|") !== "1 of 7|2 of 7|3 of 7") faults.push(`the tour went ${JSON.stringify(tourSteps)}, ending on ${tourPage}`);
 for (const error of [...new Set(hydrationErrors)].slice(0, 3)) faults.push(`Today threw while hydrating: ${error}`);
 if (!today.notice) faults.push("the preview notice is gone from Today after hydration");
 if (!today.active) faults.push("no nav item is marked active on Today after hydration");

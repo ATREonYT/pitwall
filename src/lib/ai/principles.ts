@@ -32,4 +32,4 @@ export const LOG_COLUMNS = [
 
 /** The model behind the engineer, named so the log can say which tool and version was used. */
 export const MODEL = "claude-opus-5";
-export const TOOL_NAME = `Pit Wall race engineer (${MODEL})`;
+export const TOOL_NAME = `SubOne race engineer (${MODEL})`;

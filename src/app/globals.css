@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /*
-  Theme: shadcn/ui semantic variables (the app template) filled with the Pit Wall system: a white
+  Theme: shadcn/ui semantic variables (the app template) filled with the SubOne system: a white
   canvas, near-black ink, warm-neutral greys, hairline borders and stacked soft shadows. Primary
   actions are ink. The team's own colour paints the marks only (see src/lib/team/accents.ts).
   The product is light-only; the values live on :root.

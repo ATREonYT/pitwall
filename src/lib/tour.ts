@@ -12,9 +12,9 @@ import { create } from "zustand";
 export const TOUR_KEY = "pitwall.tour";
 
 export interface TourStep {
-  key: "next" | "strip" | "playbook" | "car" | "portfolio" | "help";
+  key: "next" | "strip" | "playbook" | "car" | "race" | "portfolio" | "help";
   /** The section it happens in. */
-  section: "today" | "plan" | "car" | "portfolio";
+  section: "today" | "plan" | "car" | "race" | "portfolio";
   /** Extra query for the section, like the playbook tab. */
   query?: string;
   /** The `data-tour` value of the thing it points at. */
@@ -26,6 +26,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { key: "strip", section: "today", target: "season-strip" },
   { key: "playbook", section: "plan", query: "tab=playbook", target: "playbook" },
   { key: "car", section: "car", target: "car" },
+  { key: "race", section: "race", target: "race" },
   { key: "portfolio", section: "portfolio", target: "portfolio" },
   { key: "help", section: "portfolio", target: "help" },
 ];

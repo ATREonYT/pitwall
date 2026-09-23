@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Box, CalendarDays, Camera, ChartGantt, ClipboardCheck, Columns3, Download, Gauge, Handshake, Image as ImageIcon, Layers, ListChecks, Radio, Receipt, Target, TriangleAlert, Wrench, type LucideIcon } from "lucide-react";
+import { BookOpen, Box, CalendarDays, Camera, ChartGantt, ChartScatter, ClipboardCheck, Columns3, Download, Gauge, Handshake, Image as ImageIcon, Layers, ListChecks, Radio, Receipt, Target, Timer, TriangleAlert, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
 import type * as React from "react";
@@ -21,6 +21,9 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   viewer: Box,
   spec: ClipboardCheck,
   workshop: Wrench,
+  time: Timer,
+  runs: ChartScatter,
+  starts: Zap,
   sponsors: Handshake,
   budget: Receipt,
   progress: Target,

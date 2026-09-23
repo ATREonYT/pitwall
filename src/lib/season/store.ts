@@ -5,7 +5,7 @@ import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
-import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, Version } from "@/lib/season/types";
+import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackRun, Version } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -42,6 +42,11 @@ interface SeasonState {
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
   addVersion: (input: { name: string; notes: string }) => Version;
+  /** A run off the timing gate. A faster run becomes its version's best time. */
+  logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string }) => TrackRun;
+  /** One go on the reaction trainer for whoever is signed in; null is a jump start. */
+  recordStart: (ms: number | null) => void;
+  setRaceTarget: (targetS: number) => void;
   addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number }) => void;
   inviteTeacher: (email: string) => void;
   regenerateCode: () => string;
@@ -287,6 +292,21 @@ export const useSeason = create<SeasonState>((set, get) => ({
     });
     return version;
   },
+
+  logRun: (input) => {
+    const season = get().season;
+    const run: TrackRun = { id: nextId("tr"), daysAgo: 0, ...input };
+    const version = season.versions.find((entry) => entry.id === input.versionId);
+    const versions = season.versions.map((entry) => (entry.id === input.versionId && input.timeS < entry.bestS ? { ...entry, bestS: input.timeS } : entry));
+    const text = fill(a.run, { who: nameOf(season, season.me), time: input.timeS.toFixed(3), version: version?.name ?? input.versionId });
+    set({ season: logged({ ...season, trackRuns: [run, ...season.trackRuns], versions }, "run", text, { type: "version", id: input.versionId }) });
+    return run;
+  },
+
+  recordStart: (ms) =>
+    set((state) => ({ season: { ...state.season, starts: [{ id: nextId("st"), memberId: state.season.me, ms, daysAgo: 0 }, ...state.season.starts] } })),
+
+  setRaceTarget: (targetS) => set((state) => ({ season: { ...state.season, race: { ...state.season.race, targetS } } })),
 
   addSponsor: (input) =>
     set((state) => {

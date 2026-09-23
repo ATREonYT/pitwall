@@ -6,11 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { BetaForm } from "@/components/marketing/beta-form";
 import { EngineeringBand } from "@/components/marketing/engineering";
 import { FillText, Lines, useReveal } from "@/components/marketing/motion";
+import { RaceBand } from "@/components/marketing/race-band";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
 import { Stage } from "@/components/marketing/stage";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Wordmark } from "@/components/ui/wordmark";
 import { fill, messages } from "@/lib/messages";
+import type { RaceSample } from "@/lib/race/sample";
 import type { RegionOption } from "@/lib/regions";
 import { AREAS, AREA_POINTS, PHASES, PLAYS } from "@/lib/season/playbook";
 
@@ -24,11 +26,13 @@ const MOVES = ["plan", "car", "money", "portfolio"] as const;
 /**
  * The public site. A dark stage with the sample team's car on it, held while the car turns, then
  * a cobalt panel that slides over it with what the product does and the workspace itself. After
- * that the page is white again: the real screens, the car drawn to the millimetre, how a season is
- * judged, the four moves, questions, and a dark panel to ask for early access. Things arrive once
- * as they come into view and then hold still; with reduced motion they simply appear.
+ * that the page is white again: where the sample car's next hundredth is, the real screens, the
+ * car drawn to the millimetre, how a season is judged, the four moves, questions, and a dark panel
+ * to ask for early access. Things arrive once as they come into view and then hold still; with
+ * reduced motion they simply appear.
  */
-export function Landing({ regions }: { regions: RegionOption[] }) {
+export function Landing({ regions, race }: { regions: RegionOption[]; race: RaceSample }) {
+  const total = AREAS.reduce((sum, area) => sum + AREA_POINTS[area], 0);
   return (
     <main className="site" id="top">
       <SiteHeader />
@@ -36,6 +40,10 @@ export function Landing({ regions }: { regions: RegionOption[] }) {
       <Stage>
         <Statement />
       </Stage>
+
+      <Section id="race" eyebrow={t.race.eyebrow} title={t.race.title} lead={fill(t.race.lead, { points: AREA_POINTS.racing, total: total.toLocaleString("en-GB") })}>
+        <RaceBand race={race} />
+      </Section>
 
       <Section id="product" eyebrow={t.showcase.eyebrow} title={t.showcase.title} lead={t.showcase.lead}>
         <Showcase />

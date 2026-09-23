@@ -1,4 +1,6 @@
-# Pit Wall — Design System
+# SubOne — Design System
+
+> **Update, 23 Sep 2026 (Alex's decision):** the product is **SubOne**. The mark is "less than one": a chevron and a numeral on the 32-unit grid (`src/lib/brand.ts`), the name as a sign, a car under one second. The wordmark sets the name in tracked capitals with its weight split, SUB extrabold and ONE regular, so it reads as two words without a gap. The app icon is the mark in white on graphite. `pnpm brand` regenerates every file in `public/brand` and the favicon from the mark's path and Geist.
 
 > **Update, 21 Sep 2026 (Alex's decision):** the product moves from navy to **white**. A white canvas, near-black ink, warm-neutral greys, hairline borders, stacked soft shadows, and one ink for every primary action; the team's colour paints the marks only (badge, today, current week, progress), never the buttons. Type is **Geist** with **Geist Mono** for numbers. Controls are 8 px, cards 10 to 14 px, windows 16 to 18 px; pills only for the public site's calls to action. Motion follows the standards in `.claude/skills/animate` and `review-animations`: ask whether it should animate at all, `ease-out` on entrances, transform and opacity only, under 300 ms in the product, press feedback on every button, reduced motion shipped with the animation. The token table in §1 is the current one; the palette below it is history.
 

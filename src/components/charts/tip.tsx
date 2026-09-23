@@ -12,7 +12,7 @@ export interface TipRow {
  * One tooltip for every chart: the value leads, the label follows, a short stroke keys the series.
  * Positioned inside a `relative` chart wrapper; flips left near the right edge.
  */
-export function ChartTip({ x, y, width, title, rows, className }: { x: number; y: number; width: number; title?: ReactNode; rows: TipRow[]; className?: string }) {
+export function ChartTip({ x, y, width, title, rows, footer, className }: { x: number; y: number; width: number; title?: ReactNode; rows: TipRow[]; /** A line of prose under the figures, like a note someone left. */ footer?: ReactNode; className?: string }) {
   const flip = x > width * 0.62;
   return (
     <div
@@ -28,6 +28,7 @@ export function ChartTip({ x, y, width, title, rows, className }: { x: number; y
           <span className="text-muted-foreground ml-auto pl-3">{row.label}</span>
         </div>
       ))}
+      {footer ? <p className="text-muted-foreground mt-1 max-w-56 text-pretty">{footer}</p> : null}
     </div>
   );
 }

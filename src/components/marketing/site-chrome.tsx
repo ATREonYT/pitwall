@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { MenuBar, NavMenu } from "@/components/marketing/nav-menu";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Wordmark } from "@/components/ui/wordmark";
+import { splitName } from "@/lib/brand";
 import { messages } from "@/lib/messages";
 import type { NavKey } from "@/lib/nav";
 import { startTour } from "@/lib/tour";
 
 const t = messages.site;
-const PRODUCT_KEYS = ["today", "plan", "car", "money", "marketing", "portfolio", "chat"] as const satisfies readonly NavKey[];
+const PRODUCT_KEYS = ["today", "plan", "car", "race", "money", "marketing", "portfolio", "chat"] as const satisfies readonly NavKey[];
 const RESOURCES: { key: keyof typeof t.nav.resourcesMenu.items; href: string; icon: LucideIcon; tour?: boolean }[] = [
   { key: "guide", href: "/guide", icon: BookOpen },
   { key: "judging", href: "/guide#judging", icon: Scale },
@@ -155,26 +156,28 @@ export function SiteFooter() {
 
 /**
  * The name, the width of the page, rising into place as the footer arrives: the last thing on
- * the site, set like the lettering on a pit wall. Drawn as SVG so it fits the width exactly at
+ * the site, set like the name on a timing board. Drawn as SVG so it fits the width exactly at
  * any size; the real, readable name is the wordmark above it. With reduced motion it simply
  * stands there (stage.css).
  */
 function FooterMark() {
   const ref = useRef<HTMLDivElement>(null);
+  const [sub, one] = splitName(messages.app.name);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const rise = useTransform(scrollYProgress, [0, 1], ["translate3d(0, 42%, 0)", "translate3d(0, 0%, 0)"]);
   return (
     <div ref={ref} className="site-mark" aria-hidden="true">
-      {/* Cut off below the letters' feet, so the name stands on the bottom edge of the page. */}
-      <motion.svg viewBox="0 0 1000 132" style={{ transform: rise }}>
+      {/* Standing on the bottom edge of the page, feet and all: cut any lower and the E reads as an F. The weight split carries on from the wordmark. */}
+      <motion.svg viewBox="0 0 1000 188" style={{ transform: rise }}>
         <defs>
-          <linearGradient id="site-mark-fill" x1="0" x2="0" y1="12" y2="132" gradientUnits="userSpaceOnUse">
+          <linearGradient id="site-mark-fill" x1="0" x2="0" y1="4" y2="188" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="var(--foreground)" />
-            <stop offset="1" stopColor="var(--foreground)" stopOpacity="0.1" />
+            <stop offset="1" stopColor="var(--foreground)" stopOpacity="0.22" />
           </linearGradient>
         </defs>
-        <text x="0" y="150" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#site-mark-fill)">
-          {messages.app.name.toUpperCase()}
+        <text x="0" y="184" textLength="1000" lengthAdjust="spacing" fill="url(#site-mark-fill)">
+          <tspan fontWeight={800}>{sub.toUpperCase()}</tspan>
+          <tspan fontWeight={300}>{one.toUpperCase()}</tspan>
         </text>
       </motion.svg>
     </div>

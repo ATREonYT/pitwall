@@ -1,6 +1,6 @@
-# CLAUDE.md — Pit Wall
+# CLAUDE.md — SubOne
 
-You are building **Pit Wall**, a team workspace for STEM Racing (formerly F1 in Schools) teams.
+You are building **SubOne** (called Pit Wall until 23 Sep 2026), a team workspace for STEM Racing (formerly F1 in Schools) teams. The name is the goal: a car under one second over the track. Race time is the product's centre (the Race section, `src/lib/race`); everything else gets the car to the track. Internal keys keep the old codename (`pitwall.*` in browser storage, the repo and package name) so nobody's saved data is lost; everything a person reads says SubOne.
 Read `docs/SPEC.md` and `docs/DESIGN.md` fully before writing any code. They are the source of truth.
 If something is not in the spec, do not invent it: ask, or leave a `TODO(spec)` comment and move on.
 
@@ -45,6 +45,11 @@ src/lib/season/*               the season model: sample data, derivations, warni
                                playbook.ts is every step a season asks for (words in en.json
                                under `playbook`), plan.ts the engine that dates and owns them,
                                reads coverage and picks each person's next move (plan.test.ts)
+src/lib/race/*                 race time: model.ts (one run down the track, the cartridge's push
+                               fitted to the team's runs, what each change is worth), derive.ts
+                               (versions, starters, the summary the screens read), format.ts
+src/components/race/*          the Race section: time to find, runs chart and log, start lights
+src/lib/brand.ts               the mark's path and the name's weight split (scripts/make-brand.mjs)
 src/components/tour/*          the guided tour and the getting-started list
 docs/research/season.md        what a season asks of a team, with sources and how sure we are
 src/lib/spec/*                 spec rules per year (JSON) + evaluator (unit tested)
@@ -58,7 +63,7 @@ docs/                          SPEC.md, DESIGN.md, reference/
 
 `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm e2e` · `pnpm supabase:start` · `pnpm supabase:reset` · `pnpm db:generate`
 
-With the built app on :3001: `pnpm car:demo` (the sample car's two GLB files, built and painted in the browser from `src/lib/car/race-car.ts` and `livery.ts`) · `pnpm site:shots` (the site's product screenshots) · `pnpm site:graphics` (the front page's poster, the car renders and line drawings, photographed from `/render/car`) · `pnpm snapshot .snapshot` then `pnpm snapshot:check .snapshot` (the packaged site, checked under a content security policy). After changing the car: `car:demo`, rebuild, then `site:graphics` and `site:shots`.
+With the built app on :3001: `pnpm car:demo` (the sample car's two GLB files, built and painted in the browser from `src/lib/car/race-car.ts` and `livery.ts`) · `pnpm site:shots` (the site's product screenshots) · `pnpm site:graphics` (the front page's poster, the car renders and line drawings, photographed from `/render/car`) · `pnpm snapshot .snapshot` then `pnpm snapshot:check .snapshot` (the packaged site, checked under a content security policy). After changing the car: `car:demo`, rebuild, then `site:graphics` and `site:shots`. `pnpm brand` redraws every file in `public/brand` and the favicon from `src/lib/brand.ts` and the name in `en.json`.
 
 ## Before you start each session
 

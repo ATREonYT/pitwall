@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { DecalKey, DecalRegions, RaceCarMaterials } from "@/lib/car/race-car";
 import { BODY_SPAN } from "@/lib/car/race-dims";
+import { MARK, splitName } from "@/lib/brand";
+import { messages } from "@/lib/messages";
 
 /**
  * The sample team's livery, painted on a canvas in the browser: cobalt bodywork, an ice-white nose
@@ -197,19 +199,33 @@ function atlasCanvas(font: string): HTMLCanvasElement {
   sponsor("sponsorPod", "NORTHGATE", LIVERY.ice, 62);
   sponsor("sponsorNose", "HARBOUR PRINT", LIVERY.cobalt, 50);
 
-  // The product's own mark on the top of the chamber: the pit board and the name.
+  // The product's own mark on the top of the chamber: less than one, and the name with its weight split.
   {
     const [x, y, , h] = REGIONS.mark;
     ctx.save();
     ctx.translate(x + 24, y + h / 2 - 48);
     ctx.scale(3, 3);
     ctx.fillStyle = LIVERY.ice;
-    ctx.fill(new Path2D("M4 2H28V20H10V30H4Z M14 6H24V10H14Z M14 12H21V16H14Z"), "evenodd");
+    ctx.fill(new Path2D(MARK), "evenodd");
     ctx.restore();
     ctx.fillStyle = LIVERY.ice;
     ctx.textAlign = "left";
-    fitFont(ctx, "PIT WALL", 800, 66, font, 8, 380 - 134 - 12);
-    ctx.fillText("PIT WALL", x + 134, y + h / 2 + 4);
+    const [sub, one] = splitName(messages.app.name).map((half) => half.toUpperCase());
+    const room = 380 - 134 - 12;
+    // One size for both halves: the largest at which the heavy half and the light half fit together.
+    let px = 66;
+    for (; px > 8; px -= 1) {
+      ctx.letterSpacing = `${Math.round((8 * px) / 66)}px`;
+      ctx.font = `800 ${px}px ${font}`;
+      const heavy = ctx.measureText(sub!).width;
+      ctx.font = `400 ${px}px ${font}`;
+      if (heavy + ctx.measureText(one!).width <= room) break;
+    }
+    ctx.font = `800 ${px}px ${font}`;
+    const heavy = ctx.measureText(sub!).width;
+    ctx.fillText(sub!, x + 134, y + h / 2 + 4);
+    ctx.font = `400 ${px}px ${font}`;
+    ctx.fillText(one!, x + 134 + heavy, y + h / 2 + 4);
   }
   return canvas;
 }

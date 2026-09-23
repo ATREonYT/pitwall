@@ -1,4 +1,4 @@
-# Pit Wall — Product Specification
+# SubOne — Product Specification
 
 Version 1.0 · 16 Sep 2026 · Owner: Alex
 Status: **ready to build**. Sections marked `OPEN` need Alex's answer before that ticket starts; everything else is decided.
@@ -9,7 +9,7 @@ Status: **ready to build**. Sections marked `OPEN` need Alex's answer before tha
 
 | # | Question | Blocks |
 |---|---|---|
-| O1 | Final product name and domain. "Pit Wall" is the working name. Must not contain "F1" or "STEM Racing". | T1 (branding), marketing page |
+| O1 | Final product name and domain. **Name answered 23 Sep 2026: SubOne** (it was "Pit Wall"; see DECISIONS). The domain is still open. Must not contain "F1" or "STEM Racing". | T1 (branding), marketing page |
 | O2 | Supabase region (EU-West recommended; Israel is served fine from there). | T2 |
 | O3 | Which competition rulesets to ship first: World Finals 2026 + Israel national? UK? US? (Each is a JSON file, see §7.4.) | T14 |
 | O4 | Contact email for the beta CTA. | T21 |
@@ -19,7 +19,7 @@ Status: **ready to build**. Sections marked `OPEN` need Alex's answer before tha
 
 ## 1. What we are building, in one paragraph
 
-Pit Wall is a **web app** (installable as a PWA, phone-first, works on laptops) where a STEM Racing team of 3–6 students plus a teacher runs their whole season: a season plan generated backwards from the competition date, a task board with owners and workload, a 3D viewer that shows the latest version of the car imported straight from CAD with the newest parts highlighted, a spec checker against the year's technical regulations, a workshop log, sponsors and budget, evidence collection that exports to judge-ready PDF pages, team chat with threads on tasks and car versions, and an AI race engineer that coaches, warns and summarises but never writes submitted work. A marketing landing page at `/` explains this and collects beta requests.
+SubOne is a **web app** (installable as a PWA, phone-first, works on laptops) where a STEM Racing team of 3–6 students plus a teacher runs their whole season: a season plan generated backwards from the competition date, a task board with owners and workload, a 3D viewer that shows the latest version of the car imported straight from CAD with the newest parts highlighted, a spec checker against the year's technical regulations, a workshop log, sponsors and budget, evidence collection that exports to judge-ready PDF pages, team chat with threads on tasks and car versions, and an AI race engineer that coaches, warns and summarises but never writes submitted work. A marketing landing page at `/` explains this and collects beta requests.
 
 **Not in v1:** native iOS/Android apps, multi-team organiser dashboards, payments, public team pages, video calls, CFD simulation of any kind.
 
@@ -237,7 +237,7 @@ Rules: if the season is shorter than 84 days, compress proportionally but never 
 - **Direct messages** between members (1:1 only in v1). Teachers cannot see DMs or channels; teachers have no chat at all in v1 (they get the digest).
 - Message: text (markdown subset: bold, italic, code, links, lists), up to 4 attachments (image/pdf/glb ≤ 25 MB each, stored in `chat/{team_id}/…`), `@mentions`, reply-to, emoji reactions (fixed set of 8), edit within 15 min, delete own (soft delete, "message removed").
 - **Slash actions** in the composer: `/task Title` creates a task in the current object's milestone and posts a card; `/version` links a car version; `/decision text` creates an evidence row of type decision.
-- **@pitwall** mention triggers the AI assistant in that channel/thread (§9.3) and is always logged.
+- **@subone** mention triggers the AI assistant in that channel/thread (§9.3) and is always logged.
 
 ### 8.2 Realtime and delivery
 - Supabase Realtime: Postgres changes on `messages` filtered by `team_id`; presence for "online" dots; typing indicator via Broadcast (throttled 2 s).
@@ -279,7 +279,7 @@ Rules: if the season is shorter than 84 days, compress proportionally but never 
 | A8 | **Workload suggestion** | Workload tab | Members, open tasks with estimates, blackouts | Suggested reassignments with reasons; applied only when the manager accepts | small |
 | A9 | **Sponsor email draft** | Sponsor card | Sponsor name/type, team facts, what we offer | Email draft the team must edit (flagged as internal, not a submission) | small |
 
-`@pitwall` in chat routes to A6 if the message contains a question about rules, A7 if it says "catch up", otherwise replies with what it can do.
+`@subone` in chat routes to A6 if the message contains a question about rules, A7 if it says "catch up", otherwise replies with what it can do.
 
 ### 9.3 Prompting
 - System prompt per feature in `src/lib/ai/prompts/*.ts`, with the principle list from §9.1 embedded verbatim, the team's class and ruleset, and the instruction to answer in plain English (Hebrew later) at a 15-year-old reading level.

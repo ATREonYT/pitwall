@@ -414,7 +414,7 @@ enabled = true
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
-# Pit Wall: email links go to /auth/confirm with a token hash, so a link requested on a laptop
+# SubOne: email links go to /auth/confirm with a token hash, so a link requested on a laptop
 # still works when opened on a phone. Paste the same templates into the cloud dashboard.
 [auth.email.template.magic_link]
 subject = "Your sign-in link"

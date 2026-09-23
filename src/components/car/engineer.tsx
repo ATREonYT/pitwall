@@ -71,7 +71,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
       if (response.status === 429 || data.budget) return setReply({ kind: "budget" });
       if (data.refused || !data.answer) return setReply({ kind: data.refused ? "refused" : "failed" });
       // Logged before it is shown (SPEC §9.1, item 2). Our summary of the prompt, never the model's.
-      const logId = addLog({ tool: data.model ? `Pit Wall race engineer (${data.model})` : TOOL_NAME, area: t.area, prompt: data.promptSummary ?? text.slice(0, 300), output: data.answer.answer, used: "", usedNote: "", verified: "", memberId: season.me });
+      const logId = addLog({ tool: data.model ? `SubOne race engineer (${data.model})` : TOOL_NAME, area: t.area, prompt: data.promptSummary ?? text.slice(0, 300), output: data.answer.answer, used: "", usedNote: "", verified: "", memberId: season.me });
       setReply({ kind: "answer", answer: data.answer, logId, model: data.model ?? "" });
     } catch {
       setReply({ kind: "failed" });

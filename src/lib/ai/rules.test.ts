@@ -83,7 +83,7 @@ describe("what the model is allowed to see", () => {
 });
 
 describe("the AI log export", () => {
-  const entry: AiLogEntry = { id: "a", when: "2026-09-20T10:00:00.000Z", tool: "Pit Wall race engineer (claude-opus-5)", area: "Technical regulations", prompt: "Can the wing be wider, \"really\"?", output: "secret", used: "edited", usedNote: "Checked the clause", verified: "Read T3.2 in the PDF", memberId: "u-noa" };
+  const entry: AiLogEntry = { id: "a", when: "2026-09-20T10:00:00.000Z", tool: "SubOne race engineer (claude-opus-5)", area: "Technical regulations", prompt: "Can the wing be wider, \"really\"?", output: "secret", used: "edited", usedNote: "Checked the clause", verified: "Read T3.2 in the PDF", memberId: "u-noa" };
   const csv = toCsv([entry], (id) => (id === "u-noa" ? "Noa" : ""));
   const [header, row] = csv.split("\n");
 

@@ -94,6 +94,37 @@ export interface MachiningRun {
   date: string;
 }
 
+/** One run down the track, off the timing gate. */
+export interface TrackRun {
+  id: Id;
+  /** The car version that ran. */
+  versionId: Id;
+  /** Days ago it ran; 0 is today. */
+  daysAgo: number;
+  /** From the car leaving the launcher to the finish line, in seconds. */
+  timeS: number;
+  /** From lights out to the starter's trigger, in seconds, when the gear timed it. */
+  reactionS: number | null;
+  starterId: Id | null;
+  /** Anything that sets the run apart: a new batch of cartridges, a guide that rubbed. */
+  note: string;
+}
+
+/** One go on the reaction trainer: milliseconds from lights out to the press, or a jump start. */
+export interface StartTrial {
+  id: Id;
+  memberId: Id;
+  /** Null when the press came before the lights went out. */
+  ms: number | null;
+  daysAgo: number;
+}
+
+/** What the team is racing for. */
+export interface RaceGoals {
+  /** The race time the team believes wins its next event, in seconds. */
+  targetS: number;
+}
+
 export interface Booking {
   id: Id;
   machine: string;
@@ -168,7 +199,7 @@ export interface ActivityEntry {
   byId: Id;
   /** Short, human time like "09:12" or "2 days ago". */
   when: string;
-  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec";
+  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run";
   /** Already composed from `messages`, because the store owns no copy of its own. */
   text: string;
   link: LinkRef | null;
@@ -296,6 +327,11 @@ export interface Season {
   tasks: Task[];
   versions: Version[];
   runs: MachiningRun[];
+  /** Timed runs down the track, newest first. */
+  trackRuns: TrackRun[];
+  /** Goes on the reaction trainer, newest first. */
+  starts: StartTrial[];
+  race: RaceGoals;
   bookings: Booking[];
   sponsors: Sponsor[];
   budget: BudgetLine[];

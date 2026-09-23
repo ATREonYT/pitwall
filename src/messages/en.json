@@ -1,12 +1,13 @@
 {
   "app": {
-    "name": "Pit Wall",
-    "tagline": "The team workspace for school racing seasons."
+    "name": "SubOne",
+    "tagline": "The team workspace for school racing: find the time, plan the season."
   },
   "nav": {
     "today": "Today",
     "plan": "Plan",
     "car": "Car",
+    "race": "Race",
     "money": "Money",
     "marketing": "Marketing",
     "portfolio": "Portfolio",
@@ -223,6 +224,14 @@
         "title": "Needs attention",
         "more": "Show {count} more",
         "fewer": "Show fewer"
+      },
+      "race": {
+        "title": "Race time",
+        "toFind": "{gap} s to find",
+        "under": "{gap} s under target",
+        "line": "Best {best} s on {version} · target {target} s",
+        "next": "Next: {lever}",
+        "open": "Open Race"
       }
     },
     "plan": {
@@ -961,6 +970,152 @@
         "failingOne": "One rule fails on these numbers, costing {points} points."
       }
     },
+    "race": {
+      "title": "Race",
+      "blurb": "Race time, reaction time, and where the next hundredth comes from.",
+      "tabs": {
+        "time": "Time",
+        "runs": "Runs",
+        "starts": "Starts"
+      },
+      "best": "Best",
+      "bestOn": "on {version}",
+      "target": "Target",
+      "toFind": "To find",
+      "daysLeft": "{days} days to the {event}",
+      "under": "Under target by",
+      "changeTarget": "Change target",
+      "targetDialog": {
+        "title": "Race target",
+        "description": "The race time you think wins your next event. The whole screen measures against it.",
+        "field": "Target, seconds",
+        "submit": "Save target",
+        "saved": "Target set to {time} s",
+        "invalid": "Enter a time between 0.800 and 2.000 seconds."
+      },
+      "next": "The next hundredth: {lever}.",
+      "nextNone": "Log a few runs and this says where the next hundredth is.",
+      "leversTitle": "Where the time is",
+      "leversNote": "Worked out for {version} from your own runs. They are estimates, so trust the order more than the digits.",
+      "leversScale": "Each bar is measured against the {gap} s still to find.",
+      "levers": {
+        "mass": {
+          "title": "Down to the minimum mass",
+          "short": "get down to the minimum mass",
+          "body": "{change} g to lose before the {limit} g limit, keeping {margin} g spare for the scales. Each gram is worth about {per} s to this car.",
+          "task": "Take {change} g off {version}"
+        },
+        "drag": {
+          "title": "A tenth less drag",
+          "short": "a tenth less drag",
+          "body": "{change} N less at 20 m/s: a finer nose, smaller wheel fronts, pods that shield the wheels. Each 0.01 N is worth about {per} s.",
+          "task": "Find a tenth less drag than {version}"
+        },
+        "friction": {
+          "title": "Wheels, bearings and guides running free",
+          "short": "wheels and guides running free",
+          "body": "A third less rolling friction: wheels that spin true, clean bearings, guides the line never touches. Each 0.01 of friction is worth about {per} s.",
+          "task": "Spin-test the wheels and reseat the tether guides on {version}"
+        },
+        "starter": {
+          "title": "{name} starts on race day",
+          "short": "{name} on the start trigger",
+          "body": "{name} averages {their} s from lights out to the press, against {current} s for {currentName}. Reaction time is judged on its own, and it counts in every knockout race.",
+          "task": "Make {name} the race-day starter and practise launches"
+        }
+      },
+      "saving": "−{time} s",
+      "perStart": "per start",
+      "plan": "Plan it",
+      "planned": "Added {key} to the plan",
+      "inPlan": "In the plan as {key}",
+      "loose": {
+        "title": "Tighten the runs first",
+        "body": "{version}'s runs spread {spread} s either way, more than cartridges alone explain. Check the guides and the wheel alignment before chasing grams."
+      },
+      "how": {
+        "title": "How this is worked out",
+        "body": "A small model of one run: the cartridge's push dies away over the first third of the track, air drag grows with the square of speed, and the wheels and guides take a little every metre. The push is fitted to each version's middle run, so the model is calibrated on your car and your timing gear. Friction is assumed typical, and drag is taken at 20 m/s, the speed teams usually test at.",
+        "fit": "Fitted to {points} versions, within {error} s.",
+        "fallback": "No runs yet, so it assumes a typical cartridge. Log a few runs to calibrate it."
+      },
+      "runs": {
+        "chartTitle": "Every run, by version",
+        "chartNote": "Each dot is a run; the line across each version is its middle run.",
+        "empty": "No runs yet. Log the first one off the timing gate.",
+        "best": "Best",
+        "median": "Middle",
+        "spread": "Spread",
+        "count": "{count} runs",
+        "reaction": "Reaction",
+        "starter": "Starter",
+        "note": "Note",
+        "when": "When",
+        "version": "Version",
+        "time": "Time",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "daysAgo": "{days} days ago",
+        "targetLine": "Target {time} s",
+        "tableTitle": "Run log",
+        "notTimed": "Not timed",
+        "keys": "Use the arrow keys to move between runs.",
+        "byVersion": "By version",
+        "runsHeader": "Runs"
+      },
+      "log": {
+        "button": "Log a run",
+        "title": "Log a run",
+        "description": "The time off the gate, and the reaction if the gear timed it.",
+        "version": "Version",
+        "time": "Race time, seconds",
+        "timePlaceholder": "1.204",
+        "reaction": "Reaction, seconds",
+        "reactionPlaceholder": "Leave empty if not timed",
+        "starter": "Starter",
+        "nobody": "Not recorded",
+        "note": "Note",
+        "notePlaceholder": "A new box of cartridges, a guide that rubbed",
+        "submit": "Log run",
+        "saved": "Logged {time} s on {version}",
+        "badTime": "Enter the race time in seconds, like 1.204.",
+        "badReaction": "Enter the reaction in seconds, like 0.172, or leave it empty."
+      },
+      "lights": {
+        "title": "Lights out",
+        "body": "Five red lights come on one by one, then all go out together after a random pause. Press the moment they go out, and not before.",
+        "start": "Start",
+        "again": "Press the lights to go again",
+        "ready": "Press to start the lights",
+        "wait": "Wait for the lights to go out",
+        "result": "{ms} ms",
+        "resultNote": "Recorded for {name}.",
+        "jump": "Jump start: the lights were still on.",
+        "keyHint": "Space works too, once this is selected",
+        "label": "Start lights, {on} of 5 on",
+        "yourBest": "Your best",
+        "yourAverage": "Your average",
+        "goes": "Goes",
+        "guess": "Under 100 ms is a guess, not a reaction, so it counts as a jump start."
+      },
+      "starters": {
+        "title": "Who starts",
+        "trainer": "Trainer",
+        "gate": "At the gate",
+        "jumps": "Jump starts",
+        "ready": "Ready",
+        "needs": "{count} more goes",
+        "recommended": "Quickest reliable starter",
+        "current": "Starting now",
+        "note": "Averages of the last ten clean goes. A starter counts once they have five goes and no more than one jump start.",
+        "none": "Nobody has had a go on the lights yet.",
+        "goesCount": "{count} goes",
+        "needsOne": "1 more go",
+        "tooManyJumps": "Too many jump starts"
+      },
+      "starterTitle": "At the start",
+      "startsLink": "Practise on the start lights"
+    },
     "money": {
       "title": "Money",
       "empty": "No sponsors or budget lines yet.",
@@ -1336,7 +1491,7 @@
         "invited": "Invited {when}"
       },
       "shared": "Invite copied. Paste it wherever the team talks.",
-      "shareText": "Join {team} on Pit Wall with the code {code}.",
+      "shareText": "Join {team} on SubOne with the code {code}.",
       "regenerated": "New code: {code}. The old one no longer works."
     },
     "settings": {
@@ -1655,6 +1810,7 @@
         "today": "What needs you right now, and the one check-in a week.",
         "plan": "The whole season: the timeline, the board you drag work across, who is loaded and what could go wrong.",
         "car": "Every version of the car, its numbers, the rules check and the workshop calendar.",
+        "race": "Race time and reaction time: where the next hundredth is, every run off the timing gate, and the start lights to practise on.",
         "money": "Sponsors you are chasing and what the season is costing.",
         "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
         "portfolio": "The evidence you are collecting and the gaps still open.",
@@ -1681,6 +1837,7 @@
       "sponsor": "{who} moved {name} to {stage}",
       "nudge": "{who} asked for an update on {key}",
       "spec": "{who} saved a rules check for {version}",
+      "run": "{who} logged a {time} s run on {version}",
       "version": "{who} added {name}",
       "sponsorAdded": "{who} added {name} to sponsors",
       "teacher": "{who} invited {email} as teacher",
@@ -1800,7 +1957,7 @@
     "contact": "Questions go to the team manager who set up your workspace. A contact address for the product itself is on its way.",
     "privacy": {
       "title": "Privacy",
-      "intro": "Pit Wall is a workspace for a school racing team. This page says what it keeps, where, who can see it, and how to take it back.",
+      "intro": "SubOne is a workspace for a school racing team. This page says what it keeps, where, who can see it, and how to take it back.",
       "sections": [
         {
           "h": "What we keep",
@@ -1824,7 +1981,7 @@
         },
         {
           "h": "Under sixteen",
-          "p": "Most people using Pit Wall are students. A teacher or a parent should know a student is using it, and the team manager who created the workspace is responsible for who is invited. We do not sell or share personal data, and we do not use it to train models."
+          "p": "Most people using SubOne are students. A teacher or a parent should know a student is using it, and the team manager who created the workspace is responsible for who is invited. We do not sell or share personal data, and we do not use it to train models."
         },
         {
           "h": "Taking it back",
@@ -1884,6 +2041,10 @@
             "title": "Car",
             "body": "Versions, the 3D viewer, the rules check and the workshop."
           },
+          "race": {
+            "title": "Race",
+            "body": "Where the next hundredth is, every run off the gate, and the start lights."
+          },
           "money": {
             "title": "Money",
             "body": "Sponsors, what they were promised, and the budget."
@@ -1932,10 +2093,10 @@
     },
     "hero": {
       "lines": [
-        "Small car. Whole team.",
-        "One direction."
+        "Find the next hundredth.",
+        "Whole team. One plan."
       ],
-      "lead": "Plan the season, build the car, and keep money and marketing honest, in one workspace the whole team opens.",
+      "lead": "Log every run, see what each change is worth to your car, and plan the work that takes the time off, with the money and the portfolio in the same place.",
       "primary": "Explore the workspace",
       "secondary": "Request early access",
       "alt": "The sample team's car, rendered from its own 3D model."
@@ -1948,13 +2109,35 @@
     },
     "statement": {
       "eyebrow": "What it does",
-      "text": "A season is a long list of small jobs shared by a few busy people. Pit Wall puts them in order, gives each one a name, and keeps the car, the money and the portfolio on the same page, so the work gets done in time and the evidence is there when the judges ask for it.",
+      "text": "A car gets faster when a few busy people do the right small jobs in the right order. SubOne measures every run, works out what each change is worth to your car, and turns the best of them into tasks with owners, next to the money and the portfolio, so the time comes off and the evidence is there when the judges ask for it.",
       "stats": {
         "plays": "steps in the season playbook, in the order they have to happen",
         "phases": "phases, from forming the team to race day",
         "points": "judged points, each tied to the work that earns them"
       },
       "guide": "Read the season guide"
+    },
+    "race": {
+      "eyebrow": "Race time",
+      "title": "Where the next hundredth is.",
+      "lead": "Racing is the biggest single area on the scorecard, {points} of the {total} points. SubOne logs every run off the timing gate and works out, from those runs, what each change is worth to your car.",
+      "levers": {
+        "title": "Ranked by what it is worth",
+        "body": "A small physics model, fitted to the team's own runs, says what a gram, a tenth less drag or wheels that run free would take off, largest first. Each one becomes a task with an owner.",
+        "head": "{version} · best {best} s · target {target} s",
+        "toFind": "{gap} s to find",
+        "saving": "−{time} s",
+        "label": "What each change would take off {version}: {items}."
+      },
+      "lights": {
+        "title": "Lights out",
+        "body": "Reaction is timed on its own and counts in every knockout race. Practise on the lights, and the quickest reliable starter takes the trigger.",
+        "average": "{time} s",
+        "best": "Quickest reliable",
+        "label": "Five start lights, all on."
+      },
+      "note": "Sample data, worked out by the product's own model.",
+      "open": "Open Race with sample data"
     },
     "frame": {
       "workspace": "Sample workspace",
@@ -2123,7 +2306,7 @@
       "lead": "A small number of teams are in the beta this season. Tell us about yours and we will be in touch before your regional."
     },
     "footer": {
-      "tagline": "Built around the team.",
+      "tagline": "Built for the next hundredth.",
       "privacy": "Privacy",
       "terms": "Terms",
       "top": "Back to top"
@@ -2134,6 +2317,17 @@
       "lead": "Pick a part of the work. This is the real product, with sample data, the way a team sees it.",
       "open": "Open {section} with sample data",
       "tabs": {
+        "race": {
+          "label": "Race",
+          "title": "The time still to find, and where it is",
+          "body": "Every run off the timing gate, a model fitted to your own runs that ranks what each change is worth, and start lights to practise on.",
+          "points": [
+            "Best, target and the time to find, with the days left",
+            "Mass, drag and friction ranked by what they take off this car",
+            "A reaction trainer that picks the quickest reliable starter"
+          ],
+          "alt": "The Race screen: the time still to find, and the changes that would take it off, ranked by what each is worth."
+        },
         "plan": {
           "label": "Plan",
           "title": "The season, end to end",
@@ -2212,7 +2406,7 @@
         ],
         [
           "Build",
-          "Versions, tests and the workshop calendar, with the rules checked as the numbers come in."
+          "Versions, runs off the timing gate and the workshop calendar, with the rules checked and each change ranked by the time it takes off."
         ],
         [
           "Fund and promote",
@@ -2232,6 +2426,10 @@
         [
           "Who is it for?",
           "School teams building a small car for a competition season, their teachers, and the people who sponsor them."
+        ],
+        [
+          "How does it know what a change is worth?",
+          "It fits a small physics model to your own runs: the cartridge's push, air drag that grows with speed, and the friction of the wheels and guides. It ranks changes rather than promising times, and it fits better with every run you log."
         ],
         [
           "Does the AI write our portfolio?",
@@ -2526,7 +2724,7 @@
       },
       "track-test": {
         "title": "Track test and log every run",
-        "done": "Timed runs in the same conditions, logged against each version.",
+        "done": "Timed runs in the same conditions, logged against each version in Race.",
         "why": "Testing is scored, and a log turns one fast run into evidence."
       },
       "self-scrutineer": {
@@ -2541,7 +2739,7 @@
       },
       "reaction-practice": {
         "title": "Practise launches",
-        "done": "Reaction time practised until it is consistent, by whoever will launch.",
+        "done": "Reaction time practised on the start lights in Race until it is consistent, by whoever will launch.",
         "why": "Reaction time is worth as much as race time: 105 points each."
       },
       "pit-stop": {
@@ -2672,6 +2870,10 @@
       "car": {
         "title": "The car, version by version",
         "body": "Every version with its best time, mass and drag, checked against the rules before anything is cut. Open one to see it in 3D."
+      },
+      "race": {
+        "title": "Where the time is",
+        "body": "The time still to find, and what each change would take off, worked out from your own runs. Log a run here the moment it is off the gate."
       },
       "portfolio": {
         "title": "Evidence as you go",

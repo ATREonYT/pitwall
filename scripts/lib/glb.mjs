@@ -1,5 +1,5 @@
 /** Packs named parts into a GLB. Each part is one node, and may carry several materials. */
-export function buildGlb(parts, materials, generator = "Pit Wall example car") {
+export function buildGlb(parts, materials, generator = "SubOne example car") {
   const chunks = [];
   let offset = 0;
   const accessors = [];

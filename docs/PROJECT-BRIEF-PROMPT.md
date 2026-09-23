@@ -1,5 +1,7 @@
 # Pit Wall: project brief, written as a prompt
 
+> The product was renamed **SubOne** on 23 Sep 2026 (see `docs/DECISIONS.md`). This brief keeps the working name it was written with.
+
 Copy everything in this file into the first message of a conversation with an AI assistant, or hand it to a collaborator. It explains what the project is, what has been decided, what exists today, and the rules any work has to respect. Everything below is decided unless it is marked **OPEN**.
 
 Last updated: 18 September 2026. Owner: Alex (GitHub `ATREonYT`). Repository: `ATREonYT/pitwall` (private).

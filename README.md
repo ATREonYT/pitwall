@@ -1,6 +1,6 @@
-# Pit Wall
+# SubOne
 
-Team workspace for school racing teams: a season plan built backwards from the deadline, a task board, 3D car versions with "what's new", a spec checker, a workshop log, sponsors and budget, portfolio evidence with PDF exports, team chat, and an AI race engineer that never writes submitted work.
+Team workspace for school racing teams, built around one number: race time. It says how much time is still to find and where it is (a small physics model fitted to the team's own runs), logs every run off the timing gate, and trains the starter on a set of start lights. Around that sits the rest of a season: a season plan built backwards from the deadline, a task board, 3D car versions with "what's new", a spec checker, a workshop log, sponsors and budget, portfolio evidence with PDF exports, team chat, and an AI race engineer that never writes submitted work.
 
 Read `CLAUDE.md`, then `docs/SPEC.md` and `docs/DESIGN.md`. They are the source of truth. Choices the spec did not cover are logged in `docs/DECISIONS.md`.
 
