@@ -1,6 +1,6 @@
 /**
- * The site's pictures of the car, photographed from the product's own 3D sample car so they are
- * the real thing rather than an illustration of it. Run with the built app serving on :3001
+ * The site's pictures of the car, photographed from the sample car's own file (v4, the model Claude
+ * Design made of the Falcon 07) so they are the real thing rather than an illustration of it. Run with the built app serving on :3001
  * (`pnpm build && pnpm start -p 3001`):
  *
  *   pnpm site:graphics
@@ -15,7 +15,7 @@ import path from "node:path";
 const BASE = process.env.BASE ?? "http://localhost:3001";
 const OUT = path.join(process.cwd(), "public", "site");
 /** The front page's poster: the live car's first frame, transparent, at the stage's 16:10 box. */
-const POSTER = { file: "stage-car.webp", query: "look=hero&model=race&mood=dark&glow=0&yaw=38&pitch=14&zoom=1", width: 1600, height: 1000 };
+const POSTER = { file: "stage-car.webp", query: "look=hero&model=v4&mood=dark&glow=0&yaw=38&pitch=14&zoom=1", width: 1600, height: 1000 };
 const STILLS = [
   { file: "car-card.jpg", query: "look=studio&view=card&zoom=0.78", width: 640, height: 400, scale: 2 },
   { file: "car-exploded.jpg", query: "look=exploded&view=iso&zoom=0.88", width: 1200, height: 800, scale: 1.5 },

@@ -1,15 +1,17 @@
 /**
- * Writes the sample car as two GLB files, one per version, so the viewer has a real car to open
- * before a team uploads its own. The car is modelled in src/lib/car/race-car.ts and painted in
- * src/lib/car/livery.ts; the browser builds it, paints it and exports it through /render/car, so
- * the file carries exactly the livery the site shows. This script only fetches the two exports,
- * writes them, and records their real sizes in src/lib/car/examples.json so the figure on screen
- * cannot drift from the file it describes. Run with the app serving on :3001:
+ * Writes the sample team's v3 as a GLB file and records both sample files' real sizes in
+ * src/lib/car/examples.json, so the figure on screen cannot drift from the file it describes.
+ *
+ * v4, the car the site shows, is the model Claude Design made of the Falcon 07, kept in
+ * public/demo/car-v4.glb exactly as it was exported; nothing here writes it. v3, the team's
+ * earlier version, is modelled from the same car's drawings in src/lib/car/race-car.ts and painted
+ * in src/lib/car/livery.ts; the browser builds it, paints it and exports it through /render/car.
+ * Run with the app serving on :3001:
  *
  *   pnpm car:demo
  */
 import { chromium } from "@playwright/test";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.BASE ?? "http://localhost:3001";
 
@@ -35,11 +37,9 @@ function nameMeshes(glb) {
   return Buffer.concat([header, chunk, rest]);
 }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const manifest = {};
-for (const [version, model] of [
-  ["v4", "race"],
-  ["v3", "race-v3"],
-]) {
+const v4 = readFileSync(new URL("../public/demo/car-v4.glb", import.meta.url));
+const manifest = { v4: { file: "/demo/car-v4.glb", name: "car-v4.glb", format: "glb", bytes: v4.length } };
+for (const [version, model] of [["v3", "race-v3"]]) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));

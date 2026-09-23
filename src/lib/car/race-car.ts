@@ -13,6 +13,10 @@ import { BODY_SPAN, fromFront as X, liveryU, RACE_CAR } from "@/lib/car/race-dim
  * front of the car; `X` turns one into the model's x. x runs from the nose (−) to the tail (+),
  * y up from the track, z across the car.
  *
+ * The car the site shows (v4, public/demo/car-v4.glb) is the model Claude Design made from the same
+ * drawings, kept as it was exported. This source builds the team's earlier v3 file, and its v4 is
+ * the same car held to the same figures, so a test can check the drawings' numbers in code.
+ *
  * Geometry only, so it builds anywhere three does. Materials come from the caller: the browser
  * paints the livery on a canvas (livery.ts), a test can pass plain colours.
  */
@@ -444,13 +448,12 @@ interface WheelPieces {
   rim: THREE.BufferGeometry;
   accent: THREE.BufferGeometry;
   chrome: THREE.BufferGeometry;
-  bearing: THREE.BufferGeometry;
 }
 
 /**
  * A printed wheel finished like a racing tyre: a black tread with tight shoulders and a deep
  * sidewall, a stripe in the signal colour near the rim of the tyre, a dished graphite face and a
- * machined cap over the hub, with the bearing inside. `outward` is +1 when the face looks towards +z.
+ * machined cap over the hub. `outward` is +1 when the face looks towards +z.
  */
 function wheel(outward: 1 | -1): WheelPieces {
   const r = RACE_CAR.wheelRadius;
@@ -520,10 +523,7 @@ function wheel(outward: 1 | -1): WheelPieces {
       [0.01, w],
     ]),
   );
-  const bearing = new THREE.CylinderGeometry(4, 4, 4, 32);
-  bearing.rotateX(Math.PI / 2);
-  bearing.translate(0, 0, s * (w - 3.4));
-  return { rubber: combine([tread, sidewalls]), rim: combine([face, inner]), accent: stripe, chrome: cap, bearing };
+  return { rubber: combine([tread, sidewalls]), rim: combine([face, inner]), accent: stripe, chrome: cap };
 }
 
 /** NACA four-digit section, cosine-spaced, closed trailing edge; returns an outline from the trailing edge round the upper surface and back. */
@@ -1063,12 +1063,10 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
     ["Wheel_Rear_Left", rearAxleX, 1],
     ["Wheel_Rear_Right", rearAxleX, -1],
   ];
-  const bearings: THREE.BufferGeometry[] = [];
   for (const [name, x, side] of wheels) {
     const z = side * (TRACK_INNER + RACE_CAR.wheelWidth / 2);
     const pieces = wheel(side);
     for (const geometry of Object.values(pieces)) geometry.translate(x, wheelRadius, z);
-    bearings.push(pieces.bearing);
     car.add(
       multi(name, [
         { geometry: pieces.rubber, material: materials.rubber },
@@ -1079,15 +1077,23 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
     );
   }
 
-  // Axles and the bearings they run in: inside the car, shown by the inside view.
+  // Axles and the bearings they run in, between the wheels' inner faces: inside the car, shown by
+  // the inside view.
   const axle = (x: number) => {
-    const rod = new THREE.CylinderGeometry(1.5, 1.5, 62, 20);
+    const rod = new THREE.CylinderGeometry(1.5, 1.5, TRACK_INNER * 2 + 0.7, 20);
     rod.rotateX(Math.PI / 2);
     rod.translate(x, wheelRadius, 0);
-    return rod;
+    const ends = ([1, -1] as const).map((side) => {
+      const bearing = new THREE.CylinderGeometry(1, 1, 4, 32);
+      bearing.rotateX(Math.PI / 2);
+      bearing.scale(3.8, 4.05, 1);
+      bearing.translate(x, wheelRadius, side * (TRACK_INNER + 0.35 - 2));
+      return bearing;
+    });
+    return combine([rod, ...ends]);
   };
-  car.add(single("Axle_Front", combine([axle(frontAxleX), ...bearings.slice(0, 2)]), materials.steel));
-  car.add(single("Axle_Rear", combine([axle(rearAxleX), ...bearings.slice(2)]), materials.steel));
+  car.add(single("Axle_Front", axle(frontAxleX), materials.steel));
+  car.add(single("Axle_Rear", axle(rearAxleX), materials.steel));
 
   // The halo: a pillar in front of the helmet and a hoop round it, open at the back where its
   // ends come down onto the engine cover.
@@ -1097,14 +1103,14 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
   ];
   for (let degrees = -150; degrees <= 150; degrees += 15) {
     const t = THREE.MathUtils.degToRad(degrees);
-    hoopPoints.push([X(110 - 11.7 * Math.cos(t)), 38.2 - (2.9 * (1 - Math.cos(t))) / 1.866, 9.6 * Math.sin(t)]);
+    hoopPoints.push([X(110 - 11.7 * Math.cos(t)), 38.2 - (2.9 * (1 - Math.cos(t))) / 1.866, 9.85 * Math.sin(t)]);
   }
   hoopPoints.push([X(121.6), 34.0, 4.6], [X(122.6), 32.8, 4.4]);
   const hoop = tube(hoopPoints, 1.0, 96, 10);
   const pillar = tube(
     [
-      [X(98.9), 28.8, 0],
-      [X(98.6), 33.5, 0],
+      [X(98.9), 28.0, 0],
+      [X(98.6), 33.3, 0],
       [X(98.3), 38.2, 0],
     ],
     1.25,
@@ -1114,13 +1120,12 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
 
   // The helmet the rules ask for, half out of the cockpit: visor forward and a cobalt stripe over the crown.
   const shape = (geometry: THREE.BufferGeometry) => {
-    geometry.scale(1.06, 1, 0.97);
-    geometry.translate(X(110), 29.8, 0);
+    geometry.translate(X(110), 30.1, 0);
     return geometry;
   };
-  const helmet = shape(new THREE.SphereGeometry(5.25, 40, 24));
-  const visor = shape(new THREE.SphereGeometry(5.37, 32, 8, -0.8, 1.6, 1.05, 0.4));
-  const stripe = combine([shape(new THREE.SphereGeometry(5.31, 6, 24, -0.14, 0.28, 0, 1.45)), shape(new THREE.SphereGeometry(5.31, 6, 24, Math.PI - 0.14, 0.28, 0, 1.6))]);
+  const helmet = shape(new THREE.SphereGeometry(5.6, 40, 24));
+  const visor = shape(new THREE.SphereGeometry(5.68, 32, 8, -0.8, 1.6, 1.05, 0.4));
+  const stripe = combine([shape(new THREE.SphereGeometry(5.64, 6, 24, -0.14, 0.28, 0, 1.45)), shape(new THREE.SphereGeometry(5.64, 6, 24, Math.PI - 0.14, 0.28, 0, 1.6))]);
   car.add(
     multi("Helmet", [
       { geometry: helmet, material: materials.helmet },
@@ -1155,32 +1160,36 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
     car.add(single("Canister", canister, materials.canister));
   }
 
-  // Tether guides: an eye on a stalk under the nose, and one under the tail on a carbon pylon,
-  // low enough for the line along the track.
-  const eye = (x: number, y: number, radius: number) => {
-    const ring = new THREE.TorusGeometry(radius, 0.34, 10, 28);
+  // Tether guides: an eye on a carbon pylon under the nose and another under the tail, low enough
+  // for the line along the track.
+  const eye = (x: number, y: number) => {
+    const ring = new THREE.TorusGeometry(1.75, 0.35, 10, 32);
     ring.rotateY(Math.PI / 2);
     ring.translate(x, y, 0);
     return ring;
   };
-  const stalk = new THREE.CylinderGeometry(0.5, 0.5, 5.7, 10);
-  stalk.translate(X(29.7), 6.05, 0);
-  car.add(single("TetherGuide_Front", combine([eye(X(29.7), 2.3, 1.0), stalk]), materials.steel));
-  const pylon = plate(
-    [
-      [X(189.4), 14.4],
-      [X(195.0), 14.4],
-      [X(194.1), 4.6],
-      [X(190.4), 4.6],
-    ],
-    1.0,
-    0,
-    0.8,
+  const pylon = (from: number, to: number, top: number, bottom: number) =>
+    plate(
+      [
+        [X(from), top],
+        [X(to), top],
+        [X(to - 0.9), bottom],
+        [X(from + 1.0), bottom],
+      ],
+      1.0,
+      0,
+      0.8,
+    );
+  car.add(
+    multi("TetherGuide_Front", [
+      { geometry: pylon(26.75, 32.65, 7.75, 4.4), material: materials.carbon },
+      { geometry: eye(X(29.7), 2.3), material: materials.steel },
+    ]),
   );
   car.add(
     multi("TetherGuide_Rear", [
-      { geometry: pylon, material: materials.carbon },
-      { geometry: eye(X(192.25), 3.0, 1.1), material: materials.steel },
+      { geometry: pylon(189.4, 195.0, 13.6, 4.6), material: materials.carbon },
+      { geometry: eye(X(192.25), 3.0), material: materials.steel },
     ]),
   );
 

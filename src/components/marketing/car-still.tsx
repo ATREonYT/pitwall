@@ -30,9 +30,10 @@ const DIRECTIONS: Record<string, [number, number, number]> = {
  * direction for the first three and side or top for the drawing. It sets data-ready on the body once
  * the frame is final, and data-info with the model's measured box for the drawing's dimensions.
  *
- * Two more looks build the car from its source: `hero` photographs it in the studio (mood dark or
- * light, yaw, pitch and zoom in the query, and `window.pose` to move it without a reload), and
- * `export` writes it as a binary glTF, base64 on `window.glb`, which is how the sample files are made.
+ * Two more looks: `hero` photographs a sample file in the studio (mood dark or light, yaw, pitch
+ * and zoom in the query, and `window.pose` to move it without a reload), which is how the front
+ * page's poster is made; and `export` builds the car from its source and writes it as a binary
+ * glTF, base64 on `window.glb`, which is how the v3 sample file is made.
  */
 export function CarStill() {
   const params = useSearchParams();
@@ -64,7 +65,7 @@ export function CarStill() {
       requestAnimationFrame(() => requestAnimationFrame(() => (document.body.dataset.ready = "1")));
     };
     if (look === "hero") {
-      studio(host, race, mood, JSON.parse(poseKey) as StudioPose, glow).then(({ dispose: stop }) => {
+      studio(host, model, mood, JSON.parse(poseKey) as StudioPose, glow).then(({ dispose: stop }) => {
         dispose = stop;
         done({});
       });
@@ -108,14 +109,18 @@ declare global {
   }
 }
 
-/** The car in the studio, framed by `pose`; `window.pose` re-frames it for the next picture. */
-async function studio(host: HTMLElement, version: RaceCarVersion, mood: "dark" | "light", pose: StudioPose, floorGlow: boolean) {
+/** A sample file in the studio, framed by `pose`; `window.pose` re-frames it for the next picture. */
+async function studio(host: HTMLElement, url: string, mood: "dark" | "light", pose: StudioPose, floorGlow: boolean) {
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   host.appendChild(canvas);
   const room = new CarStudio(canvas, mood, { preserveDrawingBuffer: true, floorGlow });
-  const paint = await paintRaceCar();
-  room.setCar(buildRaceCar(version, paint.materials, paint.regions));
+  const car = (await new GLTFLoader().loadAsync(url)).scene;
+  car.traverse((child) => {
+    child.castShadow = true;
+    child.receiveShadow = true;
+  });
+  room.setCar(car);
   room.resize(host.clientWidth, host.clientHeight, window.devicePixelRatio);
   window.pose = (next) => {
     room.pose(next);
@@ -125,7 +130,6 @@ async function studio(host: HTMLElement, version: RaceCarVersion, mood: "dark" |
   window.still = (type, quality) => canvas.toDataURL(type, quality);
   return {
     dispose: () => {
-      paint.dispose();
       room.dispose();
       canvas.remove();
     },

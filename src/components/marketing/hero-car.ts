@@ -1,5 +1,6 @@
-import { paintRaceCar } from "@/lib/car/livery";
-import { buildRaceCar } from "@/lib/car/race-car";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import examples from "@/lib/car/examples.json";
 import { CarStudio, type StudioPose } from "@/lib/car/studio";
 
 export interface HeroCar {
@@ -10,15 +11,20 @@ export interface HeroCar {
 }
 
 /**
- * The front page's car: the sample team's v4, built and painted in the browser from the same
- * source as its files, lit on the dark stage. Loaded on its own after the page is up, so three and
- * the car never hold up the headline. It draws only when asked, so a still page costs nothing.
+ * The front page's car: the sample team's v4, the model Claude Design made of the Falcon 07, loaded
+ * from the same file the viewer opens and lit on the dark stage. Loaded on its own after the page
+ * is up, so three and the car never hold up the headline. It draws only when asked, so a still
+ * page costs nothing.
  */
 export async function createHeroCar(canvas: HTMLCanvasElement, pixelRatio: number): Promise<HeroCar> {
   // The stage's own background carries the pool of light, so the canvas stays clear to its edges.
   const studio = new CarStudio(canvas, "dark", { floorGlow: false });
-  const paint = await paintRaceCar();
-  studio.setCar(buildRaceCar("v4", paint.materials, paint.regions));
+  const car = (await new GLTFLoader().loadAsync(examples.v4.file)).scene;
+  car.traverse((child) => {
+    child.castShadow = true;
+    child.receiveShadow = true;
+  });
+  studio.setCar(car);
   let last: StudioPose | null = null;
   return {
     pose(next) {
@@ -34,7 +40,15 @@ export async function createHeroCar(canvas: HTMLCanvasElement, pixelRatio: numbe
       }
     },
     dispose() {
-      paint.dispose();
+      car.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        for (const material of ([] as THREE.Material[]).concat(mesh.material)) {
+          for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+          material.dispose();
+        }
+      });
       studio.dispose();
     },
   };

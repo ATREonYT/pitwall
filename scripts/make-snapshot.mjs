@@ -26,6 +26,8 @@ const SHOWCASE = "/demo/showcase-car.glb";
 const CARS = { "/demo/car-v4.glb": "car-v4.b64.txt", "/demo/car-v3.glb": "car-v3.b64.txt", [SHOWCASE]: "showcase-car.b64.txt" };
 const MIME = { glb: "model/gltf-binary", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", css: "text/css", js: "text/javascript" };
 const cache = new Map();
+/** The car files this run has written beside the pages. */
+const written = new Set();
 async function get(url, binary = false) {
   const key = url + (binary ? ":b" : "");
   if (cache.has(key)) return cache.get(key);
@@ -161,17 +163,23 @@ async function snapshot(url, file, landing, withChunks = false, force = "", only
   // alone; a host that serves the snapshot will not serve a .glb at all, so each car travels once
   // beside the pages as base64 in a text file, and the guard decodes it the first time somebody
   // actually asks for it. Opened straight off a disk there is no origin to fetch from, so there the
-  // viewer says it could not open the file.
+  // viewer says it could not open the file. A car named only in a chunk the page fetches later, as
+  // the front page's live car is, counts too.
   let lazy = null;
+  const chunks = withChunks ? chunkMap(seenScripts, only) : null;
   if (withChunks) {
+    const names = html + Object.values(chunks ?? {}).join("");
     for (const [model, name] of Object.entries(CARS)) {
-      if (!html.includes(model)) continue;
-      if (!fs.existsSync(path.join(out, name))) fs.writeFileSync(path.join(out, name), (await get(model, true)).toString("base64"));
+      if (!names.includes(model)) continue;
+      // Written once per run, so a file left by an earlier run can never stand in for today's car.
+      if (!written.has(name)) {
+        fs.writeFileSync(path.join(out, name), (await get(model, true)).toString("base64"));
+        written.add(name);
+      }
       lazy = { ...lazy, [model]: name };
     }
   }
   html = rewriteLinks(html, landing);
-  const chunks = withChunks ? chunkMap(seenScripts, only) : null;
   const carried = lazy ? `<script>window.__PW_LAZY=${JSON.stringify(lazy)};</script>` : "";
   const embedded = carried + (chunks
     ? `<script>window.__PW_CHUNKS=${JSON.stringify(chunks).replace(/<\/script/gi, "<\\/script")};</script><script>${chunkGuard}</script>`
