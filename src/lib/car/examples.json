@@ -3,12 +3,12 @@
     "file": "/demo/car-v4.glb",
     "name": "car-v4.glb",
     "format": "glb",
-    "bytes": 2012700
+    "bytes": 2224208
   },
   "v3": {
     "file": "/demo/car-v3.glb",
     "name": "car-v3.glb",
     "format": "glb",
-    "bytes": 1990380
+    "bytes": 2202164
   }
 }

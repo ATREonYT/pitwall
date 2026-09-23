@@ -8,6 +8,7 @@ import { Callout } from "@/components/workspace/callout";
 import { Row, Screen, Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { Stat, StatStrip } from "@/components/workspace/stat";
+import { RACE_CAR } from "@/lib/car/race-dims";
 import { fill, messages } from "@/lib/messages";
 import { useSeason } from "@/lib/season/store";
 import type { Version } from "@/lib/season/types";
@@ -20,7 +21,7 @@ const t = messages.screens.car.spec;
 /** Spec check (SPEC §4.4, §7.3): starts from the version's own numbers, recalculates as you type, saves a dated record. */
 export function SpecCheck({ version }: { version: Version }) {
   const saveSpecRecord = useSeason((state) => state.saveSpecRecord);
-  const [values, setValues] = useState<Measurements>({ mass_g: version.massG, width_mm: version.bboxMm.width, height_mm: version.bboxMm.height, wheelbase_mm: 128, wheel_mm: 29, wing_mm: 52, virtual_cargo: true, halo_unmodified: true, logo_decal: true, team_number: false });
+  const [values, setValues] = useState<Measurements>({ mass_g: version.massG, width_mm: version.bboxMm.width, height_mm: version.bboxMm.height, wheelbase_mm: RACE_CAR.rearAxleX - RACE_CAR.frontAxleX, wheel_mm: RACE_CAR.wheelRadius * 2, wing_mm: RACE_CAR.frontWingSpan, virtual_cargo: true, halo_unmodified: true, logo_decal: true, team_number: false });
   const [checklist, setChecklist] = useState<boolean[]>(() => t.items.map(() => false));
   const [saved, setSaved] = useState(false);
   const result = useMemo(() => evaluate(exampleRuleset, values), [values]);

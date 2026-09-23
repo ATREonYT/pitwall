@@ -1,29 +1,29 @@
 import * as THREE from "three";
 import type { DecalKey, DecalRegions, RaceCarMaterials } from "@/lib/car/race-car";
-import { BODY_SPAN } from "@/lib/car/race-dims";
+import { BODY_SPAN, fromFront } from "@/lib/car/race-dims";
 import { MARK, splitName } from "@/lib/brand";
 import { messages } from "@/lib/messages";
 
 /**
- * The sample team's livery, painted on a canvas in the browser: cobalt bodywork, an ice-white nose
- * cut back at an angle with an orange pinstripe on its edge, a carbon underside and a black band
- * round the tail; and a sheet of decals for the number, the team, two of its sponsors and the
- * product's own mark. Every name on the car is the sample team's or ours: the class's own logo is
- * not ours to put on anything.
+ * The Falcon 07's livery, painted on a canvas in the browser from its drawings: cobalt bodywork and
+ * a white nose cut back towards the floor with an orange pinstripe on its edge; and a sheet of
+ * decals for the number (in a roundel on the engine cover, in a black panel on the nose), SubOne as
+ * the one name on the car, with the mark on the sidepods and endplates and over an orange line on
+ * the engine cover, and a plain orange stripe. Every name on the car is ours: the class's own logo
+ * is not ours to put on anything.
  */
 
 export const LIVERY = {
   cobalt: "#1c37ee",
-  cobaltDeep: "#122697",
-  ice: "#eef1f6",
-  ink: "#0f1115",
+  white: "#f4f4f2",
+  ink: "#151515",
   signal: "#ff5a1f",
 } as const;
 
 const BODY_W = 2048;
 const BODY_H = 1024;
 const ATLAS_W = 1024;
-const ATLAS_H = 512;
+const ATLAS_H = 1024;
 const X0 = BODY_SPAN.x0;
 const X1 = BODY_SPAN.x1;
 
@@ -36,10 +36,10 @@ const smooth = (edge0: number, edge1: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Where the white nose ends, at a point round the section: swept back towards the top. */
+/** Where the white nose ends at a point round the section: furthest forward on top, swept back to the floor. */
 const noseEdge = (v: number) => {
-  const side = v <= 0.5 ? v : 1 - v;
-  return -38 - 21 * smooth(0.085, 0.5, side);
+  const up = v <= 0.5 ? v : 1 - v;
+  return fromFront(57 - 10 * smooth(0, 0.5, up));
 };
 
 function bodyCanvas(): HTMLCanvasElement {
@@ -52,180 +52,185 @@ function bodyCanvas(): HTMLCanvasElement {
   ctx.fillStyle = LIVERY.cobalt;
   ctx.fillRect(0, 0, BODY_W, BODY_H);
   const shade = ctx.createLinearGradient(0, 0, 0, BODY_H);
-  shade.addColorStop(0, "rgba(6,12,60,0.55)");
+  shade.addColorStop(0, "rgba(6,12,60,0.5)");
   shade.addColorStop(0.2, "rgba(6,12,60,0)");
   shade.addColorStop(0.5, "rgba(255,255,255,0.05)");
   shade.addColorStop(0.8, "rgba(6,12,60,0)");
-  shade.addColorStop(1, "rgba(6,12,60,0.55)");
+  shade.addColorStop(1, "rgba(6,12,60,0.5)");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, BODY_W, BODY_H);
 
-  // The ice-white nose, swept back towards the top.
+  // The white nose, all the way round, cut back towards the floor.
   const edge: [number, number][] = [];
-  for (let i = 0; i <= 120; i += 1) {
-    const v = 0.085 + (0.83 * i) / 120;
+  for (let i = 0; i <= 160; i += 1) {
+    const v = i / 160;
     edge.push([px(noseEdge(v)), py(v)]);
   }
   ctx.beginPath();
-  ctx.moveTo(px(X0), py(0.085));
+  ctx.moveTo(0, py(0));
   for (const [x, y] of edge) ctx.lineTo(x, y);
-  ctx.lineTo(px(X0), py(0.915));
+  ctx.lineTo(0, py(1));
   ctx.closePath();
-  ctx.fillStyle = LIVERY.ice;
+  ctx.fillStyle = LIVERY.white;
   ctx.fill();
 
-  // A pinstripe one and a half millimetres behind the white, following it.
+  // An orange pinstripe on the cobalt side of the edge.
   ctx.beginPath();
-  edge.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x + 15, y) : ctx.lineTo(x + 15, y)));
+  edge.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x + 8, y) : ctx.lineTo(x + 8, y)));
   ctx.strokeStyle = LIVERY.signal;
-  ctx.lineWidth = 11;
+  ctx.lineWidth = 7;
   ctx.lineJoin = "round";
   ctx.stroke();
-
-  // A fine white line along the spine, from the nose to the foot of the fin.
-  ctx.fillStyle = LIVERY.ice;
-  ctx.fillRect(px(noseEdge(0.5)), py(0.5) - 7, px(36) - px(noseEdge(0.5)), 14);
-
-  // The tail: a black band round the back of the chamber with an orange line leading into it.
-  ctx.fillStyle = LIVERY.ink;
-  ctx.fillRect(px(97.4), 0, BODY_W - px(97.4), BODY_H);
-  ctx.fillStyle = LIVERY.signal;
-  ctx.fillRect(px(96.0), 0, px(97.0) - px(96.0), BODY_H);
-
-  // The floor: carbon black under the car, blended up into the flanks.
-  const floor = (from: number, to: number) => {
-    const gradient = ctx.createLinearGradient(0, py(from), 0, py(to));
-    gradient.addColorStop(0, "rgba(15,17,21,1)");
-    gradient.addColorStop(1, "rgba(15,17,21,0)");
-    return gradient;
-  };
-  ctx.fillStyle = floor(0.05, 0.1);
-  ctx.fillRect(0, py(0.1), BODY_W, py(0) - py(0.1));
-  ctx.fillStyle = LIVERY.ink;
-  ctx.fillRect(0, py(0.05), BODY_W, py(0) - py(0.05));
-  ctx.fillStyle = floor(0.95, 0.9);
-  ctx.fillRect(0, py(1), BODY_W, py(0.9) - py(1));
-  ctx.fillStyle = LIVERY.ink;
-  ctx.fillRect(0, py(1), BODY_W, py(0.95) - py(1));
   return canvas;
 }
 
 /** Atlas regions in canvas pixels: [x, y, width, height], each the shape of the decal it carries. */
 const REGIONS: Record<DecalKey, [number, number, number, number]> = {
-  number: [4, 4, 248, 248],
-  team: [260, 4, 512, 111],
-  sponsorPod: [260, 128, 400, 96],
-  sponsorNose: [260, 236, 386, 80],
-  mark: [4, 272, 380, 144],
+  roundel: [4, 4, 248, 248],
+  noseNumber: [260, 4, 200, 242],
+  noseMark: [468, 4, 128, 128],
+  stripe: [604, 4, 64, 16],
+  wordmark: [4, 260, 520, 102],
+  wordmarkLine: [4, 372, 560, 110],
+  markWordmark: [4, 492, 660, 114],
 };
 
-/** Sets the largest font up to `size` at which `text` fits in `width`, letter spacing included. */
-function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, size: number, font: string, spacing: number, width: number) {
-  for (let px = size; px > 8; px -= 1) {
-    ctx.font = `${weight} ${px}px ${font}`;
-    ctx.letterSpacing = `${Math.round((spacing * px) / size)}px`;
-    if (ctx.measureText(text).width <= width) return px;
-  }
-  return 8;
+/** The top of the capitals above the baseline, per pixel of type size, for a face. */
+function capRatio(ctx: CanvasRenderingContext2D, weight: number, font: string): number {
+  ctx.font = `${weight} 100px ${font}`;
+  ctx.letterSpacing = "0px";
+  return ctx.measureText("SUBONE").actualBoundingBoxAscent / 100 || 0.7;
 }
 
-function atlasCanvas(font: string): HTMLCanvasElement {
+/**
+ * SubOne in tracked capitals with its weight split, SUB heavy and ONE light, like the site's
+ * wordmark: capitals `cap` pixels tall on `baseline`, from `left` or centred in `width`, smaller if
+ * it would not fit. Returns where it ended.
+ */
+function drawName(ctx: CanvasRenderingContext2D, font: string, left: number, baseline: number, cap: number, width: number, colour: string, centred: boolean): number {
+  const [sub, one] = splitName(messages.app.name).map((half) => half.toUpperCase()) as [string, string];
+  let size = cap / capRatio(ctx, 800, font);
+  const measure = () => {
+    ctx.letterSpacing = `${(0.14 * size).toFixed(2)}px`;
+    ctx.font = `800 ${size}px ${font}`;
+    const heavy = ctx.measureText(sub).width;
+    ctx.font = `400 ${size}px ${font}`;
+    const light = ctx.measureText(one).width;
+    // Letter spacing trails after the last letter; it is not part of the name's width.
+    return { heavy, total: heavy + light - 0.14 * size };
+  };
+  let measured = measure();
+  while (measured.total > width && size > 6) {
+    size -= 1;
+    measured = measure();
+  }
+  const x = centred ? left + (width - measured.total) / 2 : left;
+  ctx.fillStyle = colour;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.letterSpacing = `${(0.14 * size).toFixed(2)}px`;
+  ctx.font = `800 ${size}px ${font}`;
+  ctx.fillText(sub, x, baseline);
+  ctx.font = `400 ${size}px ${font}`;
+  ctx.fillText(one, x + measured.heavy, baseline);
+  return x + measured.total;
+}
+
+/** The mark, `height` pixels tall with its top-left at (left, top); returns its width. */
+function drawMark(ctx: CanvasRenderingContext2D, left: number, top: number, height: number, colour: string): number {
+  // The mark's shapes fill x 2.5–29 and y 4–28 of its 32-unit grid.
+  const scale = height / 24;
+  ctx.save();
+  ctx.translate(left - 2.5 * scale, top - 4 * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = colour;
+  ctx.fill(new Path2D(MARK), "evenodd");
+  ctx.restore();
+  return 26.5 * scale;
+}
+
+/** The car's number, set in the mono face and centred on a point, `height` pixels tall. */
+function drawNumber(ctx: CanvasRenderingContext2D, mono: string, cx: number, cy: number, height: number, colour: string) {
+  ctx.letterSpacing = "0px";
+  ctx.font = `600 100px ${mono}`;
+  const ratio = ctx.measureText("07").actualBoundingBoxAscent / 100 || 0.72;
+  ctx.font = `600 ${height / ratio}px ${mono}`;
+  ctx.fillStyle = colour;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("07", cx, cy + height / 2);
+}
+
+function atlasCanvas(font: string, mono: string): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = ATLAS_W;
   canvas.height = ATLAS_H;
   const ctx = canvas.getContext("2d")!;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
 
-  // The number: a white roundel with an orange ring, the digits in ink.
+  // The number roundel: an orange ring round a white disc, the number in ink.
   {
-    const [x, y, w, h] = REGIONS.number;
+    const [x, y, w] = REGIONS.roundel;
     const cx = x + w / 2;
-    const cy = y + h / 2;
+    const cy = y + w / 2;
+    const r = w / 2 - 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, w / 2 - 4, 0, Math.PI * 2);
-    ctx.fillStyle = LIVERY.ice;
-    ctx.fill();
-    ctx.lineWidth = 9;
-    ctx.strokeStyle = LIVERY.signal;
-    ctx.beginPath();
-    ctx.arc(cx, cy, w / 2 - 16, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = LIVERY.ink;
-    ctx.font = `800 128px ${font}`;
-    ctx.save();
-    ctx.translate(cx, cy + 6);
-    ctx.transform(1, 0, -0.14, 1, 0, 0);
-    ctx.fillText("07", 0, 0);
-    ctx.restore();
-  }
-
-  // The team: two orange chevrons and the name, leaning forward.
-  {
-    const [x, y, w, h] = REGIONS.team;
-    ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.transform(1, 0, -0.22, 1, 0, 0);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fillStyle = LIVERY.signal;
-    for (const offset of [-218, -192]) {
-      ctx.beginPath();
-      ctx.moveTo(offset, -30);
-      ctx.lineTo(offset + 16, -30);
-      ctx.lineTo(offset + 34, 0);
-      ctx.lineTo(offset + 16, 30);
-      ctx.lineTo(offset, 30);
-      ctx.lineTo(offset + 18, 0);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = LIVERY.ice;
-    fitFont(ctx, "FALCON", 800, 84, font, 6, w - 150);
-    ctx.fillText("FALCON", 34, 4);
-    ctx.restore();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
+    ctx.fillStyle = LIVERY.white;
+    ctx.fill();
+    drawNumber(ctx, mono, cx, cy, r * 0.62, LIVERY.ink);
   }
 
-  // Sponsors: spaced capitals, white on the cobalt, cobalt on the white nose.
-  const sponsor = (key: DecalKey, text: string, colour: string, size: number) => {
-    const [x, y, w, h] = REGIONS[key];
-    ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.fillStyle = colour;
-    const px = fitFont(ctx, text, 700, size, font, 10, w - 36);
-    // Letter spacing trails after the last letter; nudge right by half of it to stay centred.
-    ctx.fillText(text, (5 * px) / size, -4);
-    ctx.fillRect(-w / 2 + 18, h / 2 - 14, w - 36, 5);
-    ctx.restore();
-  };
-  sponsor("sponsorPod", "NORTHGATE", LIVERY.ice, 62);
-  sponsor("sponsorNose", "HARBOUR PRINT", LIVERY.cobalt, 50);
-
-  // The product's own mark on the top of the chamber: less than one, and the name with its weight split.
+  // The nose number: white on a black panel with rounded corners.
   {
-    const [x, y, , h] = REGIONS.mark;
-    ctx.save();
-    ctx.translate(x + 24, y + h / 2 - 48);
-    ctx.scale(3, 3);
-    ctx.fillStyle = LIVERY.ice;
-    ctx.fill(new Path2D(MARK), "evenodd");
-    ctx.restore();
-    ctx.fillStyle = LIVERY.ice;
-    ctx.textAlign = "left";
-    const [sub, one] = splitName(messages.app.name).map((half) => half.toUpperCase());
-    const room = 380 - 134 - 12;
-    // One size for both halves: the largest at which the heavy half and the light half fit together.
-    let px = 66;
-    for (; px > 8; px -= 1) {
-      ctx.letterSpacing = `${Math.round((8 * px) / 66)}px`;
-      ctx.font = `800 ${px}px ${font}`;
-      const heavy = ctx.measureText(sub!).width;
-      ctx.font = `400 ${px}px ${font}`;
-      if (heavy + ctx.measureText(one!).width <= room) break;
-    }
-    ctx.font = `800 ${px}px ${font}`;
-    const heavy = ctx.measureText(sub!).width;
-    ctx.fillText(sub!, x + 134, y + h / 2 + 4);
-    ctx.font = `400 ${px}px ${font}`;
-    ctx.fillText(one!, x + 134 + heavy, y + h / 2 + 4);
+    const [x, y, w, h] = REGIONS.noseNumber;
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 26);
+    ctx.fillStyle = LIVERY.ink;
+    ctx.fill();
+    drawNumber(ctx, mono, x + w / 2, y + h / 2, h * 0.46, LIVERY.white);
+  }
+
+  // The mark on the white nose, in ink.
+  {
+    const [x, y, w, h] = REGIONS.noseMark;
+    const height = h * 0.8;
+    const width = (26.5 / 24) * height;
+    drawMark(ctx, x + (w - width) / 2, y + (h - height) / 2, height, LIVERY.ink);
+  }
+
+  // A plain orange stripe, stretched to whatever length it is laid at.
+  {
+    const [x, y, w, h] = REGIONS.stripe;
+    ctx.fillStyle = LIVERY.signal;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  // The name alone: along the sidepod tops, the front endplates and the top of the rear wing.
+  {
+    const [x, y, w, h] = REGIONS.wordmark;
+    drawName(ctx, font, x + 6, y + h * 0.86, h * 0.72, w - 12, LIVERY.white, true);
+  }
+
+  // The name over an orange line wider than it: the engine cover.
+  {
+    const [x, y, w] = REGIONS.wordmarkLine;
+    drawName(ctx, font, x + 70, y + 72, 60, w - 140, LIVERY.white, true);
+    ctx.fillStyle = LIVERY.signal;
+    ctx.fillRect(x + 4, y + 88, w - 8, 10);
+  }
+
+  // The mark and the name, the mark the taller: the sidepods and the rear endplates.
+  {
+    const [x, y, w, h] = REGIONS.markWordmark;
+    const markHeight = h - 6;
+    const markWidth = drawMark(ctx, x + 3, y + 3, markHeight, LIVERY.white);
+    const cap = markHeight * 0.6;
+    const left = x + 3 + markWidth + markHeight * 0.3;
+    drawName(ctx, font, left, y + 3 + markHeight / 2 + cap / 2, cap, x + w - 6 - left, LIVERY.white, false);
   }
   return canvas;
 }
@@ -274,18 +279,24 @@ export function pageFont(): string {
   return family && family !== "serif" ? family : "system-ui, sans-serif";
 }
 
+/** The page's mono face, which sets every number on the site, for the car's number. */
+export function pageMonoFont(): string {
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim();
+  return family || "ui-monospace, monospace";
+}
+
 /**
  * The finished look: every material the car needs, the livery and decals painted, and where each
- * decal sits on its sheet. Wait for the page's fonts first, or the decals set in a fallback face.
+ * decal sits on its sheet. Waits for the page's fonts first, or the decals set in a fallback face.
  */
-export async function paintRaceCar(font = pageFont()): Promise<{ materials: RaceCarMaterials; regions: DecalRegions; dispose: () => void }> {
+export async function paintRaceCar(font = pageFont(), mono = pageMonoFont()): Promise<{ materials: RaceCarMaterials; regions: DecalRegions; dispose: () => void }> {
   try {
-    await Promise.all([document.fonts.load(`800 84px ${font}`), document.fonts.load(`700 58px ${font}`)]);
+    await Promise.all([document.fonts.load(`800 84px ${font}`), document.fonts.load(`400 84px ${font}`), document.fonts.load(`600 120px ${mono}`)]);
   } catch {
     // A missing face only means a fallback; the car still paints.
   }
   const body = texture(bodyCanvas());
-  const atlas = texture(atlasCanvas(font), undefined, false);
+  const atlas = texture(atlasCanvas(font, mono), undefined, false);
   const carbon = texture(carbonCanvas(), 0.08);
 
   const physical = (name: string, parameters: THREE.MeshPhysicalMaterialParameters) => Object.assign(new THREE.MeshPhysicalMaterial(parameters), { name });
@@ -295,11 +306,11 @@ export async function paintRaceCar(font = pageFont()): Promise<{ materials: Race
     decals: physical("decals", { map: atlas, transparent: true, alphaTest: 0.04, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 }),
     carbon: physical("carbon", { map: carbon, roughness: 0.4, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 }),
     rubber: physical("rubber", { color: 0x141518, roughness: 0.62, metalness: 0, sheen: 0.4, sheenRoughness: 0.6, sheenColor: 0x3a3f4a }),
-    rim: physical("rim", { color: 0x23262d, roughness: 0.32, metalness: 0.45, clearcoat: 0.9, clearcoatRoughness: 0.08 }),
+    rim: physical("rim", { color: 0x1d1f24, roughness: 0.32, metalness: 0.45, clearcoat: 0.9, clearcoatRoughness: 0.08 }),
     accent: physical("accent", { color: LIVERY.signal, roughness: 0.34, metalness: 0.05, clearcoat: 0.8 }),
     chrome: standard("chrome", { color: 0xcfd3d9, metalness: 1, roughness: 0.22 }),
     steel: standard("steel", { color: 0xc3c8cf, metalness: 1, roughness: 0.28 }),
-    helmet: physical("helmet", { color: 0xf5f6f8, roughness: 0.24, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    helmet: physical("helmet", { color: 0xf5f5f3, roughness: 0.24, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05 }),
     visor: physical("visor", { color: 0x0b0d14, roughness: 0.05, metalness: 0.4, clearcoat: 1, iridescence: 0.85, iridescenceIOR: 1.6, iridescenceThicknessRange: [250, 700] }),
     canister: standard("canister", { color: 0xd4b06a, metalness: 1, roughness: 0.3 }),
     bore: standard("bore", { color: 0x08090b, roughness: 0.95, metalness: 0 }),

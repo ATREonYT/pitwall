@@ -1,3 +1,4 @@
+import { RACE_CAR } from "@/lib/car/race-dims";
 import { messages } from "@/lib/messages";
 import type { Version } from "@/lib/season/types";
 
@@ -11,9 +12,10 @@ export function Drawing({ version }: { version: Version }) {
   const oy = 36;
   const px = (mm: number) => ox + mm * scale;
   const py = (mm: number) => oy + (height - mm) * scale;
-  const wheelbase = 128;
-  const wheel = 29;
-  const rearAxle = 30;
+  // The sample car's running gear; the tail is on the left, so the rear axle is measured from it.
+  const wheelbase = RACE_CAR.rearAxleX - RACE_CAR.frontAxleX;
+  const wheel = RACE_CAR.wheelRadius * 2;
+  const rearAxle = RACE_CAR.length / 2 - RACE_CAR.rearAxleX;
   const dims = messages.screens.car.viewer.dims;
   const body = `M${px(0)} ${py(8)} L${px(4)} ${py(height * 0.55)} L${px(length * 0.35)} ${py(height * 0.82)} L${px(length * 0.62)} ${py(height * 0.98)} L${px(length * 0.75)} ${py(height * 0.9)} L${px(length * 0.9)} ${py(height * 0.55)} L${px(length)} ${py(height * 0.42)} L${px(length)} ${py(6)} L${px(length * 0.86)} ${py(4)} L${px(length * 0.7)} ${py(10)} L${px(length * 0.3)} ${py(10)} L${px(length * 0.12)} ${py(4)} Z`;
   return (

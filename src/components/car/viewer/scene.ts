@@ -788,12 +788,14 @@ type Aim = (fx: number, fy: number, fz: number) => THREE.Vector3;
 const SPONSOR_SPOTS: Record<SponsorSpot, (at: Aim) => [THREE.Vector3, THREE.Vector3]> = {
   // The nose points down -x, so the front of the car is the low end of the box and each spot fires
   // inward from outside it: stand off the panel, aim through the car, take the first surface hit.
-  nose: (at) => [at(-0.4, 0.45, 0.5), at(0.25, 0.45, 0.5)],
-  frontWing: (at) => [at(0.04, 1.4, 0.5), at(0.04, 0.02, 0.5)],
-  sidepodLeft: (at) => [at(0.52, 0.42, 1.55), at(0.52, 0.42, 0.5)],
-  sidepodRight: (at) => [at(0.52, 0.42, -0.55), at(0.52, 0.42, 0.5)],
+  // The nose and the front wing are shot from above, the wing off to one side of the nose; the
+  // sidepods low on the flank, where they are; the rear wing on the outside of an endplate.
+  nose: (at) => [at(0.26, 1.4, 0.5), at(0.26, 0.1, 0.5)],
+  frontWing: (at) => [at(0.04, 1.4, 0.2), at(0.04, 0.02, 0.2)],
+  sidepodLeft: (at) => [at(0.52, 0.28, 1.55), at(0.52, 0.28, 0.5)],
+  sidepodRight: (at) => [at(0.52, 0.28, -0.55), at(0.52, 0.28, 0.5)],
   engineCover: (at) => [at(0.68, 1.6, 0.5), at(0.68, 0.3, 0.5)],
-  rearWing: (at) => [at(1.45, 0.86, 0.5), at(0.78, 0.86, 0.5)],
+  rearWing: (at) => [at(0.95, 0.62, 1.55), at(0.95, 0.62, 0.5)],
 };
 
 /**

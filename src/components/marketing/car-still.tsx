@@ -213,12 +213,12 @@ async function drawing(host: HTMLElement, url: string, view: "side" | "top") {
   const ink = new LineMaterial({ color: 0x1b1b1b, linewidth: 1.1, worldUnits: false });
   const outline = new LineMaterial({ color: 0x141414, linewidth: 1.8, worldUnits: false });
   for (const material of [ink, outline]) material.resolution.set(width * window.devicePixelRatio, height * window.devicePixelRatio);
-  // Decals are paint, not shape: in a line drawing their edges would scribble over the body.
+  // Decals and pinstripes are paint, not shape: in a line drawing their edges would scribble over the body.
   const meshes: THREE.Mesh[] = [];
   object.traverse((child) => {
     const mesh = child as THREE.Mesh;
     if (!mesh.isMesh) return;
-    if (!Array.isArray(mesh.material) && mesh.material.name === "decals") mesh.visible = false;
+    if (!Array.isArray(mesh.material) && (mesh.material.name === "decals" || mesh.material.name === "accent")) mesh.visible = false;
     else meshes.push(mesh);
   });
   scene.add(object);

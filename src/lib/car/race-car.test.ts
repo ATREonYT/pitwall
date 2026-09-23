@@ -39,8 +39,12 @@ describe("the sample race car", () => {
     expect(front.min.y).toBeCloseTo(0, 1);
     expect(front.max.y - front.min.y).toBeCloseTo(RACE_CAR.wheelRadius * 2, 1);
     expect(rear.getCenter(new THREE.Vector3()).x - front.getCenter(new THREE.Vector3()).x).toBeCloseTo(128, 1);
+    // The drawings put the front axle 38 back from the front of the car.
+    expect(front.getCenter(new THREE.Vector3()).x - box(v4).min.x).toBeCloseTo(38, 0);
     const wing = box(part(v4, "RearWing"));
     expect(wing.max.z - wing.min.z).toBeCloseTo(RACE_CAR.rearWingSpan, 0);
+    const frontWing = box(part(v4, "FrontWing"));
+    expect(frontWing.max.z - frontWing.min.z).toBeCloseTo(RACE_CAR.frontWingSpan, 0);
   });
 
   it("keeps every part inside the car's own outline and the tallest point on the rear wing", () => {
