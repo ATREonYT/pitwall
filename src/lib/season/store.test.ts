@@ -225,3 +225,77 @@ describe("playbook actions", () => {
     expect(season.activity[0]?.text).toBe(`Alex set up the season from the playbook, ${report.count} steps planned`);
   });
 });
+
+describe("building the car", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("logging work puts it on the part's history and the team's log, and can move the part on", () => {
+    const entry = useSeason.getState().logWork({ partId: "bp-front-wing", minutes: 40, text: "Cured the wing and cut the supports off", moveOn: true, evidence: false });
+    const { season } = useSeason.getState();
+    expect(season.buildLog[0]).toEqual(entry);
+    expect(entry).toMatchObject({ memberId: "u-alex", daysAgo: 0, minutes: 40, moved: "finish" });
+    const part = season.build.parts.find((each) => each.id === "bp-front-wing")!;
+    expect(part.stage).toBe("finish");
+    // Moving on clears whatever it was waiting for: the print is out.
+    expect(part.waiting).toBeNull();
+    expect(season.activity[0]).toMatchObject({ kind: "build", link: { type: "part", id: "bp-front-wing" } });
+    expect(season.activity[0]!.text).toContain("40 min on Front wing");
+  });
+
+  it("logging work without moving on leaves the part where it is, and can file evidence", () => {
+    const before = useSeason.getState().season.evidence.length;
+    useSeason.getState().logWork({ partId: "bp-rear-wing", minutes: 30, text: "Endplates thickened to 1.2 mm", moveOn: false, evidence: true });
+    const { season } = useSeason.getState();
+    expect(season.build.parts.find((each) => each.id === "bp-rear-wing")!.stage).toBe("cad");
+    expect(season.evidence).toHaveLength(before + 1);
+    expect(season.evidence[0]).toMatchObject({ type: "note", section: "design_engineering", linked: { type: "part", id: "bp-rear-wing" } });
+  });
+
+  it("moving on from the last stage finishes the part", () => {
+    useSeason.getState().setPartStage("bp-wheels", "test");
+    useSeason.getState().logWork({ partId: "bp-wheels", minutes: 20, text: "Ten runs, no wobble", moveOn: true, evidence: false });
+    const part = useSeason.getState().season.build.parts.find((each) => each.id === "bp-wheels")!;
+    expect(part).toMatchObject({ stage: "test", done: true });
+  });
+
+  it("a part can be given to someone, and a new part starts at the beginning", () => {
+    useSeason.getState().updatePart("bp-tether", { ownerId: "u-maya" });
+    const added = useSeason.getState().addPart({ name: "Wheel pods", kind: "pods", process: "print", count: 2, ownerId: null });
+    const { season } = useSeason.getState();
+    expect(season.build.parts.find((each) => each.id === "bp-tether")!.ownerId).toBe("u-maya");
+    expect(season.build.parts[season.build.parts.length - 1]).toEqual(added);
+    expect(added).toMatchObject({ stage: "design", done: false, count: 2 });
+    expect(season.activity[0]!.text).toContain("Wheel pods");
+    expect(season.activity[1]!.text).toContain("Maya");
+  });
+});
+
+describe("sessions and the note for the next person", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("starting a session replaces my last one and leaves the others running", () => {
+    useSeason.getState().startSession({ partId: "bp-rear-wing", goal: "Endplates thickened" });
+    useSeason.getState().startSession({ partId: "bp-halo", goal: "Halo modelled" });
+    const { sessions } = useSeason.getState().season;
+    expect(sessions.filter((session) => session.memberId === "u-alex")).toHaveLength(1);
+    expect(sessions.find((session) => session.memberId === "u-alex")).toMatchObject({ partId: "bp-halo", goal: "Halo modelled" });
+    expect(sessions.some((session) => session.memberId === "u-noa")).toBe(true);
+  });
+
+  it("logging work parks my session and leaves the next step and the blocker on the part", () => {
+    useSeason.getState().startSession({ partId: "bp-rear-wing", goal: "Endplates thickened" });
+    useSeason.getState().logWork({ partId: "bp-rear-wing", minutes: 45, text: "Endplates at 1.2 mm", moveOn: false, evidence: false, next: "Run the CFD again at 20 m/s", stuck: "Need the CFD licence back from the library PC" });
+    const { season } = useSeason.getState();
+    expect(season.sessions.some((session) => session.memberId === "u-alex")).toBe(false);
+    expect(season.build.parts.find((part) => part.id === "bp-rear-wing")).toMatchObject({ next: "Run the CFD again at 20 m/s", stuck: "Need the CFD licence back from the library PC" });
+  });
+
+  it("an empty blocker clears the old one, and stopping a session logs nothing", () => {
+    const before = useSeason.getState().season.buildLog.length;
+    useSeason.getState().startSession({ partId: "bp-wheels", goal: "Seats reamed" });
+    useSeason.getState().endSession();
+    expect(useSeason.getState().season.buildLog).toHaveLength(before);
+    useSeason.getState().logWork({ partId: "bp-wheels", minutes: 30, text: "Reamed the two tight seats", moveOn: false, evidence: false, stuck: "" });
+    expect(useSeason.getState().season.build.parts.find((part) => part.id === "bp-wheels")!.stuck).toBe("");
+  });
+});

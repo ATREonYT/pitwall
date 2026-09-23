@@ -142,6 +142,41 @@ export function exampleSeason(): Season {
       { id: "st-1", memberId: "u-noa", ms: 230, daysAgo: 5 },
     ],
     race: { targetS: 1.15 },
+    // The race car being built from v4 in CAD-freeze week: the body waits for its CNC slot, the
+    // front wing is printing, the wheels are being finished, and the tether guides have no owner.
+    build: {
+      versionId: "v4",
+      parts: [
+        { id: "bp-body", name: "Body", kind: "body", count: 1, process: "cnc", stage: "check", done: false, ownerId: "u-noa", next: "Check the wall round the cartridge chamber before the CNC slot", waiting: null, stuck: "", massG: null, idleDays: 1 },
+        { id: "bp-front-wing", name: "Front wing", kind: "frontWing", count: 1, process: "print", stage: "make", done: false, ownerId: "u-noa", next: "Pick up the resin print and cure it", waiting: { on: "print", days: 1 }, stuck: "", massG: null, idleDays: 0 },
+        { id: "bp-rear-wing", name: "Rear wing", kind: "rearWing", count: 1, process: "print", stage: "cad", done: false, ownerId: "u-noa", next: "Stiffen the endplates: the last one flexed on the rig", waiting: null, stuck: "", massG: null, idleDays: 3 },
+        { id: "bp-wheels", name: "Wheels", kind: "wheels", count: 4, process: "print", stage: "finish", done: false, ownerId: "u-maya", next: "Spin each wheel on its axle and set aside any that wobble", waiting: null, stuck: "The bearings will not press into two of the wheels: the seats came out tight", massG: 5.2, idleDays: 0 },
+        { id: "bp-axles", name: "Axles and bearings", kind: "axles", count: 2, process: "bought", stage: "make", done: false, ownerId: "u-maya", next: "Cut both axles to length and take the burr off the ends", waiting: { on: "delivery", days: 4 }, stuck: "", massG: null, idleDays: 4 },
+        { id: "bp-tether", name: "Tether line guides", kind: "tether", count: 2, process: "bought", stage: "check", done: false, ownerId: null, next: "Check the line runs through both guides without touching the body", waiting: null, stuck: "", massG: null, idleDays: 9 },
+        { id: "bp-halo", name: "Halo", kind: "halo", count: 1, process: "print", stage: "cad", done: false, ownerId: "u-alex", next: "Model it at the size the rules give", waiting: null, stuck: "", massG: null, idleDays: 5 },
+        { id: "bp-helmet", name: "Driver helmet", kind: "helmet", count: 1, process: "print", stage: "design", done: false, ownerId: "u-dan", next: "Sketch the helmet in the team colours", waiting: null, stuck: "", massG: null, idleDays: 6 },
+        { id: "bp-livery", name: "Livery and decals", kind: "livery", count: 1, process: "hand", stage: "design", done: false, ownerId: "u-dan", next: "Send the decal artwork to the printer by Friday", waiting: null, stuck: "", massG: null, idleDays: 2 },
+      ],
+    },
+    // Noa is at the printer now, and said what she would have done by the end of it.
+    sessions: [{ memberId: "u-noa", partId: "bp-front-wing", goal: "Supports off and the wing cured", startedAt: Date.now() - 35 * 60_000 }],
+    buildLog: [
+      { id: "bl-1", memberId: "u-noa", partId: "bp-front-wing", daysAgo: 0, minutes: 45, text: "Set the front wing printing, supports on the underside", moved: "make" },
+      { id: "bl-2", memberId: "u-maya", partId: "bp-wheels", daysAgo: 0, minutes: 35, text: "Sanded all four wheels to 400 grit", moved: "finish" },
+      { id: "bl-3", memberId: "u-noa", partId: "bp-body", daysAgo: 1, minutes: 60, text: "Moved the body to the checks: CAD frozen at v4", moved: "check" },
+      { id: "bl-4", memberId: "u-dan", partId: "bp-livery", daysAgo: 2, minutes: 40, text: "First pass at the livery, two colourways", moved: null },
+      { id: "bl-5", memberId: "u-maya", partId: "bp-wheels", daysAgo: 2, minutes: 50, text: "Printed the second set of wheels; the first set was oval", moved: null },
+      { id: "bl-6", memberId: "u-alex", partId: null, daysAgo: 3, minutes: 30, text: "Booked the CNC for Thursday of week 8", moved: null },
+      { id: "bl-7", memberId: "u-noa", partId: "bp-rear-wing", daysAgo: 3, minutes: 55, text: "Rear wing in CFD: endplate flex shows up at 20 m/s", moved: null },
+      { id: "bl-8", memberId: "u-maya", partId: "bp-axles", daysAgo: 4, minutes: 20, text: "Ordered axles and bearings", moved: "make" },
+      { id: "bl-9", memberId: "u-alex", partId: "bp-halo", daysAgo: 5, minutes: 30, text: "Halo sketches from the rules drawing", moved: "cad" },
+      { id: "bl-10", memberId: "u-dan", partId: "bp-helmet", daysAgo: 6, minutes: 25, text: "Helmet ideas on the board", moved: null },
+      { id: "bl-11", memberId: "u-noa", partId: "bp-front-wing", daysAgo: 7, minutes: 70, text: "Front wing at +2 degrees, three CFD runs", moved: null },
+      { id: "bl-12", memberId: "u-maya", partId: "bp-wheels", daysAgo: 8, minutes: 45, text: "Wheel CAD checked against the axle", moved: "make" },
+      { id: "bl-13", memberId: "u-alex", partId: null, daysAgo: 10, minutes: 40, text: "Build list written, an owner on every part but the guides", moved: null },
+      { id: "bl-14", memberId: "u-noa", partId: "bp-body", daysAgo: 11, minutes: 90, text: "Nose fillet 3 mm, re-ran CFD", moved: null },
+      { id: "bl-15", memberId: "u-maya", partId: "bp-wheels", daysAgo: 12, minutes: 40, text: "Wheel profile modelled", moved: "cad" },
+    ],
     bookings: [
       { id: "b-1", machine: "3D printer", week: 6, day: 0, startHour: 10, hours: 2, label: "Wing brackets", memberId: "u-dan", versionId: "v4" },
       { id: "b-2", machine: "CNC router", week: 12, day: 1, startHour: 13, hours: 2, label: "Body v4, cars A and B", memberId: "u-noa", versionId: "v4" },

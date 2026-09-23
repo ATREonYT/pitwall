@@ -44,28 +44,15 @@ export interface ModelRecord {
 
 export const SHOWCASE_ID = "showcase";
 
-/** Where a part is on its way from a drawing to a car that runs. In order, because it is a path. */
-export const PART_STATES = ["designed", "made", "fitted", "tested"] as const;
-export type PartState = (typeof PART_STATES)[number];
-
-export interface PartStatus {
-  state: PartState;
-  ownerId: string | null;
-  /** The one thing that happens next, in the team's own words. */
-  next: string;
-}
-
 interface Stored {
   notes: Record<string, string>;
   decals: Record<string, DecalSpec[]>;
   renders: Record<string, string>;
   units: Record<string, Unit>;
-  /** Keyed "versionId:node". A part with no row is at the first step and nobody has it. */
-  status: Record<string, PartStatus>;
 }
 
 const KEY = "pitwall.car-models";
-const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {}, status: {} };
+const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {} };
 
 /** The two example cars, so the viewer has something real in it before anyone uploads. */
 // Written by scripts/make-demo-car.mjs alongside the files themselves.
@@ -81,7 +68,6 @@ function read(): Stored {
       decals: parsed.decals ?? {},
       renders: parsed.renders ?? {},
       units: parsed.units ?? {},
-      status: parsed.status ?? {},
     };
   } catch {
     return EMPTY;
@@ -98,7 +84,6 @@ interface ModelState extends Stored {
   clearModel: (versionId: string) => void;
   setLoaded: (versionId: string, loaded: { parts: LoadedPart[]; triangles: number; size: [number, number, number] }) => void;
   setUnit: (versionId: string, unit: Unit) => void;
-  setPartStatus: (versionId: string, node: string, status: PartStatus) => void;
   showShowcase: (versionId: string) => void;
   setNote: (versionId: string, node: string, note: string) => void;
   setRender: (versionId: string, dataUri: string | null) => void;
@@ -112,9 +97,9 @@ interface ModelState extends Stored {
  */
 export const useModels = create<ModelState>((set, get) => {
   const persist = () => {
-    const { notes, decals, renders, units, status } = get();
+    const { notes, decals, renders, units } = get();
     try {
-      window.localStorage.setItem(KEY, JSON.stringify({ notes, decals, renders, units, status }));
+      window.localStorage.setItem(KEY, JSON.stringify({ notes, decals, renders, units }));
     } catch {
       // Out of room is not worth losing the model over.
     }
@@ -215,11 +200,6 @@ export const useModels = create<ModelState>((set, get) => {
         units: { ...state.units, [versionId]: unit },
         models: state.models[versionId] ? { ...state.models, [versionId]: { ...state.models[versionId]!, unit } } : state.models,
       }));
-      persist();
-    },
-
-    setPartStatus: (versionId, node, status) => {
-      set((state) => ({ status: { ...state.status, [`${versionId}:${node}`]: status } }));
       persist();
     },
 

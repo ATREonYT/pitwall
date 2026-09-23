@@ -125,6 +125,60 @@ export interface RaceGoals {
   targetS: number;
 }
 
+/** Where a part of the car is on its way to the track (the path is in src/lib/build/model.ts). */
+export type BuildStage = "design" | "cad" | "check" | "make" | "finish" | "fit" | "test";
+/** How a part is made, which decides the stages it goes through. */
+export type BuildProcess = "cnc" | "print" | "laser" | "hand" | "bought";
+/** What kind of part it is: for the tips that apply to it, and for matching the parts of a 3D model. */
+export type PartKind = "body" | "nose" | "frontWing" | "rearWing" | "wheels" | "axles" | "tether" | "pods" | "halo" | "helmet" | "livery" | "other";
+/** Something outside the team a part can be waiting on. */
+export type WaitKey = "machine" | "print" | "paint" | "glue" | "delivery" | "teacher";
+
+export interface BuildPart {
+  id: Id;
+  name: string;
+  kind: PartKind;
+  /** How many the car carries, like four wheels. */
+  count: number;
+  process: BuildProcess;
+  stage: BuildStage;
+  /** The last stage is done as well: built, fitted and tested. */
+  done: boolean;
+  ownerId: Id | null;
+  /** The one thing that happens next, in the team's own words. */
+  next: string;
+  waiting: { on: WaitKey; days: number } | null;
+  /** What its owner is stuck on, in their words, until somebody helps. Empty when nothing is. */
+  stuck: string;
+  /** Weighed, in grams, every copy together. */
+  massG: number | null;
+  /** Days since anything changed on it. */
+  idleDays: number;
+}
+
+/**
+ * A stint of work someone has started: what they are on, and what they said they will have done by
+ * the end of it. Ending it is "parking" it, with a note for whoever picks the part up next.
+ */
+export interface WorkSession {
+  memberId: Id;
+  partId: Id | null;
+  goal: string;
+  /** When it started, in milliseconds since 1970. */
+  startedAt: number;
+}
+
+export interface BuildLogEntry {
+  id: Id;
+  memberId: Id;
+  partId: Id | null;
+  daysAgo: number;
+  minutes: number;
+  text: string;
+  /** The stage the work moved the part on to, if it did. */
+  moved: BuildStage | null;
+}
+
 export interface Booking {
   id: Id;
   machine: string;
@@ -162,7 +216,7 @@ export interface BudgetLine {
 export type EvidenceSection = "design_engineering" | "project_management" | "enterprise";
 
 export interface LinkRef {
-  type: "task" | "version" | "run" | "sponsor" | "checkin" | "milestone";
+  type: "task" | "version" | "run" | "sponsor" | "checkin" | "milestone" | "part";
   id: Id;
 }
 
@@ -199,7 +253,7 @@ export interface ActivityEntry {
   byId: Id;
   /** Short, human time like "09:12" or "2 days ago". */
   when: string;
-  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run";
+  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build";
   /** Already composed from `messages`, because the store owns no copy of its own. */
   text: string;
   link: LinkRef | null;
@@ -332,6 +386,12 @@ export interface Season {
   /** Goes on the reaction trainer, newest first. */
   starts: StartTrial[];
   race: RaceGoals;
+  /** The car being built now, part by part. */
+  build: { versionId: Id; parts: BuildPart[] };
+  /** Work logged against the car, newest first. */
+  buildLog: BuildLogEntry[];
+  /** Stints of work under way now, at most one each. */
+  sessions: WorkSession[];
   bookings: Booking[];
   sponsors: Sponsor[];
   budget: BudgetLine[];

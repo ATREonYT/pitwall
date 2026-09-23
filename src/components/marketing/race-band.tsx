@@ -6,6 +6,8 @@ import type { RaceSample } from "@/lib/race/sample";
 
 const t = messages.site.race;
 const levers = messages.screens.race.levers;
+/** The reaction chart runs from the lights going out to a quarter of a second. */
+const REACTION_SCALE_S = 0.25;
 
 /**
  * Race time on the public site: the sample car's time still to find and what each change would
@@ -15,6 +17,7 @@ const levers = messages.screens.race.levers;
 export function RaceBand({ race }: { race: RaceSample }) {
   const largest = Math.max(0, ...race.levers.map((lever) => lever.savingS));
   const scale = race.gapS > 0 ? Math.max(race.gapS, largest) : largest || 1;
+  const best = race.starters.find((starter) => starter.best);
   const spoken = race.levers.map((lever) => `${levers[lever.key].title} ${fill(t.levers.saving, { time: secs(lever.savingS) })}`).join(", ");
   return (
     <>
@@ -45,24 +48,31 @@ export function RaceBand({ race }: { race: RaceSample }) {
             <h3>{t.lights.title}</h3>
             <p>{t.lights.body}</p>
           </div>
-          <figure>
-            <div className="race-lights" role="img" aria-label={t.lights.label}>
+          <figure className="race-react" role="img" aria-label={fill(t.lights.label, { items: race.starters.map((starter) => `${starter.name} ${fill(t.lights.average, { time: secs(starter.trainerS) })}`).join(", ") })}>
+            {/* Five lamps drawn out: the moment the clock starts. Each bar runs from there to the press. */}
+            <div className="race-lamps" aria-hidden="true">
               {Array.from({ length: 5 }, (_, index) => (
-                <span key={index}>
-                  <i />
-                  <i />
+                <i key={index} />
+              ))}
+              <span>{t.lights.out}</span>
+            </div>
+            <div className="race-react-axis" aria-hidden="true">
+              {[0, 0.1, 0.2].map((tick) => (
+                <span key={tick} style={{ "--x": tick / REACTION_SCALE_S } as React.CSSProperties}>
+                  {tick === 0 ? "0" : tick.toFixed(1)}
                 </span>
               ))}
             </div>
-            <ul className="race-starters">
+            <ul aria-hidden="true">
               {race.starters.map((starter) => (
                 <li key={starter.name}>
                   <span>{starter.name}</span>
-                  {starter.best ? <small>{t.lights.best}</small> : null}
+                  <i style={{ "--w": Math.min(1, starter.trainerS / REACTION_SCALE_S) } as React.CSSProperties} />
                   <b>{fill(t.lights.average, { time: secs(starter.trainerS) })}</b>
                 </li>
               ))}
             </ul>
+            {best ? <p aria-hidden="true">{fill(t.lights.best, { name: best.name })}</p> : null}
           </figure>
         </article>
       </div>

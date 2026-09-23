@@ -9,7 +9,6 @@ import { FillText, Lines, useReveal } from "@/components/marketing/motion";
 import { RaceBand } from "@/components/marketing/race-band";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
 import { Stage } from "@/components/marketing/stage";
-import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Wordmark } from "@/components/ui/wordmark";
 import { fill, messages } from "@/lib/messages";
 import type { RaceSample } from "@/lib/race/sample";
@@ -31,7 +30,7 @@ const MOVES = ["plan", "car", "money", "portfolio"] as const;
  * to ask for early access. Things arrive once as they come into view and then hold still; with
  * reduced motion they simply appear.
  */
-export function Landing({ regions, race }: { regions: RegionOption[]; race: RaceSample }) {
+export function Landing({ regions, race, work }: { regions: RegionOption[]; race: RaceSample; /** Minutes logged on the sample car each day, oldest first. */ work: number[] }) {
   const total = AREAS.reduce((sum, area) => sum + AREA_POINTS[area], 0);
   return (
     <main className="site" id="top">
@@ -61,6 +60,8 @@ export function Landing({ regions, race }: { regions: RegionOption[]; race: Race
           <Cell title={t.product.versions.title} body={t.product.versions.body}><VersionsFragment /></Cell>
           <Cell title={t.product.rules.title} body={t.product.rules.body}><RulesFragment /></Cell>
           <Cell wide title={t.product.money.title} body={t.product.money.body}><MoneyFragment /></Cell>
+          <Cell wide title={t.product.session.title} body={t.product.session.body}><SessionFragment week={work} /></Cell>
+          <Cell title={t.product.tips.title} body={t.product.tips.body}><TipFragment /></Cell>
         </div>
       </Section>
 
@@ -182,7 +183,10 @@ function Judged() {
   );
 }
 
-/** The season in four moves, each a card that opens the screen where the move is made. */
+/**
+ * The season in four moves, read left to right like a strip of the season: a rule over each, the
+ * move, a line on it, and the screen where it is made. Hovering one turns its rule cobalt.
+ */
 function Moves() {
   const ref = useReveal<HTMLDivElement>();
   return (
@@ -195,17 +199,11 @@ function Moves() {
         <ol className="moves">
           {t.steps.items.map(([name, body], i) => {
             const key = MOVES[i]!;
-            const Icon = NAV_ICONS[key];
             const section = t.nav.productMenu.items[key].title;
             return (
               <li key={name} className="rv" style={{ "--i": i + 1 } as React.CSSProperties}>
                 <Link href={`/preview/${key}`} className="move">
-                  <span className="move-top">
-                    <span className="move-n">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="move-icon" aria-hidden="true">
-                      <Icon />
-                    </span>
-                  </span>
+                  <span className="move-n">{i + 1}</span>
                   <strong>{name}</strong>
                   <span className="move-body">{body}</span>
                   <span className="move-go">
@@ -466,6 +464,47 @@ function MoneyFragment() {
           <i style={{ "--w": `${pct}%` } as React.CSSProperties} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** A parked session as the next person finds it: what was done, and the step they start on. */
+function SessionFragment({ week }: { week: number[] }) {
+  const s = t.product.session;
+  const most = Math.max(1, ...week);
+  return (
+    <div className="cell-session">
+      <div className="cell-park">
+        <span className="cell-park-head">
+          <b>{s.part}</b>
+          <small>{s.minutes}</small>
+        </span>
+        <span>{s.did}</span>
+        <span className="cell-park-next">
+          <em>{s.nextLabel}</em>
+          {s.next}
+        </span>
+      </div>
+      <div className="cell-week">
+        <small>{s.week}</small>
+        <span>
+          {week.map((minutes, index) => (
+            <i key={index} style={{ "--h": minutes / most } as React.CSSProperties} />
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** One of the workspace's own tips, the way it appears on a part waiting on the printer. */
+function TipFragment() {
+  const copy = (messages.tips.items as Record<string, { title: string; body: string }>)[t.product.tips.tip];
+  return (
+    <div className="cell-tip">
+      <small>{messages.tips.areas.making}</small>
+      <b>{copy?.title}</b>
+      <span>{copy?.body}</span>
     </div>
   );
 }

@@ -14,8 +14,11 @@
 export const TRACK_M = 20;
 /** The air speed drag figures are quoted at: where teams usually run their CFD and wind tunnel. */
 export const DRAG_REF_MS = 20;
-/** The cartridge rides in the car: its shell all the way, its gas until it has gone. */
-const SHELL_KG = 0.025;
+/**
+ * The cartridge rides in the car: its shell all the way, its gas until it has gone. A charged
+ * cartridge is about 29 g (one national regulation sets 29 ± 0.5 g), 8 g of it gas.
+ */
+const SHELL_KG = 0.021;
 const GAS_KG = 0.008;
 /** How fast the push dies away. Most of it is spent in the first six or seven metres. */
 const PUSH_DECAY_S = 0.12;

@@ -25,7 +25,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { key: "next", section: "today", target: "next-move" },
   { key: "strip", section: "today", target: "season-strip" },
   { key: "playbook", section: "plan", query: "tab=playbook", target: "playbook" },
-  { key: "car", section: "car", target: "car" },
+  { key: "car", section: "car", target: "build" },
   { key: "race", section: "race", target: "race" },
   { key: "portfolio", section: "portfolio", target: "portfolio" },
   { key: "help", section: "portfolio", target: "help" },

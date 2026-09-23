@@ -5,6 +5,7 @@ import Link from "@/lib/workspace-navigation";
 import { ArrowRight, ClipboardPen, MessageSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TomorrowBand } from "@/components/plan/tomorrow-band";
+import { WorkCard } from "@/components/build/work-card";
 import { RaceCard } from "@/components/race/race-card";
 import { NextMove } from "@/components/today/next-move";
 import { WeekCard } from "@/components/today/week-card";
@@ -158,6 +159,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         </div>
 
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
+        <WorkCard />
         <RaceCard />
         <WeekCard />
         {embedded ? null : <GettingStarted />}

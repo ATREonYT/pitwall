@@ -5,7 +5,8 @@ import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
-import type { ActivityEntry, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackRun, Version } from "@/lib/season/types";
+import { nextStage } from "@/lib/build/model";
+import type { ActivityEntry, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, PartKind, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackRun, Version } from "@/lib/season/types";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -47,6 +48,19 @@ interface SeasonState {
   /** One go on the reaction trainer for whoever is signed in; null is a jump start. */
   recordStart: (ms: number | null) => void;
   setRaceTarget: (targetS: number) => void;
+  /** Puts a part at a stage; `done` says the last stage is passed as well. */
+  setPartStage: (partId: Id, stage: BuildStage, done?: boolean) => void;
+  updatePart: (partId: Id, patch: Partial<Pick<BuildPart, "ownerId" | "next" | "waiting" | "stuck" | "massG" | "name" | "count" | "process">>) => void;
+  addPart: (input: { name: string; kind: PartKind; process: BuildProcess; count: number; ownerId: Id | null }) => BuildPart;
+  /**
+   * What someone just did on the car, in a line: it goes on the part's history and the team's
+   * momentum, can move the part on a stage, and can go to the portfolio as evidence.
+   */
+  logWork: (input: { partId: Id | null; minutes: number; text: string; moveOn: boolean; evidence: boolean; next?: string; stuck?: string }) => BuildLogEntry;
+  /** Starts a stint of work on a part, with what will be done by the end of it. One at a time each. */
+  startSession: (input: { partId: Id | null; goal: string }) => void;
+  /** Stops my stint without logging anything. Logging work ends it too. */
+  endSession: () => void;
   addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number }) => void;
   inviteTeacher: (email: string) => void;
   regenerateCode: () => string;
@@ -307,6 +321,66 @@ export const useSeason = create<SeasonState>((set, get) => ({
     set((state) => ({ season: { ...state.season, starts: [{ id: nextId("st"), memberId: state.season.me, ms, daysAgo: 0 }, ...state.season.starts] } })),
 
   setRaceTarget: (targetS) => set((state) => ({ season: { ...state.season, race: { ...state.season.race, targetS } } })),
+
+  setPartStage: (partId, stage, done = false) =>
+    set((state) => {
+      const season = state.season;
+      const part = season.build.parts.find((entry) => entry.id === partId);
+      if (!part || (part.stage === stage && part.done === done)) return state;
+      const parts = season.build.parts.map((entry) => (entry.id === partId ? { ...entry, stage, done, idleDays: 0, waiting: done ? null : entry.waiting } : entry));
+      const text = fill(done ? a.partDone : a.partMoved, { who: nameOf(season, season.me), part: part.name, stage: messages.build.stages[stage].name });
+      return { season: logged({ ...season, build: { ...season.build, parts } }, "build", text, { type: "part", id: partId }) };
+    }),
+
+  updatePart: (partId, patch) =>
+    set((state) => {
+      const season = state.season;
+      const parts = season.build.parts.map((entry) => (entry.id === partId ? { ...entry, ...patch, idleDays: 0 } : entry));
+      const part = parts.find((entry) => entry.id === partId);
+      if (!part) return state;
+      let next: Season = { ...season, build: { ...season.build, parts } };
+      if ("ownerId" in patch && patch.ownerId) next = logged(next, "assigned", fill(a.partOwner, { who: nameOf(season, season.me), part: part.name, name: nameOf(season, patch.ownerId) }), { type: "part", id: partId });
+      return { season: next };
+    }),
+
+  addPart: (input) => {
+    const season = get().season;
+    const part: BuildPart = { id: nextId("bp"), name: input.name, kind: input.kind, count: Math.max(1, input.count), process: input.process, stage: "design", done: false, ownerId: input.ownerId, next: "", waiting: null, stuck: "", massG: null, idleDays: 0 };
+    const text = fill(a.partAdded, { who: nameOf(season, season.me), part: part.name });
+    set({ season: logged({ ...season, build: { ...season.build, parts: [...season.build.parts, part] } }, "build", text, { type: "part", id: part.id }) });
+    return part;
+  },
+
+  logWork: (input) => {
+    const season = get().season;
+    const part = input.partId ? season.build.parts.find((entry) => entry.id === input.partId) : undefined;
+    const onward = part && input.moveOn ? nextStage(part) : null;
+    // Moving on from the last stage means the part is finished.
+    const finishes = Boolean(part && input.moveOn && onward === null);
+    const entry: BuildLogEntry = { id: nextId("bl"), memberId: season.me, partId: part?.id ?? null, daysAgo: 0, minutes: input.minutes, text: input.text, moved: onward ?? (finishes ? part!.stage : null) };
+    // The note for whoever picks the part up next: the very next step, and anything in the way.
+    const handover = { ...(input.next !== undefined ? { next: input.next.trim() } : {}), ...(input.stuck !== undefined ? { stuck: input.stuck.trim() } : {}) };
+    const parts = part ? season.build.parts.map((each) => (each.id === part.id ? { ...each, ...handover, stage: onward ?? each.stage, done: each.done || finishes, idleDays: 0, waiting: onward || finishes ? null : each.waiting } : each)) : season.build.parts;
+    const text = fill(part ? a.worked : a.workedCar, { who: nameOf(season, season.me), minutes: input.minutes, part: part?.name ?? "", text: input.text });
+    // Logging is how a stint is parked, so mine ends here.
+    const sessions = season.sessions.filter((session) => session.memberId !== season.me);
+    let next = logged({ ...season, build: { ...season.build, parts }, buildLog: [entry, ...season.buildLog], sessions }, "build", text, part ? { type: "part", id: part.id } : null);
+    if (input.evidence) {
+      const evidence: Evidence = { id: nextId("e"), type: "note", title: input.text, section: "design_engineering", when: messages.workspace.today, byId: season.me, linked: part ? { type: "part", id: part.id } : null };
+      next = { ...next, evidence: [evidence, ...next.evidence] };
+    }
+    set({ season: next });
+    return entry;
+  },
+
+  startSession: (input) =>
+    set((state) => {
+      const season = state.season;
+      const session = { memberId: season.me, partId: input.partId, goal: input.goal.trim(), startedAt: Date.now() };
+      return { season: { ...season, sessions: [...season.sessions.filter((entry) => entry.memberId !== season.me), session] } };
+    }),
+
+  endSession: () => set((state) => ({ season: { ...state.season, sessions: state.season.sessions.filter((entry) => entry.memberId !== state.season.me) } })),
 
   addSponsor: (input) =>
     set((state) => {

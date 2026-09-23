@@ -15,6 +15,7 @@ const BASE = process.env.BASE ?? "http://localhost:3001";
 const OUT = path.join(process.cwd(), "public", "site");
 const SHOTS = [
   { name: "race", route: "/preview/race", wait: 1200 },
+  { name: "build", route: "/preview/car", wait: 1500 },
   { name: "plan", route: "/preview/plan", wait: 1200 },
   { name: "car", route: "/preview/car?tab=viewer", wait: 8000 },
   { name: "money", route: "/preview/money", wait: 1200 },

@@ -13,6 +13,8 @@ import { fill, messages } from "@/lib/messages";
 import { raceSummary, type RaceSummary, type Starter } from "@/lib/race/derive";
 import { parseSeconds, secs, TARGET_RANGE, within } from "@/lib/race/format";
 import { MASS_MARGIN_G, type Lever, type LeverKey } from "@/lib/race/model";
+import { tipsForTriggers, type TipTrigger } from "@/lib/build/tips";
+import { TipList } from "@/components/build/tip-list";
 import { memberForRole } from "@/lib/season/plan";
 import type { RoleKey } from "@/lib/season/playbook";
 import { useSeason } from "@/lib/season/store";
@@ -147,6 +149,9 @@ export function TimeView() {
   const top = rows[0];
   const next = starterSwap && summary.startSavingS > (top?.savingS ?? 0) ? fill(t.levers.starter.short, { name: starterSwap.best.name }) : top?.short;
   const event = season.team.event;
+  // What the numbers point at, most pressing first: runs that wander, weight to lose, a slow start.
+  const triggers: TipTrigger[] = [...(summary.loose ? (["looseRuns"] as const) : []), ...(summary.levers.some((lever) => lever.key === "mass") ? (["overMass"] as const) : []), ...(starterSwap ? (["slowStart"] as const) : [])];
+  const checks = tipsForTriggers(triggers, 3);
 
   return (
     <SplitScreen
@@ -218,6 +223,7 @@ export function TimeView() {
         </>
       }
       rail={
+        <>
         <Section label={t.starterTitle}>
           <div className="flex flex-col gap-3 px-2 py-2">
             {starterSwap ? (
@@ -261,6 +267,12 @@ export function TimeView() {
             </button>
           </div>
         </Section>
+        {checks.length > 0 ? (
+          <Section label={messages.tips.forRace}>
+            <TipList tips={checks} className="px-2 py-2" />
+          </Section>
+        ) : null}
+        </>
       }
     />
   );

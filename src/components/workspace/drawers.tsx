@@ -5,8 +5,9 @@ import Link from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Due } from "@/components/workspace/due";
+import { Frame, Line } from "@/components/workspace/drawer-frame";
+import { LogDrawer, PartDrawer } from "@/components/build/drawers";
 import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { Segmented } from "@/components/charts/segmented";
@@ -22,32 +23,6 @@ import { cn } from "@/lib/utils";
 
 const t = messages.workspace;
 const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
-
-/** Label/value line inside a drawer. */
-function Line({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[0.8125rem]">
-      <span className="text-muted-foreground w-24 shrink-0">{label}</span>
-      <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
-    </div>
-  );
-}
-
-function Frame({ open, title, kicker, description, children }: { open: boolean; title: React.ReactNode; kicker?: React.ReactNode; description: string; children: React.ReactNode }) {
-  const close = useUi((state) => state.close);
-  return (
-    <Sheet open={open} onOpenChange={(next) => !next && close()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
-        <SheetHeader className="gap-1 border-b px-5 py-4">
-          {kicker ? <div className="label-mono text-muted-foreground">{kicker}</div> : null}
-          <SheetTitle className="text-[0.9375rem] leading-snug font-semibold">{title}</SheetTitle>
-          <SheetDescription className="sr-only">{description}</SheetDescription>
-        </SheetHeader>
-        <div className="flex flex-1 flex-col overflow-y-auto">{children}</div>
-      </SheetContent>
-    </Sheet>
-  );
-}
 
 function TaskDrawer({ id }: { id: Id }) {
   const season = useSeason((state) => state.season);
@@ -344,7 +319,9 @@ function CheckinDrawer() {
   const season = useSeason((state) => state.season);
   const submit = useSeason((state) => state.submitCheckin);
   const close = useUi((state) => state.close);
-  const [form, setForm] = useState({ done: "", doing: "", stuck: "" });
+  // What I logged on the car this week is most of "done" already, so it starts there.
+  const logged = season.buildLog.filter((entry) => entry.memberId === season.me && entry.daysAgo < 7).map((entry) => entry.text);
+  const [form, setForm] = useState({ done: logged.join(". "), doing: "", stuck: "" });
   const fields = (["done", "doing", "stuck"] as const).map((key) => ({ key, label: t.checkin[key], placeholder: t.checkin[`placeholder${key[0]!.toUpperCase()}${key.slice(1)}` as "placeholderDone" | "placeholderDoing" | "placeholderStuck"] }));
   return (
     <Frame open title={t.checkin.title} kicker={fill(t.checkin.week, { week: season.team.week })} description={t.checkin.title}>
@@ -364,6 +341,7 @@ function CheckinDrawer() {
             <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[0.8125rem] outline-none" />
           </div>
         ))}
+        {logged.length > 0 ? <p className="text-muted-foreground px-5 pt-1 text-xs">{t.checkin.fromLog}</p> : null}
         <p className="text-muted-foreground px-5 py-3 text-xs">{t.checkin.thanks}</p>
         <div className="mt-auto flex justify-end border-t px-5 py-3">
           <Button type="submit" size="sm" disabled={!form.done.trim() && !form.doing.trim()}>
@@ -461,6 +439,10 @@ export function Drawers() {
       return <AssignDrawer memberId={drawer.memberId} />;
     case "identity":
       return <IdentityDrawer />;
+    case "part":
+      return <PartDrawer key={drawer.id} id={drawer.id} />;
+    case "log":
+      return <LogDrawer key={drawer.partId ?? "car"} partId={drawer.partId} park={drawer.park} />;
   }
 }
 

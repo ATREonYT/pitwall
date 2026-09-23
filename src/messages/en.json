@@ -547,6 +547,7 @@
       "title": "Car",
       "empty": "No car versions yet.",
       "tabs": {
+        "build": "Build",
         "versions": "Versions",
         "viewer": "3D viewer",
         "spec": "Spec check",
@@ -828,26 +829,14 @@
           "allNote": "Every part, solid, the way it came out of CAD."
         },
         "todo": {
-          "title": "What needs doing",
-          "note": "Where each part is on its way to a car that runs, and who has it. Set it here and anybody without the CAD can see the state of the car.",
-          "progress": "{done} of {total} parts tested",
-          "filter": {
-            "open": "Still to do",
-            "all": "Every part"
-          },
-          "state": "Stage",
-          "states": {
-            "designed": "Designed",
-            "made": "Made",
-            "fitted": "Fitted",
-            "tested": "Tested"
-          },
-          "owner": "Who",
-          "nobody": "Nobody yet",
-          "next": "Next",
-          "nextPlaceholder": "What happens next for this part",
-          "nothingOpen": "Every part is tested. Go racing.",
-          "mark": "Mark {state}"
+          "title": "The build",
+          "note": "Where every part is, from the build list. Pick a part to find it on the car.",
+          "progress": "{done} of {total} parts done",
+          "openBuild": "Open the build",
+          "inBuild": "Open on the build list",
+          "notOnBuild": "This part is not on the build list yet.",
+          "addToBuild": "Add it to the build",
+          "added": "{name} added to the build"
         }
       },
       "spec": {
@@ -917,7 +906,7 @@
         "parts": "parts",
         "bbox": "Bounding box"
       },
-      "blurb": "Every version and what it measured",
+      "blurb": "The car part by part, version by version, and what each one measured.",
       "engineer": {
         "title": "Race engineer",
         "blurb": "Keeps the car legal. The check below needs no AI at all; the questions do.",
@@ -1782,7 +1771,8 @@
       "thanks": "Logged. It feeds the status report draft.",
       "placeholderDone": "What got finished",
       "placeholderDoing": "What is next",
-      "placeholderStuck": "What is in the way, if anything"
+      "placeholderStuck": "What is in the way, if anything",
+      "fromLog": "Filled in from the work you logged this week. Change anything."
     },
     "timelineBuffer": "Buffer",
     "taskOne": "task",
@@ -1809,7 +1799,7 @@
       "whatFor": {
         "today": "What needs you right now, and the one check-in a week.",
         "plan": "The whole season: the timeline, the board you drag work across, who is loaded and what could go wrong.",
-        "car": "Every version of the car, its numbers, the rules check and the workshop calendar.",
+        "car": "The car part by part: what stage each part is at, who has it, what it waits on, and tips for it. Versions, 3D, the rules check and the workshop are here too.",
         "race": "Race time and reaction time: where the next hundredth is, every run off the timing gate, and the start lights to practise on.",
         "money": "Sponsors you are chasing and what the season is costing.",
         "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
@@ -1847,7 +1837,13 @@
       "ready": "{key} can start now that {blocker} is done",
       "marked": "{who} marked {title} as done",
       "skipped": "{who} left out {title}",
-      "setup": "{who} set up the season from the playbook, {count} steps planned"
+      "setup": "{who} set up the season from the playbook, {count} steps planned",
+      "partMoved": "{who} moved {part} to {stage}",
+      "partDone": "{who} finished {part}",
+      "partOwner": "{who} gave {part} to {name}",
+      "partAdded": "{who} added {part} to the build",
+      "worked": "{who} spent {minutes} min on {part}: {text}",
+      "workedCar": "{who} spent {minutes} min on the car: {text}"
     },
     "comment": {
       "title": "Comments",
@@ -2039,7 +2035,7 @@
           },
           "car": {
             "title": "Car",
-            "body": "Versions, the 3D viewer, the rules check and the workshop."
+            "body": "Every part on its way to the track, and every version in 3D."
           },
           "race": {
             "title": "Race",
@@ -2096,7 +2092,7 @@
         "Find the next hundredth.",
         "Whole team. One plan."
       ],
-      "lead": "Log every run, see what each change is worth to your car, and plan the work that takes the time off, with the money and the portfolio in the same place.",
+      "lead": "See what each change is worth to your car, and get the whole team working on it.",
       "primary": "Explore the workspace",
       "secondary": "Request early access",
       "alt": "The sample team's car, rendered from its own 3D model."
@@ -2109,7 +2105,7 @@
     },
     "statement": {
       "eyebrow": "What it does",
-      "text": "A car gets faster when a few busy people do the right small jobs in the right order. SubOne measures every run, works out what each change is worth to your car, and turns the best of them into tasks with owners, next to the money and the portfolio, so the time comes off and the evidence is there when the judges ask for it.",
+      "text": "A faster car is a team doing the right jobs in the right order. SubOne shows you which jobs, and who is on each one.",
       "stats": {
         "plays": "steps in the season playbook, in the order they have to happen",
         "phases": "phases, from forming the team to race day",
@@ -2120,10 +2116,10 @@
     "race": {
       "eyebrow": "Race time",
       "title": "Where the next hundredth is.",
-      "lead": "Racing is the biggest single area on the scorecard, {points} of the {total} points. SubOne logs every run off the timing gate and works out, from those runs, what each change is worth to your car.",
+      "lead": "Racing carries {points} of the {total} points. Log your runs and SubOne ranks what each change is worth.",
       "levers": {
         "title": "Ranked by what it is worth",
-        "body": "A small physics model, fitted to the team's own runs, says what a gram, a tenth less drag or wheels that run free would take off, largest first. Each one becomes a task with an owner.",
+        "body": "Fitted to your own runs, biggest first. Each change becomes a task with an owner.",
         "head": "{version} · best {best} s · target {target} s",
         "toFind": "{gap} s to find",
         "saving": "−{time} s",
@@ -2131,10 +2127,11 @@
       },
       "lights": {
         "title": "Lights out",
-        "body": "Reaction is timed on its own and counts in every knockout race. Practise on the lights, and the quickest reliable starter takes the trigger.",
+        "body": "Reaction is timed on its own. Practise on the lights and the quickest reliable starter takes the trigger.",
         "average": "{time} s",
-        "best": "Quickest reliable",
-        "label": "Five start lights, all on."
+        "best": "{name} is the quickest reliable starter.",
+        "label": "Average reaction from lights out: {items}.",
+        "out": "0 is the moment they go out"
       },
       "note": "Sample data, worked out by the product's own model.",
       "open": "Open Race with sample data"
@@ -2214,10 +2211,10 @@
     "product": {
       "title": "Less chasing. More making.",
       "eyebrow": "Day to day",
-      "lead": "Everything a season needs is on one screen each, and every screen knows what the others are doing. The figures are sample data.",
+      "lead": "One screen for each part of the season, all working from the same plan.",
       "calendar": {
         "title": "A calendar the whole team can read",
-        "body": "Milestones, workshop slots, exams and posts on one month, with who owns what and a reminder the day before anything is due.",
+        "body": "Milestones, workshop slots, exams and posts on one month, with an owner on each and a reminder the day before.",
         "days": [
           "Mon",
           "Tue",
@@ -2236,7 +2233,7 @@
       },
       "versions": {
         "title": "Every version, measured",
-        "body": "Mass, drag and best time for each car, with the change since the last one, so a decision is a number rather than a feeling.",
+        "body": "Mass, drag and best time for every version, so a decision is a number, not a feeling.",
         "stats": [
           [
             "1.198 s",
@@ -2254,7 +2251,7 @@
       },
       "rules": {
         "title": "The rules, checked as you go",
-        "body": "Type the measurements and see which clauses pass, which cost points, and what the engineer has to say about the rest.",
+        "body": "Type the measurements and see which rules pass and which would cost points.",
         "rows": [
           [
             "Mass",
@@ -2276,7 +2273,7 @@
       },
       "money": {
         "title": "Money and marketing in the same room",
-        "body": "Sponsors, what they were promised, what it cost, and how the team is being seen, on the same screen as the car.",
+        "body": "Sponsors, what they were promised and what it cost, next to the car.",
         "meters": [
           [
             "Raised",
@@ -2294,6 +2291,21 @@
             75
           ]
         ]
+      },
+      "session": {
+        "title": "Sessions that pick up where the last one stopped",
+        "body": "Say what you will finish by the end of the session. When you stop, park it with the next step, and the next person starts right there.",
+        "part": "Halo",
+        "minutes": "45 min",
+        "did": "Modelled and checked against the drawing",
+        "nextLabel": "Next",
+        "next": "Print a test halo and check it fits the recess",
+        "week": "This week on the car"
+      },
+      "tips": {
+        "title": "The right tip at the right moment",
+        "body": "Short, practical advice for the part in front of you and the stage it is at.",
+        "tip": "makeCure"
       }
     },
     "beta": {
@@ -2303,7 +2315,7 @@
         "Start on the",
         "front row."
       ],
-      "lead": "A small number of teams are in the beta this season. Tell us about yours and we will be in touch before your regional."
+      "lead": "A few teams are in the beta this season. Tell us about yours."
     },
     "footer": {
       "tagline": "Built for the next hundredth.",
@@ -2314,13 +2326,13 @@
     "showcase": {
       "title": "Every part of the season, one screen each.",
       "eyebrow": "The product",
-      "lead": "Pick a part of the work. This is the real product, with sample data, the way a team sees it.",
+      "lead": "The real product with sample data, the way a team sees it.",
       "open": "Open {section} with sample data",
       "tabs": {
         "race": {
           "label": "Race",
           "title": "The time still to find, and where it is",
-          "body": "Every run off the timing gate, a model fitted to your own runs that ranks what each change is worth, and start lights to practise on.",
+          "body": "Every run logged, every change ranked by the time it takes off.",
           "points": [
             "Best, target and the time to find, with the days left",
             "Mass, drag and friction ranked by what they take off this car",
@@ -2328,10 +2340,21 @@
           ],
           "alt": "The Race screen: the time still to find, and the changes that would take it off, ranked by what each is worth."
         },
+        "build": {
+          "label": "Build",
+          "title": "Every part of the car, on its way to the track",
+          "body": "Each part moves from design to tested, with an owner, a next step and what it is waiting on.",
+          "points": [
+            "The whole car at a glance, part by part",
+            "What is stuck, waiting or has nobody on it",
+            "Tips for the part and the stage it is at"
+          ],
+          "alt": "The Build view: every part of the car at its stage, what needs a hand, and the team's work over the last two weeks."
+        },
         "plan": {
           "label": "Plan",
           "title": "The season, end to end",
-          "body": "Milestones on a timeline with buffers, tasks on a board, a calendar the whole team can read, and workload per person so nobody carries the build alone.",
+          "body": "Timeline, board, calendar and workload, so nobody carries the build alone.",
           "points": [
             "Calendar, timeline, board, workload and risks are views of the same plan",
             "A reminder the day before anything is due",
@@ -2342,7 +2365,7 @@
         "car": {
           "label": "Car",
           "title": "Every version, measured and checked",
-          "body": "Upload each car, see it in 3D, compare versions, and check the measurements against the rules before scrutineering does.",
+          "body": "Every version in 3D, measured and checked against the rules.",
           "points": [
             "Mass, drag and best time per version, with the change since the last",
             "Outside view first, then the internals, with a to-do per part",
@@ -2353,7 +2376,7 @@
         "money": {
           "label": "Money",
           "title": "Sponsors in, costs out",
-          "body": "A pipeline for sponsors, what each of them was promised, and a budget that shows what the season costs before it is spent.",
+          "body": "Sponsors, their promises and the budget, before it is spent.",
           "points": [
             "Drag a sponsor between stages as the conversation moves",
             "Every promise to a sponsor tracked until it is kept",
@@ -2364,7 +2387,7 @@
         "marketing": {
           "label": "Marketing",
           "title": "What the team has done to be known",
-          "body": "Objectives by phase, a channel's figures week by week, a content calendar, and insights that come from your own numbers.",
+          "body": "Goals, channels and a content calendar, with insights from your own numbers.",
           "points": [
             "Followers against target, drawn by hand from your figures",
             "Posts land on the team calendar",
@@ -2375,7 +2398,7 @@
         "portfolio": {
           "label": "Portfolio",
           "title": "Evidence as you go",
-          "body": "A feed of what the team made and learned, against the checklist the judges read, so the portfolio is written by the season rather than the night before.",
+          "body": "The evidence collects while you work, against what the judges read.",
           "points": [
             "Photos, notes and test results tagged to criteria",
             "Gaps show before the deadline does",
@@ -2386,7 +2409,7 @@
         "chat": {
           "label": "Chat",
           "title": "Talk, and change the plan from the thread",
-          "body": "Channels per department, a thread per task, commands that turn a message into work, and a catch-up for when you have been away.",
+          "body": "Channels, a thread per task, and commands that turn a message into work.",
           "points": [
             "A slash command turns a message into a task",
             "Mentions come first when you catch up",
@@ -2402,19 +2425,19 @@
       "items": [
         [
           "Set up",
-          "Pick the date of your regional and the template builds the season backwards from it, buffers included."
+          "Pick your event date. The season plans itself backwards from it."
         ],
         [
           "Build",
-          "Versions, runs off the timing gate and the workshop calendar, with the rules checked and each change ranked by the time it takes off."
+          "Every version, part and run, with the rules checked as you go."
         ],
         [
           "Fund and promote",
-          "Sponsors, budget and posts in the same place as the car they pay for."
+          "Sponsors, budget and posts next to the car they pay for."
         ],
         [
           "Race and show",
-          "The portfolio and the pit display come from the evidence you kept all along."
+          "The portfolio builds itself from the evidence you kept."
         ]
       ],
       "open": "Open {section}"
@@ -2429,11 +2452,11 @@
         ],
         [
           "How does it know what a change is worth?",
-          "It fits a small physics model to your own runs: the cartridge's push, air drag that grows with speed, and the friction of the wheels and guides. It ranks changes rather than promising times, and it fits better with every run you log."
+          "It fits a small physics model to your own runs. It ranks changes rather than promising times, and gets better with every run you log."
         ],
         [
           "Does the AI write our portfolio?",
-          "No. It checks measurements against the rules and answers questions from the ruleset, and every use is logged for the portfolio appendix. The writing is yours."
+          "No. It checks measurements against the rules and answers questions, and every use is logged. The writing is yours."
         ],
         [
           "What does it cost?",
@@ -2452,7 +2475,7 @@
     "engineering": {
       "title": "The car, drawn to the millimetre",
       "eyebrow": "The car",
-      "lead": "Every version is measured the moment it is uploaded, so the drawings, the rules check and the renders all come from the same model.",
+      "lead": "Measured the moment it is uploaded, so the drawings, the rules check and the renders all match.",
       "viewsLabel": "Drawing view",
       "views": {
         "side": "Side",
@@ -2486,7 +2509,7 @@
         "Built around the scorecard,",
         "not just the car."
       ],
-      "lead": "A thousand points across six areas, and three quarters of them are won off the track. Every step in the playbook says which area it scores in.",
+      "lead": "A thousand points, and three quarters of them are won off the track.",
       "link": "See where the points are"
     }
   },
@@ -2868,8 +2891,8 @@
         "body": "Every step a team has to take, in order, with the points each judged area carries. Plan a missing step and it lands on the right person's list with a date."
       },
       "car": {
-        "title": "The car, version by version",
-        "body": "Every version with its best time, mass and drag, checked against the rules before anything is cut. Open one to see it in 3D."
+        "title": "The car, part by part",
+        "body": "Every part on its way to the track, who has it and what it is waiting on. Log work as you go, and the next person starts where you stopped."
       },
       "race": {
         "title": "Where the time is",
@@ -2954,6 +2977,396 @@
       "lead": "Four questions set it up, and every step lands on the right person's list with a date.",
       "primary": "Take the tour",
       "secondary": "Request early access"
+    }
+  },
+  "build": {
+    "stages": {
+      "design": {
+        "name": "Design",
+        "done": "Sketched and agreed by the team"
+      },
+      "cad": {
+        "name": "CAD",
+        "done": "Modelled at the size it will be made"
+      },
+      "check": {
+        "name": "Checked",
+        "done": "Measured against the rules and against every part it meets, and looked over by a teammate"
+      },
+      "make": {
+        "name": "Made",
+        "done": "Machined, printed or bought, then measured against the CAD and weighed"
+      },
+      "finish": {
+        "name": "Finished",
+        "done": "Sanded, primed and painted, then measured and weighed again"
+      },
+      "fit": {
+        "name": "Fitted",
+        "done": "On the car, lined up, and staying there"
+      },
+      "test": {
+        "name": "Tested",
+        "done": "Run down the track and checked: nothing rubbing, nothing loose"
+      }
+    },
+    "processes": {
+      "cnc": "CNC",
+      "print": "3D printed",
+      "laser": "Laser cut",
+      "hand": "By hand",
+      "bought": "Bought"
+    },
+    "waits": {
+      "machine": "the CNC slot",
+      "print": "the printer",
+      "paint": "paint to dry",
+      "delivery": "a delivery",
+      "teacher": "a teacher",
+      "glue": "glue to cure"
+    },
+    "kinds": {
+      "body": "Body",
+      "nose": "Nose",
+      "frontWing": "Front wing",
+      "rearWing": "Rear wing",
+      "wheels": "Wheels",
+      "axles": "Axles and bearings",
+      "tether": "Tether line guides",
+      "pods": "Wheel pods",
+      "halo": "Halo",
+      "helmet": "Driver helmet",
+      "livery": "Livery and decals",
+      "other": "Other"
+    },
+    "tab": "Build",
+    "heading": "The race car, built from {version}",
+    "built": "Built",
+    "partsDone": "Parts done",
+    "partsDoneValue": "{done} of {total}",
+    "thisWeek": "This week",
+    "pipeline": "Where every part is",
+    "pipelineNote": "Each square is a part, grey while it waits on something. They move right as the work gets done.",
+    "attention": {
+      "title": "Needs a hand",
+      "waiting": "{part} has been waiting on {on} for {days} days",
+      "waitingOne": "{part} has been waiting on {on} since yesterday",
+      "waitingToday": "{part} went to {on} today",
+      "unowned": "Nobody has {part} yet",
+      "stalled": "{part} has not moved in {days} days",
+      "take": "Take it",
+      "open": "Open",
+      "clear": "Every part has an owner and is moving.",
+      "stuck": "{name} is stuck on {part}: {stuck}",
+      "help": "Help"
+    },
+    "parts": "Parts",
+    "addPart": "Add a part",
+    "addDialog": {
+      "title": "Add a part",
+      "description": "Anything the car needs designed, made, bought or finished.",
+      "name": "Name",
+      "namePlaceholder": "Wheel pods",
+      "kind": "Kind",
+      "process": "How it is made",
+      "count": "How many on the car",
+      "owner": "Who has it",
+      "nobody": "Nobody yet",
+      "submit": "Add part",
+      "added": "{name} added to the build"
+    },
+    "count": "×{count}",
+    "noNext": "No next step written down",
+    "waitingOn": "Waiting on {on}",
+    "nobody": "Nobody",
+    "moveOn": "Move to {stage}",
+    "finish": "Mark it done",
+    "finished": "Done",
+    "log": {
+      "button": "Log work",
+      "title": "Log work",
+      "description": "What you did on the car, in a line. It goes on the part's history and the team's week.",
+      "part": "Part",
+      "car": "The car in general",
+      "what": "What did you do?",
+      "whatPlaceholder": "Sanded the wheels to 400 grit",
+      "time": "How long",
+      "minutes": "{minutes} min",
+      "moveOn": "It is ready for {stage} now",
+      "finishes": "The part is finished",
+      "evidence": "Add it to the portfolio evidence",
+      "submit": "Log it",
+      "saved": "Logged {minutes} min on {part}",
+      "savedCar": "Logged {minutes} min on the car",
+      "needText": "Say what you did in a few words.",
+      "next": "Next step, for whoever picks it up",
+      "nextPlaceholder": "Where you stopped and the very next thing to do",
+      "stuck": "Stuck on anything?",
+      "stuckPlaceholder": "Leave empty if not",
+      "parkTitle": "Park it",
+      "parkDescription": "Where you got to, the next step and anything in the way. It is the note the next person reads."
+    },
+    "part": {
+      "stage": "Stage",
+      "owner": "Who has it",
+      "next": "Next step",
+      "nextPlaceholder": "The one thing that happens next",
+      "waiting": "Waiting on",
+      "notWaiting": "Nothing",
+      "mass": "Mass",
+      "massPlaceholder": "Grams",
+      "process": "Made by",
+      "history": "History",
+      "noHistory": "Nothing logged on this part yet.",
+      "tips": "Worth knowing now",
+      "save": "Save",
+      "saved": "Saved",
+      "doneWhen": "Done when: {done}",
+      "badMass": "Enter the mass in grams, like 5.2.",
+      "stuck": "Stuck",
+      "clearStuck": "Sorted"
+    },
+    "momentum": {
+      "title": "Work on the car",
+      "week": "{time} this week, from {people} people",
+      "weekOne": "{time} this week, from one person",
+      "none": "Nothing logged this week yet.",
+      "label": "Minutes of work logged each day for the last 14 days.",
+      "minutes": "Minutes",
+      "people": "People",
+      "today": "Today",
+      "recent": "From the workshop"
+    },
+    "time": {
+      "hm": "{hours} h {minutes} min",
+      "h": "{hours} h",
+      "m": "{minutes} min"
+    },
+    "trackLabel": "{stage}, step {n} of {total}",
+    "session": {
+      "title": "Working on the car",
+      "yourPart": "Your part",
+      "goal": "By the end of this session I will",
+      "goalPlaceholder": "Have the supports off and the wing cured",
+      "start": "Start session",
+      "now": "Working now",
+      "since": "{minutes} min in",
+      "by": "By the end: {goal}",
+      "park": "Park it",
+      "stop": "Stop without logging",
+      "none": "Nobody is working on the car right now.",
+      "noParts": "You have no parts on the car. Take one from the build.",
+      "openBuild": "Open the build",
+      "log": "Log work",
+      "on": "{name} on {part}",
+      "onCar": "{name} on the car"
+    }
+  },
+  "tips": {
+    "title": "Worth knowing now",
+    "today": "A tip for today",
+    "forRace": "Worth checking",
+    "source": "Read more at {site}",
+    "areas": {
+      "mass": "Mass",
+      "aero": "Aerodynamics",
+      "wheels": "Wheels and friction",
+      "making": "Making",
+      "finish": "Finish",
+      "assembly": "Assembly",
+      "testing": "Testing",
+      "start": "The start",
+      "safety": "Safety"
+    },
+    "items": {
+      "massBudget": {
+        "title": "Keep a mass budget",
+        "body": "Weigh every part as it is made, and the whole car after each coat and each bond, on scales that read to 0.01 g. Grams found at the end are the hardest to lose."
+      },
+      "massWorth": {
+        "title": "Every gram costs time",
+        "body": "The cartridge gives a fixed push, so a lighter car is a faster one: for a car of this class, a gram is worth about a hundredth of a second."
+      },
+      "massMargin": {
+        "title": "Finish just over the minimum",
+        "body": "Aim for about 0.2 g over the minimum mass. Scales disagree, and being under usually costs more than being slightly over. Check whether your class weighs the car with the cartridge in."
+      },
+      "massRim": {
+        "title": "Lighten the rim first",
+        "body": "A wheel has to be spun up as well as moved, so it costs more than its own mass, and mass at the rim costs the most. Take it off the rim before the hub."
+      },
+      "massCarried": {
+        "title": "Count the parts you have to carry",
+        "body": "The halo, helmet, guides and decals all add mass. Put them in the budget before the body CAD is frozen, or the car can end up over with nowhere left to lose it."
+      },
+      "massPaint": {
+        "title": "Paint is mass",
+        "body": "Filler, primer and paint all add grams. Spray thin coats and weigh after each one."
+      },
+      "aeroFrontal": {
+        "title": "Start with the frontal area",
+        "body": "Drag grows with the area the air meets. On these cars that is mostly the cartridge housing and the wheels, so start there."
+      },
+      "aeroSanity": {
+        "title": "Sanity-check the CFD",
+        "body": "Published figures for cars like this sit around 0.1 to 0.35 N of drag at 20 to 28 m/s. A result far outside that usually means a setup problem, not a breakthrough."
+      },
+      "aeroForce": {
+        "title": "Compare newtons, not coefficients",
+        "body": "A drag coefficient depends on which area it was worked out from. Compare the drag force at the same speed instead."
+      },
+      "aeroOneChange": {
+        "title": "Change one thing at a time",
+        "body": "Keep the CFD setup the same between runs, the domain, the mesh and the speed, and change only the shape. Otherwise the comparison means nothing."
+      },
+      "aeroWheels": {
+        "title": "The wheels make a lot of the drag",
+        "body": "Exposed spinning wheels are a big share of the drag. Shape pods and fairings round them, within what your class allows around the wheels."
+      },
+      "aeroStiff": {
+        "title": "Keep the wings stiff",
+        "body": "A wing that flexes changes the drag and can fail a flex test at scrutineering. Press a printed wing by hand before the final print."
+      },
+      "aeroConfirm": {
+        "title": "Check big gains for real",
+        "body": "When the CFD says a change saves more than about 5 %, confirm it with smoke or a wind tunnel before building the car round it."
+      },
+      "wheelSpin": {
+        "title": "Spin-test every wheel",
+        "body": "At race speed the wheels turn over ten thousand times a minute. Spin each one on its axle and set aside any that wobble."
+      },
+      "wheelSeat": {
+        "title": "Size the bearing seat from a test print",
+        "body": "Printed holes come out a little small. Print a test piece to size the seat before the final wheels, then press the bearings in straight, by hand."
+      },
+      "wheelBearings": {
+        "title": "Clean new bearings",
+        "body": "New bearings are packed with grease. Clean them with an adult there, in isopropyl alcohol in a ventilated room, dry them fully, then let track tests decide between dry and a drop of light oil."
+      },
+      "wheelAlign": {
+        "title": "Let the machine line up the axles",
+        "body": "Cut the axle holes and wheel-support faces in the CNC setup or with a jig. Holes made by hand are rarely square, and a car that crabs rubs the line."
+      },
+      "wheelContact": {
+        "title": "Only the wheels touch the track",
+        "body": "Only the wheels should touch the track and only the guides the line. Look for scuff marks after every session."
+      },
+      "wheelGuides": {
+        "title": "Smooth, straight guides",
+        "body": "Use guide holes that are smooth, hard-wearing and low in friction, lined up on the car's centreline so the line runs straight through both."
+      },
+      "wheelSecure": {
+        "title": "Check the wheels after every run",
+        "body": "A loose wheel is a slow wheel and can fail a safety check. Check them after every run and after any knock."
+      },
+      "wheelSize": {
+        "title": "Choose the wheel size on purpose",
+        "body": "Bigger wheels spin slower and lose less in the bearings, but add frontal area and weight to spin up. Check your class's limits, then decide."
+      },
+      "wheelRound": {
+        "title": "Make the wheels round",
+        "body": "Filament prints are often slightly out of round. Resin, nylon or machined wheels are usually rounder, and every wheel is worth measuring."
+      },
+      "makeCutter": {
+        "title": "Draw what the cutter can cut",
+        "body": "A ball-nose cutter leaves a rounded fillet in every inside corner. Model those radii before the final CFD run, so the car you test is the car you can make."
+      },
+      "makeTwoSides": {
+        "title": "Two sides, no undercuts",
+        "body": "The body is usually cut from two sides, so every surface has to be reachable from one side or the other. An undercut cannot be machined."
+      },
+      "makeTestCut": {
+        "title": "Test-cut a spare block",
+        "body": "Run the toolpaths on a spare block before the real cut. It costs far less than losing the race body to a wrong depth."
+      },
+      "makeBook": {
+        "title": "Book the machine early",
+        "body": "Machine time is usually the bottleneck. Book it as soon as the CAD is frozen, and cut the spare body in the same slot."
+      },
+      "makeCure": {
+        "title": "Wash and cure resin prints properly",
+        "body": "Wash and post-cure resin parts the way the resin maker says. Under-cured parts are weaker and keep changing size until they are cured."
+      },
+      "makeSupports": {
+        "title": "Supports where they do no harm",
+        "body": "Keep supports off wheel treads, bearing seats and wing leading edges. A support mark there costs drag or roundness."
+      },
+      "makeLayers": {
+        "title": "Print wings along the layers",
+        "body": "Filament prints are much weaker across their layers. Turn thin wings so they bend along the layers, not across them."
+      },
+      "makeEdges": {
+        "title": "Mind the thin edges",
+        "body": "Very thin trailing edges warp or snap. Check your printer maker's minimum wall thickness before thinning a wing edge further."
+      },
+      "makeTough": {
+        "title": "Tougher material for parts that get knocked",
+        "body": "Standard resins are brittle. A tough resin or nylon survives knocks at the end of the track better."
+      },
+      "finishDry": {
+        "title": "Sand the block dry",
+        "body": "The foam block soaks up water, so sand it dry and lightly, within what your class allows after machining."
+      },
+      "finishMeasure": {
+        "title": "Measure again after sanding and paint",
+        "body": "Sanding takes material off and paint puts it back. Re-measure every dimension with a limit after each."
+      },
+      "finishMask": {
+        "title": "Mask before you paint",
+        "body": "Mask the cartridge chamber, bearing seats, axle holes and guide holes before the primer, then test-fit a cartridge once the paint is dry."
+      },
+      "finishCoats": {
+        "title": "Thin coats, and time to cure",
+        "body": "Spray thin coats, wait between them as the tin says, and leave time for a full cure before the car is handled at the event."
+      },
+      "finishDecals": {
+        "title": "Decals before the final weigh",
+        "body": "Put the decals on before the final weigh-in, and seal their edges so they stay on at race speed."
+      },
+      "fitHalo": {
+        "title": "Bond the halo properly",
+        "body": "Where a halo is required it often takes the load that stops the car at the finish, so bond it fully into its recess."
+      },
+      "fitGuides": {
+        "title": "Load-test the guides",
+        "body": "Test each guide with a hanging weight before the event and after any repair. Your class's regulations say how."
+      },
+      "fitHomeCheck": {
+        "title": "Scrutineer the car at home",
+        "body": "About two weeks before the event, check both cars against every rule the way a scrutineer would. There is still time to fix what you find."
+      },
+      "fitSpares": {
+        "title": "Pack spares",
+        "body": "Take spare wheels with bearings fitted, spare wings and guides, glue and touch-up paint."
+      },
+      "testLog": {
+        "title": "Log every run",
+        "body": "Write down the version, its mass, the cartridge, the lane and anything odd for every run. One fast run proves nothing; a log shows a trend."
+      },
+      "testFive": {
+        "title": "Five runs for every change",
+        "body": "Compare two set-ups on at least five runs each, using the middle run and the spread. Cartridges alone vary enough to fool you on one run."
+      },
+      "testCartridges": {
+        "title": "Keep cartridges at room temperature",
+        "body": "Cartridge pressure rises with temperature. Keep them out of the sun and away from heaters, and never warm one up."
+      },
+      "testSpread": {
+        "title": "Runs spread? Check in this order",
+        "body": "The cartridges, how the car sits on the launcher, how freely the wheels spin, the guides rubbing, then anything loose."
+      },
+      "startSame": {
+        "title": "Set the car down the same way",
+        "body": "Guides on the line, car square, cartridge seated the same way every time. Small differences at the launch show up in the time."
+      },
+      "startPractise": {
+        "title": "Practise the start",
+        "body": "In knockout races the starter's reaction is added to the car's time, and going early is a false start. Practise on the lights."
+      },
+      "safety": {
+        "title": "Safety comes first",
+        "body": "Eye protection at launches, hands clear of the firing pin, a dust mask or extraction when sanding, and paint only somewhere ventilated."
+      }
     }
   }
 }

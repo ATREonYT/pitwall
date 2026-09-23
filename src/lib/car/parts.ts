@@ -1,4 +1,5 @@
 import { messages } from "@/lib/messages";
+import type { BuildPart, PartKind } from "@/lib/season/types";
 
 const t = messages.screens.car.viewer.parts;
 
@@ -73,3 +74,44 @@ export function describePart(node: string): PartInfo {
 }
 
 export const GROUP_ORDER: PartGroup[] = ["aero", "body", "running", "ballast", "fixings", "other"];
+
+
+/**
+ * The build list's kinds a mesh can belong to, most specific first: a nose that is machined with
+ * the body is the body on the build list, a wheel mesh is one of the "Wheels".
+ */
+const BUILD_KINDS: Record<keyof typeof t.known, PartKind[]> = {
+  frontWing: ["frontWing"],
+  rearWing: ["rearWing"],
+  shroud: ["pods", "body"],
+  nose: ["nose", "body"],
+  wheel: ["wheels"],
+  axle: ["axles"],
+  cartridge: ["body"],
+  tether: ["tether"],
+  ballast: ["body"],
+  body: ["body"],
+  aeroOther: ["other"],
+  fixing: ["other"],
+  pod: ["pods", "body"],
+  diffuser: ["body"],
+  halo: ["halo"],
+  helmet: ["helmet"],
+};
+
+/** The kind of build part a mesh is, for adding it to the build list when it is not there yet. */
+export function buildKindFor(node: string): PartKind {
+  const pattern = PATTERNS.find((entry) => entry.match.test(node));
+  return pattern ? (BUILD_KINDS[pattern.key][0] ?? "other") : "other";
+}
+
+/** The part on the build list a mesh belongs to, if there is one. */
+export function buildPartFor(node: string, parts: BuildPart[]): BuildPart | null {
+  const pattern = PATTERNS.find((entry) => entry.match.test(node));
+  if (!pattern) return null;
+  for (const kind of BUILD_KINDS[pattern.key]) {
+    const part = parts.find((entry) => entry.kind === kind);
+    if (part) return part;
+  }
+  return null;
+}

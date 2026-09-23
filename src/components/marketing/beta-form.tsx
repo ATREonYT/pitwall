@@ -86,7 +86,7 @@ export function BetaForm({ regions }: { regions: RegionOption[] }) {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         {error ? <FieldError>{error}</FieldError> : null}
         <Field>
-          <Button type="submit" size="lg" className="w-fit rounded-full px-8" disabled={status === "sending"}>
+          <Button type="submit" size="lg" className="w-fit px-8" disabled={status === "sending"}>
             {status === "sending" ? t.sending : t.submit}
           </Button>
         </Field>

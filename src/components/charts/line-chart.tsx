@@ -57,7 +57,8 @@ export function LineChart({
   const [hover, setHover] = useState<number | null>(null);
   const scale = useRootScale();
   const height = baseHeight * scale;
-  const pad = { top: target ? 20 * scale : 16 * scale, right: 24 * scale, bottom: 26 * scale, left: 52 * scale };
+  // The same top margin with or without a target line, so charts set side by side share their grid.
+  const pad = { top: 20 * scale, right: 24 * scale, bottom: 26 * scale, left: 52 * scale };
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -82,21 +83,25 @@ export function LineChart({
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-2", className)}>
       {summary ? (
-        <div className="flex items-baseline gap-2.5 px-0.5">
-          {title ? <span className="col-head">{title}</span> : null}
-          <span className="metric-sm ml-auto">
-            {format(last)}
-            {unit ? <span className="text-muted-foreground font-normal"> {unit.trim()}</span> : null}
-          </span>
-          {delta !== null && delta !== 0 ? (
-            <span className={cn("num text-[0.6875rem] font-medium", good === null ? "text-muted-foreground" : good ? "text-ok" : "text-danger")}>
-              {delta > 0 ? "+" : "−"}
-              {format(Math.abs(delta))}
-              {percent === null ? null : ` (${Math.abs(percent).toFixed(1)} %)`}
+        // Always two lines, the name and then the reading, neither of them wrapping: charts set side
+        // by side then start their plots at the same height whatever their names and numbers are.
+        <div className="flex flex-col gap-1.5 px-0.5">
+          {title ? <span className="col-head truncate">{title}</span> : null}
+          <div className="flex items-baseline gap-2.5 whitespace-nowrap">
+            <span className="metric-sm">
+              {format(last)}
+              {unit ? <span className="text-muted-foreground font-normal"> {unit.trim()}</span> : null}
             </span>
-          ) : (
-            <span className="num text-muted-foreground text-[0.6875rem]">{c.flat}</span>
-          )}
+            {delta !== null && delta !== 0 ? (
+              <span className={cn("num min-w-0 truncate text-[0.6875rem] font-medium", good === null ? "text-muted-foreground" : good ? "text-ok" : "text-danger")}>
+                {delta > 0 ? "+" : "−"}
+                {format(Math.abs(delta))}
+                {percent === null ? null : ` (${Math.abs(percent).toFixed(1)} %)`}
+              </span>
+            ) : (
+              <span className="num text-muted-foreground text-[0.6875rem]">{c.flat}</span>
+            )}
+          </div>
         </div>
       ) : null}
 

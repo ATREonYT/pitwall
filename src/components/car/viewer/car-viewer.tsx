@@ -8,13 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
 import { CarScene, inspectModel, type DecalSpec, type Layer, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
 import { fill, messages } from "@/lib/messages";
-import { describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
-import { PART_STATES, useModels, type Credit, type PartState, type PartStatus } from "@/lib/car/models";
+import { buildKindFor, buildPartFor, describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
+import { useModels, type Credit } from "@/lib/car/models";
+import { StageTrack } from "@/components/build/stage-track";
+import { useUi } from "@/lib/season/ui-store";
+import { replaceQuery } from "@/lib/season/url";
 import { Who } from "@/components/workspace/status";
 import { useDeleteKey } from "@/lib/use-delete-key";
 import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/lib/car/units";
 import { useSeason } from "@/lib/season/store";
-import type { Version } from "@/lib/season/types";
+import type { BuildPart, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +52,8 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
   const setNote = useModels((state) => state.setNote);
   const setRender = useModels((state) => state.setRender);
   const setDecals = useModels((state) => state.setDecals);
-  const statuses = useModels((state) => state.status);
-  const setPartStatus = useModels((state) => state.setPartStatus);
+  const addPart = useSeason((state) => state.addPart);
+  const openDrawer = useUi((state) => state.open);
   const showShowcase = useModels((state) => state.showShowcase);
   const modelFor = useModels((state) => state.modelFor);
 
@@ -480,10 +483,9 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
         ) : null}
 
         {status === "ready" && mode === "solid" ? (
-          <TodoPanel
+          <BuildPanel
             parts={parts}
-            statuses={statuses}
-            versionId={version.id}
+            build={season.build.parts}
             members={season.members}
             selected={selected}
             onSelect={setSelected}
@@ -526,9 +528,13 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
             onNote={setNoteDraft}
             onSaveNote={() => setNote(version.id, selectedPart.node, noteDraft)}
             state={changed.added.includes(selectedPart.node) ? "new" : changed.changed.includes(selectedPart.node) ? "changed" : previousNodes.size > 0 ? "same" : null}
-            status={statuses[`${version.id}:${selectedPart.node}`] ?? { state: "designed", ownerId: null, next: "" }}
+            build={buildPartFor(selectedPart.node, season.build.parts)}
             members={season.members.filter((member) => member.role !== "teacher")}
-            onStatus={(next) => setPartStatus(version.id, selectedPart.node, next)}
+            onOpenBuild={(id) => openDrawer({ kind: "part", id })}
+            onAddToBuild={() => {
+              const added = addPart({ name: selectedInfo.name, kind: buildKindFor(selectedPart.node), process: "print", count: 1, ownerId: null });
+              toast.success(fill(t.todo.added, { name: added.name }));
+            }}
           />
         ) : null}
 
@@ -835,9 +841,10 @@ function PartDetail({
   onNote,
   onSaveNote,
   state,
-  status,
+  build,
   members,
-  onStatus,
+  onOpenBuild,
+  onAddToBuild,
 }: {
   info: ReturnType<typeof describePart>;
   part: LoadedPart;
@@ -846,9 +853,11 @@ function PartDetail({
   onNote: (value: string) => void;
   onSaveNote: () => void;
   state: "new" | "changed" | "same" | null;
-  status: PartStatus;
+  /** The part on the build list this mesh belongs to. */
+  build: BuildPart | null;
   members: { id: string; name: string }[];
-  onStatus: (status: PartStatus) => void;
+  onOpenBuild: (id: string) => void;
+  onAddToBuild: () => void;
 }) {
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
@@ -860,40 +869,30 @@ function PartDetail({
         {state === "new" ? <Pill tone="ok">{t.changes.new}</Pill> : state === "changed" ? <Pill tone="brand">{t.changes.changed}</Pill> : state === "same" ? <Pill>{t.changes.same}</Pill> : null}
       </div>
 
-      {/* Where this part is on its way to a car that runs, and who has it. This is what somebody
-          without the CAD opens the viewer to find out, so it lives on the part, not in a list. */}
+      {/* Where this part is on its way to a car that runs, and who has it, read from the build list
+          so the viewer and the build never disagree. This is what somebody without the CAD opens
+          the viewer to find out, so it lives on the part as well as in the list. */}
       <div className="border-hairline flex flex-col gap-2 border-t pt-2.5">
-        <div className="flex items-center gap-1" role="group" aria-label={t.todo.state}>
-          {PART_STATES.map((stage, index) => {
-            const reached = PART_STATES.indexOf(status.state) >= index;
-            return (
-              <button
-                key={stage}
-                type="button"
-                onClick={() => onStatus({ ...status, state: stage })}
-                aria-pressed={status.state === stage}
-                className={cn("h-6 flex-1 rounded-full border text-[0.6875rem] transition-colors", status.state === stage ? "border-brand bg-brand/15 text-foreground" : reached ? "border-brand/40 text-foreground/80" : "border-border/60 text-muted-foreground hover:text-foreground")}
-              >
-                {t.todo.states[stage]}
-              </button>
-            );
-          })}
-        </div>
-        <label className="flex items-center gap-2 text-[0.6875rem]">
-          <span className="col-head w-10 shrink-0">{t.todo.owner}</span>
-          <select value={status.ownerId ?? ""} onChange={(event) => onStatus({ ...status, ownerId: event.target.value || null })} className="border-border/60 bg-panel h-7 flex-1 rounded-lg border px-2 text-xs outline-none focus-visible:border-brand">
-            <option value="">{t.todo.nobody}</option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-[0.6875rem]">
-          <span className="col-head w-10 shrink-0">{t.todo.next}</span>
-          <input value={status.next} onChange={(event) => onStatus({ ...status, next: event.target.value })} placeholder={t.todo.nextPlaceholder} className="border-border/60 h-7 flex-1 rounded-lg border bg-transparent px-2 text-xs outline-none placeholder:text-muted-foreground/60 focus-visible:border-brand" />
-        </label>
+        {build ? (
+          <>
+            <div className="flex items-center gap-2.5">
+              <StageTrack part={build} />
+              <span className="text-[0.8125rem] font-medium">{build.done ? messages.build.finished : messages.build.stages[build.stage].name}</span>
+              <span className="ml-auto">{build.ownerId ? <Who name={members.find((member) => member.id === build.ownerId)?.name ?? ""} /> : <span className="text-muted-foreground text-xs">{messages.build.nobody}</span>}</span>
+            </div>
+            <p className="text-muted-foreground text-xs text-pretty">{build.next || messages.build.noNext}</p>
+            <Button size="xs" variant="outline" className="self-start" onClick={() => onOpenBuild(build.id)}>
+              {t.todo.inBuild}
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground text-xs">{t.todo.notOnBuild}</p>
+            <Button size="xs" variant="outline" className="self-start" onClick={onAddToBuild}>
+              {t.todo.addToBuild}
+            </Button>
+          </>
+        )}
       </div>
 
       <p className="text-muted-foreground text-xs leading-relaxed">{info.role}</p>
@@ -1135,63 +1134,53 @@ function RenderCard({ render, onFile, onClear }: { render?: string; onFile: (fil
 }
 
 /**
- * The state of the car for somebody who cannot open the CAD: every part, what stage it has reached,
- * who has it and what happens next. Click a row and the part lights up in the viewer.
+ * The state of the car for somebody who cannot open the CAD: every part on the build list, the
+ * stage it has reached and who has it. Pick one and the first of its meshes lights up in the
+ * viewer; the build list itself is one click away.
  */
-function TodoPanel({
+function BuildPanel({
   parts,
-  statuses,
-  versionId,
+  build,
   members,
   selected,
   onSelect,
 }: {
   parts: LoadedPart[];
-  statuses: Record<string, PartStatus>;
-  versionId: string;
+  build: BuildPart[];
   members: { id: string; name: string }[];
   selected: string | null;
   onSelect: (node: string) => void;
 }) {
-  const [filter, setFilter] = useState<"open" | "all">("open");
-  const rows = parts.map((part) => ({ part, status: statuses[`${versionId}:${part.node}`] ?? { state: "designed" as PartState, ownerId: null, next: "" } }));
-  const tested = rows.filter((row) => row.status.state === "tested").length;
-  const shown = (filter === "open" ? rows.filter((row) => row.status.state !== "tested") : rows).sort((a, b) => PART_STATES.indexOf(a.status.state) - PART_STATES.indexOf(b.status.state));
+  const done = build.filter((part) => part.done).length;
   const nameOf = (id: string | null) => members.find((member) => member.id === id)?.name ?? "";
+  const meshFor = (part: BuildPart) => parts.find((mesh) => buildPartFor(mesh.node, build)?.id === part.id)?.node ?? null;
+  const selectedBuild = selected ? buildPartFor(selected, build)?.id : null;
   return (
     <div className="bg-panel border-border/50 flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
         <h3 className="section-title">{t.todo.title}</h3>
-        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.todo.progress, { done: tested, total: rows.length })}</span>
+        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.todo.progress, { done, total: build.length })}</span>
       </div>
-      <div className="bg-accent/40 h-1 overflow-hidden rounded-full" aria-hidden="true">
-        <div className="bg-ok h-full rounded-full transition-[width]" style={{ width: `${rows.length ? (tested / rows.length) * 100 : 0}%` }} />
-      </div>
-      <div className="flex items-center gap-1">
-        {(["open", "all"] as const).map((key) => (
-          <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key} className={cn("h-6 rounded-full px-2.5 text-[0.6875rem] transition-colors", filter === key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
-            {t.todo.filter[key]}
-          </button>
-        ))}
-      </div>
-      {shown.length === 0 ? (
-        <p className="text-ok text-xs">{t.todo.nothingOpen}</p>
-      ) : (
-        <ul className="flex max-h-72 flex-col overflow-y-auto">
-          {shown.map(({ part, status }) => (
-            <li key={part.node}>
-              <button type="button" onClick={() => onSelect(part.node)} aria-pressed={selected === part.node} className={cn("row-item flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors", selected === part.node ? "bg-brand/10" : "hover:bg-accent/40")}>
+      <ul className="flex max-h-72 flex-col overflow-y-auto">
+        {build.map((part) => {
+          const node = meshFor(part);
+          return (
+            <li key={part.id}>
+              <button type="button" disabled={!node} onClick={() => node && onSelect(node)} aria-pressed={selectedBuild === part.id} className={cn("row-item flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors disabled:cursor-default", selectedBuild === part.id ? "bg-brand/10" : node ? "hover:bg-accent/40" : "")}>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[0.8125rem]">{describePart(part.node).name}</span>
-                  {status.next ? <span className="text-muted-foreground block truncate text-[0.6875rem]">{status.next}</span> : null}
+                  <span className="block truncate text-[0.8125rem]">{part.name}</span>
+                  <span className="text-muted-foreground block truncate text-[0.6875rem]">{part.done ? messages.build.finished : messages.build.stages[part.stage].name}</span>
                 </span>
-                <Pill tone={status.state === "tested" ? "ok" : status.state === "designed" ? "muted" : "brand"}>{t.todo.states[status.state]}</Pill>
-                {status.ownerId ? <Who name={nameOf(status.ownerId)} /> : null}
+                <StageTrack part={part} />
+                {part.ownerId ? <Who name={nameOf(part.ownerId)} /> : null}
               </button>
             </li>
-          ))}
-        </ul>
-      )}
+          );
+        })}
+      </ul>
+      <button type="button" onClick={() => replaceQuery({ tab: null })} className="text-foreground/80 hover:text-foreground w-fit text-xs underline-offset-4 hover:underline">
+        {t.todo.openBuild}
+      </button>
       <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.todo.note}</p>
     </div>
   );

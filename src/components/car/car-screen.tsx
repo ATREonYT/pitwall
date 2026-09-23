@@ -1,10 +1,11 @@
 "use client";
 
-import { Box } from "lucide-react";
+import { Box, Plus } from "lucide-react";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { useRouter } from "@/lib/workspace-navigation";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
+import { BuildView } from "@/components/build/build-view";
 import { SpecCheck } from "@/components/car/spec-check";
 import { CarViewer } from "@/components/car/viewer/lazy";
 import { LineChart } from "@/components/charts/line-chart";
@@ -18,6 +19,7 @@ import { useModels } from "@/lib/car/models";
 import { useSeason } from "@/lib/season/store";
 import { exampleRuleset } from "@/lib/spec/rulesets/example";
 import { replaceQuery } from "@/lib/season/url";
+import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.car;
@@ -43,7 +45,10 @@ export function CarScreen() {
   const weekBookings = season.bookings.filter((booking) => booking.week === season.team.week);
   const laterBookings = season.bookings.filter((booking) => booking.week !== season.team.week);
   const machines = [...new Set(season.bookings.map((booking) => booking.machine))];
+  const tab = params.get("tab") ?? "build";
+  const openDrawer = useUi((state) => state.open);
   const tabs = [
+    { value: "build", label: t.tabs.build },
     { value: "versions", label: t.tabs.versions },
     { value: "viewer", label: t.tabs.viewer },
     { value: "spec", label: t.tabs.spec },
@@ -54,8 +59,14 @@ export function CarScreen() {
       title={t.title}
       subtitle={t.blurb}
       tabs={tabs}
-      defaultValue="versions"
+      defaultValue="build"
       actions={
+        tab === "build" ? (
+          <Button size="sm" onClick={() => openDrawer({ kind: "log" })}>
+            <Plus />
+            {messages.build.log.button}
+          </Button>
+        ) : (
         <>
           <Button variant="ghost" size="sm" onClick={() => router.push("/app/car?tab=viewer&mode=changes")}>
             {t.versions.compare}
@@ -77,14 +88,18 @@ export function CarScreen() {
             success={(values) => fill(t.versions.newDialog.added, { name: values.name!.trim() })}
           />
         </>
+        )
       }
     >
+      <ViewTab value="build">
+        <BuildView />
+      </ViewTab>
       <ViewTab value="versions">
        <Screen>
         <div data-tour="car" className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
-          <Trend title={`${t.versions.charts.best} · s`} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
-          <Trend title={`${t.versions.charts.mass} · g`} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
-          <Trend title={`${t.versions.charts.drag} · N`} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" />
+          <Trend title={t.versions.charts.best} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
+          <Trend title={t.versions.charts.mass} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
+          <Trend title={t.versions.charts.drag} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" />
         </div>
         <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">
           <div className="flex flex-col gap-5">

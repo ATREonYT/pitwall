@@ -49,6 +49,12 @@ src/lib/race/*                 race time: model.ts (one run down the track, the 
                                fitted to the team's runs, what each change is worth), derive.ts
                                (versions, starters, the summary the screens read), format.ts
 src/components/race/*          the Race section: time to find, runs chart and log, start lights
+src/lib/build/*                the build list: model.ts (each part's path, progress, what needs a
+                               hand, the team's momentum), tips.ts (where each tip applies; the
+                               words are in en.json under `tips`)
+src/components/build/*         Car → Build, the part and log drawers, the Today work card
+docs/research/build.md         parts, stages, the numbers the model is checked against, tip sources
+docs/research/daily-use.md     what gets small student teams working, and what the product does about it
 src/lib/brand.ts               the mark's path and the name's weight split (scripts/make-brand.mjs)
 src/components/tour/*          the guided tour and the getting-started list
 docs/research/season.md        what a season asks of a team, with sources and how sure we are
