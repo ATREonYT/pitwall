@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { TomorrowBand } from "@/components/plan/tomorrow-band";
 import { WorkCard } from "@/components/build/work-card";
 import { RaceCard } from "@/components/race/race-card";
+import { CatchUpCard } from "@/components/today/catch-up";
 import { NextMove } from "@/components/today/next-move";
+import { TeamToday } from "@/components/today/team-today";
 import { WeekCard } from "@/components/today/week-card";
 import { GettingStarted } from "@/components/tour/getting-started";
 import { TourWelcome } from "@/components/tour/welcome";
@@ -114,7 +116,9 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
         {embedded ? null : <TourWelcome />}
         <NextMove />
+        {embedded ? null : <CatchUpCard />}
         <TomorrowBand skip={shownTasks} />
+        <TeamToday />
         <Section label={t.thisWeek.title} count={running.length}>
           {running.length === 0 ? <EmptyRow>{t.thisWeek.none}</EmptyRow> : null}
           {running.map((milestone) => {

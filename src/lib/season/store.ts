@@ -119,7 +119,7 @@ const a = messages.workspace.activity;
 
 /** One trail entry, newest first. Every action that changes something the team can see writes one. */
 function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
-  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: messages.workspace.now, kind, text, link };
+  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: messages.workspace.now, at: Date.now(), kind, text, link };
   return { ...season, activity: [entry, ...season.activity].slice(0, 60) };
 }
 

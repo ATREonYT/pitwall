@@ -375,6 +375,8 @@ export interface ActivityEntry {
   byId: Id;
   /** Short, human time like "09:12" or "2 days ago". */
   when: string;
+  /** When it happened, in milliseconds since 1970, for "since you were last here". */
+  at?: number;
   kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build" | "test";
   /** Already composed from `messages`, because the store owns no copy of its own. */
   text: string;

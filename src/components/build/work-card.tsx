@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { partsFor } from "@/lib/build/model";
 import { tipOfTheDay } from "@/lib/build/tips";
 import { fill, messages } from "@/lib/messages";
+import { LONG_SESSION_MIN } from "@/lib/season/catchup";
 import { todayDate } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
@@ -53,6 +54,7 @@ export function WorkCard({ className }: { className?: string }) {
           <div className="flex flex-col gap-1">
             <span className="text-[0.9375rem] font-medium">{part ? part.name : s.title}</span>
             {session.goal ? <span className="text-muted-foreground text-sm text-pretty">{fill(s.by, { goal: session.goal })}</span> : null}
+            {minutes !== null && minutes >= LONG_SESSION_MIN ? <span className="text-warn text-xs text-pretty">{fill(s.longRunning, { hours: Math.floor(minutes / 60) })}</span> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={() => open({ kind: "log", partId: session.partId ?? undefined, park: true })}>

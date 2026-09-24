@@ -3,7 +3,7 @@
 import { CalendarOff, Plus } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import { TeamLookButton } from "@/components/workspace/team-look-button";
 import { Pill } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { exampleSettings } from "@/lib/season/example";
+import { composeDigest, digestText } from "@/lib/season/digest";
+import { usePrefs } from "@/lib/season/prefs";
 
 const t = messages.screens.settings;
 const w = messages.workspace;
@@ -30,6 +32,11 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
   const addBlackout = useSeason((state) => state.addBlackout);
   const removeBlackout = useSeason((state) => state.removeBlackout);
   const me = season.members.find((member) => member.id === season.me);
+  const prefs = usePrefs();
+  const hydratePrefs = usePrefs((state) => state.hydrate);
+  useEffect(() => {
+    if (!prefs.ready) hydratePrefs();
+  }, [prefs.ready, hydratePrefs]);
   const [name, setName] = useState(me?.name ?? d.name);
   const dirty = name.trim() !== "" && name.trim() !== (me?.name ?? d.name);
   return (
@@ -106,10 +113,30 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
 
         <Section label={t.quietHours}>
           <Field label={t.from} hint={t.quietNote} htmlFor="settings-quiet-from">
-            <div className="flex items-center gap-2">
-              <input id="settings-quiet-from" type="time" defaultValue={d.quiet.from} className="num focus-visible:border-brand border-border/60 h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none" />
+            <div className="flex items-center gap-2" key={prefs.ready ? "ready" : "loading"}>
+              <input
+                id="settings-quiet-from"
+                type="time"
+                defaultValue={prefs.quiet.from}
+                onBlur={(event) => {
+                  if (event.target.value === prefs.quiet.from) return;
+                  prefs.setQuiet({ from: event.target.value, to: prefs.quiet.to });
+                  toast.success(t.quietSaved);
+                }}
+                className="num focus-visible:border-brand border-border/60 h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none"
+              />
               <span className="text-muted-foreground text-sm">{t.to.toLowerCase()}</span>
-              <input aria-label={t.to} type="time" defaultValue={d.quiet.to} className="num focus-visible:border-brand border-border/60 h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none" />
+              <input
+                aria-label={t.to}
+                type="time"
+                defaultValue={prefs.quiet.to}
+                onBlur={(event) => {
+                  if (event.target.value === prefs.quiet.to) return;
+                  prefs.setQuiet({ from: prefs.quiet.from, to: event.target.value });
+                  toast.success(t.quietSaved);
+                }}
+                className="num focus-visible:border-brand border-border/60 h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none"
+              />
             </div>
           </Field>
         </Section>
@@ -117,9 +144,19 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         <Section label={t.notifications}>
           {(["mentions", "digest", "warnings"] as const).map((key) => (
             <Field key={key} label={t.notify[key]} hint={t.notifyNote[key]} htmlFor={`settings-notify-${key}`}>
-              <Switch id={`settings-notify-${key}`} defaultChecked={d.notify[key]} />
+              <Switch
+                id={`settings-notify-${key}`}
+                checked={prefs.notify[key]}
+                onCheckedChange={(on) => {
+                  prefs.setNotify(key, on);
+                  toast.success(t.prefSaved);
+                }}
+              />
             </Field>
           ))}
+          <div className="px-3 py-2">
+            <DigestPreview />
+          </div>
         </Section>
 
           </>
@@ -185,3 +222,38 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
   );
 }
 
+
+/** This week's email, as the person would get it, before email is switched on for the workspace. */
+function DigestPreview() {
+  const season = useSeason((state) => state.season);
+  const [open, setOpen] = useState(false);
+  const digest = open ? composeDigest(season, season.me) : null;
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="xs" variant="outline">
+          {t.preview}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t.previewTitle}</DialogTitle>
+          <DialogDescription>{t.previewNote}</DialogDescription>
+        </DialogHeader>
+        {digest ? (
+          <div className="border-border/60 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm">
+            <p className="font-medium">{digest.subject}</p>
+            <pre className="text-foreground/85 font-sans text-[0.8125rem] leading-relaxed whitespace-pre-wrap">{digestText(digest)}</pre>
+          </div>
+        ) : null}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button size="sm" variant="ghost">
+              {w.close}
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

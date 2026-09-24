@@ -232,6 +232,35 @@
         "line": "Best {best} s on {version} · target {target} s",
         "next": "Next: {lever}",
         "open": "Open Race"
+      },
+      "catchUp": {
+        "title": "Since you were last here",
+        "summary": "{people} made {count} changes.",
+        "summaryOne": "{people} made one change.",
+        "forYou": "For you",
+        "rest": "The rest of the team",
+        "more": "Show {count} more",
+        "fewer": "Show fewer",
+        "unread": "{count} unread messages in chat",
+        "unreadOne": "One unread message in chat",
+        "openChat": "Open chat",
+        "done": "Got it"
+      },
+      "team": {
+        "title": "The team today",
+        "now": "{name} on {part}",
+        "nowCar": "{name} on the car",
+        "nowMeta": "By the end: {goal}",
+        "minutes": "{minutes} min in",
+        "parked": "{name} parked {part}",
+        "parkedCar": "{name} worked on the car",
+        "parkedToday": "today",
+        "parkedYesterday": "yesterday",
+        "parkedNext": "Next: {next}",
+        "stuck": "{name} is stuck on {part}",
+        "stuckNobody": "{part} is stuck",
+        "help": "Help",
+        "quiet": "Nobody else has been on the car since yesterday."
       }
     },
     "plan": {
@@ -1699,7 +1728,12 @@
         "confirm": "Delete my account",
         "sample": "This is the sample workspace, so there is no account to delete. Your own is deleted from here once you are signed in.",
         "notYet": "Account deletion is not switched on in the beta yet. Ask your team manager to remove you from the team, and we will erase what is left."
-      }
+      },
+      "preview": "See this week's email",
+      "previewTitle": "This week's email",
+      "previewNote": "Email is not switched on for this workspace yet. This is what it would say.",
+      "prefSaved": "Saved",
+      "quietSaved": "Quiet hours saved"
     },
     "marketing": {
       "title": "Marketing",
@@ -3363,7 +3397,8 @@
       "openBuild": "Open the build",
       "log": "Log work",
       "on": "{name} on {part}",
-      "onCar": "{name} on the car"
+      "onCar": "{name} on the car",
+      "longRunning": "Running for {hours} h. Park it with the next step, so whoever picks it up knows where it is."
     }
   },
   "tips": {
@@ -3954,5 +3989,42 @@
       "massLine": "Target {value} g",
       "dragLine": "Target {value} N"
     }
+  },
+  "digest": {
+    "subject": "{team}, week {week}: {headline}",
+    "headlineGap": "{gap} s to find",
+    "headlineUnder": "under the {target} s target",
+    "headlineEvent": "{days} days to the {event}",
+    "greeting": "Hello {name},",
+    "intro": "What your team did this week, and what is next for you. Nothing in here needs a reply.",
+    "introTeacher": "How the team's week went. Chat and check-ins stay with the team, so they are not in here.",
+    "you": "Your week",
+    "youFinished": "You finished {count} tasks.",
+    "youFinishedOne": "You finished one task.",
+    "youFinishedNone": "You did not finish a task this week.",
+    "youCar": "{time} on the car, over {count} stints.",
+    "youCarOne": "{time} on the car, in one stint.",
+    "next": "Next for you",
+    "nextTask": "{key}: {title}, due {due}",
+    "nextNone": "Nothing is waiting on you. Pick up a part on the build, or ask your manager what would help.",
+    "team": "The team",
+    "teamRuns": "{count} runs this week, best {best} s against a {target} s target.",
+    "teamNoRuns": "No runs this week.",
+    "teamParts": "The car is {share} % built: {done} of {total} parts finished.",
+    "teamTasks": "{count} tasks finished by the team.",
+    "teamTasksOne": "One task finished by the team.",
+    "teamEvent": "{days} days to the {event}, {deadline} days to the portfolio deadline.",
+    "teamCheckins": "{count} of {total} people checked in this week.",
+    "stuck": "Stuck",
+    "stuckLine": "{name} on {part}: {stuck}",
+    "attention": "Needs attention",
+    "footer": "You get this because the weekly digest is on in Settings. Turn it off there at any time.",
+    "due": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "days": "in {days} days",
+      "overdue": "overdue"
+    },
+    "teamTasksNone": "No tasks finished by the team yet this week."
   }
 }

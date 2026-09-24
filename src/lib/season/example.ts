@@ -30,6 +30,8 @@ const ago = (days: number) => label(new Date(ANCHOR.today.getTime() - days * DAY
 const ahead = (days: number) => label(new Date(ANCHOR.today.getTime() + days * DAY));
 /** The afternoon `days` ago, in epoch milliseconds, for records that keep a real time. */
 const at = (days: number) => ANCHOR.today.getTime() - days * DAY + 15.5 * 3_600_000;
+/** A time of day `days` ago, in epoch milliseconds, never later than now. */
+const clock = (days: number, hour: number, minute: number) => Math.min(Date.now() - 60_000 * (days + 1), ANCHOR.today.getTime() - days * DAY + (hour * 60 + minute) * 60_000);
 /** The regional final is on the Saturday of week 14, the last week of the season. */
 const EVENT_DAYS = 8 * 7 + 5 - ANCHOR.mondayOffset;
 /** Portfolios are uploaded by the Friday of week 12, a fortnight before it. */
@@ -250,12 +252,15 @@ export function exampleSeason(): Season {
     ],
     specRecords: [{ id: "sr-1", versionId: "v3", when: ago(12), passed: 9, total: 10, penalty: 10 }],
     activity: [
-      { id: "a-1", byId: "u-noa", when: "09:12", kind: "commented", text: "Noa wrote in #manufacturing: tp-3 broke the tool at the rear wing root", link: null },
-      { id: "a-2", byId: "u-noa", when: "08:40", kind: "created", text: "Noa added v4-front-wing", link: { type: "version", id: "v4" } },
-      { id: "a-3", byId: "u-maya", when: ago(1), kind: "evidence", text: "Maya added evidence: Test rig, run 14", link: null },
-      { id: "a-4", byId: "u-alex", when: ago(1), kind: "assigned", text: "Alex gave FR-15 to Noa", link: { type: "task", id: "t-3" } },
-      { id: "a-5", byId: "u-dan", when: ago(2), kind: "status", text: "Dan moved FR-13 to Doing", link: { type: "task", id: "t-7" } },
-      { id: "a-6", byId: "u-maya", when: ago(3), kind: "checkin", text: "Maya checked in for week 5", link: null },
+      { id: "a-9", byId: "u-maya", when: "10:05", at: clock(0, 10, 5), kind: "build", text: "Maya moved Wheels to Finished", link: { type: "part", id: "bp-wheels" } },
+      { id: "a-1", byId: "u-noa", when: "09:12", at: clock(0, 9, 12), kind: "commented", text: "Noa wrote in #design: the rear wing endplates flexed on the rig", link: null },
+      { id: "a-2", byId: "u-noa", when: "08:40", at: clock(0, 8, 40), kind: "build", text: "Noa moved Front wing to Made", link: { type: "part", id: "bp-front-wing" } },
+      { id: "a-8", byId: "u-noa", when: ago(1), at: clock(1, 17, 20), kind: "build", text: "Noa moved Body to Checked", link: { type: "part", id: "bp-body" } },
+      { id: "a-3", byId: "u-maya", when: ago(1), at: clock(1, 16, 45), kind: "evidence", text: "Maya added evidence: Test rig, run 14", link: null },
+      { id: "a-4", byId: "u-alex", when: ago(1), at: clock(1, 12, 30), kind: "assigned", text: "Alex gave FR-15 to Noa", link: { type: "task", id: "t-3" } },
+      { id: "a-10", byId: "u-alex", when: ago(2), at: clock(2, 16, 50), kind: "run", text: "Alex logged a 1.198 s run on v4-front-wing", link: { type: "version", id: "v4" } },
+      { id: "a-5", byId: "u-dan", when: ago(2), at: clock(2, 15, 10), kind: "status", text: "Dan moved FR-13 to Doing", link: { type: "task", id: "t-7" } },
+      { id: "a-6", byId: "u-maya", when: ago(3), at: clock(3, 16, 0), kind: "checkin", text: "Maya checked in for week 5", link: null },
     ],
     portfolios: [
       { key: "pm", section: "project_management", pages: 7, draftPages: 5, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
