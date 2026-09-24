@@ -35,7 +35,8 @@ export function SeasonSignals() {
   useEffect(
     () =>
       useSeason.subscribe((state, previous) => {
-        if (state.season === previous.season) return;
+        // A team's workspace arriving (or another team's) is not something that just happened.
+        if (state.season === previous.season || state.season.team.id !== previous.season.team.id) return;
         const season = state.season;
         const before = new Map(previous.season.tasks.map((task) => [task.id, task]));
         for (const task of season.tasks) {

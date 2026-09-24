@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ChartTip } from "@/components/charts/tip";
 import { fill, messages } from "@/lib/messages";
-import { addDays, monthName, shortDate, todayDate, weekStart } from "@/lib/season/derive";
+import { addDays, isUnplanned, monthName, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
-import { useRouter } from "@/lib/workspace-navigation";
+import Link, { useRouter } from "@/lib/workspace-navigation";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.today;
@@ -14,6 +14,8 @@ const t = messages.screens.today;
  * The season on one line: two countdowns, then a week per cell with its milestones marked and the
  * current week lit. Months are named above so a week number means a date.
  */
+const u = messages.screens.today.unplanned;
+
 export function SeasonStrip({ className }: { className?: string }) {
   const router = useRouter();
   const season = useSeason((state) => state.season);
@@ -26,6 +28,21 @@ export function SeasonStrip({ className }: { className?: string }) {
   for (const week of weeks) {
     const label = monthName(weekStart(season, week));
     if (months.length === 0 || months[months.length - 1]!.label !== label) months.push({ week, label });
+  }
+
+  // Before the season is planned its dates are placeholders, so the strip asks for the real one.
+  if (isUnplanned(season)) {
+    return (
+      <div data-tour="season-strip" className={cn("season-strip flex flex-wrap items-end gap-x-6 gap-y-2", className)}>
+        <div className="flex flex-col gap-1.5">
+          <span className="col-head">{u.event}</span>
+          <span className="metric-sm text-muted-foreground">{u.notSet}</span>
+        </div>
+        <Link href="/app/plan?tab=playbook&setup=1" className="text-brand-foreground text-sm font-medium underline-offset-4 hover:underline">
+          {u.set}
+        </Link>
+      </div>
+    );
   }
 
   return (

@@ -365,6 +365,8 @@ export interface Message {
   channelId: Id;
   authorId: Id;
   when: string;
+  /** When it was sent, in milliseconds since 1970; what unread counts are worked out from. */
+  at?: number;
   body: string;
   card: LinkRef | null;
 }

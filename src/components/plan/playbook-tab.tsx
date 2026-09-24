@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, ChevronRight, CircleDashed, CircleMinus, CircleDot, Ellipsis, Settings2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PointsBars, type PointsRow } from "@/components/charts/points-bars";
 import { FitSummary } from "@/components/plan/fit-summary";
@@ -217,6 +217,10 @@ export function PlaybookTab() {
   const [area, setArea] = useState<AreaKey | null>(null);
   const [pending, setPending] = useState<string[] | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  // `?setup=1` arrives from Today when a new team has not planned its season yet.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("setup") === "1") setSetupOpen(true);
+  }, []);
   // Each opening starts from what the season says now, not from the last time the sheet was open.
   const [setupRound, setSetupRound] = useState(0);
   const manager = season.members.find((member) => member.id === season.me)?.role === "manager";

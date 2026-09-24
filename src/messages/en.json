@@ -209,7 +209,10 @@
         "minutes": "about {n} min",
         "hours": "about {n} h",
         "part": "Part of {milestone}",
-        "critical": "on the critical path"
+        "critical": "on the critical path",
+        "setupTitle": "Plan the season first",
+        "setupBody": "Give the date of your first event and the hours each of you has in a week. The season plans itself backwards from it, and every step of the playbook gets an owner and a date.",
+        "setup": "Set up the season"
       },
       "week": {
         "title": "This week",
@@ -261,6 +264,11 @@
         "stuckNobody": "{part} is stuck",
         "help": "Help",
         "quiet": "Nobody else has been on the car since yesterday."
+      },
+      "unplanned": {
+        "event": "Event date",
+        "notSet": "Not set yet",
+        "set": "Set it"
       }
     },
     "plan": {
@@ -625,6 +633,10 @@
           "notesPlaceholder": "Rear wing chord down 3 mm, endplates thinner",
           "submit": "Add version",
           "added": "{name} added. It is at the top of the list."
+        },
+        "empty": {
+          "title": "No version of the car yet",
+          "body": "A version is one design of the car: its CAD, its mass and drag, and the runs it makes. Add the first when the team has a model, even a rough one, and every change after it is measured against it."
         }
       },
       "viewer": {
@@ -2151,6 +2163,17 @@
         "Nov",
         "Dec"
       ]
+    },
+    "sync": {
+      "loading": "Opening your team's workspace",
+      "error": "The workspace did not load. Check the connection and try again.",
+      "retry": "Try again",
+      "saved": "Saved",
+      "saving": "Saving",
+      "offline": "Offline. Changes stay on this page and are sent when the connection is back.",
+      "offlineShort": "Offline",
+      "readonly": "Read only. Teachers see the team's work and do not change it.",
+      "readonlyShort": "Read only"
     }
   },
   "charts": {
@@ -2174,7 +2197,8 @@
     "sampleAccount": "Sample workspace",
     "previewNotice": "Local preview",
     "previewDetail": "Sample data · Changes reset on reload",
-    "back": "Back to site"
+    "back": "Back to site",
+    "blankTeam": "Your team"
   },
   "notFound": {
     "title": "Page not found",
@@ -3112,7 +3136,8 @@
       "title": "New here?",
       "body": "This is a sample team six weeks into its season. A two-minute tour shows how the workspace carries a season from the first meeting to race day.",
       "start": "Take the tour",
-      "later": "Not now"
+      "later": "Not now",
+      "bodyTeam": "A two-minute tour shows where everything lives. Your workspace starts empty and fills in as the team works."
     },
     "steps": {
       "next": {

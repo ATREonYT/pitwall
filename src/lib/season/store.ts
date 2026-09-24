@@ -9,6 +9,7 @@ import { nextStage } from "@/lib/build/model";
 import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Message, PartKind, Post, PostStatus, RaceCar, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
+import { clockLabel, dayLabel } from "@/lib/season/labels";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -119,7 +120,7 @@ const a = messages.workspace.activity;
 
 /** One trail entry, newest first. Every action that changes something the team can see writes one. */
 function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
-  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: messages.workspace.now, at: Date.now(), kind, text, link };
+  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: clockLabel(), at: Date.now(), kind, text, link };
   return { ...season, activity: [entry, ...season.activity].slice(0, 60) };
 }
 
@@ -236,7 +237,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
           tasks: season.tasks.map((entry) => (entry.id === id ? { ...entry, threadId } : entry)),
         };
       }
-      const message: Message = { id: nextId("msg"), channelId: threadId, authorId: season.me, when: messages.workspace.now, body: text, card: null };
+      const message: Message = { id: nextId("msg"), channelId: threadId, authorId: season.me, when: clockLabel(), at: Date.now(), body: text, card: null };
       season = { ...season, messages: [...season.messages, message] };
       return { season: logged(season, "commented", fill(a.commented, { who: nameOf(season, season.me), key: task.key }), { type: "task", id }) };
     });
@@ -331,7 +332,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
       id: `v${get().season.versions.reduce((most, entry) => Math.max(most, Number(entry.id.replace(/\D/g, "")) || 0), 0) + 1}`,
       name: input.name,
       byId: get().season.me,
-      date: messages.workspace.today,
+      date: dayLabel(),
       source: "upload",
       massG: latest?.massG ?? 0,
       dragN: latest?.dragN ?? 0,
@@ -345,7 +346,9 @@ export const useSeason = create<SeasonState>((set, get) => ({
       threadId: null,
     };
     set((state) => {
-      const season = { ...state.season, versions: [version, ...state.season.versions] };
+      // A team's first version is the car it builds until it picks another.
+      const build = state.season.build.versionId ? state.season.build : { ...state.season.build, versionId: version.id };
+      const season = { ...state.season, versions: [version, ...state.season.versions], build };
       return { season: logged(season, "created", fill(a.version, { who: nameOf(season, season.me), name: version.name }), { type: "version", id: version.id }) };
     });
     return version;
@@ -410,7 +413,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
     const sessions = season.sessions.filter((session) => session.memberId !== season.me);
     let next = logged({ ...season, build: { ...season.build, parts }, buildLog: [entry, ...season.buildLog], sessions }, "build", text, part ? { type: "part", id: part.id } : null);
     if (input.evidence) {
-      const evidence: Evidence = { id: nextId("e"), type: "note", title: input.text, section: "design_engineering", when: messages.workspace.today, byId: season.me, linked: part ? { type: "part", id: part.id } : null };
+      const evidence: Evidence = { id: nextId("e"), type: "note", title: input.text, section: "design_engineering", when: dayLabel(), byId: season.me, linked: part ? { type: "part", id: part.id } : null };
       next = { ...next, evidence: [evidence, ...next.evidence] };
     }
     set({ season: next });
@@ -436,7 +439,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
   inviteTeacher: (email) =>
     set((state) => {
       if (state.season.teacherInvites.some((invite) => invite.email === email)) return state;
-      const season = { ...state.season, teacherInvites: [...state.season.teacherInvites, { email, when: messages.workspace.today }] };
+      const season = { ...state.season, teacherInvites: [...state.season.teacherInvites, { email, when: dayLabel() }] };
       return { season: logged(season, "created", fill(a.teacher, { who: nameOf(season, season.me), email })) };
     }),
 
@@ -463,13 +466,13 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   saveSpecRecord: (versionId, result) =>
     set((state) => {
-      const record: SpecRecord = { id: nextId("sr"), versionId, when: messages.workspace.today, checkedById: state.season.me, at: Date.now(), ...result };
+      const record: SpecRecord = { id: nextId("sr"), versionId, when: dayLabel(), checkedById: state.season.me, at: Date.now(), ...result };
       const season = { ...state.season, specRecords: [record, ...state.season.specRecords] };
       return { season: logged(season, "spec", fill(a.spec, { who: nameOf(season, season.me), version: versionId }), { type: "version", id: versionId }) };
     }),
 
   addEvidence: ({ tag, ...input }) => {
-    const evidence: Evidence = { id: nextId("e"), when: messages.workspace.today, byId: get().season.me, ...input };
+    const evidence: Evidence = { id: nextId("e"), when: dayLabel(), byId: get().season.me, ...input };
     set((state) => {
       // The tag is what the checklist reads, so evidence filed without one never counted.
       const evidenceTags = tag ? { ...state.season.evidenceTags, [evidence.id]: tag } : state.season.evidenceTags;
@@ -484,7 +487,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
     if (!trimmed) return { kind: "error", text: "" };
     const r = messages.screens.chat.result;
     const post = (text: string, card: Message["card"] = null) => {
-      const message: Message = { id: nextId("msg"), channelId, authorId: get().season.me, when: messages.workspace.now, body: text, card };
+      const message: Message = { id: nextId("msg"), channelId, authorId: get().season.me, when: clockLabel(), at: Date.now(), body: text, card };
       set((current) => ({ season: { ...current.season, messages: [...current.season.messages, message] } }));
     };
 
@@ -739,7 +742,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
   },
 
   logMachiningRun: (input) => {
-    const run: MachiningRun = { id: nextId("mr"), date: messages.workspace.today, ...input };
+    const run: MachiningRun = { id: nextId("mr"), date: dayLabel(), ...input };
     set((state) => {
       const version = state.season.versions.find((entry) => entry.id === input.versionId);
       // A failure and its fix are the most useful thing a workshop learns; they file themselves.

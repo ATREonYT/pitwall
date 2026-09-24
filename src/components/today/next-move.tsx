@@ -15,6 +15,7 @@ import { useSeason } from "@/lib/season/store";
 import type { Task } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { isUnplanned } from "@/lib/season/derive";
 
 const f = messages.screens.today.focus;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -30,6 +31,7 @@ function estimate(task: Task): string {
  */
 export function NextMove() {
   const season = useSeason((state) => state.season);
+  const unplanned = isUnplanned(season);
   const later = useSeason((state) => state.later);
   const putOff = useSeason((state) => state.putOff);
   const setTaskStatus = useSeason((state) => state.setTaskStatus);
@@ -130,12 +132,12 @@ export function NextMove() {
             </motion.article>
           ) : (
             <motion.div key="clear" className="next-move-card next-move-clear" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-              <h3 className="next-move-title">{f.clearTitle}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{f.clearBody}</p>
+              <h3 className="next-move-title">{unplanned ? f.setupTitle : f.clearTitle}</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">{unplanned ? f.setupBody : f.clearBody}</p>
               <div className="next-move-actions">
                 <Button size="sm" asChild>
-                  <Link href="/app/plan?tab=playbook">
-                    {f.openPlaybook}
+                  <Link href={unplanned ? "/app/plan?tab=playbook&setup=1" : "/app/plan?tab=playbook"}>
+                    {unplanned ? f.setup : f.openPlaybook}
                     <ArrowRight />
                   </Link>
                 </Button>

@@ -43,8 +43,9 @@ export function CarScreen() {
   const modelFor = useModels((state) => state.modelFor);
   const params = useSearchParams();
   const versions = season.versions;
-  const latest = versions[0]!;
-  const selectedId = params.get("version") ?? latest.id;
+  // A new team has no version yet: every tab that shows one says how to add the first instead.
+  const latest = versions[0];
+  const selectedId = params.get("version") ?? latest?.id;
   const selected = versions.find((version) => version.id === selectedId) ?? latest;
   const ordered = [...versions].reverse();
   const raced = versions.filter((version) => version.bestS > 0);
@@ -55,10 +56,10 @@ export function CarScreen() {
   const tab = params.get("tab") ?? "build";
   const plan = usePlan((state) => state.plan);
   // On Free the newest versions open in 3D, and "what changed" is the newest against the one before.
-  const opens = versionOpens(plan, versions, selected.id);
-  const before = versions[versions.indexOf(selected) + 1];
-  const against = versions.find((version) => version.id === params.get("against") && version.id !== selected.id) ?? before;
-  const compareOpen = against ? pairOpens(plan, versions, against.id, selected.id) : true;
+  const opens = selected ? versionOpens(plan, versions, selected.id) : false;
+  const before = selected ? versions[versions.indexOf(selected) + 1] : undefined;
+  const against = selected ? (versions.find((version) => version.id === params.get("against") && version.id !== selected.id) ?? before) : undefined;
+  const compareOpen = against && selected ? pairOpens(plan, versions, against.id, selected.id) : true;
   const openDrawer = useUi((state) => state.open);
   const removeBooking = useSeason((state) => state.removeBooking);
   const tabs = [
@@ -110,6 +111,7 @@ export function CarScreen() {
         <BuildView />
       </ViewTab>
       <ViewTab value="versions">
+       {!latest || !selected ? <NoVersion /> : (
        <Screen>
         <div data-tour="car" className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
           <Trend title={t.versions.charts.best} unit=" s" points={ordered.filter((v) => v.bestS > 0).map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
@@ -191,6 +193,7 @@ export function CarScreen() {
           </Section>
         </div>
        </Screen>
+       )}
       </ViewTab>
 
       <ViewTab value="aero">
@@ -198,6 +201,7 @@ export function CarScreen() {
       </ViewTab>
 
       <ViewTab value="viewer">
+       {!selected ? <NoVersion /> : (
        <Screen>
         {opens ? (
           <>
@@ -235,11 +239,10 @@ export function CarScreen() {
           })}
         </Section>
        </Screen>
+       )}
       </ViewTab>
 
-      <ViewTab value="spec">
-        <SpecCheck key={selected.id} version={selected} />
-      </ViewTab>
+      <ViewTab value="spec">{selected ? <SpecCheck key={selected.id} version={selected} /> : <NoVersion />}</ViewTab>
 
       <ViewTab value="workshop">
        <Screen>
@@ -334,7 +337,7 @@ export function CarScreen() {
             ))}
           </Section>
         ) : null}
-        <Section label={t.workshop.runs} count={season.runs.length} action={<LogMachiningRun />}>
+        <Section label={t.workshop.runs} count={season.runs.length} action={versions.length > 0 ? <LogMachiningRun /> : undefined}>
           {season.runs.map((run) => (
             <Row
               key={run.id}
@@ -481,7 +484,7 @@ function BookSlot() {
         const hours = Math.min(8, Math.max(1, Math.round(Number(values.hours) || 1)));
         const clash = season.bookings.find((booking) => booking.machine.toLowerCase() === machine.toLowerCase() && booking.week === week && booking.day === day && booking.startHour < startHour + hours && startHour < booking.startHour + booking.hours);
         if (clash) return fill(w.clash, { machine, label: clash.label });
-        addBooking({ machine, week, day, startHour, hours, label: values.label!.trim(), memberId: season.me, versionId: season.build.versionId });
+        addBooking({ machine, week, day, startHour, hours, label: values.label!.trim(), memberId: season.me, versionId: season.build.versionId || null });
       }}
       success={(values) => fill(w.saved, { machine: values.machine?.trim() ?? "" })}
     />
@@ -518,5 +521,33 @@ function LogMachiningRun() {
       }}
       success={r.saved}
     />
+  );
+}
+
+/** What the version tabs show before a team has a version: what one is, and the button to add it. */
+function NoVersion() {
+  const addVersion = useSeason((state) => state.addVersion);
+  const n = t.versions.empty;
+  return (
+    <Screen>
+      <div className="bg-panel border-border/50 flex max-w-xl flex-col items-start gap-3 rounded-xl border px-5 py-5">
+        <h2 className="text-[0.9375rem] font-medium">{n.title}</h2>
+        <p className="text-muted-foreground text-sm text-pretty">{n.body}</p>
+        <QuickDialog
+          trigger={<Button size="sm">{t.versions.new}</Button>}
+          title={t.versions.newDialog.title}
+          description={t.versions.newDialog.body}
+          fields={[
+            { key: "name", label: t.versions.newDialog.name, placeholder: t.versions.newDialog.namePlaceholder, required: true },
+            { key: "notes", label: t.versions.newDialog.notes, placeholder: t.versions.newDialog.notesPlaceholder },
+          ]}
+          submit={t.versions.newDialog.submit}
+          onSubmit={(values) => {
+            addVersion({ name: values.name!.trim(), notes: values.notes?.trim() ?? "" });
+          }}
+          success={(values) => fill(t.versions.newDialog.added, { name: values.name!.trim() })}
+        />
+      </div>
+    </Screen>
   );
 }

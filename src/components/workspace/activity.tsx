@@ -5,6 +5,7 @@ import { messages } from "@/lib/messages";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { Who } from "@/components/workspace/status";
+import { When } from "@/components/workspace/when";
 import { cn } from "@/lib/utils";
 
 const t = messages.workspace.activity;
@@ -45,7 +46,7 @@ export function ActivityFeed({ limit = 6, className }: { limit?: number; classNa
             <>
               <Who name={who?.name ?? "?"} className="size-6 shrink-0 text-[0.5625rem]" />
               <span className="min-w-0 flex-1 text-[0.8125rem] leading-snug text-pretty">{entry.text}</span>
-              <span className="num text-muted-foreground/80 shrink-0 text-[0.625rem]">{entry.when}</span>
+              <span className="num text-muted-foreground/80 shrink-0 text-[0.625rem]">{entry.at ? <When at={entry.at} /> : entry.when}</span>
             </>
           );
           return (

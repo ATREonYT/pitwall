@@ -235,3 +235,8 @@ export function burnUp(season: Season): BurnUpWeek[] {
   }
   return weeks;
 }
+
+/** A team that has not planned its season yet: no milestones and no tasks, so its dates are placeholders. */
+export function isUnplanned(season: Season): boolean {
+  return season.milestones.length === 0 && season.tasks.length === 0;
+}

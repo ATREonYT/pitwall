@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/app-shell";
+import { WorkspaceGate } from "@/components/shell/workspace-gate";
 import { requireUser } from "@/lib/supabase/server";
 import { getActiveTeam } from "@/lib/team";
 
@@ -19,7 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       teams={active.memberships.map(({ team }) => ({ id: team.id, name: team.name }))}
       user={{ name: name ?? user.email?.split("@")[0] ?? "", email: user.email ?? "", avatarUrl: typeof meta.avatar_url === "string" ? meta.avatar_url : null }}
     >
-      {children}
+      <WorkspaceGate teamId={active.team.id}>{children}</WorkspaceGate>
     </AppShell>
   );
 }

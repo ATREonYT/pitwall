@@ -52,6 +52,8 @@ export function warnings(season: Season): Warning[] {
 
   for (const member of season.members) {
     if (member.role === "teacher") continue;
+    // Someone two weeks into the team has had two check-ins to miss; before that, nothing is late.
+    if (week - member.joinedWeek < 2) continue;
     const recent = season.checkins.some((checkin) => checkin.memberId === member.id && checkin.week >= week - 2);
     if (!recent) out.push({ id: `checkin:${member.id}`, kind: "no_checkin", values: { name: member.name }, link: { href: "/app/team" } });
   }

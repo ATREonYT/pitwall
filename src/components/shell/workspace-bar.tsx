@@ -5,6 +5,7 @@ import Link, { useSearchParams } from "@/lib/workspace-navigation";
 import { messages } from "@/lib/messages";
 import { activeKey, RAIL_ITEMS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { SyncStatus } from "@/components/shell/workspace-gate";
 
 /**
  * The slim bar above every screen, the way a page in a shared workspace shows where it sits:
@@ -38,6 +39,7 @@ export function WorkspaceBar({ teamName, pathname, preview, className }: { teamN
           ) : null}
         </ol>
       </nav>
+      {preview ? null : <SyncStatus className="ml-auto" />}
       {preview ? (
         <div className="preview-notice">
           <span><i />{messages.refinement.previewNotice}</span>

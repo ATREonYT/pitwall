@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { messages } from "@/lib/messages";
 import { useTour } from "@/lib/tour";
+import { usePreviewMode } from "@/lib/workspace-navigation";
 
 const w = messages.tour.welcome;
 
@@ -21,6 +22,8 @@ export function TourWelcome() {
   const start = useTour((state) => state.start);
   const dismiss = useTour((state) => state.dismiss);
   const reduced = useReducedMotion();
+  // The sample team is six weeks in; a real team's workspace starts empty.
+  const preview = usePreviewMode();
   useEffect(() => hydrate(), [hydrate]);
   if (!ready || seen || active) return null;
   return (
@@ -38,7 +41,7 @@ export function TourWelcome() {
         <h2 id="tour-welcome-title" className="text-sm font-semibold tracking-[-0.01em]">
           {w.title}
         </h2>
-        <p className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">{w.body}</p>
+        <p className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">{preview ? w.body : w.bodyTeam}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <Button size="sm" onClick={start}>
