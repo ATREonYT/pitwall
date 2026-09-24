@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "SubOne",
-    "tagline": "The team workspace for school racing: find the time, plan the season."
+    "tagline": "The team workspace for school racing: find the time, plan the season.",
+    "manifestDescription": "The team workspace for school racing: find the time, plan the season."
   },
   "nav": {
     "today": "Today",
@@ -4103,6 +4104,12 @@
     "otherTitle": "This invite is for another address",
     "other": "Sign in with the email address the invite was sent to, then open the link again.",
     "signIn": "Sign in",
+    "home": "Go to the front page"
+  },
+  "errorPage": {
+    "title": "Something went wrong on this page",
+    "body": "Your work is saved as you go, so nothing you finished is lost. Try the page again; if it keeps happening, tell us what you were doing.",
+    "retry": "Try again",
     "home": "Go to the front page"
   }
 }

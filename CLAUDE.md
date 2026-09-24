@@ -58,6 +58,11 @@ docs/research/daily-use.md     what gets small student teams working, and what t
 src/lib/brand.ts               the mark's path and the name's weight split (scripts/make-brand.mjs)
 src/components/tour/*          the guided tour and the getting-started list
 docs/research/season.md        what a season asks of a team, with sources and how sure we are
+src/lib/season/persist.ts      the season as stored records and back, the diff, day-count shifting
+src/lib/season/sync.ts         keeps the season on screen and the team's records in step (api/workspace)
+src/lib/billing/*              Free and Pro: plans, entitlements, the Stripe calls; docs/LAUNCH.md
+src/lib/car/engineering.ts     mass budget, drag per version, friction, measurements (unit tested)
+docs/LAUNCH.md                 the launch audit: done, needed, the daily process, money, release train
 src/lib/spec/*                 spec rules per year (JSON) + evaluator (unit tested)
 src/lib/cad/*                  loaders, STEP worker, version diff
 src/workers/*                  web workers

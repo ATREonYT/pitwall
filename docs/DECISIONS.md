@@ -417,3 +417,34 @@ Alex: "take that model and implement it into the website and make the animations
 - **The front page, driven by the reader.** The preview's front page had been given looping effects: a floor glow that breathed, light drifting behind the stage, speed streaks and a grid rolling on a timer, trails that kept moving, and the stage following the pointer every frame. They broke the page's own rules (nothing loops; the only glow is the light the car stands in) and cost a frame every sixtieth of a second on a page nobody was touching. What they reached for is now in the source and belongs to the car. It rolls onto the stage along its own line and brakes to a stop as the headline rises, with the trails drawing in behind it. When the live car takes over, its track lights up: a grid on the floor in the pool of light, and the line a car of this class runs on, threaded through the eyes of its two guides. Scrolling drives it: the track rolls back under it while the camera goes round it, and the headline's lines part as they lift away. Everything stops when the reader does.
 - **How.** The live car now draws on a canvas the size of the stage, framed in the poster's box with the camera's view offset, so the light and the track fade out on their own instead of at the edge of a box, and the pixel ratio comes down on large screens so a frame costs what it does on a laptop. The takeover waits for the roll-in to finish. The scroll cue shows only once there is a live car to turn. The statement's three figures count up once as they arrive. With reduced motion none of this runs: the poster stands still, fully drawn.
 - **Pictures.** The poster, card, exploded and inside pictures, the line drawings and the viewer screenshot are photographed from the new file.
+
+## 2026-09-24 · Ready to launch: every engineering feature, a daily loop, the team's own data, and Pro
+
+Alex: make the workspace as useful as possible, give people a reason to use it every day, check what is done, what can be done and what it needs, add all the engineering features and keep the cosmetic work for later updates, and make it pay: free to start, with the subscription met where it is needed once the app has pulled a team in. The audit, the daily process, the money and the release train are in `docs/LAUNCH.md`; the decisions the spec did not cover are these.
+
+- **Where Pro sits.** Six moments of need, each where a team already depends on the product:
+  - older car versions in 3D (from the fourth);
+  - any pair of versions compared;
+  - every race lever ranked, with the starter swap;
+  - what-if;
+  - race engineer questions past ten a month;
+  - judge-ready packs after the first.
+
+  Free runs a whole season, and nothing a team made is ever locked away. One plan covers the whole team.
+- **Who pays.** Only the teacher on the team, after confirming they are an adult paying for the school or team. Students are told what Pro is and are never asked to persuade anyone. No countdown trial; the sample workspace has a switch to show Pro instead.
+- **How the team's data is stored.** One JSON record per thing (a task, a run, a part) in `workspace_entities`, rather than the spec's table per kind. Every screen already works on the season model, and records keep two people's edits apart. Typed tables can follow when a query needs one.
+  - Day counts carry the day they were written and move on when read.
+  - Lists keep the order they were made in.
+  - Unread counts are each person's own and never stored.
+- **What a teacher reads.** The plan, car, money, portfolio and AI log, enforced in the database. Never chat, check-ins, activity lines that quote chat, or direct messages. A teacher writes nothing and asks the race engineer nothing.
+- **Team rules in the database.** A team always keeps a manager. An invite works once, for its address, for thirty days. Account deletion takes the teams a person is alone in, and asks the last manager of a team with others to hand it on first.
+- **Every day, without tricks.**
+  - Since you were last here: kept in this browser, and a visit ends after half an hour away.
+  - The team today: stuck first.
+  - A reminder for a session left running for three hours.
+  - The weekly email: composed now, sent in update 1.
+
+  No streaks, points or leaderboards.
+- **The race engineer stays on Claude Opus 5 for now.** The spec names a Haiku-class default. Changing it is a cost and quality call for Alex, so the numbers are set out in `docs/LAUNCH.md` §3 instead. A team's questions are counted from the server's AI log against its plan.
+- **Payments without a payment SDK.** Stripe's HTTP API through fetch, each webhook signature checked and each event handled once. Every payment route says "not switched on" until the keys are set.
+- **Dates that stay true.** Stored records carry the real day and time instead of "Today" and "Now". The missed check-in warning waits until someone has been on the team two weeks.
