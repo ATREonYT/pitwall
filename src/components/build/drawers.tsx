@@ -35,6 +35,7 @@ export function PartDrawer({ id }: { id: Id }) {
   const season = useSeason((state) => state.season);
   const setPartStage = useSeason((state) => state.setPartStage);
   const updatePart = useSeason((state) => state.updatePart);
+  const weighPart = useSeason((state) => state.weighPart);
   const open = useUi((state) => state.open);
   const part = season.build.parts.find((entry) => entry.id === id);
   const [next, setNext] = useState(part?.next ?? "");
@@ -52,7 +53,9 @@ export function PartDrawer({ id }: { id: Id }) {
     if (!trimmed) return part && part.massG !== null ? updatePart(part.id, { massG: null }) : undefined;
     const value = parseSeconds(trimmed.replace(/\s*g$/i, ""));
     if (value === null || !Number.isFinite(value) || value <= 0 || value > 500) return void toast.error(b.part.badMass);
-    if (value !== part?.massG) updatePart(part!.id, { massG: Math.round(value * 10) / 10 });
+    // Every change is a weighing: kept with the ones before it, to a hundredth of a gram.
+    const grams = Math.round(value * 100) / 100;
+    if (grams !== part?.massG) weighPart(part!.id, grams);
   }
 
   return (
@@ -151,6 +154,15 @@ export function PartDrawer({ id }: { id: Id }) {
         />
         {part.massG !== null ? <span className="text-muted-foreground text-xs">g</span> : null}
       </Line>
+      {part.weighings && part.weighings.length > 0 ? (
+        <ol className="text-muted-foreground flex flex-col gap-0.5 border-t px-5 py-2.5 text-xs">
+          {part.weighings.slice(0, 4).map((weighing) => (
+            <li key={weighing.at} className="num">
+              {fill(messages.car.mass.history, { grams: weighing.grams.toFixed(2), stage: b.stages[weighing.stage].name })} · {nameOf(weighing.byId)}
+            </li>
+          ))}
+        </ol>
+      ) : null}
 
       {tips.length > 0 ? (
         <div className="flex flex-col gap-3 border-t px-5 py-4">

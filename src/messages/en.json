@@ -345,7 +345,10 @@
         "matrix": "Impact and probability",
         "impact": "Impact",
         "probability": "Probability",
-        "key": "R{n}"
+        "key": "R{n}",
+        "open": "Open the task",
+        "inPlan": "{key} in the plan",
+        "made": "{key} added to the plan"
       },
       "burnup": {
         "title": "Finished against committed",
@@ -551,7 +554,8 @@
         "versions": "Versions",
         "viewer": "3D viewer",
         "spec": "Spec check",
-        "workshop": "Workshop"
+        "workshop": "Workshop",
+        "aero": "Aero"
       },
       "versions": {
         "new": "New version",
@@ -715,7 +719,9 @@
               "role": "The standard driver helmet. It goes in as supplied, with nothing changed about its size."
             }
           },
-          "shareLabel": "Share"
+          "shareLabel": "Share",
+          "lwh": "L {length} · W {width} · H {height} mm",
+          "lwhNote": "Length along the car, width across it, height from the ground"
         },
         "changes": {
           "title": "What changed",
@@ -854,14 +860,35 @@
         "checklist": "Pre-event checklist",
         "booleans": "Declarations",
         "items": [
-          "Car A and car B finished",
-          "Block with sticker",
-          "Engineering drawings",
-          "Renders",
-          "Spares packed"
+          {
+            "key": "cars",
+            "title": "Car A and car B finished"
+          },
+          {
+            "key": "block",
+            "title": "Block with sticker"
+          },
+          {
+            "key": "drawings",
+            "title": "Engineering drawings"
+          },
+          {
+            "key": "renders",
+            "title": "Renders"
+          },
+          {
+            "key": "spares",
+            "title": "Spares packed"
+          }
         ],
         "saved": "Scrutineering record saved for {version}.",
-        "forVersion": "Checking {version}"
+        "forVersion": "Checking {version}",
+        "source": "Check against",
+        "cad": "The CAD figures",
+        "car": "{car}, as measured",
+        "fromCad": "From CAD",
+        "fromDeliverables": "{final} of {total} final in the list below",
+        "savedCar": "Scrutineering record saved for {car} of {version}."
       },
       "workshop": {
         "book": "Book a slot",
@@ -886,10 +913,42 @@
           "ok": "OK",
           "failed": "Failed"
         },
-        "handbook": "Logged to the handbook",
+        "handbook": "In the handbook",
         "upcoming": "Upcoming bookings",
         "today": "Today",
-        "free": "Free"
+        "free": "Free",
+        "bookDialog": {
+          "title": "Book a slot",
+          "description": "Put the machine on the calendar so nobody else takes it.",
+          "machine": "Machine",
+          "machinePlaceholder": "CNC router",
+          "week": "Week",
+          "day": "Day",
+          "start": "From",
+          "hours": "Hours",
+          "label": "What for",
+          "labelPlaceholder": "Body v5, cars A and B",
+          "submit": "Book it",
+          "saved": "Booked the {machine}",
+          "clash": "The {machine} is already booked then: {label}."
+        },
+        "logRun": "Log a machining run",
+        "runDialog": {
+          "title": "Log a machining run",
+          "description": "Every run, good or bad. A failed run with its fix goes into the handbook by itself.",
+          "version": "Version",
+          "machine": "Machine",
+          "toolpath": "Toolpath",
+          "result": "Result",
+          "error": "What went wrong",
+          "fix": "What fixed it",
+          "submit": "Log it",
+          "saved": "Run logged"
+        },
+        "lessonTitle": "{machine}: toolpath {toolpath} failed",
+        "lessonFix": "Fix: {fix}.",
+        "evidence": "{machine} run, toolpath {toolpath}: {result}",
+        "remove": "Remove the booking"
       },
       "detail": {
         "back": "All versions",
@@ -905,7 +964,24 @@
         "noRuns": "No machining runs yet.",
         "noRecords": "No scrutineering record yet.",
         "parts": "parts",
-        "bbox": "Bounding box"
+        "bbox": "Bounding box",
+        "recordBy": "{who} checked {car}",
+        "recordByCad": "{who} checked the CAD figures",
+        "failed": "Failed: {rules}",
+        "edit": "Edit figures",
+        "editDialog": {
+          "title": "Edit {version}",
+          "description": "Correct a figure or write down the decision. The race model and the trends update from here.",
+          "name": "Name",
+          "mass": "Mass, g",
+          "drag": "Drag at 20 m/s, N",
+          "decision": "Decision",
+          "why": "Why",
+          "changelog": "What changed",
+          "submit": "Save",
+          "saved": "{version} updated",
+          "invalid": "Mass and drag need numbers above zero."
+        }
       },
       "blurb": "The car part by part, version by version, and what each one measured.",
       "engineer": {
@@ -1052,7 +1128,11 @@
         "notTimed": "Not timed",
         "keys": "Use the arrow keys to move between runs.",
         "byVersion": "By version",
-        "runsHeader": "Runs"
+        "runsHeader": "Runs",
+        "edit": "Edit",
+        "editRun": "Edit the run at {time} s",
+        "lane": "Lane",
+        "car": "Car"
       },
       "log": {
         "button": "Log a run",
@@ -1070,7 +1150,12 @@
         "submit": "Log run",
         "saved": "Logged {time} s on {version}",
         "badTime": "Enter the race time in seconds, like 1.204.",
-        "badReaction": "Enter the reaction in seconds, like 0.172, or leave it empty."
+        "badReaction": "Enter the reaction in seconds, like 0.172, or leave it empty.",
+        "day": "Track day",
+        "lane": "Lane",
+        "lanePlaceholder": "1",
+        "car": "Car",
+        "none": "None"
       },
       "lights": {
         "title": "Lights out",
@@ -1120,6 +1205,54 @@
         "underMass": "Under the {limit} g minimum: faster on paper, a penalty at scrutineering.",
         "reset": "Back to {version}",
         "task": "Take {version} to {mass} g and {drag} N"
+      },
+      "days": {
+        "title": "Track days",
+        "add": "Start a track day",
+        "dialog": {
+          "title": "Start a track day",
+          "description": "Runs logged today go against it, with the conditions they were run in.",
+          "venue": "Where",
+          "venuePlaceholder": "School track",
+          "temp": "Air temperature, °C (optional)",
+          "cartridges": "Cartridge box or batch",
+          "note": "Note",
+          "submit": "Start it",
+          "saved": "Track day started"
+        },
+        "summary": "{runs} runs · best {best} s",
+        "temp": "{temp} °C",
+        "none": "No track days yet. Start one when you get to the track.",
+        "day": "Track day",
+        "noDay": "Not on a track day",
+        "lane": "Lane",
+        "car": "Car",
+        "dayMeta": "{when} · {conditions}",
+        "noRuns": "No runs on it yet",
+        "cartridgesLabel": "Cartridges {batch}"
+      },
+      "import": {
+        "button": "Import runs",
+        "title": "Import runs from a timing file",
+        "description": "Paste a CSV with a column of times in seconds. Reaction, lane and note columns are read when they are there.",
+        "version": "Version",
+        "day": "Track day",
+        "car": "Car",
+        "none": "None",
+        "paste": "CSV",
+        "preview": "{count} runs read, {skipped} lines skipped",
+        "submit": "Import the runs",
+        "saved": "Imported {count} runs",
+        "invalid": "No run times found. The file needs a column of times between 0.8 and 3 seconds.",
+        "file": "Or pick the file",
+        "cancel": "Cancel"
+      },
+      "editRun": {
+        "title": "Edit run",
+        "delete": "Delete run",
+        "deleted": "Run deleted",
+        "saved": "Run saved",
+        "description": "Correct a time off the gate, or move the run to the right version, car or track day. The best times work themselves out again."
       }
     },
     "money": {
@@ -1188,7 +1321,19 @@
         "fromSponsors": "Raised against budget",
         "lines": "Budget lines"
       },
-      "blurb": "Sponsors in, costs out"
+      "blurb": "Sponsors in, costs out",
+      "receiptDialog": {
+        "title": "Add a receipt",
+        "description": "What it was, what it cost, and which budget line it comes out of. It goes to the enterprise evidence as well.",
+        "what": "What it was",
+        "whatPlaceholder": "Resin for the wheels",
+        "amount": "Amount",
+        "category": "Budget line",
+        "submit": "Add it",
+        "saved": "Receipt added: {what}",
+        "invalid": "The amount needs a number.",
+        "evidence": "Receipt: {what}, {amount}"
+      }
     },
     "portfolio": {
       "title": "Portfolio",
@@ -1224,7 +1369,9 @@
           "type": "Type",
           "section": "Portfolio",
           "submit": "Add evidence",
-          "added": "Evidence added."
+          "added": "Evidence added.",
+          "criterion": "Counts towards",
+          "noCriterion": "Nothing on the checklist"
         }
       },
       "checklist": {
@@ -1860,7 +2007,21 @@
       "partOwner": "{who} gave {part} to {name}",
       "partAdded": "{who} added {part} to the build",
       "worked": "{who} spent {minutes} min on {part}: {text}",
-      "workedCar": "{who} spent {minutes} min on the car: {text}"
+      "workedCar": "{who} spent {minutes} min on the car: {text}",
+      "aero": "{who} logged {drag} N of drag on {version} ({method})",
+      "trackDay": "{who} started a track day at {venue}",
+      "imported": "{who} imported {count} runs on {version}",
+      "rolldown": "{who} logged a roll-down on {version}: friction {value}",
+      "spin": "{who} spin-tested the {wheel} wheel: {seconds} s",
+      "measured": "{who} measured {label} on {car}: {value}",
+      "weighed": "{who} weighed {part}: {grams} g",
+      "machined": "{who} logged a machining run on {version}: {result}",
+      "handbook": "{who} wrote a lesson: {title}",
+      "booked": "{who} booked the {machine} for {label}",
+      "deliverable": "{who} moved {title} to {status}",
+      "receipt": "{who} added a receipt: {what}, {amount}",
+      "carAdded": "{who} added {car}",
+      "versionEdited": "{who} updated the figures for {version}"
     },
     "comment": {
       "title": "Comments",
@@ -1933,7 +2094,30 @@
     "milestoneDone": "{title} is done.",
     "milestoneNext": "{title} is done. Next: {next}, {when}.",
     "weekRange": "weeks {from} to {to}",
-    "weekOne": "week {week}"
+    "weekOne": "week {week}",
+    "yes": "Yes",
+    "no": "No",
+    "when": {
+      "now": "Just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "yesterday": "Yesterday",
+      "days": "{count} days ago",
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ]
+    }
   },
   "charts": {
     "flat": "No change",
@@ -3056,6 +3240,7 @@
       "halo": "Halo",
       "helmet": "Driver helmet",
       "livery": "Livery and decals",
+      "ballast": "Ballast",
       "other": "Other"
     },
     "tab": "Build",
@@ -3534,5 +3719,240 @@
         "a": "No. No adverts, no trackers, and nothing is sold. The team's work is the team's."
       }
     ]
+  },
+  "car": {
+    "aero": {
+      "tab": "Aero",
+      "title": "Drag, version by version",
+      "note": "Every figure with the set-up it came from. A version's drag is the middle of its figures, and that is what the race model uses.",
+      "log": "Log a drag figure",
+      "methods": {
+        "cfd": "CFD",
+        "tunnel": "Wind tunnel",
+        "other": "Other test"
+      },
+      "columns": {
+        "version": "Version",
+        "drag": "Drag at 20 m/s",
+        "spread": "Spread",
+        "figures": "Figures",
+        "worth": "Against the last"
+      },
+      "worth": "{time} s a race",
+      "loose": "{version}'s figures are more than 5 % apart: check the set-up matched before comparing versions.",
+      "none": "No drag figures yet. Log the first from CFD or the tunnel.",
+      "results": "Every figure",
+      "resultMeta": "{version} · {method} · {speed} m/s · {setup}",
+      "sanity": "A car of this class usually measures 0.1 to 0.35 N at 20 m/s. A figure outside that points at the set-up rather than the car.",
+      "evidence": "{method}: {drag} N on {version}",
+      "dialog": {
+        "title": "Log a drag figure",
+        "description": "From CFD, the wind tunnel or a smoke test. Keep the set-up the same between versions, so the figures compare.",
+        "version": "Version",
+        "method": "Method",
+        "speed": "Air speed, m/s",
+        "drag": "Drag, N",
+        "lift": "Lift, N (optional; negative is downforce)",
+        "setup": "Set-up",
+        "setupPlaceholder": "Same mesh, 20 m/s, symmetry plane",
+        "note": "Note",
+        "evidence": "Add it to the portfolio as CFD evidence",
+        "submit": "Log it",
+        "saved": "Logged {drag} N on {version}",
+        "invalid": "Drag needs a number between 0.01 and 2 N, and the speed one between 1 and 60 m/s."
+      },
+      "lift": "lift {value} N"
+    },
+    "friction": {
+      "title": "How freely it rolls",
+      "note": "A roll-down gives the car's rolling friction: the height it is released from over the distance it coasts. The race model uses it in place of a typical figure.",
+      "measured": "Friction {value}, the middle of {count} roll-downs",
+      "assumed": "No roll-downs on {version} yet, so the model assumes {value}, a typical figure.",
+      "dragging": "The {wheel} wheel spins {seconds} s against {best} s for the freest: look at its bearing and its seat.",
+      "log": "Log a test",
+      "kinds": {
+        "rolldown": "Roll-down",
+        "spin": "Wheel spin"
+      },
+      "rolldownMeta": "{version} · {height} mm drop, {distance} mm coasted",
+      "spinMeta": "{version} · {seconds} s to a stop",
+      "none": "No friction tests yet.",
+      "dialog": {
+        "title": "Log a friction test",
+        "description": "Roll-down: release the car from a ramp, then measure the drop and how far it went until it stopped. Spin: flick a wheel on its axle and time it until it stops.",
+        "kind": "Test",
+        "version": "Version",
+        "height": "Drop from release to the floor, mm",
+        "distance": "Distance from release to stop, mm",
+        "wheel": "Wheel",
+        "wheelPlaceholder": "Front left",
+        "seconds": "Seconds it spun",
+        "note": "Note",
+        "submit": "Log it",
+        "saved": "Test logged",
+        "invalidRolldown": "A roll-down needs the drop and a distance longer than it, both in millimetres.",
+        "invalidSpin": "A spin test needs the wheel and the seconds it spun."
+      },
+      "rolldownTitle": "Roll-down: friction {value}",
+      "spinTitle": "Spin: {wheel}"
+    },
+    "measure": {
+      "title": "Measured",
+      "note": "The made car against its CAD and the rules: the newest measurement of each.",
+      "log": "Add a measurement",
+      "columns": {
+        "what": "What",
+        "cad": "CAD",
+        "measured": "Measured",
+        "off": "Off CAD",
+        "stage": "When"
+      },
+      "stages": {
+        "made": "After making",
+        "finished": "After finishing",
+        "race": "Race day"
+      },
+      "none": "Nothing measured on {car} yet.",
+      "keys": {
+        "mass_g": "Mass",
+        "width_mm": "Width",
+        "height_mm": "Height",
+        "wheelbase_mm": "Wheelbase",
+        "wheel_mm": "Wheel diameter",
+        "wing_mm": "Wing span",
+        "other": "Something else"
+      },
+      "fromCar": "From {car}, measured",
+      "dialog": {
+        "title": "Add a measurement",
+        "description": "Use the same gauge and the same scales each time, and write down what the CAD says it should be.",
+        "car": "Car",
+        "what": "What",
+        "label": "Name, when it is not a rule",
+        "nominal": "CAD figure (optional)",
+        "measured": "Measured",
+        "stage": "When",
+        "submit": "Add it",
+        "saved": "Added {label}",
+        "invalid": "The measurement needs a number."
+      },
+      "noCar": "the car"
+    },
+    "cars": {
+      "title": "Cars",
+      "note": "The physical cars: the two you race and the one on the stand.",
+      "add": "Add a car",
+      "statuses": {
+        "building": "Building",
+        "ready": "Ready",
+        "raced": "Raced",
+        "retired": "Retired"
+      },
+      "builtFrom": "Built from {version}",
+      "label": "Car {label}",
+      "dialog": {
+        "title": "Add a car",
+        "description": "A car the team built. A and B race; a display car stands on the pit display.",
+        "label": "Label",
+        "labelPlaceholder": "A",
+        "version": "Built from",
+        "note": "Note",
+        "submit": "Add the car",
+        "saved": "{car} added",
+        "taken": "There is already a car called {label}."
+      },
+      "statusOf": "Where {car} is",
+      "none": "No cars yet. Add one when the first comes off the machine."
+    },
+    "deliverables": {
+      "title": "Drawings, renders and CAD",
+      "note": "What the judges receive about the car. Whoever checks a thing is not whoever made it.",
+      "add": "Add one",
+      "kinds": {
+        "drawing": "Drawing",
+        "render": "Render",
+        "cad": "CAD files",
+        "other": "Other"
+      },
+      "statuses": {
+        "todo": "To do",
+        "draft": "Draft",
+        "checked": "Checked",
+        "final": "Final"
+      },
+      "checkedBy": "Checked by {name}",
+      "next": {
+        "todo": "Start a draft",
+        "draft": "Mark checked",
+        "checked": "Mark final",
+        "final": "Back to draft"
+      },
+      "sameChecker": "Someone other than its owner should check it.",
+      "none": "Nothing listed yet.",
+      "dialog": {
+        "title": "Add a drawing, render or file",
+        "description": "One line for each thing the judges receive.",
+        "name": "What it is",
+        "namePlaceholder": "Side and plan drawings of v5",
+        "kind": "Kind",
+        "version": "Version",
+        "owner": "Owner",
+        "submit": "Add it",
+        "saved": "Added {title}"
+      }
+    },
+    "handbook": {
+      "title": "Handbook",
+      "note": "What went wrong and what fixed it, written down as you go. A failed machining run files itself.",
+      "add": "Write a lesson",
+      "auto": "Filed from a machining run",
+      "none": "No lessons yet.",
+      "dialog": {
+        "title": "Write a lesson",
+        "description": "What happened, what fixed it, and what you would do first next time. It counts towards lessons learned.",
+        "name": "Title",
+        "namePlaceholder": "Print wheels standing up",
+        "body": "What happened and what fixed it",
+        "submit": "Add it",
+        "saved": "Lesson added"
+      }
+    },
+    "mass": {
+      "title": "Mass",
+      "complete": "{grams} g, every part weighed",
+      "partial": "At least {grams} g: {count} parts not weighed yet",
+      "headroom": "{grams} g to lose before the {limit} g limit, keeping {margin} g for the scales",
+      "under": "{grams} g short of the {limit} g limit with {margin} g kept for the scales: keep material or add ballast before scrutineering",
+      "onTarget": "On the {target} g target",
+      "weigh": "Weigh",
+      "weighDialog": {
+        "title": "Weigh {part}",
+        "description": "On the team's scales, every copy together. Weigh again after finishing: paint adds mass.",
+        "grams": "Grams",
+        "submit": "Save",
+        "saved": "{part} weighs {grams} g",
+        "invalid": "The mass needs a number of grams."
+      },
+      "history": "Weighed {grams} g · {stage}",
+      "partialNote": "Weigh the rest to see how much there is to lose.",
+      "notWeighed": "Not weighed yet",
+      "entered": "{grams} g, entered by hand",
+      "overTarget": "{grams} g over the {target} g target",
+      "underTarget": "{grams} g under the {target} g target"
+    },
+    "targets": {
+      "title": "Design targets",
+      "note": "What the design is aiming at. They are drawn on the version trends.",
+      "mass": "Mass target, g",
+      "drag": "Drag target, N",
+      "set": "Set targets",
+      "saved": "Targets saved",
+      "dialog": {
+        "title": "Design targets",
+        "description": "A mass to build to and a drag to beat. Leave one empty to have none."
+      },
+      "massLine": "Target {value} g",
+      "dragLine": "Target {value} N"
+    }
   }
 }

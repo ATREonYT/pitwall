@@ -108,6 +108,123 @@ export interface TrackRun {
   starterId: Id | null;
   /** Anything that sets the run apart: a new batch of cartridges, a guide that rubbed. */
   note: string;
+  /** The track day it was run on, when it was logged against one. */
+  sessionId?: Id | null;
+  /** Which lane of the track, in the team's words. */
+  lane?: string;
+  /** Which physical car ran, when the team races more than one. */
+  carId?: Id | null;
+}
+
+/**
+ * A day at the track: where, how warm it was and which cartridges were in the box, so runs are
+ * compared in the conditions they were run in rather than across them.
+ */
+export interface TrackDay {
+  id: Id;
+  /** Epoch milliseconds of the day. */
+  at: number;
+  venue: string;
+  /** Air temperature, when somebody took it. */
+  tempC: number | null;
+  /** The cartridge batch or box, as printed on it. */
+  cartridges: string;
+  note: string;
+}
+
+/**
+ * One drag figure for one version, from CFD, the wind tunnel or anything else, with the set-up it
+ * came from so like is compared with like. The middle of a version's figures becomes its drag.
+ */
+export interface AeroResult {
+  id: Id;
+  versionId: Id;
+  method: "cfd" | "tunnel" | "other";
+  /** Air speed the figure is quoted at, in metres a second. */
+  speedMs: number;
+  /** Drag at that speed, in newtons. */
+  dragN: number;
+  /** Lift, when it was measured; negative is downforce. */
+  liftN: number | null;
+  /** Mesh, domain, tunnel and balance: whatever has to stay the same between versions. */
+  setup: string;
+  note: string;
+  byId: Id;
+  at: number;
+}
+
+/**
+ * A test of how freely the car rolls. A roll-down releases the car from a ramp of known height and
+ * measures how far it coasts: height over distance is its rolling friction, which is the one number
+ * the race model otherwise has to assume. A spin test flicks one wheel and times it, to find the
+ * wheel that drags.
+ */
+export interface FrictionTest {
+  id: Id;
+  kind: "rolldown" | "spin";
+  versionId: Id | null;
+  /** Roll-down: the drop from the release point to the floor, in millimetres. */
+  heightMm: number | null;
+  /** Roll-down: the distance from release to stop, along the ramp and the floor, in millimetres. */
+  distanceMm: number | null;
+  /** Spin: which wheel, in the team's words. */
+  wheel: string;
+  /** Spin: seconds from a firm flick to a stop. */
+  seconds: number | null;
+  note: string;
+  byId: Id;
+  at: number;
+}
+
+/** A dimension or mass taken off a made part or a finished car, against its CAD figure and the rules. */
+export interface Measurement {
+  id: Id;
+  /** A spec rule key such as width_mm, or the team's own label when it is not a rule. */
+  key: string;
+  label: string;
+  /** What CAD says it should be, when there is a figure. */
+  nominal: number | null;
+  measured: number;
+  unit: "mm" | "g";
+  carId: Id | null;
+  partId: Id | null;
+  stage: "made" | "finished" | "race";
+  byId: Id;
+  at: number;
+}
+
+/** A physical car the team built: the two it races and the one on the stand. */
+export interface RaceCar {
+  id: Id;
+  /** "A", "B", "Display". */
+  label: string;
+  versionId: Id;
+  status: "building" | "ready" | "raced" | "retired";
+  note: string;
+}
+
+/** Something the judges receive about the car: a drawing, a render, the CAD files. */
+export interface Deliverable {
+  id: Id;
+  kind: "drawing" | "render" | "cad" | "other";
+  title: string;
+  versionId: Id | null;
+  status: "todo" | "draft" | "checked" | "final";
+  ownerId: Id | null;
+  /** Who checked it against the rules and the car, which is a different person from who made it. */
+  checkedById: Id | null;
+}
+
+/** A page of what the team learned: written by hand, or filed by itself from a machining run. */
+export interface HandbookPage {
+  id: Id;
+  title: string;
+  body: string;
+  /** Filed from a machining run rather than written. */
+  auto: boolean;
+  linked: LinkRef | null;
+  byId: Id;
+  at: number;
 }
 
 /** One go on the reaction trainer: milliseconds from lights out to the press, or a jump start. */
@@ -123,6 +240,9 @@ export interface StartTrial {
 export interface RaceGoals {
   /** The race time the team believes wins its next event, in seconds. */
   targetS: number;
+  /** The design's own targets, drawn on the version trends: a mass to build to and a drag to beat. */
+  massG?: number | null;
+  dragN?: number | null;
 }
 
 /** Where a part of the car is on its way to the track (the path is in src/lib/build/model.ts). */
@@ -130,7 +250,7 @@ export type BuildStage = "design" | "cad" | "check" | "make" | "finish" | "fit" 
 /** How a part is made, which decides the stages it goes through. */
 export type BuildProcess = "cnc" | "print" | "laser" | "hand" | "bought";
 /** What kind of part it is: for the tips that apply to it, and for matching the parts of a 3D model. */
-export type PartKind = "body" | "nose" | "frontWing" | "rearWing" | "wheels" | "axles" | "tether" | "pods" | "halo" | "helmet" | "livery" | "other";
+export type PartKind = "body" | "nose" | "frontWing" | "rearWing" | "wheels" | "axles" | "tether" | "pods" | "halo" | "helmet" | "livery" | "ballast" | "other";
 /** Something outside the team a part can be waiting on. */
 export type WaitKey = "machine" | "print" | "paint" | "glue" | "delivery" | "teacher";
 
@@ -152,6 +272,8 @@ export interface BuildPart {
   stuck: string;
   /** Weighed, in grams, every copy together. */
   massG: number | null;
+  /** Every time it was weighed, newest first: the stages ask for a weighing after making and after finishing. */
+  weighings?: { grams: number; stage: BuildStage; at: number; byId: Id }[];
   /** Days since anything changed on it. */
   idleDays: number;
 }
@@ -253,7 +375,7 @@ export interface ActivityEntry {
   byId: Id;
   /** Short, human time like "09:12" or "2 days ago". */
   when: string;
-  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build";
+  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build" | "test";
   /** Already composed from `messages`, because the store owns no copy of its own. */
   text: string;
   link: LinkRef | null;
@@ -285,6 +407,13 @@ export interface SpecRecord {
   passed: number;
   total: number;
   penalty: number;
+  /** The physical car checked, for a practice scrutineering. */
+  carId?: Id | null;
+  /** Who did the checking, which is what makes it a record rather than a guess. */
+  checkedById?: Id | null;
+  /** Each rule as it was measured, so a failed practice says what to fix. */
+  rules?: { key: string; measured: number | boolean | null; pass: boolean; penalty: number }[];
+  at?: number;
 }
 
 export interface ChecklistCriterion {
@@ -413,6 +542,22 @@ export interface Season {
   blackouts: Blackout[];
   /** How the team is working through the playbook. */
   playbook: PlaybookState;
+  /** Days at the track, newest first. */
+  trackDays: TrackDay[];
+  /** Drag figures per version, newest first. */
+  aero: AeroResult[];
+  /** Roll-downs and spin tests, newest first. */
+  frictionTests: FrictionTest[];
+  /** Dimensions and masses taken off made parts and finished cars, newest first. */
+  measurements: Measurement[];
+  /** The physical cars. */
+  cars: RaceCar[];
+  /** Drawings, renders and CAD files for the judges. */
+  deliverables: Deliverable[];
+  /** What the team learned, newest first. */
+  handbook: HandbookPage[];
+  /** The pre-event checklist's ticked items, by key. */
+  preEvent: string[];
 }
 
 /** The team's own settings for the playbook: what is behind them, what they chose to leave out, how much time they have. */

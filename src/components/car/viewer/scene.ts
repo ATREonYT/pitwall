@@ -212,7 +212,7 @@ export class CarScene {
     this.radius = this.modelBox.getBoundingSphere(new THREE.Sphere()).radius;
 
     for (const mesh of this.meshes) this.original.set(mesh, { material: mesh.material, position: mesh.position.clone() });
-    const { parts, triangles } = measure(this.meshesFor, size);
+    const { parts, triangles } = measure(this.meshesFor, size, object);
 
     this.addGround();
     this.setView("iso", false);
@@ -685,7 +685,7 @@ export async function inspectModel(url: string, format: ModelFormat, sidecars?: 
     const part = partName(mesh);
     groups.set(part, [...(groups.get(part) ?? []), mesh]);
   });
-  const { parts, triangles } = measure(groups, size);
+  const { parts, triangles } = measure(groups, size, object);
   for (const group of groups.values()) for (const mesh of group) mesh.geometry.dispose();
   return { parts, triangles, size: [size.x, size.y, size.z] };
 }
@@ -700,10 +700,17 @@ function partName(mesh: THREE.Mesh): string {
   return mesh.name || parent?.name || "part";
 }
 
-/** Rolls a part's meshes into one row: triangles summed, bounding box unioned. */
-function measure(groups: Map<string, THREE.Mesh[]>, whole: THREE.Vector3): { parts: LoadedPart[]; triangles: number } {
+/**
+ * Rolls a part's meshes into one row: triangles summed, bounding box unioned. Each box is taken in
+ * the model's own frame, through every node's move, turn and scale between the mesh and the file's
+ * root, so a part's size is in the same units as the whole car's, whatever the exporter nested.
+ */
+function measure(groups: Map<string, THREE.Mesh[]>, whole: THREE.Vector3, root: THREE.Object3D): { parts: LoadedPart[]; triangles: number } {
   const wholeVolume = Math.max(whole.x * whole.y * whole.z, 1e-9);
   const parts: LoadedPart[] = [];
+  root.updateMatrixWorld(true);
+  const toRoot = root.matrixWorld.clone().invert();
+  const local = new THREE.Matrix4();
   let triangles = 0;
   for (const [node, meshes] of groups) {
     let count = 0;
@@ -712,7 +719,7 @@ function measure(groups: Map<string, THREE.Mesh[]>, whole: THREE.Vector3): { par
       const geometry = mesh.geometry;
       count += geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count ?? 0) / 3;
       geometry.computeBoundingBox();
-      if (geometry.boundingBox) bounds.union(geometry.boundingBox);
+      if (geometry.boundingBox) bounds.union(geometry.boundingBox.clone().applyMatrix4(local.multiplyMatrices(toRoot, mesh.matrixWorld)));
     }
     triangles += count;
     const size = bounds.getSize(new THREE.Vector3());

@@ -1,6 +1,6 @@
-import { calibrate, levers, median, simulate, spread, type Calibration, type Lever } from "@/lib/race/model";
+import { measuredFriction, minMassG } from "@/lib/car/engineering";
+import { calibrate, levers, median, simulate, spread, TYPICAL_FRICTION, type Calibration, type Lever } from "@/lib/race/model";
 import type { Id, Season, TrackRun, Version } from "@/lib/season/types";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
 
 /** Trainer goes needed before a starter's average means much. */
 export const STARTS_NEEDED = 5;
@@ -52,25 +52,27 @@ export interface RaceSummary {
   startSavingS: number;
   /** The current version's runs wander more than a cartridge explains. */
   loose: boolean;
+  /** Rolling friction from the current version's roll-downs, when it has any; the model assumes a typical value without. */
+  friction: { value: number; count: number } | null;
 }
 
-const minMass = () => {
-  const rule = exampleRuleset.rules.find((entry) => entry.kind === "numeric" && entry.key === "mass_g");
-  return rule && rule.kind === "numeric" && typeof rule.min === "number" ? rule.min : 48;
-};
 
 const mean = (values: number[]) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : Number.NaN);
 
-/** Every version with its runs, newest version first; a version with no runs keeps its recorded best. */
+/** A recorded best time, or nothing: a version that has never run has no best, not the last one's. */
+const recorded = (version: Version) => (Number.isFinite(version.bestS) && version.bestS > 0 ? [version.bestS] : []);
+
+/** Every version with its runs, newest version first; a version with no runs keeps its recorded best, if it has one. */
 export function versionRuns(season: Season): VersionRuns[] {
   return season.versions.map((version) => {
     const runs = season.trackRuns.filter((run) => run.versionId === version.id);
     const times = runs.map((run) => run.timeS);
+    const best = [...times, ...recorded(version)];
     return {
       version,
       runs,
-      bestS: times.length ? Math.min(...times, version.bestS) : version.bestS,
-      medianS: times.length ? median(times) : version.bestS,
+      bestS: best.length ? Math.min(...best) : Number.NaN,
+      medianS: times.length ? median(times) : (recorded(version)[0] ?? Number.NaN),
       spreadS: spread(times),
     };
   });
@@ -97,9 +99,15 @@ export function starters(season: Season): Starter[] {
  */
 export function raceSummary(season: Season): RaceSummary {
   const versions = versionRuns(season);
-  const current = versions[0] ?? null;
-  const calibration = calibrate(versions.map((entry) => ({ massG: entry.version.massG, dragN: entry.version.dragN, timeS: entry.medianS })));
-  const minMassG = minMass();
+  // The car on the track: the newest version that has actually run. A version still in CAD has no
+  // time of its own yet, and borrowing the last one's would hide what it does to the car.
+  const current = versions.find((entry) => Number.isFinite(entry.bestS)) ?? versions[0] ?? null;
+  const friction = current ? measuredFriction(season.frictionTests ?? [], current.version.id) : null;
+  const calibration = calibrate(
+    versions.filter((entry) => Number.isFinite(entry.medianS)).map((entry) => ({ massG: entry.version.massG, dragN: entry.version.dragN, timeS: entry.medianS })),
+    friction?.value ?? TYPICAL_FRICTION,
+  );
+  const minimum = minMassG();
   const car = current ? { massG: current.version.massG, dragN: current.version.dragN } : null;
   const people = starters(season);
   const latest = season.trackRuns.find((run) => run.starterId !== null);
@@ -114,12 +122,13 @@ export function raceSummary(season: Season): RaceSummary {
     gapS: current ? current.bestS - season.race.targetS : Number.NaN,
     calibration,
     modelS: car ? simulate(car, calibration).timeS : Number.NaN,
-    levers: car ? levers(car, calibration, minMassG) : [],
-    minMassG,
+    levers: car ? levers(car, calibration, minimum) : [],
+    minMassG: minimum,
     starters: people,
     bestStarter,
     currentStarter,
     startSavingS: bestStarter && currentStarter && bestStarter.memberId !== currentStarter.memberId && Number.isFinite(saving) && saving > 0 ? saving : 0,
     loose: current ? current.spreadS > LOOSE_SPREAD_S : false,
+    friction,
   };
 }

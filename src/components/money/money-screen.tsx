@@ -184,14 +184,42 @@ export function MoneyScreen() {
                 <Meter value={totals.raised} max={Math.max(budget.planned, 1)} tone="ok" className="h-1.5" />
               </div>
 
-              <Button variant="outline" size="sm" className="self-start">
-                <Receipt />
-                {t.budget.receipt}
-              </Button>
+              <AddReceipt />
             </>
           }
         />
       </ViewTab>
     </ViewTabs>
+  );
+}
+
+/** A receipt on its budget line, filed with the enterprise evidence at the same time. */
+function AddReceipt() {
+  const season = useSeason((state) => state.season);
+  const addReceipt = useSeason((state) => state.addReceipt);
+  const r = t.receiptDialog;
+  return (
+    <QuickDialog
+      trigger={
+        <Button variant="outline" size="sm" className="self-start">
+          <Receipt />
+          {t.budget.receipt}
+        </Button>
+      }
+      title={r.title}
+      description={r.description}
+      fields={[
+        { key: "what", label: r.what, placeholder: r.whatPlaceholder, required: true },
+        { key: "amount", label: r.amount, type: "number", required: true },
+        { key: "category", label: r.category, type: "select", options: season.budget.map((line) => ({ value: line.key, label: t.budget.categories[line.key as keyof typeof t.budget.categories] ?? line.key })), initial: "materials" },
+      ]}
+      submit={r.submit}
+      onSubmit={(values) => {
+        const amount = Number(values.amount?.replace(",", ".").replace(/[£$€\s]/g, ""));
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100_000) return r.invalid;
+        addReceipt({ what: values.what!.trim(), amount: Math.round(amount * 100) / 100, category: values.category! });
+      }}
+      success={(values) => fill(r.saved, { what: values.what!.trim() })}
+    />
   );
 }

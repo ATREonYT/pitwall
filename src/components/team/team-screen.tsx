@@ -1,13 +1,13 @@
 "use client";
 
-import { BookOpen, Check, Copy, GraduationCap, Palette, RefreshCw, ScrollText, Share2, UserPlus } from "lucide-react";
+import { Check, Copy, GraduationCap, Palette, RefreshCw, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Row, Section, SplitScreen } from "@/components/workspace/row";
+import { Section, SplitScreen } from "@/components/workspace/row";
 import { Meter } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
@@ -16,6 +16,7 @@ import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { useIdentity } from "@/lib/team/identity";
 import { TeamMark } from "@/components/workspace/team-mark";
+import { HandbookSection } from "@/components/team/handbook";
 import { AiLogSection } from "@/components/team/ai-log";
 import { PlanSection } from "@/components/billing/plan-section";
 import { cn } from "@/lib/utils";
@@ -252,10 +253,7 @@ export function TeamScreen() {
 
             <PlanSection />
 
-            <Section label={t.handbook}>
-              <Row leading={<BookOpen className="text-muted-foreground size-4" aria-hidden="true" />} title={t.handbook} meta={t.handbookNote} size="tall" />
-              <Row leading={<ScrollText className="text-muted-foreground size-4" aria-hidden="true" />} title={t.aiLog} meta={t.aiLogNote} size="tall" />
-            </Section>
+            <HandbookSection />
             <AiLogSection />
           </>
         }

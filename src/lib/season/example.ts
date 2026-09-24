@@ -28,6 +28,8 @@ const ANCHOR = anchor();
 const ago = (days: number) => label(new Date(ANCHOR.today.getTime() - days * DAY));
 /** A date `days` after today. */
 const ahead = (days: number) => label(new Date(ANCHOR.today.getTime() + days * DAY));
+/** The afternoon `days` ago, in epoch milliseconds, for records that keep a real time. */
+const at = (days: number) => ANCHOR.today.getTime() - days * DAY + 15.5 * 3_600_000;
 /** The regional final is on the Saturday of week 14, the last week of the season. */
 const EVENT_DAYS = 8 * 7 + 5 - ANCHOR.mondayOffset;
 /** Portfolios are uploaded by the Friday of week 12, a fortnight before it. */
@@ -95,18 +97,18 @@ export function exampleSeason(): Season {
     ],
     // The gate's times: every version's best run is the best time its record quotes.
     trackRuns: [
-      { id: "tr-18", versionId: "v4", daysAgo: 2, timeS: 1.201, reactionS: 0.188, starterId: "u-alex", note: "" },
-      { id: "tr-17", versionId: "v4", daysAgo: 2, timeS: 1.224, reactionS: 0.194, starterId: "u-alex", note: "Rear guide rubbing; reseated after this run" },
-      { id: "tr-16", versionId: "v4", daysAgo: 2, timeS: 1.198, reactionS: 0.186, starterId: "u-alex", note: "" },
-      { id: "tr-15", versionId: "v4", daysAgo: 3, timeS: 1.205, reactionS: 0.168, starterId: "u-maya", note: "" },
-      { id: "tr-14", versionId: "v4", daysAgo: 3, timeS: 1.211, reactionS: 0.171, starterId: "u-maya", note: "New box of cartridges" },
-      { id: "tr-13", versionId: "v4", daysAgo: 3, timeS: 1.203, reactionS: 0.165, starterId: "u-maya", note: "" },
-      { id: "tr-12", versionId: "v3", daysAgo: 9, timeS: 1.219, reactionS: 0.183, starterId: "u-alex", note: "" },
-      { id: "tr-11", versionId: "v3", daysAgo: 9, timeS: 1.212, reactionS: 0.179, starterId: "u-alex", note: "" },
-      { id: "tr-10", versionId: "v3", daysAgo: 9, timeS: 1.226, reactionS: 0.19, starterId: "u-alex", note: "" },
-      { id: "tr-9", versionId: "v3", daysAgo: 10, timeS: 1.231, reactionS: null, starterId: null, note: "Nose tip chipped on the stop" },
-      { id: "tr-8", versionId: "v3", daysAgo: 10, timeS: 1.215, reactionS: 0.172, starterId: "u-maya", note: "" },
-      { id: "tr-7", versionId: "v3", daysAgo: 10, timeS: 1.221, reactionS: 0.176, starterId: "u-maya", note: "" },
+      { id: "tr-18", versionId: "v4", daysAgo: 2, timeS: 1.201, reactionS: 0.188, starterId: "u-alex", note: "", sessionId: "td-4", lane: "1", carId: "car-a" },
+      { id: "tr-17", versionId: "v4", daysAgo: 2, timeS: 1.224, reactionS: 0.194, starterId: "u-alex", note: "Rear guide rubbing; reseated after this run", sessionId: "td-4", lane: "2", carId: "car-a" },
+      { id: "tr-16", versionId: "v4", daysAgo: 2, timeS: 1.198, reactionS: 0.186, starterId: "u-alex", note: "", sessionId: "td-4", lane: "1", carId: "car-a" },
+      { id: "tr-15", versionId: "v4", daysAgo: 3, timeS: 1.205, reactionS: 0.168, starterId: "u-maya", note: "", sessionId: "td-3", lane: "2", carId: "car-a" },
+      { id: "tr-14", versionId: "v4", daysAgo: 3, timeS: 1.211, reactionS: 0.171, starterId: "u-maya", note: "New box of cartridges", sessionId: "td-3", lane: "1", carId: "car-a" },
+      { id: "tr-13", versionId: "v4", daysAgo: 3, timeS: 1.203, reactionS: 0.165, starterId: "u-maya", note: "", sessionId: "td-3", lane: "2", carId: "car-a" },
+      { id: "tr-12", versionId: "v3", daysAgo: 9, timeS: 1.219, reactionS: 0.183, starterId: "u-alex", note: "", sessionId: "td-2", lane: "1", carId: "car-d" },
+      { id: "tr-11", versionId: "v3", daysAgo: 9, timeS: 1.212, reactionS: 0.179, starterId: "u-alex", note: "", sessionId: "td-2", lane: "2", carId: "car-d" },
+      { id: "tr-10", versionId: "v3", daysAgo: 9, timeS: 1.226, reactionS: 0.19, starterId: "u-alex", note: "", sessionId: "td-2", lane: "1", carId: "car-d" },
+      { id: "tr-9", versionId: "v3", daysAgo: 10, timeS: 1.231, reactionS: null, starterId: null, note: "Nose tip chipped on the stop", sessionId: "td-1", lane: "2", carId: "car-d" },
+      { id: "tr-8", versionId: "v3", daysAgo: 10, timeS: 1.215, reactionS: 0.172, starterId: "u-maya", note: "", sessionId: "td-1", lane: "1", carId: "car-d" },
+      { id: "tr-7", versionId: "v3", daysAgo: 10, timeS: 1.221, reactionS: 0.176, starterId: "u-maya", note: "", sessionId: "td-1", lane: "2", carId: "car-d" },
       { id: "tr-6", versionId: "v2", daysAgo: 17, timeS: 1.238, reactionS: 0.192, starterId: "u-alex", note: "" },
       { id: "tr-5", versionId: "v2", daysAgo: 17, timeS: 1.231, reactionS: 0.185, starterId: "u-alex", note: "" },
       { id: "tr-4", versionId: "v2", daysAgo: 18, timeS: 1.244, reactionS: 0.198, starterId: "u-alex", note: "" },
@@ -141,18 +143,18 @@ export function exampleSeason(): Season {
       { id: "st-2", memberId: "u-noa", ms: 199, daysAgo: 5 },
       { id: "st-1", memberId: "u-noa", ms: 230, daysAgo: 5 },
     ],
-    race: { targetS: 1.15 },
+    race: { targetS: 1.15, massG: 48.3, dragN: 0.135 },
     // The race car being built from v4 in CAD-freeze week: the body waits for its CNC slot, the
     // front wing is printing, the wheels are being finished, and the tether guides have no owner.
     build: {
       versionId: "v4",
       parts: [
-        { id: "bp-body", name: "Body", kind: "body", count: 1, process: "cnc", stage: "check", done: false, ownerId: "u-noa", next: "Check the wall round the cartridge chamber before the CNC slot", waiting: null, stuck: "", massG: null, idleDays: 1 },
+        { id: "bp-body", name: "Body", kind: "body", count: 1, process: "cnc", stage: "check", done: false, ownerId: "u-noa", next: "Check the wall round the cartridge chamber before the CNC slot", waiting: null, stuck: "", massG: 31.4, weighings: [{ grams: 31.4, stage: "check", at: at(1), byId: "u-noa" }], idleDays: 1 },
         { id: "bp-front-wing", name: "Front wing", kind: "frontWing", count: 1, process: "print", stage: "make", done: false, ownerId: "u-noa", next: "Pick up the resin print and cure it", waiting: { on: "print", days: 1 }, stuck: "", massG: null, idleDays: 0 },
         { id: "bp-rear-wing", name: "Rear wing", kind: "rearWing", count: 1, process: "print", stage: "cad", done: false, ownerId: "u-noa", next: "Stiffen the endplates: the last one flexed on the rig", waiting: null, stuck: "", massG: null, idleDays: 3 },
-        { id: "bp-wheels", name: "Wheels", kind: "wheels", count: 4, process: "print", stage: "finish", done: false, ownerId: "u-maya", next: "Spin each wheel on its axle and set aside any that wobble", waiting: null, stuck: "The bearings will not press into two of the wheels: the seats came out tight", massG: 5.2, idleDays: 0 },
+        { id: "bp-wheels", name: "Wheels", kind: "wheels", count: 4, process: "print", stage: "finish", done: false, ownerId: "u-maya", next: "Spin each wheel on its axle and set aside any that wobble", waiting: null, stuck: "The bearings will not press into two of the wheels: the seats came out tight", massG: 5.2, weighings: [{ grams: 5.2, stage: "finish", at: at(0), byId: "u-maya" }, { grams: 5.6, stage: "make", at: at(2), byId: "u-maya" }], idleDays: 0 },
         { id: "bp-axles", name: "Axles and bearings", kind: "axles", count: 2, process: "bought", stage: "make", done: false, ownerId: "u-maya", next: "Cut both axles to length and take the burr off the ends", waiting: { on: "delivery", days: 4 }, stuck: "", massG: null, idleDays: 4 },
-        { id: "bp-tether", name: "Tether line guides", kind: "tether", count: 2, process: "bought", stage: "check", done: false, ownerId: null, next: "Check the line runs through both guides without touching the body", waiting: null, stuck: "", massG: null, idleDays: 9 },
+        { id: "bp-tether", name: "Tether line guides", kind: "tether", count: 2, process: "bought", stage: "check", done: false, ownerId: null, next: "Check the line runs through both guides without touching the body", waiting: null, stuck: "", massG: 0.62, weighings: [{ grams: 0.62, stage: "check", at: at(9), byId: "u-maya" }], idleDays: 9 },
         { id: "bp-halo", name: "Halo", kind: "halo", count: 1, process: "print", stage: "cad", done: false, ownerId: "u-alex", next: "Model it at the size the rules give", waiting: null, stuck: "", massG: null, idleDays: 5 },
         { id: "bp-helmet", name: "Driver helmet", kind: "helmet", count: 1, process: "print", stage: "design", done: false, ownerId: "u-dan", next: "Sketch the helmet in the team colours", waiting: null, stuck: "", massG: null, idleDays: 6 },
         { id: "bp-livery", name: "Livery and decals", kind: "livery", count: 1, process: "hand", stage: "design", done: false, ownerId: "u-dan", next: "Send the decal artwork to the printer by Friday", waiting: null, stuck: "", massG: null, idleDays: 2 },
@@ -313,6 +315,55 @@ export function exampleSeason(): Season {
       stretch: false,
     },
     evidenceTags: { "e-1": "cfd", "e-2": "testing", "e-3": "manufacturing", "e-4": "sponsorship", "e-5": "status", "e-6": "budget", "e-7": "charter", "e-8": "concepts" },
+    // Four afternoons at the school track: the runs above were logged against them.
+    trackDays: [
+      { id: "td-4", at: at(2), venue: "School track", tempC: 19, cartridges: "Box B", note: "Rear guide reseated after run 17" },
+      { id: "td-3", at: at(3), venue: "School track", tempC: 18, cartridges: "Box B", note: "New box opened before run 14" },
+      { id: "td-2", at: at(9), venue: "School track", tempC: 16, cartridges: "Box A", note: "" },
+      { id: "td-1", at: at(10), venue: "School track", tempC: 15, cartridges: "Box A", note: "Nose chipped on the stop in run 9" },
+    ],
+    // Every version through the same CFD set-up, and v4 once in the tunnel to check it.
+    aero: [
+      { id: "ae-8", versionId: "v4", method: "tunnel", speedMs: 20, dragN: 0.146, liftN: null, setup: "University tunnel, sting balance", note: "Within 3 % of the CFD", byId: "u-noa", at: at(5) },
+      { id: "ae-7", versionId: "v4", method: "cfd", speedMs: 20, dragN: 0.142, liftN: -0.004, setup: "Same mesh, 20 m/s, symmetry plane", note: "Wing at +2 degrees", byId: "u-noa", at: at(7) },
+      { id: "ae-6", versionId: "v4", method: "cfd", speedMs: 20, dragN: 0.141, liftN: -0.004, setup: "Same mesh, 20 m/s, symmetry plane", note: "Finer mesh round the wing", byId: "u-noa", at: at(7) },
+      { id: "ae-5", versionId: "v4", method: "cfd", speedMs: 20, dragN: 0.144, liftN: -0.003, setup: "Same mesh, 20 m/s, symmetry plane", note: "", byId: "u-noa", at: at(8) },
+      { id: "ae-4", versionId: "v3", method: "cfd", speedMs: 20, dragN: 0.151, liftN: -0.002, setup: "Same mesh, 20 m/s, symmetry plane", note: "", byId: "u-noa", at: at(13) },
+      { id: "ae-3", versionId: "v3", method: "cfd", speedMs: 20, dragN: 0.150, liftN: -0.002, setup: "Same mesh, 20 m/s, symmetry plane", note: "Nose narrowed", byId: "u-noa", at: at(14) },
+      { id: "ae-2", versionId: "v2", method: "cfd", speedMs: 20, dragN: 0.158, liftN: null, setup: "Same mesh, 20 m/s, symmetry plane", note: "Shroud", byId: "u-dan", at: at(20) },
+      { id: "ae-1", versionId: "v1", method: "cfd", speedMs: 20, dragN: 0.171, liftN: null, setup: "Coarse mesh, 20 m/s", note: "Template block", byId: "u-alex", at: at(29) },
+    ],
+    // Two roll-downs off a 150 mm ramp, and a spin test that found the rear left wheel dragging.
+    frictionTests: [
+      { id: "ft-6", kind: "spin", versionId: "v4", heightMm: null, distanceMm: null, wheel: "Rear left", seconds: 6.1, note: "Bearing seat tight", byId: "u-maya", at: at(1) },
+      { id: "ft-5", kind: "spin", versionId: "v4", heightMm: null, distanceMm: null, wheel: "Rear right", seconds: 9.9, note: "", byId: "u-maya", at: at(1) },
+      { id: "ft-4", kind: "spin", versionId: "v4", heightMm: null, distanceMm: null, wheel: "Front right", seconds: 10.4, note: "", byId: "u-maya", at: at(1) },
+      { id: "ft-3", kind: "spin", versionId: "v4", heightMm: null, distanceMm: null, wheel: "Front left", seconds: 9.8, note: "", byId: "u-maya", at: at(1) },
+      { id: "ft-2", kind: "rolldown", versionId: "v4", heightMm: 150, distanceMm: 5200, wheel: "", seconds: null, note: "Corridor floor", byId: "u-maya", at: at(2) },
+      { id: "ft-1", kind: "rolldown", versionId: "v4", heightMm: 150, distanceMm: 4900, wheel: "", seconds: null, note: "Corridor floor", byId: "u-maya", at: at(2) },
+    ],
+    // Car A measured when its body came off the machine, against the CAD.
+    measurements: [
+      { id: "ms-4", key: "mass_g", label: "Mass", nominal: null, measured: 49.3, unit: "g", carId: "car-a", partId: null, stage: "made", byId: "u-maya", at: at(4) },
+      { id: "ms-3", key: "wheelbase_mm", label: "Wheelbase", nominal: 128, measured: 128.2, unit: "mm", carId: "car-a", partId: null, stage: "made", byId: "u-maya", at: at(4) },
+      { id: "ms-2", key: "height_mm", label: "Height", nominal: 58, measured: 58.1, unit: "mm", carId: "car-a", partId: null, stage: "made", byId: "u-maya", at: at(4) },
+      { id: "ms-1", key: "width_mm", label: "Width", nominal: 65, measured: 65.2, unit: "mm", carId: "car-a", partId: null, stage: "made", byId: "u-maya", at: at(4) },
+    ],
+    cars: [
+      { id: "car-a", label: "A", versionId: "v4", status: "building", note: "The race car" },
+      { id: "car-b", label: "B", versionId: "v4", status: "building", note: "The spare, raced if A is damaged" },
+      { id: "car-d", label: "Display", versionId: "v3", status: "ready", note: "On the pit display stand" },
+    ],
+    deliverables: [
+      { id: "dl-1", kind: "drawing", title: "Side, plan and front drawings of v4", versionId: "v4", status: "draft", ownerId: "u-noa", checkedById: null },
+      { id: "dl-2", kind: "render", title: "Hero render of v4 in the livery", versionId: "v4", status: "todo", ownerId: "u-dan", checkedById: null },
+      { id: "dl-3", kind: "cad", title: "CAD files for the submission", versionId: "v4", status: "todo", ownerId: "u-noa", checkedById: null },
+    ],
+    handbook: [
+      { id: "hb-2", title: "CNC: toolpath tp-3 failed", body: "Tool broke at the rear wing root. Fix: slower plunge rate, 0.6 mm stepover.", auto: true, linked: { type: "version", id: "v4" }, byId: "u-noa", at: at(7) },
+      { id: "hb-1", title: "Print wheels standing up", body: "The first set came out oval printed flat. Standing up, with the seam on the inside face, they came out round.", auto: false, linked: { type: "part", id: "bp-wheels" }, byId: "u-maya", at: at(2) },
+    ],
+    preEvent: [],
   };
 }
 

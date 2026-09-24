@@ -18,6 +18,7 @@ import type { RoleKey } from "@/lib/season/playbook";
 import { useSeason } from "@/lib/season/store";
 import { replaceQuery } from "@/lib/season/url";
 import { ProBadge, ProNote } from "@/components/billing/pro-note";
+import { FrictionSection } from "@/components/race/friction-section";
 import { PlanIt } from "@/components/race/plan-it";
 import { WhatIf } from "@/components/race/what-if";
 import { leversShown } from "@/lib/billing/entitlements";
@@ -251,6 +252,7 @@ export function TimeView() {
             </button>
           </div>
         </Section>
+        <FrictionSection summary={summary} />
         {checks.length > 0 ? (
           <Section label={messages.tips.forRace}>
             <TipList tips={checks} className="px-2 py-2" />

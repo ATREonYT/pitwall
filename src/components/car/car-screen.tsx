@@ -1,11 +1,12 @@
 "use client";
 
-import { Box, Plus } from "lucide-react";
+import { Box, Plus, X } from "lucide-react";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { useRouter } from "@/lib/workspace-navigation";
 import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { BuildView } from "@/components/build/build-view";
+import { AeroView } from "@/components/car/aero-view";
 import { SpecCheck } from "@/components/car/spec-check";
 import { CarViewer } from "@/components/car/viewer/lazy";
 import { LineChart } from "@/components/charts/line-chart";
@@ -17,7 +18,7 @@ import { fill, messages } from "@/lib/messages";
 import { addDays, memberById, shortDate, todayDate, weekStart } from "@/lib/season/derive";
 import { useModels } from "@/lib/car/models";
 import { useSeason } from "@/lib/season/store";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import { minMassG } from "@/lib/car/engineering";
 import { replaceQuery } from "@/lib/season/url";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
@@ -27,8 +28,9 @@ import { usePlan } from "@/lib/billing/store";
 import type { Version } from "@/lib/season/types";
 
 const t = messages.screens.car;
-const massRule = exampleRuleset.rules.find((rule) => rule.kind === "numeric" && rule.key === "mass_g");
-const MASS_FLOOR_G = massRule && massRule.kind === "numeric" ? (massRule.min ?? 48) : 48;
+const MASS_FLOOR_G = minMassG();
+/** A version that has never run has no best time: 0 stands for none. */
+const bestText = (bestS: number) => (bestS > 0 ? bestS.toFixed(3) : "–");
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
 const MACHINE_COLOURS: Record<string, string> = { "CNC router": "var(--cat-3)", "3D printer": "var(--cat-4)", "Test track": "var(--cat-2)" };
 
@@ -45,9 +47,10 @@ export function CarScreen() {
   const selectedId = params.get("version") ?? latest.id;
   const selected = versions.find((version) => version.id === selectedId) ?? latest;
   const ordered = [...versions].reverse();
-  const fastest = versions.reduce((best, version) => (version.bestS < best.bestS ? version : best), latest);
+  const raced = versions.filter((version) => version.bestS > 0);
+  const fastest = raced.reduce<Version | null>((best, version) => (!best || version.bestS < best.bestS ? version : best), null);
   const weekBookings = season.bookings.filter((booking) => booking.week === season.team.week);
-  const laterBookings = season.bookings.filter((booking) => booking.week !== season.team.week);
+  const laterBookings = season.bookings.filter((booking) => booking.week > season.team.week).sort((a, b) => a.week - b.week || a.day - b.day || a.startHour - b.startHour);
   const machines = [...new Set(season.bookings.map((booking) => booking.machine))];
   const tab = params.get("tab") ?? "build";
   const plan = usePlan((state) => state.plan);
@@ -57,9 +60,11 @@ export function CarScreen() {
   const against = versions.find((version) => version.id === params.get("against") && version.id !== selected.id) ?? before;
   const compareOpen = against ? pairOpens(plan, versions, against.id, selected.id) : true;
   const openDrawer = useUi((state) => state.open);
+  const removeBooking = useSeason((state) => state.removeBooking);
   const tabs = [
     { value: "build", label: t.tabs.build },
     { value: "versions", label: t.tabs.versions },
+    { value: "aero", label: t.tabs.aero },
     { value: "viewer", label: t.tabs.viewer },
     { value: "spec", label: t.tabs.spec },
     { value: "workshop", label: t.tabs.workshop },
@@ -107,13 +112,13 @@ export function CarScreen() {
       <ViewTab value="versions">
        <Screen>
         <div data-tour="car" className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
-          <Trend title={t.versions.charts.best} unit=" s" points={ordered.map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
+          <Trend title={t.versions.charts.best} unit=" s" points={ordered.filter((v) => v.bestS > 0).map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
           <Trend title={t.versions.charts.mass} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
-          <Trend title={t.versions.charts.drag} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" />
+          <Trend title={t.versions.charts.drag} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" target={season.race.dragN ? { value: season.race.dragN, label: fill(messages.car.targets.dragLine, { value: season.race.dragN.toFixed(3) }) } : undefined} />
         </div>
         <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">
           <div className="flex flex-col gap-5">
-        <Section label={t.tabs.versions} count={versions.length}>
+        <Section label={t.tabs.versions} count={versions.length} action={<TargetsDialog />}>
         <div className="text-muted-foreground hidden grid-cols-[1fr_2rem_5rem_6rem_5rem_5rem_6rem] gap-3 px-3 py-2 md:grid">
           <span className="col-head">{t.versions.columns.name}</span>
           <span className="col-head">{t.versions.charts.by}</span>
@@ -139,7 +144,7 @@ export function CarScreen() {
             <span className="hidden md:block"><Pill>{t.versions.sources[version.source]}</Pill></span>
             <span className="num hidden text-right text-[0.8125rem] md:block">{version.massG.toFixed(1)}</span>
             <span className="num hidden text-right text-[0.8125rem] md:block">{version.dragN.toFixed(3)}</span>
-            <span className={cn("num text-right text-[0.8125rem] font-semibold", version.id === fastest.id && "text-cat-4")}>{version.bestS.toFixed(3)}</span>
+            <span className={cn("num text-right text-[0.8125rem] font-semibold", version.id === fastest?.id && "text-cat-4", !(version.bestS > 0) && "text-muted-foreground font-normal")}>{bestText(version.bestS)}</span>
           </Link>
         ))}
         </Section>
@@ -158,7 +163,7 @@ export function CarScreen() {
               <div className="grid grid-cols-3 gap-3">
                 <RailFigure label={t.versions.columns.mass} value={`${latest.massG.toFixed(1)} g`} />
                 <RailFigure label={t.versions.columns.drag} value={latest.dragN.toFixed(3)} />
-                <RailFigure label={t.versions.columns.best} value={`${latest.bestS.toFixed(3)} s`} />
+                <RailFigure label={t.versions.columns.best} value={latest.bestS > 0 ? `${latest.bestS.toFixed(3)} s` : "–"} />
               </div>
               <div className="flex flex-col gap-1">
                 <span className="col-head">{t.detail.decision}</span>
@@ -186,6 +191,10 @@ export function CarScreen() {
           </Section>
         </div>
        </Screen>
+      </ViewTab>
+
+      <ViewTab value="aero">
+        <AeroView />
       </ViewTab>
 
       <ViewTab value="viewer">
@@ -247,7 +256,7 @@ export function CarScreen() {
                   </span>
                 ))}
               </span>
-              <Button size="xs">{t.workshop.book}</Button>
+              <BookSlot />
             </div>
           }
         >
@@ -308,18 +317,31 @@ export function CarScreen() {
         {laterBookings.length > 0 ? (
           <Section label={t.workshop.upcoming} count={laterBookings.length}>
             {laterBookings.map((booking) => (
-              <Row key={booking.id} leading={<span className="inline-block size-2 rounded-[2px]" style={{ background: MACHINE_COLOURS[booking.machine] ?? "var(--muted-foreground)" }} aria-hidden="true" />} title={`${booking.label} · ${booking.machine}`} meta={`${fill(t.workshop.week, { week: booking.week })} · ${t.workshop.days[booking.day]} ${booking.startHour}:00, ${booking.hours} h`} trailing={booking.memberId ? <Who name={memberById(season, booking.memberId)?.name ?? "?"} /> : null} />
+              <Row
+                key={booking.id}
+                leading={<span className="inline-block size-2 rounded-[2px]" style={{ background: MACHINE_COLOURS[booking.machine] ?? "var(--muted-foreground)" }} aria-hidden="true" />}
+                title={`${booking.label} · ${booking.machine}`}
+                meta={`${fill(t.workshop.week, { week: booking.week })} · ${t.workshop.days[booking.day]} ${booking.startHour}:00, ${booking.hours} h`}
+                trailing={
+                  <>
+                    {booking.memberId ? <Who name={memberById(season, booking.memberId)?.name ?? "?"} /> : null}
+                    <button type="button" onClick={() => removeBooking(booking.id)} className="text-muted-foreground hover:text-danger rounded-md p-1" aria-label={t.workshop.remove}>
+                      <X className="size-3.5" />
+                    </button>
+                  </>
+                }
+              />
             ))}
           </Section>
         ) : null}
-        <Section label={t.workshop.runs} count={season.runs.length}>
+        <Section label={t.workshop.runs} count={season.runs.length} action={<LogMachiningRun />}>
           {season.runs.map((run) => (
             <Row
               key={run.id}
               size="tall"
               leading={<span className={cn("size-2 rounded-full", run.result === "ok" ? "bg-ok" : "bg-danger")} aria-hidden="true" />}
               title={`${run.versionId} · ${run.toolpath} · ${run.machine}`}
-              meta={run.result === "ok" ? t.workshop.handbook : `${run.error}. ${t.workshop.columns.fix}: ${run.fix}`}
+              meta={run.result === "ok" ? `${run.machine}` : `${run.error}${run.fix ? `. ${t.workshop.columns.fix}: ${run.fix}` : ""} · ${t.workshop.handbook}`}
               trailing={
                 <>
                   <Pill tone={run.result === "ok" ? "ok" : "danger"}>{t.workshop.results[run.result]}</Pill>
@@ -394,9 +416,107 @@ function LockedVersion({ version }: { version: Version }) {
       <div className="grid grid-cols-3 gap-3 sm:max-w-md">
         <RailFigure label={t.versions.columns.mass} value={`${version.massG.toFixed(1)} g`} />
         <RailFigure label={t.versions.columns.drag} value={version.dragN.toFixed(3)} />
-        <RailFigure label={t.versions.columns.best} value={Number.isFinite(version.bestS) && version.bestS > 0 ? `${version.bestS.toFixed(3)} s` : "–"} />
+        <RailFigure label={t.versions.columns.best} value={version.bestS > 0 ? `${version.bestS.toFixed(3)} s` : "–"} />
       </div>
       <ProNote feature="carHistory" />
     </div>
+  );
+}
+
+/** The design's own targets for mass and drag, drawn on the version trends. */
+function TargetsDialog() {
+  const race = useSeason((state) => state.season.race);
+  const setDesignTargets = useSeason((state) => state.setDesignTargets);
+  const c = messages.car.targets;
+  return (
+    <QuickDialog
+      trigger={
+        <Button variant="ghost" size="xs">
+          {c.set}
+        </Button>
+      }
+      title={c.dialog.title}
+      description={c.dialog.description}
+      fields={[
+        { key: "mass", label: c.mass, type: "number", initial: race.massG ? String(race.massG) : "" },
+        { key: "drag", label: c.drag, type: "number", initial: race.dragN ? String(race.dragN) : "" },
+      ]}
+      submit={c.set}
+      onSubmit={(values) => {
+        const read = (text: string | undefined) => (text?.trim() ? Number(text) : null);
+        const mass = read(values.mass);
+        const drag = read(values.drag);
+        setDesignTargets({ massG: mass !== null && mass > 0 ? mass : null, dragN: drag !== null && drag > 0 ? drag : null });
+      }}
+      success={c.saved}
+    />
+  );
+}
+
+/** Puts a machine on the calendar, refusing a slot that overlaps one already booked on it. */
+function BookSlot() {
+  const season = useSeason((state) => state.season);
+  const addBooking = useSeason((state) => state.addBooking);
+  const w = t.workshop.bookDialog;
+  const machines = [...new Set(season.bookings.map((booking) => booking.machine))];
+  return (
+    <QuickDialog
+      trigger={<Button size="xs">{t.workshop.book}</Button>}
+      title={w.title}
+      description={w.description}
+      fields={[
+        { key: "machine", label: w.machine, placeholder: w.machinePlaceholder, initial: machines[0] ?? "", required: true },
+        { key: "week", label: w.week, type: "number", initial: String(season.team.week), required: true },
+        { key: "day", label: w.day, type: "select", options: t.workshop.days.map((day, index) => ({ value: String(index), label: day })) },
+        { key: "start", label: w.start, type: "select", options: HOURS.map((hour) => ({ value: String(hour), label: `${hour}:00` })) },
+        { key: "hours", label: w.hours, type: "number", initial: "2", required: true },
+        { key: "label", label: w.label, placeholder: w.labelPlaceholder, required: true },
+      ]}
+      submit={w.submit}
+      onSubmit={(values) => {
+        const machine = values.machine!.trim();
+        const week = Math.max(1, Math.round(Number(values.week) || season.team.week));
+        const day = Number(values.day) || 0;
+        const startHour = Number(values.start) || HOURS[0]!;
+        const hours = Math.min(8, Math.max(1, Math.round(Number(values.hours) || 1)));
+        const clash = season.bookings.find((booking) => booking.machine.toLowerCase() === machine.toLowerCase() && booking.week === week && booking.day === day && booking.startHour < startHour + hours && startHour < booking.startHour + booking.hours);
+        if (clash) return fill(w.clash, { machine, label: clash.label });
+        addBooking({ machine, week, day, startHour, hours, label: values.label!.trim(), memberId: season.me, versionId: season.build.versionId });
+      }}
+      success={(values) => fill(w.saved, { machine: values.machine?.trim() ?? "" })}
+    />
+  );
+}
+
+/** Logs a run on a machine; a failed run with its fix files itself in the handbook. */
+function LogMachiningRun() {
+  const season = useSeason((state) => state.season);
+  const logMachiningRun = useSeason((state) => state.logMachiningRun);
+  const r = t.workshop.runDialog;
+  const machines = [...new Set([...season.runs.map((run) => run.machine), ...season.bookings.map((booking) => booking.machine)])];
+  return (
+    <QuickDialog
+      trigger={
+        <Button variant="ghost" size="xs">
+          <Plus />
+          {t.workshop.logRun}
+        </Button>
+      }
+      title={r.title}
+      description={r.description}
+      fields={[
+        { key: "version", label: r.version, type: "select", options: season.versions.map((version) => ({ value: version.id, label: `${version.id} · ${version.name}` })) },
+        { key: "machine", label: r.machine, initial: machines[0] ?? "", required: true },
+        { key: "toolpath", label: r.toolpath, required: true },
+        { key: "result", label: r.result, type: "select", options: (["ok", "failed"] as const).map((result) => ({ value: result, label: t.workshop.results[result] })) },
+        { key: "error", label: r.error },
+        { key: "fix", label: r.fix },
+      ]}
+      submit={r.submit}
+      onSubmit={(values) => {
+        logMachiningRun({ versionId: values.version!, machine: values.machine!.trim(), toolpath: values.toolpath!.trim(), result: values.result === "failed" ? "failed" : "ok", error: values.error?.trim() ?? "", fix: values.fix?.trim() ?? "" });
+      }}
+      success={r.saved}
+    />
   );
 }

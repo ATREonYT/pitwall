@@ -6,7 +6,9 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Evidence, Id, LinkRef, Message, PartKind, Post, PostStatus, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Message, PartKind, Post, PostStatus, RaceCar, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
+import { carName } from "@/lib/car/names";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -41,10 +43,11 @@ interface SeasonState {
   submitCheckin: (input: { done: string; doing: string; stuck: string }) => void;
   toggleObligation: (sponsorId: Id, index: number) => void;
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
-  saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number }) => void;
+  /** A scrutineering record: who checked, which car (or the CAD figures) and every rule as measured. */
+  saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number; carId?: Id | null; rules?: SpecRecord["rules"] }) => void;
   addVersion: (input: { name: string; notes: string }) => Version;
   /** A run off the timing gate. A faster run becomes its version's best time. */
-  logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string }) => TrackRun;
+  logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string; sessionId?: Id | null; lane?: string; carId?: Id | null }) => TrackRun;
   /** One go on the reaction trainer for whoever is signed in; null is a jump start. */
   recordStart: (ms: number | null) => void;
   setRaceTarget: (targetS: number) => void;
@@ -71,15 +74,46 @@ interface SeasonState {
   addChannelWeek: (channelId: Id, week: ChannelWeek) => void;
   addPost: (post: Omit<Post, "id">) => void;
   setPostStatus: (id: Id, status: PostStatus) => void;
-  addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null }) => Evidence;
+  addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null; /** The checklist criterion it counts towards. */ tag?: string }) => Evidence;
   /** Sends a message, or runs the slash command it starts with. */
   sendMessage: (channelId: Id, body: string) => CommandResult;
   markRead: (channelId: Id) => void;
+
+  // ---- engineering ----
+  /** A version's figures once they are measured: its mass, drag, decision and notes. */
+  updateVersion: (id: Id, patch: Partial<Pick<Version, "name" | "massG" | "dragN" | "decision" | "why" | "changelog">>) => void;
+  /** A drag figure for a version; the version's drag becomes the middle of its figures. Can go to the portfolio. */
+  logAero: (input: Omit<AeroResult, "id" | "byId" | "at">, evidence: boolean) => AeroResult;
+  addTrackDay: (input: Omit<TrackDay, "id" | "at">) => TrackDay;
+  /** Runs off a timing file, all at once. */
+  importRuns: (rows: { versionId: Id; timeS: number; reactionS: number | null; note: string; sessionId: Id | null; lane: string; carId: Id | null }[]) => number;
+  editRun: (id: Id, patch: Partial<Pick<TrackRun, "timeS" | "reactionS" | "note" | "lane" | "carId" | "sessionId" | "versionId">>) => void;
+  deleteRun: (id: Id) => void;
+  logFrictionTest: (input: Omit<FrictionTest, "id" | "byId" | "at">) => FrictionTest;
+  addMeasurement: (input: Omit<Measurement, "id" | "byId" | "at">) => Measurement;
+  /** Weighs a part: its mass, and a line in its weighing history at the stage it is at. */
+  weighPart: (partId: Id, grams: number) => void;
+  addCar: (input: Omit<RaceCar, "id">) => RaceCar;
+  updateCar: (id: Id, patch: Partial<Omit<RaceCar, "id">>) => void;
+  addDeliverable: (input: Omit<Deliverable, "id" | "checkedById" | "status">) => Deliverable;
+  setDeliverable: (id: Id, patch: Partial<Pick<Deliverable, "status" | "ownerId" | "checkedById" | "title">>) => void;
+  addHandbookPage: (input: { title: string; body: string; linked: LinkRef | null }) => HandbookPage;
+  /** A run on a machine; a failed run with a fix, or any run with a lesson, files a handbook page by itself. */
+  logMachiningRun: (input: Omit<MachiningRun, "id" | "date">) => MachiningRun;
+  addBooking: (input: Omit<Booking, "id">) => Booking;
+  removeBooking: (id: Id) => void;
+  togglePreEvent: (key: string) => void;
+  setDesignTargets: (targets: { massG: number | null; dragN: number | null }) => void;
+  /** Money spent: onto its budget line, and to the enterprise evidence as a receipt. */
+  addReceipt: (input: { what: string; amount: number; category: string }) => void;
   reset: () => void;
 }
 
-let counter = 100;
-const nextId = (prefix: string) => `${prefix}-${(counter += 1)}`;
+/**
+ * A new record's id. Random rather than counted, because several people add records to the same
+ * team at once and a counter in each browser would hand out the same ids.
+ */
+const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 8)}`;
 
 const a = messages.workspace.activity;
 
@@ -94,6 +128,14 @@ const nameOf = (season: Season, id: Id | null) => season.members.find((member) =
 function nextKey(season: Season): string {
   const max = season.tasks.reduce((best, task) => Math.max(best, Number(task.key.split("-")[1] ?? 0)), 0);
   return `${season.team.prefix}-${max + 1}`;
+}
+
+/** Each version's best time again from its runs, after a run is edited or taken out; a recorded best with no runs stays. */
+function rebest(versions: Version[], runs: TrackRun[]): Version[] {
+  return versions.map((version) => {
+    const times = runs.filter((run) => run.versionId === version.id).map((run) => run.timeS);
+    return times.length ? { ...version, bestS: Math.min(...times) } : version;
+  });
 }
 
 export const useSeason = create<SeasonState>((set, get) => ({
@@ -273,7 +315,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   addPost: (post) =>
     set((state) => ({
-      season: { ...state.season, marketing: { ...state.season.marketing, posts: [...state.season.marketing.posts, { ...post, id: `p-${(counter += 1)}` }] } },
+      season: { ...state.season, marketing: { ...state.season.marketing, posts: [...state.season.marketing.posts, { ...post, id: nextId("p") }] } },
     })),
 
   setPostStatus: (id, status) =>
@@ -285,14 +327,16 @@ export const useSeason = create<SeasonState>((set, get) => ({
   addVersion: (input) => {
     const latest = get().season.versions[0];
     const version: Version = {
-      id: `v${get().season.versions.length + 1}`,
+      // Versions keep the number a team talks about: one more than the highest so far.
+      id: `v${get().season.versions.reduce((most, entry) => Math.max(most, Number(entry.id.replace(/\D/g, "")) || 0), 0) + 1}`,
       name: input.name,
       byId: get().season.me,
       date: messages.workspace.today,
       source: "upload",
       massG: latest?.massG ?? 0,
       dragN: latest?.dragN ?? 0,
-      bestS: latest?.bestS ?? 0,
+      // A new version has not run yet: 0 is "no best time", never the last version's.
+      bestS: 0,
       decision: messages.workspace.quick.draft,
       why: input.notes,
       changelog: input.notes,
@@ -311,7 +355,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
     const season = get().season;
     const run: TrackRun = { id: nextId("tr"), daysAgo: 0, ...input };
     const version = season.versions.find((entry) => entry.id === input.versionId);
-    const versions = season.versions.map((entry) => (entry.id === input.versionId && input.timeS < entry.bestS ? { ...entry, bestS: input.timeS } : entry));
+    const versions = season.versions.map((entry) => (entry.id === input.versionId && (!(entry.bestS > 0) || input.timeS < entry.bestS) ? { ...entry, bestS: input.timeS } : entry));
     const text = fill(a.run, { who: nameOf(season, season.me), time: input.timeS.toFixed(3), version: version?.name ?? input.versionId });
     set({ season: logged({ ...season, trackRuns: [run, ...season.trackRuns], versions }, "run", text, { type: "version", id: input.versionId }) });
     return run;
@@ -419,15 +463,17 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   saveSpecRecord: (versionId, result) =>
     set((state) => {
-      const record: SpecRecord = { id: nextId("sr"), versionId, when: messages.workspace.today, ...result };
+      const record: SpecRecord = { id: nextId("sr"), versionId, when: messages.workspace.today, checkedById: state.season.me, at: Date.now(), ...result };
       const season = { ...state.season, specRecords: [record, ...state.season.specRecords] };
       return { season: logged(season, "spec", fill(a.spec, { who: nameOf(season, season.me), version: versionId }), { type: "version", id: versionId }) };
     }),
 
-  addEvidence: (input) => {
+  addEvidence: ({ tag, ...input }) => {
     const evidence: Evidence = { id: nextId("e"), when: messages.workspace.today, byId: get().season.me, ...input };
     set((state) => {
-      const season = { ...state.season, evidence: [evidence, ...state.season.evidence] };
+      // The tag is what the checklist reads, so evidence filed without one never counted.
+      const evidenceTags = tag ? { ...state.season.evidenceTags, [evidence.id]: tag } : state.season.evidenceTags;
+      const season = { ...state.season, evidence: [evidence, ...state.season.evidence], evidenceTags };
       return { season: logged(season, "evidence", fill(a.evidence, { who: nameOf(season, season.me), title: evidence.title }), input.linked) };
     });
     return evidence;
@@ -557,6 +603,186 @@ export const useSeason = create<SeasonState>((set, get) => ({
   },
 
   markRead: (channelId) => set((state) => ({ season: { ...state.season, channels: state.season.channels.map((channel) => (channel.id === channelId ? { ...channel, unread: 0 } : channel)) } })),
+
+  updateVersion: (id, patch) =>
+    set((state) => {
+      const version = state.season.versions.find((entry) => entry.id === id);
+      if (!version) return state;
+      const season = { ...state.season, versions: state.season.versions.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) };
+      return { season: logged(season, "status", fill(a.versionEdited, { who: nameOf(season, season.me), version: version.name }), { type: "version", id }) };
+    }),
+
+  logAero: (input, evidence) => {
+    const result: AeroResult = { id: nextId("ae"), byId: get().season.me, at: Date.now(), ...input };
+    set((state) => {
+      const aero = [result, ...state.season.aero];
+      // The version's drag is the middle of its figures, so one odd run cannot swing the race model.
+      const middle = aeroByVersion(aero).get(input.versionId)?.dragN;
+      const versions = state.season.versions.map((entry) => (entry.id === input.versionId && middle ? { ...entry, dragN: middle } : entry));
+      const version = versions.find((entry) => entry.id === input.versionId);
+      const season = { ...state.season, aero, versions };
+      const text = fill(a.aero, { who: nameOf(season, season.me), drag: input.dragN.toFixed(3), version: version?.name ?? input.versionId, method: messages.car.aero.methods[input.method] });
+      return { season: logged(season, "test", text, { type: "version", id: input.versionId }) };
+    });
+    if (evidence) get().addEvidence({ type: "note", title: fill(messages.car.aero.evidence, { drag: input.dragN.toFixed(3), version: input.versionId, method: messages.car.aero.methods[input.method] }), section: "design_engineering", linked: { type: "version", id: input.versionId }, tag: "cfd" });
+    return result;
+  },
+
+  addTrackDay: (input) => {
+    const day: TrackDay = { id: nextId("td"), at: Date.now(), ...input };
+    set((state) => {
+      const season = { ...state.season, trackDays: [day, ...state.season.trackDays] };
+      return { season: logged(season, "test", fill(a.trackDay, { who: nameOf(season, season.me), venue: day.venue })) };
+    });
+    return day;
+  },
+
+  importRuns: (rows) => {
+    if (rows.length === 0) return 0;
+    set((state) => {
+      const runs: TrackRun[] = rows.map((row) => ({ id: nextId("tr"), daysAgo: 0, starterId: null, ...row }));
+      const versions = state.season.versions.map((entry) => {
+        const times = runs.filter((run) => run.versionId === entry.id).map((run) => run.timeS);
+        if (times.length === 0) return entry;
+        const best = Math.min(...times);
+        return !(entry.bestS > 0) || best < entry.bestS ? { ...entry, bestS: best } : entry;
+      });
+      const version = versions.find((entry) => entry.id === rows[0]!.versionId);
+      const season = { ...state.season, trackRuns: [...runs, ...state.season.trackRuns], versions };
+      return { season: logged(season, "run", fill(a.imported, { who: nameOf(season, season.me), count: runs.length, version: version?.name ?? rows[0]!.versionId })) };
+    });
+    return rows.length;
+  },
+
+  editRun: (id, patch) =>
+    set((state) => {
+      const trackRuns = state.season.trackRuns.map((run) => (run.id === id ? { ...run, ...patch } : run));
+      return { season: { ...state.season, trackRuns, versions: rebest(state.season.versions, trackRuns) } };
+    }),
+
+  deleteRun: (id) =>
+    set((state) => {
+      const trackRuns = state.season.trackRuns.filter((run) => run.id !== id);
+      return { season: { ...state.season, trackRuns, versions: rebest(state.season.versions, trackRuns) } };
+    }),
+
+  logFrictionTest: (input) => {
+    const test: FrictionTest = { id: nextId("ft"), byId: get().season.me, at: Date.now(), ...input };
+    set((state) => {
+      const season = { ...state.season, frictionTests: [test, ...state.season.frictionTests] };
+      const who = nameOf(season, season.me);
+      const version = season.versions.find((entry) => entry.id === test.versionId)?.name ?? "";
+      const value = frictionFromRolldown(test);
+      const text = test.kind === "rolldown" ? fill(a.rolldown, { who, version, value: value === null ? "?" : value.toFixed(3) }) : fill(a.spin, { who, wheel: test.wheel.toLowerCase(), seconds: (test.seconds ?? 0).toFixed(1) });
+      return { season: logged(season, "test", text, test.versionId ? { type: "version", id: test.versionId } : null) };
+    });
+    return test;
+  },
+
+  addMeasurement: (input) => {
+    const entry: Measurement = { id: nextId("ms"), byId: get().season.me, at: Date.now(), ...input };
+    set((state) => {
+      const season = { ...state.season, measurements: [entry, ...state.season.measurements] };
+      const label = season.cars.find((item) => item.id === entry.carId)?.label;
+      const car = label ? carName(label) : messages.car.measure.noCar;
+      const text = fill(a.measured, { who: nameOf(season, season.me), label: entry.label.toLowerCase(), car, value: `${entry.measured} ${entry.unit}` });
+      return { season: logged(season, "test", text) };
+    });
+    return entry;
+  },
+
+  weighPart: (partId, grams) =>
+    set((state) => {
+      const part = state.season.build.parts.find((entry) => entry.id === partId);
+      if (!part) return state;
+      const weighing = { grams, stage: part.stage, at: Date.now(), byId: state.season.me };
+      const parts = state.season.build.parts.map((entry) => (entry.id === partId ? { ...entry, massG: grams, weighings: [weighing, ...(entry.weighings ?? [])], idleDays: 0 } : entry));
+      const season = { ...state.season, build: { ...state.season.build, parts } };
+      return { season: logged(season, "build", fill(a.weighed, { who: nameOf(season, season.me), part: part.name, grams: grams.toFixed(2) }), { type: "part", id: partId }) };
+    }),
+
+  addCar: (input) => {
+    const car: RaceCar = { id: nextId("car"), ...input };
+    set((state) => {
+      const season = { ...state.season, cars: [...state.season.cars, car] };
+      return { season: logged(season, "created", fill(a.carAdded, { who: nameOf(season, season.me), car: carName(car.label) })) };
+    });
+    return car;
+  },
+
+  updateCar: (id, patch) => set((state) => ({ season: { ...state.season, cars: state.season.cars.map((car) => (car.id === id ? { ...car, ...patch } : car)) } })),
+
+  addDeliverable: (input) => {
+    const item: Deliverable = { id: nextId("dl"), status: "todo", checkedById: null, ...input };
+    set((state) => ({ season: { ...state.season, deliverables: [...state.season.deliverables, item] } }));
+    return item;
+  },
+
+  setDeliverable: (id, patch) =>
+    set((state) => {
+      const item = state.season.deliverables.find((entry) => entry.id === id);
+      if (!item) return state;
+      const season = { ...state.season, deliverables: state.season.deliverables.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) };
+      if (!patch.status || patch.status === item.status) return { season };
+      return { season: logged(season, "status", fill(a.deliverable, { who: nameOf(season, season.me), title: item.title, status: messages.car.deliverables.statuses[patch.status].toLowerCase() })) };
+    }),
+
+  addHandbookPage: (input) => {
+    const page: HandbookPage = { id: nextId("hb"), auto: false, byId: get().season.me, at: Date.now(), ...input };
+    set((state) => {
+      const season = { ...state.season, handbook: [page, ...state.season.handbook] };
+      return { season: logged(season, "evidence", fill(a.handbook, { who: nameOf(season, season.me), title: page.title }), page.linked) };
+    });
+    // Lessons learned is a criterion of the management portfolio: a written lesson counts towards it.
+    get().addEvidence({ type: "note", title: page.title, section: "project_management", linked: page.linked, tag: "lessons" });
+    return page;
+  },
+
+  logMachiningRun: (input) => {
+    const run: MachiningRun = { id: nextId("mr"), date: messages.workspace.today, ...input };
+    set((state) => {
+      const version = state.season.versions.find((entry) => entry.id === input.versionId);
+      // A failure and its fix are the most useful thing a workshop learns; they file themselves.
+      const lesson: HandbookPage | null =
+        input.result === "failed" && (input.error || input.fix)
+          ? { id: nextId("hb"), title: fill(messages.screens.car.workshop.lessonTitle, { machine: input.machine, toolpath: input.toolpath }), body: [input.error, input.fix ? fill(messages.screens.car.workshop.lessonFix, { fix: input.fix }) : ""].filter(Boolean).join(" "), auto: true, linked: { type: "version", id: input.versionId }, byId: state.season.me, at: Date.now() }
+          : null;
+      const season = { ...state.season, runs: [run, ...state.season.runs], handbook: lesson ? [lesson, ...state.season.handbook] : state.season.handbook };
+      const text = fill(a.machined, { who: nameOf(season, season.me), version: version?.name ?? input.versionId, result: messages.screens.car.workshop.results[input.result] });
+      return { season: logged(season, "build", text, { type: "version", id: input.versionId }) };
+    });
+    get().addEvidence({ type: "note", title: fill(messages.screens.car.workshop.evidence, { machine: input.machine, toolpath: input.toolpath, result: messages.screens.car.workshop.results[input.result] }), section: "design_engineering", linked: { type: "version", id: input.versionId }, tag: "manufacturing" });
+    return run;
+  },
+
+  addBooking: (input) => {
+    const booking: Booking = { id: nextId("bk"), ...input };
+    set((state) => {
+      const season = { ...state.season, bookings: [...state.season.bookings, booking] };
+      return { season: logged(season, "created", fill(a.booked, { who: nameOf(season, season.me), machine: booking.machine, label: booking.label })) };
+    });
+    return booking;
+  },
+
+  removeBooking: (id) => set((state) => ({ season: { ...state.season, bookings: state.season.bookings.filter((booking) => booking.id !== id) } })),
+
+  togglePreEvent: (key) =>
+    set((state) => {
+      const ticked = state.season.preEvent.includes(key);
+      return { season: { ...state.season, preEvent: ticked ? state.season.preEvent.filter((entry) => entry !== key) : [...state.season.preEvent, key] } };
+    }),
+
+  setDesignTargets: (targets) => set((state) => ({ season: { ...state.season, race: { ...state.season.race, ...targets } } })),
+
+  addReceipt: ({ what, amount, category }) => {
+    set((state) => {
+      const known = state.season.budget.some((line) => line.key === category);
+      const budget = known ? state.season.budget.map((line) => (line.key === category ? { ...line, actual: Math.round((line.actual + amount) * 100) / 100 } : line)) : [...state.season.budget, { key: category, planned: 0, actual: amount }];
+      const season = { ...state.season, budget };
+      return { season: logged(season, "evidence", fill(a.receipt, { who: nameOf(season, season.me), what, amount: amount.toFixed(2) })) };
+    });
+    get().addEvidence({ type: "photo", title: fill(messages.screens.money.receiptDialog.evidence, { what, amount: amount.toFixed(2) }), section: "enterprise", linked: null, tag: "finance" });
+  },
 
   reset: () => set({ season: exampleSeason(), later: [] }),
 }));

@@ -45,6 +45,8 @@ export function PortfolioScreen() {
     { value: "exports", label: t.tabs.exports },
   ];
   const evidenceFor = (tag: string) => season.evidence.filter((entry) => season.evidenceTags[entry.id] === tag);
+  // Every checklist criterion once, so a piece of evidence can say what it counts towards.
+  const criteria = [...new Map(season.portfolios.flatMap((portfolio) => portfolio.criteria).map((criterion) => [criterion.tag, criterion])).values()];
   const days = [...new Set(season.evidence.map((entry) => entry.when))];
 
   function target(entry: Evidence): { href?: string; onClick?: () => void } {
@@ -75,10 +77,11 @@ export function PortfolioScreen() {
             { key: "title", label: t.evidence.addDialog.name, placeholder: t.evidence.addDialog.namePlaceholder, required: true },
             { key: "type", label: t.evidence.addDialog.type, type: "select", options: (Object.keys(t.evidence.types) as (keyof typeof t.evidence.types)[]).map((key) => ({ value: key, label: t.evidence.types[key] })) },
             { key: "section", label: t.evidence.addDialog.section, type: "select", options: (Object.keys(t.evidence.sections) as (keyof typeof t.evidence.sections)[]).map((key) => ({ value: key, label: t.evidence.sections[key] })) },
+            { key: "tag", label: t.evidence.addDialog.criterion, type: "select", options: [{ value: "", label: t.evidence.addDialog.noCriterion }, ...criteria.map((criterion) => ({ value: criterion.tag, label: criterion.title }))] },
           ]}
           submit={t.evidence.addDialog.submit}
           onSubmit={(values) => {
-            addEvidence({ title: values.title!.trim(), type: values.type as Evidence["type"], section: values.section as Evidence["section"], linked: null });
+            addEvidence({ title: values.title!.trim(), type: values.type as Evidence["type"], section: values.section as Evidence["section"], linked: null, tag: values.tag || undefined });
           }}
           success={t.evidence.addDialog.added}
         />

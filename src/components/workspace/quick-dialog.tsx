@@ -16,6 +16,8 @@ export interface QuickField {
   placeholder?: string;
   required?: boolean;
   initial?: string;
+  /** Shows the field only while this holds, like a spin test's wheel; a hidden field is never required. */
+  when?: (values: Record<string, string>) => boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function QuickDialog({
   submit,
   onSubmit,
   success,
+  secondary,
 }: {
   trigger: ReactNode;
   title: string;
@@ -40,6 +43,8 @@ export function QuickDialog({
   /** Return a message to show instead of closing, or nothing when it worked. */
   onSubmit: (values: Record<string, string>) => string | void;
   success: string | ((values: Record<string, string>) => string);
+  /** A second action on the left of the footer, like deleting what the form edits. */
+  secondary?: { label: string; onClick: () => void; success: string };
 }) {
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((field) => [field.key, field.initial ?? (field.type === "select" ? (field.options?.[0]?.value ?? "") : "")])));
@@ -48,6 +53,7 @@ export function QuickDialog({
   function submitForm(event: React.FormEvent) {
     event.preventDefault();
     for (const field of fields) {
+      if (field.when && !field.when(values)) continue;
       if (field.required && !values[field.key]?.trim()) return setError(fill(q.required, { field: field.label }));
     }
     const problem = onSubmit(values);
@@ -61,14 +67,14 @@ export function QuickDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setError(null); }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <form onSubmit={submitForm} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
           <div className="flex flex-col gap-3">
-            {fields.map((field) => (
+            {fields.filter((field) => !field.when || field.when(values)).map((field) => (
               <label key={field.key} className="flex flex-col gap-1 text-xs">
                 <span className="col-head">{field.label}</span>
                 {field.type === "select" ? (
@@ -95,6 +101,21 @@ export function QuickDialog({
           </div>
           {error ? <p role="alert" className="text-danger text-xs">{error}</p> : null}
           <DialogFooter>
+            {secondary ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-danger hover:text-danger sm:mr-auto"
+                onClick={() => {
+                  secondary.onClick();
+                  toast.success(secondary.success);
+                  setOpen(false);
+                }}
+              >
+                {secondary.label}
+              </Button>
+            ) : null}
             <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
               {q.cancel}
             </Button>

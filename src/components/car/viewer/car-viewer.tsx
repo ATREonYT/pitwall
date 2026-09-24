@@ -448,8 +448,8 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
               <span aria-hidden="true">·</span>
               <span className="num">{fill(t.parts.triangles, { count: formatCount(record.triangles) })}</span>
               <span aria-hidden="true">·</span>
-              <span className="num">
-                {record.size.map((value) => formatMm(toMm(value, unit)).replace(" mm", "")).join(" × ")} mm
+              <span className="num" title={t.parts.lwhNote}>
+                {sizeText(record.size, record.size, (value) => formatMm(toMm(value, unit)).replace(" mm", ""))}
               </span>
             </>
           ) : null}
@@ -524,6 +524,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
           <PartDetail
             info={selectedInfo}
             part={selectedPart}
+            whole={record?.size ?? selectedPart.size}
             unit={unit}
             note={noteDraft}
             onNote={setNoteDraft}
@@ -837,6 +838,7 @@ function PartsPanel({
 function PartDetail({
   info,
   part,
+  whole,
   unit,
   note,
   onNote,
@@ -849,6 +851,8 @@ function PartDetail({
 }: {
   info: ReturnType<typeof describePart>;
   part: LoadedPart;
+  /** The whole car's box, which says which way is along it. */
+  whole: readonly number[];
   unit: Unit;
   note: string;
   onNote: (value: string) => void;
@@ -901,7 +905,9 @@ function PartDetail({
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
           <span className="col-head">{t.parts.size}</span>
-          <span className="num text-[0.8125rem]">{part.size.map((value) => Math.round(toMm(value, unit))).join(" × ")} mm</span>
+          <span className="num text-[0.8125rem]" title={t.parts.lwhNote}>
+            {sizeText(part.size, whole, (value) => String(Math.round(toMm(value, unit))))}
+          </span>
         </div>
         <div className="flex flex-col gap-1">
           <span className="col-head">{t.parts.shareLabel}</span>
@@ -1185,4 +1191,13 @@ function BuildPanel({
       <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.todo.note}</p>
     </div>
   );
+}
+
+/**
+ * A box as length along the car, width across it and height, from the model's axes: up is y, as the
+ * viewer stands every model, and the car is longer than it is wide, which says which way is along.
+ */
+function sizeText(size: readonly number[], whole: readonly number[], format: (value: number) => string): string {
+  const along = (whole[0] ?? 0) >= (whole[2] ?? 0) ? 0 : 2;
+  return fill(t.parts.lwh, { length: format(size[along] ?? 0), width: format(size[along === 0 ? 2 : 0] ?? 0), height: format(size[1] ?? 0) });
 }

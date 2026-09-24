@@ -1,9 +1,9 @@
 "use client";
 
 import { GripVertical, UserPlus } from "lucide-react";
-import Link from "@/lib/workspace-navigation";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { CalendarTab } from "@/components/plan/calendar";
 import { PlaybookTab } from "@/components/plan/playbook-tab";
 import { BurnUp } from "@/components/charts/burn-up";
@@ -26,7 +26,7 @@ import type { Task, TaskStatus } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { replaceQuery } from "@/lib/season/url";
 import { warningText } from "@/lib/season/warning-text";
-import { warnings } from "@/lib/season/warnings";
+import { warnings, type Warning } from "@/lib/season/warnings";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.plan;
@@ -326,17 +326,7 @@ export function PlanScreen() {
               key={warning.id}
               leading={<span className={cn("size-1.5 rounded-full", warning.kind === "overdue_task" || warning.kind === "cnc_after_buffer" ? "bg-danger" : "bg-warn")} aria-hidden="true" />}
               title={<span className="font-normal">{warningText(warning)}</span>}
-              trailing={
-                warning.link.taskId ? (
-                  <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
-                    {t.risks.turn}
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="xs" className="text-brand-foreground" asChild>
-                    <Link href={warning.link.href}>{t.risks.turn}</Link>
-                  </Button>
-                )
-              }
+              trailing={<WarningAction warning={warning} />}
             />
           ))}
         </Section>
@@ -352,5 +342,49 @@ function Figure({ label, value, tone = "default" }: { label: string; value: stri
       <span className="col-head">{label}</span>
       <span className={cn("metric", tone === "warn" && "text-warn", tone === "danger" && "text-danger")}>{value}</span>
     </div>
+  );
+}
+
+/**
+ * What to do about a warning. One about a task opens the task; any other becomes a task in the
+ * milestone the team is in now, once, and after that opens the task it became.
+ */
+function WarningAction({ warning }: { warning: Warning }) {
+  const season = useSeason((state) => state.season);
+  const addTask = useSeason((state) => state.addTask);
+  const open = useUi((state) => state.open);
+  const r = messages.screens.plan.risks;
+  if (warning.link.taskId) {
+    return (
+      <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "task", id: warning.link.taskId! })}>
+        {r.open}
+      </Button>
+    );
+  }
+  const title = warningText(warning);
+  const existing = season.tasks.find((task) => task.title === title && task.status !== "done");
+  if (existing) {
+    return (
+      <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={() => open({ kind: "task", id: existing.id })}>
+        {fill(r.inPlan, { key: existing.key })}
+      </Button>
+    );
+  }
+  const week = season.team.week;
+  const milestone = season.milestones.find((entry) => entry.start <= week && week <= entry.end) ?? season.milestones.find((entry) => entry.start > week) ?? season.milestones[season.milestones.length - 1];
+  if (!milestone) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="xs"
+      className="text-brand-foreground"
+      onClick={() => {
+        const task = addTask({ title, milestoneId: milestone.id, assigneeId: milestone.ownerId ?? null, estimateMin: 60, dueInDays: 3, priority: 2 });
+        toast.success(fill(r.made, { key: task.key }));
+        open({ kind: "task", id: task.id });
+      }}
+    >
+      {r.turn}
+    </Button>
   );
 }

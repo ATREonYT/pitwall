@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
 import { MomentumChart } from "@/components/build/momentum-chart";
 import { StageTrack } from "@/components/build/stage-track";
+import { CarsSection, MassSection } from "@/components/build/mass-view";
 import { formatMinutes } from "@/components/build/time";
 import { WorkingNow } from "@/components/build/work-card";
 import { ChartTip } from "@/components/charts/tip";
@@ -213,6 +214,8 @@ export function BuildView() {
               ))}
             </ul>
           </Section>
+
+          <MassSection />
         </>
       }
       rail={
@@ -244,6 +247,7 @@ export function BuildView() {
               })}
             </ol>
           </Section>
+          <CarsSection />
         </>
       }
     />

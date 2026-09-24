@@ -4,13 +4,17 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
 import { Stat, StatStrip } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import type { SpecRecord, Version } from "@/lib/season/types";
+import { exampleRuleset } from "@/lib/spec/rulesets/example";
 import { cn } from "@/lib/utils";
+import { carName } from "@/lib/car/names";
 
 const t = messages.screens.car;
 
@@ -37,6 +41,7 @@ export function VersionDetail({ id }: { id: string }) {
                 {t.detail.back}
               </Link>
             </Button>
+            <EditVersion version={version} />
             <Button size="sm" asChild>
               <Link href={`/app/car?tab=spec&version=${version.id}`}>
                 {t.tabs.spec}
@@ -48,7 +53,7 @@ export function VersionDetail({ id }: { id: string }) {
       />
       <Screen>
       <StatStrip>
-        <Stat label={t.versions.columns.best} value={version.bestS.toFixed(3)} unit="s" tone="brand" />
+        <Stat label={t.versions.columns.best} value={version.bestS > 0 ? version.bestS.toFixed(3) : "–"} unit={version.bestS > 0 ? "s" : undefined} tone="brand" />
         <Stat label={t.versions.columns.mass} value={version.massG.toFixed(1)} unit="g" />
         <Stat label={t.versions.columns.drag} value={version.dragN.toFixed(3)} unit="N" />
         <Stat label={t.detail.bbox} value={`${version.bboxMm.length.toFixed(0)}×${version.bboxMm.width.toFixed(0)}×${version.bboxMm.height.toFixed(0)}`} unit="mm" />
@@ -76,7 +81,7 @@ export function VersionDetail({ id }: { id: string }) {
       <Section label={t.detail.records} count={records.length}>
         {records.length === 0 ? <EmptyRow>{t.detail.noRecords}</EmptyRow> : null}
         {records.map((record) => (
-          <Row key={record.id} title={fill(t.detail.record, { passed: record.passed, total: record.total, penalty: record.penalty })} trailing={<span className="text-muted-foreground text-xs">{record.when}</span>} />
+          <Row key={record.id} title={fill(t.detail.record, { passed: record.passed, total: record.total, penalty: record.penalty })} meta={recordMeta(record, season)} trailing={<span className="text-muted-foreground text-xs">{record.when}</span>} />
         ))}
       </Section>
       <Section label={t.detail.evidence} count={evidence.length}>
@@ -91,5 +96,48 @@ export function VersionDetail({ id }: { id: string }) {
       </Section>
       </Screen>
     </div>
+  );
+}
+
+/** Who checked, which car, and the rules it failed, for a record saved with them. */
+function recordMeta(record: SpecRecord, season: ReturnType<typeof useSeason.getState>["season"]): string | undefined {
+  if (!record.checkedById) return undefined;
+  const who = memberById(season, record.checkedById)?.name ?? "?";
+  const car = record.carId ? season.cars.find((entry) => entry.id === record.carId) : undefined;
+  const line = car ? fill(t.detail.recordBy, { who, car: carName(car.label) }) : fill(t.detail.recordByCad, { who });
+  const failed = (record.rules ?? []).filter((rule) => !rule.pass).map((rule) => exampleRuleset.rules.find((entry) => entry.key === rule.key)?.label ?? rule.key);
+  return failed.length > 0 ? `${line} · ${fill(t.detail.failed, { rules: failed.join(", ") })}` : line;
+}
+
+/** Corrects a version's figures and writes down its decision; the race model and the trends follow. */
+function EditVersion({ version }: { version: Version }) {
+  const updateVersion = useSeason((state) => state.updateVersion);
+  const e = t.detail.editDialog;
+  return (
+    <QuickDialog
+      trigger={
+        <Button variant="outline" size="sm">
+          {t.detail.edit}
+        </Button>
+      }
+      title={fill(e.title, { version: version.id })}
+      description={e.description}
+      fields={[
+        { key: "name", label: e.name, initial: version.name, required: true },
+        { key: "mass", label: e.mass, type: "number", initial: String(version.massG), required: true },
+        { key: "drag", label: e.drag, type: "number", initial: String(version.dragN), required: true },
+        { key: "decision", label: e.decision, initial: version.decision },
+        { key: "why", label: e.why, initial: version.why },
+        { key: "changelog", label: e.changelog, initial: version.changelog },
+      ]}
+      submit={e.submit}
+      onSubmit={(values) => {
+        const massG = Number(values.mass?.replace(",", "."));
+        const dragN = Number(values.drag?.replace(",", "."));
+        if (!Number.isFinite(massG) || massG <= 0 || massG > 500 || !Number.isFinite(dragN) || dragN <= 0 || dragN > 2) return e.invalid;
+        updateVersion(version.id, { name: values.name!.trim(), massG, dragN, decision: values.decision?.trim() ?? "", why: values.why?.trim() ?? "", changelog: values.changelog?.trim() ?? "" });
+      }}
+      success={fill(e.saved, { version: version.id })}
+    />
   );
 }
