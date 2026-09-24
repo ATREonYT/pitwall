@@ -13,15 +13,16 @@ import path from "node:path";
 
 const BASE = process.env.BASE ?? "http://localhost:3001";
 const OUT = path.join(process.cwd(), "public", "site");
+// The site shows the whole product, so the sample team is photographed on Pro.
 const SHOTS = [
-  { name: "race", route: "/preview/race", wait: 1200 },
-  { name: "build", route: "/preview/car", wait: 1500 },
-  { name: "plan", route: "/preview/plan", wait: 1200 },
-  { name: "car", route: "/preview/car?tab=viewer", wait: 8000 },
-  { name: "money", route: "/preview/money", wait: 1200 },
-  { name: "marketing", route: "/preview/marketing", wait: 1200 },
-  { name: "portfolio", route: "/preview/portfolio", wait: 1200 },
-  { name: "chat", route: "/preview/chat", wait: 1200 },
+  { name: "race", route: "/preview/race?plan=pro", wait: 1200 },
+  { name: "build", route: "/preview/car?plan=pro", wait: 1500 },
+  { name: "plan", route: "/preview/plan?plan=pro", wait: 1200 },
+  { name: "car", route: "/preview/car?tab=viewer&plan=pro", wait: 8000 },
+  { name: "money", route: "/preview/money?plan=pro", wait: 1200 },
+  { name: "marketing", route: "/preview/marketing?plan=pro", wait: 1200 },
+  { name: "portfolio", route: "/preview/portfolio?plan=pro", wait: 1200 },
+  { name: "chat", route: "/preview/chat?plan=pro", wait: 1200 },
 ];
 
 fs.mkdirSync(OUT, { recursive: true });

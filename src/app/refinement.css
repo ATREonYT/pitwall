@@ -352,3 +352,20 @@ html{scroll-behavior:smooth}
 .cell-tip{display:flex;flex-direction:column;gap:6px;padding-left:12px;border-left:2px solid color-mix(in oklab,var(--foreground) 15%,transparent);font-size:13px}
 .cell-tip small{font-size:11px;color:var(--muted-foreground)}.cell-tip b{font-weight:600}.cell-tip span{color:var(--muted-foreground);line-height:1.55}
 @media(max-width:640px){.cell-session{grid-template-columns:1fr}}
+
+/* ---------- Pricing ---------- */
+.pricing-plans{padding-top:24px}
+.pricing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:880px}
+.pricing-card{display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:16px;background:var(--panel);border:1px solid var(--border)}
+.pricing-card h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.pricing-price{margin:6px 0 0;font-size:40px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pricing-note{margin:0 0 10px;font-size:14px;color:var(--muted-foreground)}
+.pricing-card .site-button{align-self:stretch;justify-content:center}
+.pricing-card ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pricing-card li{display:flex;gap:10px;font-size:14px;line-height:1.45}
+.pricing-card li svg{flex-shrink:0;margin-top:2px;color:var(--muted-foreground)}
+.pricing-card-pro{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.pricing-card-pro .pricing-note,.pricing-card-pro li svg{color:color-mix(in oklab,var(--background) 70%,transparent)}
+.pricing-card-pro .site-button-ink{background:var(--background);color:var(--foreground)}
+.pricing-small{max-width:880px;margin:18px 0 0;font-size:13px;color:var(--muted-foreground)}
+@media (max-width:767px){.pricing-grid{grid-template-columns:1fr}.pricing-card{padding:22px}}

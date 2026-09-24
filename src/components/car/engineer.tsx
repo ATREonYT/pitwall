@@ -8,6 +8,9 @@ import { Callout } from "@/components/workspace/callout";
 import { Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { useAiLog } from "@/lib/ai/log";
+import { ProNote } from "@/components/billing/pro-note";
+import { gate } from "@/lib/billing/entitlements";
+import { usePlan } from "@/lib/billing/store";
 import { GUIDANCE, PRINCIPLES, TOOL_NAME } from "@/lib/ai/principles";
 import { explain, type RulesAnswer } from "@/lib/ai/rules";
 import { fill, messages } from "@/lib/messages";
@@ -38,9 +41,14 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
   const updateLog = useAiLog((state) => state.update);
   const hydrate = useAiLog((state) => state.hydrate);
   const ready = useAiLog((state) => state.ready);
+  const entries = useAiLog((state) => state.entries);
+  const plan = usePlan((state) => state.plan);
   useEffect(() => {
     if (!ready) hydrate();
   }, [ready, hydrate]);
+  // The month's questions, counted off the AI-use log the team keeps anyway.
+  const month = new Date().toISOString().slice(0, 7);
+  const allowance = gate(plan, "engineer", { versions: 0, packs: 0, questions: entries.filter((entry) => entry.when.startsWith(month)).length });
 
   const { findings, unmeasured } = useMemo(() => explain(ruleset, evaluation), [ruleset, evaluation]);
   const [question, setQuestion] = useState("");
@@ -57,7 +65,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
 
   async function ask() {
     const text = question.trim();
-    if (text.length < 3 || busy) return;
+    if (text.length < 3 || busy || !allowance.open) return;
     setBusy(true);
     setReply(null);
     try {
@@ -139,8 +147,10 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               </div>
             </Callout>
           ) : null}
+          {allowance.open ? null : <ProNote feature="engineer" />}
+          {allowance.open && allowance.left !== null && allowance.left <= 3 ? <span className="text-muted-foreground text-xs">{fill(t.left, { count: allowance.left })}</span> : null}
           <form
-            className="flex items-center gap-2"
+            className={cn("flex items-center gap-2", !allowance.open && "hidden")}
             onSubmit={(event) => {
               event.preventDefault();
               void ask();

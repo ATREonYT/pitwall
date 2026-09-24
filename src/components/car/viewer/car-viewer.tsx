@@ -19,6 +19,7 @@ import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/li
 import { useSeason } from "@/lib/season/store";
 import type { BuildPart, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
+import { ProNote } from "@/components/billing/pro-note";
 import { cn } from "@/lib/utils";
 
 const t = messages.screens.car.viewer;
@@ -36,7 +37,7 @@ const SPOTS: SponsorSpot[] = ["nose", "sidepodLeft", "sidepodRight", "engineCove
  * what it is for, see what moved since the last version, and try a sponsor on the bodywork. It is
  * the one screen that works when the car itself is at school and you are not.
  */
-export function CarViewer({ version, previous }: { version: Version; previous?: Version }) {
+export function CarViewer({ version, previous, compareLocked = false }: { version: Version; previous?: Version; /** The comparison asked for is Pro on this team's plan. */ compareLocked?: boolean }) {
   const season = useSeason((state) => state.season);
   const hydrate = useModels((state) => state.hydrate);
   const ready = useModels((state) => state.ready);
@@ -493,7 +494,7 @@ export function CarViewer({ version, previous }: { version: Version; previous?: 
         ) : null}
 
         {mode === "changes" ? (
-          <ChangesPanel previous={previous?.id} summary={changed} parts={parts} onSelect={setSelected} hasPrevious={previousParts.length > 0} />
+          compareLocked ? <ProNote feature="compareVersions" /> : <ChangesPanel previous={previous?.id} summary={changed} parts={parts} onSelect={setSelected} hasPrevious={previousParts.length > 0} />
         ) : mode === "sponsors" ? (
           <SponsorPanel
             sponsors={season.sponsors.map((sponsor, index) => ({ id: sponsor.id, name: sponsor.name, colour: SPONSOR_COLOURS[index % SPONSOR_COLOURS.length]! }))}

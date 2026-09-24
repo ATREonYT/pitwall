@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { ArrowRight, ChevronRight, Timer, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/workspace/callout";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
@@ -15,11 +14,15 @@ import { parseSeconds, secs, TARGET_RANGE, within } from "@/lib/race/format";
 import { MASS_MARGIN_G, type Lever, type LeverKey } from "@/lib/race/model";
 import { tipsForTriggers, type TipTrigger } from "@/lib/build/tips";
 import { TipList } from "@/components/build/tip-list";
-import { memberForRole } from "@/lib/season/plan";
 import type { RoleKey } from "@/lib/season/playbook";
 import { useSeason } from "@/lib/season/store";
-import { useUi } from "@/lib/season/ui-store";
 import { replaceQuery } from "@/lib/season/url";
+import { ProBadge, ProNote } from "@/components/billing/pro-note";
+import { PlanIt } from "@/components/race/plan-it";
+import { WhatIf } from "@/components/race/what-if";
+import { leversShown } from "@/lib/billing/entitlements";
+import { isPro } from "@/lib/billing/plans";
+import { usePlan } from "@/lib/billing/store";
 
 const t = messages.screens.race;
 /** The rest of the gap behind a bar: a track, not a mark of its own. */
@@ -47,40 +50,6 @@ function copyFor(lever: Lever, summary: RaceSummary): LeverCopy {
     return { key: lever.key, savingS: lever.savingS, title: t.levers.drag.title, short: t.levers.drag.short, body: fill(t.levers.drag.body, { change: lever.change.toFixed(3), per }), task: fill(t.levers.drag.task, { version }) };
   }
   return { key: lever.key, savingS: lever.savingS, title: t.levers.friction.title, short: t.levers.friction.short, body: fill(t.levers.friction.body, { per }), task: fill(t.levers.friction.task, { version }) };
-}
-
-/**
- * Puts a change on the plan as a task for whoever does that kind of work, in the testing
- * milestone, and once it is there says so instead of offering it twice.
- */
-function PlanIt({ title, role }: { title: string; role: RoleKey }) {
-  const season = useSeason((state) => state.season);
-  const addTask = useSeason((state) => state.addTask);
-  const open = useUi((state) => state.open);
-  const existing = season.tasks.find((task) => task.title === title && task.status !== "done");
-  if (existing) {
-    return (
-      <button type="button" onClick={() => open({ kind: "task", id: existing.id })} className="text-muted-foreground hover:text-foreground shrink-0 rounded-md px-1 text-xs underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 outline-none">
-        {fill(t.inPlan, { key: existing.key })}
-      </button>
-    );
-  }
-  // Speed work belongs to testing; a season without that phase puts it on its last milestone.
-  const milestone = season.milestones.find((entry) => entry.phase === "test") ?? season.milestones[season.milestones.length - 1];
-  if (!milestone) return null;
-  return (
-    <Button
-      size="xs"
-      variant="outline"
-      className="shrink-0"
-      onClick={() => {
-        const task = addTask({ title, milestoneId: milestone.id, assigneeId: memberForRole(season, role)?.id ?? null, estimateMin: 120, dueInDays: 7, priority: 3 });
-        toast.success(fill(t.planned, { key: task.key }));
-      }}
-    >
-      {t.plan}
-    </Button>
-  );
 }
 
 /**
@@ -130,8 +99,10 @@ function TargetDialog({ targetS }: { targetS: number }) {
  */
 export function TimeView() {
   const season = useSeason((state) => state.season);
+  const plan = usePlan((state) => state.plan);
   const summary = useMemo(() => raceSummary(season), [season]);
   const { current, bestStarter, currentStarter } = summary;
+  const pro = isPro(plan);
 
   if (!current) {
     return (
@@ -145,7 +116,9 @@ export function TimeView() {
   // The two starters' figures as the card shows them, to the thousandth, and the saving from those
   // same figures, so the sum on the card adds up.
   const reaction = (starter: Starter) => Math.round((Number.isNaN(starter.gateS) ? starter.trainerS : starter.gateS) * 1000) / 1000;
-  const starterSwap = bestStarter && currentStarter && summary.startSavingS > 0 ? { best: bestStarter, current: currentStarter, theirs: reaction(bestStarter), now: reaction(currentStarter) } : null;
+  // What a starter swap is worth is part of the ranking, so a free team sees who starts best but not the saving.
+  const starterSwap = pro && bestStarter && currentStarter && summary.startSavingS > 0 ? { best: bestStarter, current: currentStarter, theirs: reaction(bestStarter), now: reaction(currentStarter) } : null;
+  const shown = leversShown(plan, rows.length);
   const top = rows[0];
   const next = starterSwap && summary.startSavingS > (top?.savingS ?? 0) ? fill(t.levers.starter.short, { name: starterSwap.best.name }) : top?.short;
   const event = season.team.event;
@@ -194,7 +167,14 @@ export function TimeView() {
               </p>
             </div>
             <ol className="flex flex-col">
-              {rows.map((row, index) => (
+              {rows.map((row, index) =>
+                index >= shown ? (
+                  <li key={row.key} className="flex items-center gap-3 rounded-lg px-2 py-3" data-locked="true">
+                    <span className="num text-muted-foreground w-4 shrink-0 text-xs">{index + 1}</span>
+                    <span className="row-title text-muted-foreground min-w-0 flex-1 text-pretty">{row.title}</span>
+                    <ProBadge />
+                  </li>
+                ) : (
                 <li key={row.key} className="flex flex-col gap-2 rounded-lg px-2 py-3">
                   <div className="flex items-start gap-3">
                     <span className="num text-muted-foreground mt-px w-4 shrink-0 text-xs">{index + 1}</span>
@@ -206,9 +186,13 @@ export function TimeView() {
                     <SavingBar savingS={row.savingS} scaleS={scaleS} track={gap > 0} />
                   </div>
                 </li>
-              ))}
+                ),
+              )}
             </ol>
+            {shown < rows.length ? <ProNote feature="raceLevers" className="mx-1 mb-1" /> : null}
           </Section>
+
+          <WhatIf summary={summary} />
 
           <details className="group px-1">
             <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium outline-none focus-visible:underline [&::-webkit-details-marker]:hidden">

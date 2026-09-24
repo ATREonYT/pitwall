@@ -17,6 +17,7 @@ import { CommandKeys, SearchButton } from "@/components/workspace/command-palett
 import { Drawers } from "@/components/workspace/drawers";
 import { HelpButton, Shortcuts } from "@/components/workspace/shortcuts";
 import { Tour } from "@/components/tour/tour";
+import { ProDialog } from "@/components/billing/pro-dialog";
 import { messages } from "@/lib/messages";
 
 export interface AppShellProps extends TeamSwitcherProps {
@@ -61,6 +62,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       <Shortcuts />
       <SeasonSignals />
       <Tour />
+      <ProDialog />
     </SidebarProvider>
   );
 }

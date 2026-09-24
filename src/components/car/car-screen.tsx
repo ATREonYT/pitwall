@@ -21,6 +21,10 @@ import { exampleRuleset } from "@/lib/spec/rulesets/example";
 import { replaceQuery } from "@/lib/season/url";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { ProBadge, ProNote } from "@/components/billing/pro-note";
+import { pairOpens, versionOpens } from "@/lib/billing/entitlements";
+import { usePlan } from "@/lib/billing/store";
+import type { Version } from "@/lib/season/types";
 
 const t = messages.screens.car;
 const massRule = exampleRuleset.rules.find((rule) => rule.kind === "numeric" && rule.key === "mass_g");
@@ -46,6 +50,12 @@ export function CarScreen() {
   const laterBookings = season.bookings.filter((booking) => booking.week !== season.team.week);
   const machines = [...new Set(season.bookings.map((booking) => booking.machine))];
   const tab = params.get("tab") ?? "build";
+  const plan = usePlan((state) => state.plan);
+  // On Free the newest versions open in 3D, and "what changed" is the newest against the one before.
+  const opens = versionOpens(plan, versions, selected.id);
+  const before = versions[versions.indexOf(selected) + 1];
+  const against = versions.find((version) => version.id === params.get("against") && version.id !== selected.id) ?? before;
+  const compareOpen = against ? pairOpens(plan, versions, against.id, selected.id) : true;
   const openDrawer = useUi((state) => state.open);
   const tabs = [
     { value: "build", label: t.tabs.build },
@@ -180,7 +190,14 @@ export function CarScreen() {
 
       <ViewTab value="viewer">
        <Screen>
-        <CarViewer key={selected.id} version={selected} previous={versions[versions.indexOf(selected) + 1]} />
+        {opens ? (
+          <>
+            <ComparePicker versions={versions} selected={selected} against={against} />
+            <CarViewer key={`${selected.id}-${compareOpen ? (against?.id ?? "") : "locked"}`} version={selected} previous={compareOpen ? against : undefined} compareLocked={!compareOpen} />
+          </>
+        ) : (
+          <LockedVersion version={selected} />
+        )}
         <Section label={t.viewer.progress.title} count={versions.length}>
           {versions.map((entry) => {
             const model = modelFor(entry.id);
@@ -193,10 +210,14 @@ export function CarScreen() {
                 title={entry.name}
                 meta={`${entry.decision} · ${entry.date}`}
                 trailing={
+                  versionOpens(plan, versions, entry.id) ? (
                   <>
                     {parts > 0 ? <span className="num text-muted-foreground hidden text-xs sm:inline">{fill(t.viewer.progress.parts, { count: parts })}</span> : null}
                     <Pill tone={model ? "brand" : "muted"}>{model ? t.viewer.progress.hasModel : t.viewer.progress.noModel}</Pill>
                   </>
+                  ) : (
+                    <ProBadge />
+                  )
                 }
                 onClick={() => replaceQuery({ tab: "viewer", version: entry.id })}
                 active={entry.id === selected.id}
@@ -331,6 +352,51 @@ function RailFigure({ label, value }: { label: string; value: string }) {
     <div className="flex flex-col gap-1.5">
       <span className="col-head">{label}</span>
       <span className="num text-[0.8125rem] font-medium">{value}</span>
+    </div>
+  );
+}
+
+/**
+ * Which version the viewer compares against: the one before by default, any other on request.
+ * The pick is in the address, so a comparison can be shared as a link.
+ */
+function ComparePicker({ versions, selected, against }: { versions: Version[]; selected: Version; against: Version | undefined }) {
+  const plan = usePlan((state) => state.plan);
+  const others = versions.filter((version) => version.id !== selected.id);
+  if (others.length === 0) return null;
+  return (
+    <label className="text-muted-foreground flex items-center gap-2 px-1 text-xs">
+      {t.viewer.compareWith}
+      <select
+        value={against?.id ?? ""}
+        onChange={(event) => replaceQuery({ tab: "viewer", version: selected.id, against: event.target.value })}
+        className="border-border/60 text-foreground h-7 rounded-md border bg-transparent px-1.5 text-xs outline-none"
+      >
+        {others.map((version) => (
+          <option key={version.id} value={version.id}>
+            {version.id} · {version.name}
+            {pairOpens(plan, versions, version.id, selected.id) ? "" : ` (${messages.billing.pro})`}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** An older version on Free: its figures stay, and the 3D model waits for Pro. */
+function LockedVersion({ version }: { version: Version }) {
+  return (
+    <div className="bg-panel border-border/50 flex flex-col gap-4 rounded-2xl border p-4">
+      <div className="flex items-baseline gap-2">
+        <span className="num text-brand-foreground metric-sm">{version.id}</span>
+        <span className="row-title truncate">{version.name}</span>
+      </div>
+      <div className="grid grid-cols-3 gap-3 sm:max-w-md">
+        <RailFigure label={t.versions.columns.mass} value={`${version.massG.toFixed(1)} g`} />
+        <RailFigure label={t.versions.columns.drag} value={version.dragN.toFixed(3)} />
+        <RailFigure label={t.versions.columns.best} value={Number.isFinite(version.bestS) && version.bestS > 0 ? `${version.bestS.toFixed(3)} s` : "–"} />
+      </div>
+      <ProNote feature="carHistory" />
     </div>
   );
 }

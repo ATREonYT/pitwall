@@ -837,7 +837,8 @@
           "notOnBuild": "This part is not on the build list yet.",
           "addToBuild": "Add it to the build",
           "added": "{name} added to the build"
-        }
+        },
+        "compareWith": "What changed against"
       },
       "spec": {
         "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
@@ -956,7 +957,8 @@
         "area": "Technical regulations",
         "principles": "What the engineer will and will not do",
         "guidance": "The competition's own line on AI",
-        "failingOne": "One rule fails on these numbers, costing {points} points."
+        "failingOne": "One rule fails on these numbers, costing {points} points.",
+        "left": "{count} questions left this month"
       }
     },
     "race": {
@@ -1103,7 +1105,22 @@
         "tooManyJumps": "Too many jump starts"
       },
       "starterTitle": "At the start",
-      "startsLink": "Practise on the start lights"
+      "startsLink": "Practise on the start lights",
+      "whatIf": {
+        "title": "What if",
+        "note": "Move the car's figures and see the race time it would run, from the model fitted to your runs. The difference is what the change is worth.",
+        "mass": "Mass",
+        "drag": "Drag at 20 m/s",
+        "friction": "Rolling friction",
+        "time": "Race time",
+        "faster": "{delta} s faster than {version} now",
+        "slower": "{delta} s slower than {version} now",
+        "same": "The same as {version} now",
+        "top": "Top speed {speed} m/s",
+        "underMass": "Under the {limit} g minimum: faster on paper, a penalty at scrutineering.",
+        "reset": "Back to {version}",
+        "task": "Take {version} to {mass} g and {drag} N"
+      }
     },
     "money": {
       "title": "Money",
@@ -2085,7 +2102,8 @@
             "body": "Who it is for, what it costs, what a teacher can see."
           }
         }
-      }
+      },
+      "pricing": "Pricing"
     },
     "hero": {
       "lines": [
@@ -2321,7 +2339,8 @@
       "tagline": "Built for the next hundredth.",
       "privacy": "Privacy",
       "terms": "Terms",
-      "top": "Back to top"
+      "top": "Back to top",
+      "pricing": "Pricing"
     },
     "showcase": {
       "title": "Every part of the season, one screen each.",
@@ -2460,7 +2479,7 @@
         ],
         [
           "What does it cost?",
-          "Nothing during the beta. A small number of teams are in this season."
+          "Free for the whole team, all season. Pro adds the car's history, the full race-time engineering and judge-ready packs, and is bought by the team's teacher or mentor."
         ],
         [
           "Can a teacher see everything?",
@@ -3368,5 +3387,152 @@
         "body": "Eye protection at launches, hands clear of the firing pin, a dust mask or extraction when sanding, and paint only somewhere ventilated."
       }
     }
+  },
+  "billing": {
+    "free": "Free",
+    "pro": "Pro",
+    "section": "SubOne Pro",
+    "perMonth": "{price} a month",
+    "perYear": "{price} for a school year",
+    "status": {
+      "free": "{team} is on Free.",
+      "pro": "{team} is on Pro.",
+      "renews": "Renews {date}",
+      "ends": "Ends {date}",
+      "via": {
+        "card": "Paid by card",
+        "invoice": "Paid by invoice",
+        "grant": "Given by SubOne"
+      },
+      "pastDue": "The last payment did not go through. Pro stays on while the card is tried again."
+    },
+    "usage": {
+      "title": "Used so far",
+      "versions": "Car versions in 3D",
+      "packs": "Judge-ready packs",
+      "questions": "Race engineer questions this month",
+      "of": "{used} of {limit}",
+      "open": "No limit"
+    },
+    "open": "What Pro includes",
+    "buy": "Switch on Pro",
+    "manage": "Manage billing",
+    "invoice": "Pay by invoice",
+    "student": "Pro is bought for the whole team by its teacher or mentor.",
+    "yours": "Everything the team makes stays the team's on either plan, and can always be copied out as plain text.",
+    "notConfigured": "Payments are not switched on for this workspace yet.",
+    "dialog": {
+      "title": "SubOne Pro",
+      "body": "One plan for the whole team. Free runs the season; Pro is for when the car and the portfolio start to count.",
+      "freeTitle": "Free, for the whole team",
+      "proTitle": "Pro adds",
+      "billing": "How to pay",
+      "monthly": "Monthly",
+      "yearly": "A school year",
+      "yearlyNote": "Twelve months, paid once",
+      "adult": "I am this team's teacher or mentor, 18 or over, and I can pay for it",
+      "continue": "Continue to payment",
+      "working": "Opening payment",
+      "failed": "Payment could not be opened. Try again, or pay by invoice.",
+      "cancel": "Cancel whenever you like. The team goes back to Free and keeps everything."
+    },
+    "invoiceDialog": {
+      "title": "Pay by invoice",
+      "body": "For schools that pay by purchase order. We send an invoice for a school year and switch Pro on when it is raised.",
+      "school": "School or organisation",
+      "email": "Where to send the invoice",
+      "teams": "How many teams",
+      "note": "Purchase order number, or anything we should know",
+      "submit": "Ask for an invoice",
+      "sent": "Thanks. The invoice will go to {email}.",
+      "failed": "That did not send. Try again in a moment."
+    },
+    "preview": {
+      "label": "Sample team on",
+      "note": "Preview only. Nothing is charged, and it resets on reload.",
+      "show": "Show the sample team on Pro",
+      "shown": "The sample team is on Pro for this visit."
+    },
+    "gates": {
+      "carHistory": {
+        "title": "Older versions open in 3D on Pro",
+        "body": "Free keeps the newest {count} versions in 3D. Older ones keep their numbers, notes and runs."
+      },
+      "compareVersions": {
+        "title": "Compare any two versions on Pro",
+        "body": "Free compares the newest version with the one before it. Pro lays any two side by side and lights up what changed."
+      },
+      "raceLevers": {
+        "title": "Every change, ranked by what it is worth",
+        "body": "Free shows the change worth most. Pro ranks every one on your own runs, and says who should start the car."
+      },
+      "whatIf": {
+        "title": "Try a change before you make it",
+        "body": "Move the car's mass, drag and friction and see the race time it would run, from the model fitted to your runs."
+      },
+      "exportPacks": {
+        "title": "More judge-ready packs on Pro",
+        "body": "The first pack is free. Pro makes as many as the team needs up to submission. Evidence can always be copied out as plain text."
+      },
+      "engineer": {
+        "title": "This month's questions are used",
+        "body": "Free includes {limit} race engineer questions a month for the team, Pro {pro}. The rules check itself keeps working."
+      }
+    },
+    "locked": "Pro",
+    "freeList": [
+      "The season plan, board, calendar and workload",
+      "Today, sessions and the build of the car, part by part",
+      "Chat, check-ins and the team's momentum",
+      "The newest {count} car versions in 3D, and what changed in the last one",
+      "Race runs, best times and the change worth most",
+      "Sponsors, budget, evidence and the portfolio checklist",
+      "One judge-ready pack, and {questions} race engineer questions a month"
+    ],
+    "proList": [
+      "Every car version in 3D, and any two compared",
+      "Every change ranked by what it is worth, on your runs",
+      "The what-if simulator for mass, drag and friction",
+      "Judge-ready packs up to submission",
+      "{questions} race engineer questions a month"
+    ]
+  },
+  "pricing": {
+    "title": "Pricing",
+    "description": "SubOne is free for the whole team, all season. Pro adds the car's history, the full race-time engineering and judge-ready packs.",
+    "eyebrow": "Pricing",
+    "heading": "Free for the whole season. Pro for when it counts.",
+    "lead": "Every team gets the workspace free, with no limit on people. Pro is one plan for the whole team, bought by its teacher or mentor.",
+    "freeName": "Free",
+    "freePrice": "£0",
+    "freeNote": "For the whole team, all season",
+    "freeCta": "Open the workspace",
+    "proName": "Pro",
+    "proNote": "For the whole team",
+    "proCta": "Start free, switch on Pro in the app",
+    "or": "or {price} for a school year",
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "Who pays for Pro?",
+        "a": "The team's teacher or mentor, or the school. Students cannot buy Pro, and SubOne never asks them to."
+      },
+      {
+        "q": "Can a sponsor pay for it?",
+        "a": "Yes. Pro is a line in the team's budget like wheels or travel, so it can go in the sponsor pack."
+      },
+      {
+        "q": "What happens if we stop?",
+        "a": "The team goes back to Free and keeps everything it made. Older car versions stay listed with their numbers and open in 3D again when Pro is back."
+      },
+      {
+        "q": "Can a school pay by invoice?",
+        "a": "Yes. Ask for an invoice from the Pro dialog in the workspace and pay by purchase order."
+      },
+      {
+        "q": "Is the team's work used for anything else?",
+        "a": "No. No adverts, no trackers, and nothing is sold. The team's work is the team's."
+      }
+    ]
   }
 }

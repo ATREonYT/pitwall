@@ -47,6 +47,7 @@ export function SiteHeader() {
           <NavMenu label={t.nav.resources} width="26rem">
             <ResourcesPanel />
           </NavMenu>
+          <Link href="/pricing" className="site-nav-link">{t.nav.pricing}</Link>
           <Link href="/#beta" className="site-nav-link">{t.nav.early}</Link>
         </MenuBar>
         <div className="site-nav-actions">
@@ -66,6 +67,7 @@ export function SiteHeader() {
             {RESOURCES.map((item) => (
               <Link key={item.key} href={item.href} onClick={() => { if (item.tour) startTour(); setMenu(false); }}>{t.nav.resourcesMenu.items[item.key].title}</Link>
             ))}
+            <Link href="/pricing" onClick={() => setMenu(false)}>{t.nav.pricing}</Link>
             <Link href="/#beta" onClick={() => setMenu(false)}>{t.nav.early}</Link>
             <Link href="/login">{t.nav.signIn}</Link>
           </div>
@@ -145,6 +147,7 @@ export function SiteFooter() {
         <span>{t.footer.tagline}</span>
         <span className="site-copyright">© {new Date().getFullYear()} {messages.app.name}</span>
         <Link href="/guide">{t.nav.resourcesMenu.items.guide.title}</Link>
+        <Link href="/pricing">{t.footer.pricing}</Link>
         <Link href="/privacy">{t.footer.privacy}</Link>
         <Link href="/terms">{t.footer.terms}</Link>
         <a href="#top">{t.footer.top}</a>
