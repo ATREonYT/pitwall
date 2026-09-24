@@ -1686,7 +1686,34 @@
       },
       "shared": "Invite copied. Paste it wherever the team talks.",
       "shareText": "Join {team} on SubOne with the code {code}.",
-      "regenerated": "New code: {code}. The old one no longer works."
+      "regenerated": "New code: {code}. The old one no longer works.",
+      "codeRotated": "New code {code}. The old one no longer works.",
+      "inviteLink": {
+        "title": "Invite link for {email}",
+        "emailed": "We emailed the link to {email}. You can also send it yourself.",
+        "manual": "Email is not switched on for this workspace yet, so send this link to {email} yourself.",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "note": "It works once, for that address, for thirty days."
+      },
+      "manage": {
+        "menu": "Manage {name}",
+        "makeManager": "Make manager",
+        "makeMember": "Make member",
+        "remove": "Remove from the team",
+        "removeTitle": "Remove {name} from the team",
+        "removeBody": "They lose access at once. What they did stays in the team's record.",
+        "removed": "{name} is no longer on the team",
+        "roleChanged": "{name} is now a {role}"
+      },
+      "errors": {
+        "not-allowed": "Only a manager can do that.",
+        "last-manager": "A team keeps at least one manager. Make someone else manager first.",
+        "invalid": "That did not look right. Check it and try again.",
+        "not-configured": "This is not switched on for the workspace yet.",
+        "failed": "That did not work. Try again in a moment.",
+        "signed-out": "You are signed out. Sign in and try again."
+      }
     },
     "settings": {
       "title": "Settings",
@@ -1739,13 +1766,21 @@
         "body": "Your name and email are removed and what you wrote is anonymised, so the team's record survives without you in it. This cannot be undone.",
         "confirm": "Delete my account",
         "sample": "This is the sample workspace, so there is no account to delete. Your own is deleted from here once you are signed in.",
-        "notYet": "Account deletion is not switched on in the beta yet. Ask your team manager to remove you from the team, and we will erase what is left."
+        "notYet": "Account deletion is not switched on in the beta yet. Ask your team manager to remove you from the team, and we will erase what is left.",
+        "done": "Your account is deleted.",
+        "lastManager": "You are the last manager of {teams}. Make someone else manager first, then delete your account."
       },
       "preview": "See this week's email",
       "previewTitle": "This week's email",
       "previewNote": "Email is not switched on for this workspace yet. This is what it would say.",
       "prefSaved": "Saved",
-      "quietSaved": "Quiet hours saved"
+      "quietSaved": "Quiet hours saved",
+      "leave": {
+        "title": "Leave this team",
+        "body": "You lose access to {team} at once. What you did stays in the team's record.",
+        "confirm": "Leave the team",
+        "left": "You have left {team}"
+      }
     },
     "marketing": {
       "title": "Marketing",
@@ -4051,5 +4086,19 @@
       "overdue": "overdue"
     },
     "teamTasksNone": "No tasks finished by the team yet this week."
+  },
+  "email": {
+    "teacherInvite": {
+      "subject": "{team} invited you to see their season on SubOne",
+      "body": "Hello,\n\n{manager} invited you to see {team}'s season on SubOne as their teacher. You can read the plan, the car, the money and the portfolio, and the log of every AI answer the team used. You cannot read the team's chat or their check-ins, and nothing you do there changes their work.\n\nOpen this link to accept:\n{link}\n\nThe link works once, for this email address, for thirty days. If you were not expecting it, you can ignore this email.\n\nSubOne"
+    }
+  },
+  "join": {
+    "title": "This invite link does not work",
+    "invalid": "It has been used, it is older than thirty days, or it was copied wrongly. Ask the team's manager to send it again.",
+    "otherTitle": "This invite is for another address",
+    "other": "Sign in with the email address the invite was sent to, then open the link again.",
+    "signIn": "Sign in",
+    "home": "Go to the front page"
   }
 }

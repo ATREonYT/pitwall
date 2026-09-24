@@ -265,6 +265,11 @@ async function poll() {
   }
 }
 
+/** Fetches what changed now rather than at the next poll, after something changed the team itself. */
+export function pollNow() {
+  if (teamId) schedulePoll(0);
+}
+
 function onVisibility() {
   if (document.visibilityState === "visible") schedulePoll(0);
   else if (pendingChanges().length > 0) void beacon();

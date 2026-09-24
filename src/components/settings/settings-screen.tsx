@@ -20,6 +20,7 @@ import { fill, messages } from "@/lib/messages";
 import { exampleSettings } from "@/lib/season/example";
 import { composeDigest, digestText } from "@/lib/season/digest";
 import { usePrefs } from "@/lib/season/prefs";
+import { LeaveTeamButton, useDeleteAccount } from "@/components/team/team-admin";
 
 const t = messages.screens.settings;
 const w = messages.workspace;
@@ -33,6 +34,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
   const removeBlackout = useSeason((state) => state.removeBlackout);
   const me = season.members.find((member) => member.id === season.me);
   const prefs = usePrefs();
+  const deletion = useDeleteAccount();
   const hydratePrefs = usePrefs((state) => state.hydrate);
   useEffect(() => {
     if (!prefs.ready) hydratePrefs();
@@ -170,6 +172,11 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
         <Section label={t.account}>
           <Row title={t.privacy} meta={t.accountNote} trailing={<Link href="/privacy" prefetch={false} className="text-brand-foreground text-xs">{t.privacy}</Link>} />
           {signOut ? <div className="px-3 py-2">{signOut}</div> : null}
+          {email ? (
+            <div className="px-3 py-2">
+              <LeaveTeamButton />
+            </div>
+          ) : null}
           <div className="border-danger/25 bg-danger-dim/40 m-1 flex items-center gap-3 rounded-lg border px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <div className="text-danger text-[0.8125rem] font-medium">{t.danger}</div>
@@ -190,12 +197,18 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
                   <DialogClose asChild>
                     <Button variant="ghost" size="sm">{messages.workspace.quick.cancel}</Button>
                   </DialogClose>
-                  <DialogClose asChild>
-                    {/* The sample workspace has no account; the signed-in path arrives with T39 and says so meanwhile. */}
-                    <Button variant="outline" size="sm" className="border-danger/40 text-danger hover:bg-danger/10" onClick={() => toast.warning(email ? t.deleteDialog.notYet : t.deleteDialog.sample)}>
+                  {email ? (
+                    <Button variant="outline" size="sm" className="border-danger/40 text-danger hover:bg-danger/10" disabled={deletion.pending} onClick={deletion.run}>
                       {t.deleteDialog.confirm}
                     </Button>
-                  </DialogClose>
+                  ) : (
+                    <DialogClose asChild>
+                      {/* The sample workspace has no account to delete, and says so. */}
+                      <Button variant="outline" size="sm" className="border-danger/40 text-danger hover:bg-danger/10" onClick={() => toast.warning(t.deleteDialog.sample)}>
+                        {t.deleteDialog.confirm}
+                      </Button>
+                    </DialogClose>
+                  )}
                 </DialogFooter>
               </DialogContent>
             </Dialog>

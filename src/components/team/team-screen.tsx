@@ -1,10 +1,9 @@
 "use client";
 
-import { Check, Copy, GraduationCap, Palette, RefreshCw, Share2, UserPlus } from "lucide-react";
+import { Check, Copy, GraduationCap, Palette, Share2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Due } from "@/components/workspace/due";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Section, SplitScreen } from "@/components/workspace/row";
@@ -17,6 +16,7 @@ import { useUi } from "@/lib/season/ui-store";
 import { useIdentity } from "@/lib/team/identity";
 import { TeamMark } from "@/components/workspace/team-mark";
 import { HandbookSection } from "@/components/team/handbook";
+import { MemberMenu, RotateCodeButton, TeacherInviteButton } from "@/components/team/team-admin";
 import { AiLogSection } from "@/components/team/ai-log";
 import { PlanSection } from "@/components/billing/plan-section";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,6 @@ const roles = messages.topbar.roles;
  * not only what they are allowed to edit.
  */
 export function TeamScreen() {
-  const regenerateCode = useSeason((state) => state.regenerateCode);
-  const inviteTeacher = useSeason((state) => state.inviteTeacher);
   const season = useSeason((state) => state.season);
   const load = workload(season);
   const perPerson = OVERLOAD_HOURS_PER_WEEK * 2;
@@ -63,24 +61,7 @@ export function TeamScreen() {
                 <span className="hidden lg:inline">{w.assign.button}</span>
               </Button>
             ) : null}
-            <QuickDialog
-              trigger={
-            <Button size="sm" aria-label={t.teacherInvite}>
-              <GraduationCap />
-              <span className="hidden sm:inline">{t.teacherInvite}</span>
-            </Button>
-              }
-              title={t.teacherDialog.title}
-              description={t.teacherDialog.body}
-              fields={[{ key: "email", label: t.teacherDialog.email, type: "email", required: true }]}
-              submit={t.teacherDialog.submit}
-              onSubmit={(values) => {
-                const email = values.email!.trim().toLowerCase();
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return messages.workspace.quick.invalidEmail;
-                inviteTeacher(email);
-              }}
-              success={(values) => fill(t.teacherDialog.sent, { email: values.email!.trim().toLowerCase() })}
-            />          </>
+            <TeacherInviteButton />          </>
         }
       />
 
@@ -146,9 +127,14 @@ export function TeamScreen() {
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
                         {isManager && member.id !== season.me ? (
-                          <Button variant="ghost" size="xs" className="text-brand-foreground -mr-1.5" onClick={() => open({ kind: "assign", memberId: member.id })}>
-                            {t.giveWork}
-                          </Button>
+                          <span className="-mr-1.5 flex items-center gap-0.5">
+                            {member.role !== "teacher" ? (
+                              <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "assign", memberId: member.id })}>
+                                {t.giveWork}
+                              </Button>
+                            ) : null}
+                            <MemberMenu member={member} />
+                          </span>
                         ) : null}
                       </div>
                     </div>
@@ -220,10 +206,7 @@ export function TeamScreen() {
                     <Share2 />
                     {t.share}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => toast.success(fill(t.regenerated, { code: regenerateCode() }))}>
-                    <RefreshCw />
-                    {t.regenerate}
-                  </Button>
+                  <RotateCodeButton />
                 </div>
               </div>
             </Section>

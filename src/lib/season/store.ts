@@ -6,7 +6,7 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Message, PartKind, Post, PostStatus, RaceCar, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
@@ -68,6 +68,10 @@ interface SeasonState {
   addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number }) => void;
   inviteTeacher: (email: string) => void;
   regenerateCode: () => string;
+  /** The code the server issued, shown at once rather than after the next sync. */
+  setInviteCode: (code: string) => void;
+  setMemberRole: (memberId: Id, role: Member["role"]) => void;
+  removeMember: (memberId: Id) => void;
   updateProfile: (input: { name: string }) => void;
   addBlackout: (input: { from: string; to: string; reason: string }) => void;
   removeBlackout: (id: Id) => void;
@@ -442,6 +446,22 @@ export const useSeason = create<SeasonState>((set, get) => ({
       const season = { ...state.season, teacherInvites: [...state.season.teacherInvites, { email, when: dayLabel() }] };
       return { season: logged(season, "created", fill(a.teacher, { who: nameOf(season, season.me), email })) };
     }),
+
+  setInviteCode: (code) => set((state) => ({ season: { ...state.season, team: { ...state.season.team, inviteCode: code } } })),
+
+  setMemberRole: (memberId, role) => set((state) => ({ season: { ...state.season, members: state.season.members.map((member) => (member.id === memberId ? { ...member, role } : member)) } })),
+
+  removeMember: (memberId) =>
+    set((state) => ({
+      season: {
+        ...state.season,
+        members: state.season.members.filter((member) => member.id !== memberId),
+        // Their work stays in the record; what they were down to do goes back to nobody.
+        tasks: state.season.tasks.map((task) => (task.assigneeId === memberId && task.status !== "done" ? { ...task, assigneeId: null } : task)),
+        build: { ...state.season.build, parts: state.season.build.parts.map((part) => (part.ownerId === memberId && !part.done ? { ...part, ownerId: null } : part)) },
+        sessions: state.season.sessions.filter((session) => session.memberId !== memberId),
+      },
+    })),
 
   regenerateCode: () => {
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
