@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BetaForm } from "@/components/marketing/beta-form";
 import { EngineeringBand } from "@/components/marketing/engineering";
-import { FillText, Lines, useReveal } from "@/components/marketing/motion";
+import { Count, FillText, Lines, useReveal } from "@/components/marketing/motion";
 import { RaceBand } from "@/components/marketing/race-band";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
 import { Stage } from "@/components/marketing/stage";
@@ -106,15 +106,16 @@ function Section({ id, eyebrow, title, lead, children }: { id?: string; eyebrow:
 
 /**
  * The cobalt panel that slides over the stage: what the product does, read word by word as it
- * scrolls, three figures from the playbook itself, and the workspace in a frame.
+ * scrolls, three figures from the playbook itself that count up once as they arrive, and the
+ * workspace in a frame.
  */
 function Statement() {
   const s = t.statement;
   const points = AREAS.reduce((sum, area) => sum + AREA_POINTS[area], 0);
-  const stats: [string, string][] = [
-    [String(PLAYS.length), s.stats.plays],
-    [String(PHASES.length), s.stats.phases],
-    [points.toLocaleString("en-GB"), s.stats.points],
+  const stats: [number, string][] = [
+    [PLAYS.length, s.stats.plays],
+    [PHASES.length, s.stats.phases],
+    [points, s.stats.points],
   ];
   const ref = useReveal<HTMLDListElement>();
   return (
@@ -126,7 +127,9 @@ function Statement() {
           {stats.map(([value, label], i) => (
             <div key={label} className="rv" style={{ "--i": i } as React.CSSProperties}>
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>
+                <Count value={value} />
+              </dd>
             </div>
           ))}
         </dl>

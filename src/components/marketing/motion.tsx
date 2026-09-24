@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Reveals a block once, the first time it scrolls into view. Anything already on screen when the
@@ -72,6 +72,53 @@ function Word({ progress, from, to, children }: { progress: MotionValue<number>;
   return (
     <>
       <motion.span style={{ opacity }}>{children}</motion.span>{" "}
+    </>
+  );
+}
+
+/**
+ * A whole number that counts up once, the first time it scrolls into view: under a second, slowing
+ * as it lands. The server's HTML, anyone who asked for less motion, and a figure already on screen
+ * when the page opens all get the number itself, and screen readers hear it once rather than
+ * every step.
+ */
+export function Count({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || reduce !== false || !("IntersectionObserver" in window)) return;
+    if (node.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+    setShown(0);
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        const start = performance.now();
+        const tick = (time: number) => {
+          const k = Math.min(1, (time - start) / 900);
+          setShown(Math.round(value * (1 - (1 - k) ** 4)));
+          if (k < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      setShown(value);
+    };
+  }, [value, reduce]);
+  return (
+    <>
+      <span ref={ref} aria-hidden="true">
+        {shown.toLocaleString("en-GB")}
+      </span>
+      <span className="sr-only">{value.toLocaleString("en-GB")}</span>
     </>
   );
 }

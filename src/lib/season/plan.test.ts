@@ -1,4 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The sample season rides the real calendar, and its exam week and its members' room with it, so
+// which person a step lands on changes with the day of the week. The clock is held on one
+// Wednesday, before the season is built, so these read the same every day.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-23T12:00:00Z"));
+});
+
 import { messages } from "@/lib/messages";
 import { parseShortDate, todayDate } from "@/lib/season/derive";
 import { exampleSeason } from "@/lib/season/example";

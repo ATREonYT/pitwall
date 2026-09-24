@@ -20,6 +20,18 @@ export interface StudioPose {
   shift?: [number, number];
 }
 
+/**
+ * Where the car's picture sits on the canvas, in CSS pixels from its top left. The car is framed
+ * exactly as it would be on a canvas of this size, and whatever lies outside the box (the floor,
+ * the light) carries on to the canvas's edges instead of stopping at the box's.
+ */
+export interface StudioFrame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 function radial(inner: string, outer: string, size = 256): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -114,6 +126,7 @@ export class CarStudio {
     if (mood === "dark" && options.floorGlow !== false) {
       const poolMap = radial("rgba(70,100,255,0.34)", "rgba(70,100,255,0)");
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(620, 360), new THREE.MeshBasicMaterial({ map: poolMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      pool.name = "pool";
       pool.rotation.x = -Math.PI / 2;
       pool.position.y = 0.1;
       this.stage.add(pool);
@@ -138,9 +151,12 @@ export class CarStudio {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  pose({ yaw, pitch, zoom = 1, shift = [0, 0] }: StudioPose) {
+  /** Points the camera; `frame` is the box on the canvas the car is framed in, the whole canvas if left out. */
+  pose({ yaw, pitch, zoom = 1, shift = [0, 0] }: StudioPose, frame: StudioFrame = { x: 0, y: 0, width: this.width, height: this.height }) {
+    const width = Math.max(1, frame.width);
+    const height = Math.max(1, frame.height);
     const vertical = THREE.MathUtils.degToRad(this.camera.fov);
-    const aspect = this.width / this.height;
+    const aspect = width / height;
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * aspect);
     // Far enough that the car's length fits across whichever way the frame is narrower.
     const distance = (this.radius / Math.sin(Math.min(vertical, horizontal) / 2)) * 0.82 * zoom;
@@ -148,9 +164,12 @@ export class CarStudio {
     const p = THREE.MathUtils.degToRad(pitch);
     this.camera.position.set(-Math.sin(y) * Math.cos(p) * distance, this.centreY + Math.sin(p) * distance, Math.cos(y) * Math.cos(p) * distance);
     this.camera.lookAt(0, this.centreY, 0);
-    // Shift by moving the view window rather than the camera, so the perspective stays true.
+    // The frame's box is the picture the camera takes; the canvas is a window onto it that may be
+    // larger and start elsewhere. Moving the window rather than the camera keeps the perspective
+    // true, and the shift is the same trick inside the box.
     const [sx, sy] = shift;
-    this.camera.setViewOffset(this.width, this.height, -sx * this.width, sy * this.height, this.width, this.height);
+    this.camera.aspect = aspect;
+    this.camera.setViewOffset(width, height, -frame.x - sx * width, -frame.y + sy * height, this.width, this.height);
     this.camera.updateProjectionMatrix();
   }
 

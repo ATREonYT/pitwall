@@ -107,7 +107,7 @@ front.secondPicture = await loaded(".site-show-panel:not([hidden]) .site-show-sh
 // The car's own pictures: the poster on the stage, the live car that takes over from it, and both
 // drawings in the engineering band.
 front.render = await loaded(".stage-car img");
-front.live = await landing.waitForSelector(".stage-car[data-live=true]", { timeout: 20000 }).then(() => true, () => false);
+front.live = await landing.waitForSelector(".stage[data-live=true]", { timeout: 20000 }).then(() => true, () => false);
 await landing.locator("#eng-view-side").scrollIntoViewIfNeeded();
 await landing.waitForTimeout(1500);
 front.drawing = await loaded("#eng-view-side img");

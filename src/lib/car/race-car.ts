@@ -14,8 +14,9 @@ import { BODY_SPAN, fromFront as X, liveryU, RACE_CAR } from "@/lib/car/race-dim
  * y up from the track, z across the car.
  *
  * The car the site shows (v4, public/demo/car-v4.glb) is the model Claude Design made from the same
- * drawings, kept as it was exported. This source builds the team's earlier v3 file, and its v4 is
- * the same car held to the same figures, so a test can check the drawings' numbers in code.
+ * drawings, taken in as exported (scripts/adopt-car.mjs). This source builds the team's earlier v3
+ * file, and its v4 is the same car held to the same figures, so a test can check the drawings'
+ * numbers in code.
  *
  * Geometry only, so it builds anywhere three does. Materials come from the caller: the browser
  * paints the livery on a canvas (livery.ts), a test can pass plain colours.
@@ -325,7 +326,7 @@ const POD = {
   inner: 6,
   nTop: 4,
   nBottom: 6,
-  outer: monotone([90.4, 91, 92, 94, 96, 98, 100, 124, 128, 132, 136, 140, 144, 148, 152, 156, 158], [10.4, 13.5, 16.9, 19.3, 22.4, 23.2, 23.3, 23.3, 23.0, 22.45, 21.7, 20.8, 19.25, 17.45, 15.35, 13.4, 12.6]),
+  outer: monotone([90.4, 91, 92, 94, 96, 98, 100, 124, 128, 132, 136, 140, 144, 148, 152, 156, 158], [10.21, 13.17, 16.42, 18.72, 21.68, 22.44, 22.54, 22.54, 22.25, 21.73, 21.01, 20.15, 18.67, 16.95, 14.94, 13.07, 12.31]),
   top: monotone([90.4, 91.2, 92.5, 93.5, 100, 110, 120, 126, 130, 134, 138, 142, 146, 150, 154, 158], [17.0, 20.5, 22.6, 22.9, 22.75, 22.5, 22.1, 21.6, 21.0, 20.1, 19.2, 18.1, 16.9, 15.4, 13.9, 12.5]),
   floor: monotone([90.4, 150, 154, 158], [6.1, 6.1, 6.4, 7.0]),
 };
@@ -1086,7 +1087,7 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
     const ends = ([1, -1] as const).map((side) => {
       const bearing = new THREE.CylinderGeometry(1, 1, 4, 32);
       bearing.rotateX(Math.PI / 2);
-      bearing.scale(3.8, 4.05, 1);
+      bearing.scale(3.58, 3.79, 1);
       bearing.translate(x, wheelRadius, side * (TRACK_INNER + 0.35 - 2));
       return bearing;
     });
@@ -1098,25 +1099,25 @@ export function buildRaceCar(version: RaceCarVersion, materials: RaceCarMaterial
   // The halo: a pillar in front of the helmet and a hoop round it, open at the back where its
   // ends come down onto the engine cover.
   const hoopPoints: Vec[] = [
-    [X(122.6), 32.8, -4.4],
-    [X(121.6), 34.0, -4.6],
+    [X(121.8), 32.8, -4.4],
+    [X(120.8), 34.0, -4.6],
   ];
   for (let degrees = -150; degrees <= 150; degrees += 15) {
     const t = THREE.MathUtils.degToRad(degrees);
-    hoopPoints.push([X(110 - 11.7 * Math.cos(t)), 38.2 - (2.9 * (1 - Math.cos(t))) / 1.866, 9.85 * Math.sin(t)]);
+    hoopPoints.push([X(110 - 11.7 * Math.cos(t)), 38.05 - (2.9 * (1 - Math.cos(t))) / 1.866, 9.47 * Math.sin(t)]);
   }
-  hoopPoints.push([X(121.6), 34.0, 4.6], [X(122.6), 32.8, 4.4]);
+  hoopPoints.push([X(120.8), 34.0, 4.6], [X(121.8), 32.8, 4.4]);
   const hoop = tube(hoopPoints, 1.0, 96, 10);
   const pillar = tube(
     [
       [X(98.9), 28.0, 0],
-      [X(98.6), 33.3, 0],
-      [X(98.3), 38.2, 0],
+      [X(98.6), 33.2, 0],
+      [X(98.3), 38.05, 0],
     ],
     1.25,
     16,
   );
-  car.add(single("Halo", combine([hoop, pillar, sphereAt(X(98.3), 38.2, 0, 1.25)]), materials.carbon));
+  car.add(single("Halo", combine([hoop, pillar, sphereAt(X(98.3), 38.05, 0, 1.0)]), materials.carbon));
 
   // The helmet the rules ask for, half out of the cockpit: visor forward and a cobalt stripe over the crown.
   const shape = (geometry: THREE.BufferGeometry) => {

@@ -2,8 +2,8 @@
  * Writes the sample team's v3 as a GLB file and records both sample files' real sizes in
  * src/lib/car/examples.json, so the figure on screen cannot drift from the file it describes.
  *
- * v4, the car the site shows, is the model Claude Design made of the Falcon 07, kept in
- * public/demo/car-v4.glb exactly as it was exported; nothing here writes it. v3, the team's
+ * v4, the car the site shows, is the model Claude Design made of the Falcon 07, taken into
+ * public/demo/car-v4.glb as exported by scripts/adopt-car.mjs; nothing here writes it. v3, the team's
  * earlier version, is modelled from the same car's drawings in src/lib/car/race-car.ts and painted
  * in src/lib/car/livery.ts; the browser builds it, paints it and exports it through /render/car.
  * Run with the app serving on :3001:

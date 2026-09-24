@@ -232,7 +232,7 @@ fs.writeFileSync(
 );
 siteImages();
 // The landing carries the chunks its live car loads, and only those.
-await snapshot("/", "landing.html", true, true, "", await chunksFetchedBy("/", ".stage-car[data-live=true]"));
+await snapshot("/", "landing.html", true, true, "", await chunksFetchedBy("/", ".stage[data-live=true]"));
 for (const [route, file] of Object.entries(PAGES)) await snapshot(route, file, false);
 for (const screen of WORKSPACE) {
   const route = screen === "car-viewer" ? "/preview/car?tab=viewer" : screen.startsWith("version-") ? `/preview/car/v/${screen.slice("version-".length)}` : `/preview/${screen}`;

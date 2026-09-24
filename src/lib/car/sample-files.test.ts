@@ -20,8 +20,8 @@ function read(file: string): { bytes: number; json: Gltf } {
 
 /**
  * The two sample files the viewer opens, checked as files rather than as code: v4 is the model
- * Claude Design made and is kept exactly as exported, so nothing else would notice if it drifted
- * from the version record that describes it, or from the size the viewer quotes.
+ * Claude Design made, taken in as exported (scripts/adopt-car.mjs), so nothing else would notice if
+ * it drifted from the version record that describes it, or from the size the viewer quotes.
  */
 describe("the sample car's files", () => {
   const versions = exampleSeason().versions;

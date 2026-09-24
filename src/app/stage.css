@@ -4,7 +4,8 @@
  * cobalt, signal orange only in small details, and near-black only where the car is photographed;
  * the only light on the dark panels is the pool the car stands in. Motion is transform, opacity
  * and clip only, on the shared curves in globals.css; scroll values arrive as --p, --sink and
- * --share on the element that uses them.
+ * --share on the element that uses them. The car rolls in once when the page opens; after that
+ * the stage moves only while the reader scrolls or points, and nothing on it loops.
  */
 .site{--stage-cobalt:var(--site-cobalt);--stage-cobalt-hi:var(--site-cobalt-hover);--stage-signal:var(--site-signal);--stage-night:var(--site-night);--stage-gutter:clamp(8px,1vw,14px);--stage-radius:clamp(20px,2.2vw,30px);--nav-h:64px}
 
@@ -25,26 +26,42 @@
 /* ---------- The stage ---------- */
 .stage-track{position:relative}
 .stage-pin{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));padding:0 var(--stage-gutter) var(--stage-gutter);z-index:0}
-.stage{position:relative;height:100%;border-radius:var(--stage-radius);overflow:hidden;isolation:isolate;color:#fff;background:radial-gradient(64% 58% at 70% 80%,rgba(43,76,255,.3),transparent 70%),var(--stage-night);transform:scale(calc(1 - var(--sink,0) * .05));transform-origin:50% 0}
-.stage-grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(70% 62% at 66% 84%,#000 8%,transparent 74%);mask-image:radial-gradient(70% 62% at 66% 84%,#000 8%,transparent 74%)}
+.stage{position:relative;height:100%;border-radius:var(--stage-radius);overflow:hidden;isolation:isolate;color:#fff;background:var(--stage-night);transform:scale(calc(1 - var(--sink,0) * .05));transform-origin:50% 0}
+/* The light the car stands in. The poster stands in the page's own; once the live car is up, its
+   pool and track light come up in the scene and this steps back to the room's light. */
+.stage-glow{position:absolute;inset:0;z-index:-2;background:radial-gradient(64% 58% at 70% 80%,rgba(43,76,255,.3),transparent 70%);transition:opacity 1.2s ease}
+.stage[data-live=true] .stage-glow{opacity:.5}
+.stage-grid{position:absolute;inset:0;z-index:-1;transition:opacity 1s ease;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(70% 62% at 66% 84%,#000 8%,transparent 74%);mask-image:radial-gradient(70% 62% at 66% 84%,#000 8%,transparent 74%)}
 .stage-trails,.beta-trails{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible;z-index:-1}
 .stage-trails{transform:translate3d(calc(var(--p,0) * -7%),0,0)}
 .stage-trails path,.beta-trails path{stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.stage-trails path{animation:trail-draw 1.9s var(--ease-out) forwards}
-.stage-trail-1 path{animation-delay:.3s}.stage-trail-2 path{animation-delay:.5s}.stage-trail-3 path{animation-delay:.7s}
+.stage[data-live=true] .stage-grid{opacity:0}
+/* The trails draw in from the right behind the car as it rolls in. Once the live car is up and its
+   track lights, they have done their job and fade; on a poster alone they stay. */
+.stage-trails path{stroke-dashoffset:-1;animation:trail-draw 1.5s var(--ease-out) forwards}
+.stage-trail-1 path{animation-delay:.25s}.stage-trail-2 path{animation-delay:.4s}.stage-trail-3 path{animation-delay:.55s}
+.stage-trails>g{transition:opacity 1.4s ease}
+.stage[data-live=true] .stage-trails>g{opacity:0}
 .beta-stage[data-reveal=shown] .beta-trails path{animation:trail-draw 1.9s var(--ease-out) .25s forwards}
 @keyframes trail-draw{to{stroke-dashoffset:0}}
 
-.stage-car{position:absolute;right:-5%;bottom:-3%;width:min(74%,1180px);aspect-ratio:16/10;transform:translate3d(calc(var(--p,0) * -23%),calc(var(--p,0) * -13%),0)}
-.stage-car-in{position:absolute;inset:0;animation:site-in .9s var(--ease-out) .15s backwards}
-.stage-car img,.stage-car canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-.stage-car canvas{opacity:0;transition:opacity .6s var(--ease-out)}
-.stage-car[data-live=true] canvas{opacity:1}
-.stage-car[data-live=true] img{opacity:0;transition:opacity .2s linear .6s}
+/* The box the car is framed in. A full scroll moves it by --car-dx and --car-dy of its own size;
+   the live car reads the same two numbers, so it follows the poster's path exactly. */
+.stage-car{--car-dx:-.23;--car-dy:-.13;position:absolute;right:-5%;bottom:-3%;width:min(74%,1180px);aspect-ratio:16/10;transform:translate3d(calc(var(--p,0) * var(--car-dx) * 100%),calc(var(--p,0) * var(--car-dy) * 100%),0)}
+/* Rolling in along its own line from the back of the stage, braking to a stop where the live car takes over. */
+.stage-car-in{position:absolute;inset:0;animation:car-arrive 1.5s var(--ease-out) .1s backwards}
+@keyframes car-arrive{from{opacity:0;transform:translate3d(24%,-15%,0) scale(.88)}30%{opacity:1}to{opacity:1;transform:none}}
+.stage-car img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stage-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s var(--ease-out)}
+.stage[data-live=true] .stage-canvas{opacity:1}
+.stage[data-live=true] .stage-car img{opacity:0;transition:opacity .2s linear .6s}
 
 .stage-copy{position:absolute;z-index:2;left:clamp(24px,4.6vw,72px);top:clamp(32px,8.5vh,100px);width:min(560px,44%);opacity:calc(1 - var(--p,0) * 3.2);transform:translate3d(0,calc(var(--p,0) * -110px),0)}
 .stage-copy[data-gone=true]{pointer-events:none}
 .stage-copy h1{margin:22px 0 0;font-size:clamp(44px,5.4vw,84px);font-weight:600;line-height:.98;letter-spacing:-.05em;text-wrap:balance}
+/* As the page scrolls the lines part, each a little faster than the one above it. */
+.stage-copy h1 .line{transform:translate3d(0,calc(var(--p,0) * var(--part,0) * -1px),0)}
+.stage-copy h1 .line:nth-child(2){--part:36}.stage-copy h1 .line:nth-child(3){--part:72}.stage-copy h1 .line:nth-child(4){--part:108}
 .stage-copy h1 .line>span{animation:line-rise 1.05s var(--ease-out) both;animation-delay:calc(80ms + var(--i,0) * 90ms)}
 @keyframes line-rise{from{transform:translate3d(0,110%,0)}to{transform:none}}
 .stage-copy>p{margin:22px 0 0;max-width:36ch;font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:rgba(255,255,255,.66);text-wrap:pretty}
@@ -60,7 +77,9 @@
 
 .stage-hud{position:absolute;z-index:2;left:clamp(24px,4.6vw,72px);bottom:clamp(20px,4vh,40px);display:flex;flex-direction:column;gap:6px;font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.46);animation:site-in .8s var(--ease-out) .7s backwards}
 .stage-hud span:first-child{color:rgba(255,255,255,.78)}
-.stage-cue{position:absolute;z-index:2;left:0;right:0;bottom:clamp(16px,3.4vh,32px);display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:12px;color:rgba(255,255,255,.56);opacity:calc(1 - var(--p,0) * 8);pointer-events:none;animation:site-in .8s var(--ease-out) 1s backwards}
+/* Only a car that can turn asks to be turned: the cue comes up once the live car has arrived. */
+.stage-cue{position:absolute;z-index:2;left:0;right:0;bottom:clamp(16px,3.4vh,32px);display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:12px;color:rgba(255,255,255,.56);opacity:0;transform:translate3d(0,8px,0);pointer-events:none;transition:opacity .6s ease,transform .8s var(--ease-out)}
+.stage[data-live=true] .stage-cue{opacity:calc(1 - var(--p,0) * 8);transform:none}
 .stage-dim{position:absolute;inset:0;z-index:3;background:#000;pointer-events:none}
 .stage-turn{height:100svh}
 .stage-cover{position:relative;z-index:1}
@@ -146,7 +165,7 @@
   .stage-cta{margin-top:20px}
   .stage-button{height:46px}
   .stage-button-ghost{display:none}
-  .stage-car{left:0;right:0;width:auto;bottom:7%;transform:translate3d(0,calc(var(--p,0) * -88%),0)}
+  .stage-car{--car-dx:0;--car-dy:-.88;left:0;right:0;width:auto;bottom:7%}
   .stage-hud{display:none}
   .stage-turn{height:78svh}
   .statement{padding:56px 0 32px}
@@ -163,9 +182,9 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .stage,.stage-car,.stage-trails,.stage-copy{transform:none}
+  .stage,.stage-car,.stage-trails,.stage-copy,.stage-copy h1 .line{transform:none}
   .stage-copy{opacity:1}
-  .stage-copy h1 .line>span,.stage-copy>*,.stage-cta,.stage-hud,.stage-cue,.stage-car-in{animation:none}
+  .stage-copy h1 .line>span,.stage-copy>*,.stage-cta,.stage-hud,.stage-car-in{animation:none}
   .stage-trails path,.beta-stage[data-reveal=shown] .beta-trails path{animation:none;stroke-dashoffset:0}
   [data-reveal=waiting] .line>span,[data-reveal=waiting] .rv{transform:none}
   [data-reveal=shown] .line>span{transition:none}
