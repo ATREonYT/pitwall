@@ -239,7 +239,7 @@
         "summaryOne": "{people} made one change.",
         "forYou": "For you",
         "rest": "The rest of the team",
-        "more": "Show {count} more",
+        "more": "Show {count} more changes",
         "fewer": "Show fewer",
         "unread": "{count} unread messages in chat",
         "unreadOne": "One unread message in chat",

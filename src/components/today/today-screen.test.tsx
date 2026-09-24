@@ -47,7 +47,7 @@ describe("TodayScreen", () => {
 
   it("shows the two warnings that matter most and the rest on request", () => {
     render(<TodayScreen />);
-    const more = screen.getByRole("button", { name: /Show \d+ more/ });
+    const more = screen.getByRole("button", { name: /^Show \d+ more$/ });
     const before = screen.getAllByText(/./, { selector: ".row-title .font-normal" }).length;
     fireEvent.click(more);
     expect(screen.getAllByText(/./, { selector: ".row-title .font-normal" }).length).toBeGreaterThan(before);
