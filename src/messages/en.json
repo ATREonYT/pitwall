@@ -3775,7 +3775,11 @@
       "The what-if simulator for mass, drag and friction",
       "Judge-ready packs up to submission",
       "{questions} race engineer questions a month"
-    ]
+    ],
+    "returned": {
+      "done": "Payment received. Pro switches on for the whole team as soon as the payment provider confirms it, usually within a minute.",
+      "cancelled": "Payment cancelled. Nothing was charged."
+    }
   },
   "pricing": {
     "title": "Pricing",

@@ -43,12 +43,16 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
   const ready = useAiLog((state) => state.ready);
   const entries = useAiLog((state) => state.entries);
   const plan = usePlan((state) => state.plan);
+  const serverQuestions = usePlan((state) => state.questions);
+  const loadPlan = usePlan((state) => state.load);
   useEffect(() => {
     if (!ready) hydrate();
   }, [ready, hydrate]);
   // The month's questions, counted off the AI-use log the team keeps anyway.
   const month = new Date().toISOString().slice(0, 7);
-  const allowance = gate(plan, "engineer", { versions: 0, packs: 0, questions: entries.filter((entry) => entry.when.startsWith(month)).length });
+  // A signed-in team's count comes from the server's log; the sample's from this browser's.
+  const asked = Math.max(serverQuestions, entries.filter((entry) => entry.when.startsWith(month)).length);
+  const allowance = gate(plan, "engineer", { versions: 0, packs: 0, questions: asked });
 
   const { findings, unmeasured } = useMemo(() => explain(ruleset, evaluation), [ruleset, evaluation]);
   const [question, setQuestion] = useState("");
@@ -81,6 +85,8 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
       // Logged before it is shown (SPEC §9.1, item 2). Our summary of the prompt, never the model's.
       const logId = addLog({ tool: data.model ? `SubOne race engineer (${data.model})` : TOOL_NAME, area: t.area, prompt: data.promptSummary ?? text.slice(0, 300), output: data.answer.answer, used: "", usedNote: "", verified: "", memberId: season.me });
       setReply({ kind: "answer", answer: data.answer, logId, model: data.model ?? "" });
+      // The server counted it too; the allowance on screen moves with it.
+      loadPlan({ questions: serverQuestions + 1 });
     } catch {
       setReply({ kind: "failed" });
     } finally {

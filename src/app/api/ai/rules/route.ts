@@ -1,10 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MODEL } from "@/lib/ai/principles";
 import { buildRulesPrompt, RulesAnswer } from "@/lib/ai/rules";
 import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import { FREE_LIMITS, isPro, PRO_LIMITS } from "@/lib/billing/plans";
+import { withUser } from "@/lib/db/client";
+import { loadTeamPlan, logAi, questionsThisMonth } from "@/lib/db/queries/billing";
+import { getUser } from "@/lib/supabase/server";
+import { getActiveTeam } from "@/lib/team";
 
 export const runtime = "nodejs";
 
@@ -16,8 +22,8 @@ const Body = z.object({
 });
 
 /**
- * Per-team daily budget (SPEC §9.1, item 5). Counted in memory per calling address, which resets
- * with the process: honest for a preview, and replaced by an ai_log count once teams are rows.
+ * The sample workspace's budget (SPEC §9.1, item 5), counted in memory per calling address. A
+ * signed-in team is counted from its AI log instead, month by month, against its plan.
  */
 const DAILY_LIMIT = 60;
 const calls = new Map<string, { day: string; count: number }>();
@@ -44,8 +50,19 @@ export async function POST(request: Request) {
   // Without a key the deterministic check on the screen still works; only questions need this.
   if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ configured: false });
 
-  const who = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!spend(who)) return NextResponse.json({ configured: true, budget: true }, { status: 429 });
+  // A signed-in team asks against its own month: the free allowance, or Pro's, from the AI log.
+  const asker = await getUser().catch(() => null);
+  const active = asker ? await getActiveTeam(asker.id).catch(() => null) : null;
+  if (asker && active) {
+    // The teacher reads the log; asking is the team's own work.
+    if (active.role === "teacher") return NextResponse.json({ configured: true, readOnly: true }, { status: 403 });
+    const [plan, used] = await withUser(asker.id, async (tx) => [await loadTeamPlan(tx, active.team.id), await questionsThisMonth(tx, active.team.id)] as const);
+    const limit = isPro(plan) ? PRO_LIMITS.questions : FREE_LIMITS.questions;
+    if (used >= limit) return NextResponse.json({ configured: true, budget: true, used, limit }, { status: 429 });
+  } else {
+    const who = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    if (!spend(who)) return NextResponse.json({ configured: true, budget: true }, { status: 429 });
+  }
 
   const { system, user } = buildRulesPrompt(exampleRuleset, parsed.data);
   const client = new Anthropic();
@@ -65,6 +82,22 @@ export async function POST(request: Request) {
 
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       return NextResponse.json({ configured: true, refused: true });
+    }
+    if (asker && active) {
+      // Every answer a team gets goes in its AI log (SPEC §9.4), written as the person who asked.
+      await withUser(asker.id, (tx) =>
+        logAi(tx, {
+          teamId: active.team.id,
+          userId: asker.id,
+          feature: "rules",
+          model: response.model,
+          promptSummary: parsed.data.question,
+          inputHash: createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex"),
+          outputText: JSON.stringify(response.parsed_output),
+          tokensIn: response.usage.input_tokens,
+          tokensOut: response.usage.output_tokens,
+        }),
+      ).catch((error: unknown) => console.error("ai log failed", error instanceof Error ? error.message : ""));
     }
     return NextResponse.json({
       configured: true,
