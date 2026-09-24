@@ -35,3 +35,6 @@ supabase/.branches/
 
 # Playwright MCP writes page snapshots and traces here while it runs
 .playwright-mcp/
+
+# Scratch scripts for checking things in a browser; never committed.
+scripts/.tmp-*
