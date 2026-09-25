@@ -118,6 +118,40 @@ function tetherLine(height: number, colour: THREE.Color) {
   return line;
 }
 
+/**
+ * Brings the car's livery down to what the stage can show. The file carries it for close-ups in the
+ * viewer (the body alone is 2688 by 4096, about 60 MB on the graphics card with its mipmaps); on the
+ * front page the car is never more than a screen wide, and a phone or a school laptop that runs out
+ * of graphics memory drops the livery and draws the white paint under it. Returns the textures.
+ */
+function fitTextures(car: THREE.Object3D, max: number): THREE.Texture[] {
+  const seen = new Set<THREE.Texture>();
+  car.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of ([] as THREE.Material[]).concat(mesh.material)) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) seen.add(value);
+    }
+  });
+  for (const texture of seen) {
+    const image = texture.image as (CanvasImageSource & { width: number; height: number; close?: () => void }) | null;
+    if (!image || Math.max(image.width, image.height) <= max) continue;
+    const scale = max / Math.max(image.width, image.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) continue;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    // The full-size picture is no longer needed once the smaller one exists.
+    image.close?.();
+    texture.image = canvas;
+    texture.needsUpdate = true;
+  }
+  return [...seen];
+}
+
 /** The middle of the front guide's eye, where the line passes; a car without one gets a line at 3.4 mm. */
 function eyeHeight(car: THREE.Object3D): number {
   // Where the studio has just put the car, not where it was loaded.
@@ -139,13 +173,30 @@ function eyeHeight(car: THREE.Object3D): number {
  * draws only when asked, so a still page costs nothing.
  */
 export async function createHeroCar(canvas: HTMLCanvasElement): Promise<HeroCar> {
-  const studio = new CarStudio(canvas, "dark");
+  // A high-DPI screen needs no multisampling, and the integrated GPU is the one a laptop keeps
+  // running: asking for the discrete one invites a lost context when the laptop switches back.
+  const sharp = (window.devicePixelRatio || 1) >= 2;
+  const studio = new CarStudio(canvas, "dark", { antialias: !sharp, powerPreference: "default" });
   const car = (await new GLTFLoader().loadAsync(examples.v4.file)).scene;
   car.traverse((child) => {
     child.castShadow = true;
     child.receiveShadow = true;
   });
+  const gl = studio.renderer.getContext();
+  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+  const textures = fitTextures(car, Math.min(studio.renderer.capabilities.maxTextureSize, small ? 1024 : 2048));
   studio.setCar(car);
+  // Everything goes to the graphics card before the car is shown, so a card that cannot hold it
+  // is found out now and the poster stays, rather than a white car appearing in its place.
+  studio.renderer.compile(studio.scene, studio.camera);
+  for (const texture of textures) studio.renderer.initTexture(texture);
+  // Errors queue up, so read them all: any of them may be the one that says the card is full.
+  let full = false;
+  for (let error = gl.getError(), n = 0; error !== gl.NO_ERROR && n < 16; error = gl.getError(), n++) if (error === gl.OUT_OF_MEMORY) full = true;
+  if (gl.isContextLost() || full) {
+    studio.dispose();
+    throw new Error("The graphics card could not hold the car");
+  }
 
   const pale = new THREE.Color("#c7d1ff");
   const floor = trackFloor(pale);

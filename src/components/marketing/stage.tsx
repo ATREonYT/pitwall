@@ -189,35 +189,63 @@ export function Stage({ children }: { children: React.ReactNode }) {
     // never before the poster has rolled in (stage.css, `car-arrive`), so the swap happens with the
     // car at rest. An arrival already over has no animation left to wait for.
     const arrived = () => Promise.all((box.firstElementChild?.getAnimations() ?? []).map((animation) => animation.finished.catch(() => undefined)));
-    const start = () =>
-      import("@/components/marketing/hero-car").then(async ({ createHeroCar }) => {
-        if (cancelled) return;
-        const made = await createHeroCar(canvas);
-        if (cancelled) {
-          made.dispose();
-          return;
-        }
-        await arrived();
-        if (cancelled) {
-          made.dispose();
-          return;
-        }
-        car = made;
-        measure();
-        car.resize(stage.clientWidth, stage.clientHeight);
-        car.draw(view());
-        sized.observe(stage);
-        requestAnimationFrame(() => {
+    let starting = false;
+    const start = () => {
+      if (starting || cancelled) return;
+      starting = true;
+      void import("@/components/marketing/hero-car")
+        .then(async ({ createHeroCar }) => {
           if (cancelled) return;
-          setLive(true);
-          kick.current();
+          const made = await createHeroCar(canvas);
+          if (cancelled) {
+            made.dispose();
+            return;
+          }
+          await arrived();
+          if (cancelled) {
+            made.dispose();
+            return;
+          }
+          car = made;
+          measure();
+          car.resize(stage.clientWidth, stage.clientHeight);
+          car.draw(view());
+          sized.observe(stage);
+          requestAnimationFrame(() => {
+            if (cancelled) return;
+            setLive(true);
+            kick.current();
+          });
+        })
+        // A card that cannot hold the car leaves the poster where it is.
+        .catch(() => undefined)
+        .finally(() => {
+          starting = false;
         });
-      });
-    const stopWaiting = whenIdle(() => void start());
+    };
+    const stopWaiting = whenIdle(start);
+
+    // A graphics card can drop the page's drawing context: a laptop switching cards, a phone short
+    // of memory, a tab left alone. The poster comes straight back instead of an empty or unlit stage,
+    // and once the context returns the car is built again from nothing, reflections and livery
+    // included, because everything the card held has gone with it.
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      sized.disconnect();
+      car?.dispose();
+      car = null;
+      setLive(false);
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", start);
 
     return () => {
       cancelled = true;
       stopWaiting();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", start);
       if (frame) cancelAnimationFrame(frame);
       kick.current = () => {};
       seen.disconnect();

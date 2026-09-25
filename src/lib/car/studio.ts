@@ -63,8 +63,8 @@ export class CarStudio {
    * `floorGlow` lays a pool of cobalt light on the floor under the car on the dark stage; leave it
    * off when the page behind the canvas already carries that light, or its edge shows.
    */
-  constructor(canvas: HTMLCanvasElement, private readonly mood: StudioMood = "dark", options: { preserveDrawingBuffer?: boolean; floorGlow?: boolean } = {}) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: options.preserveDrawingBuffer ?? false, powerPreference: "high-performance" });
+  constructor(canvas: HTMLCanvasElement, private readonly mood: StudioMood = "dark", options: { preserveDrawingBuffer?: boolean; floorGlow?: boolean; antialias?: boolean; powerPreference?: WebGLPowerPreference } = {}) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: options.antialias ?? true, alpha: true, preserveDrawingBuffer: options.preserveDrawingBuffer ?? false, powerPreference: options.powerPreference ?? "high-performance" });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Filmic contrast on the dark stage; on white, a neutral curve that keeps the cobalt cobalt.
     this.renderer.toneMapping = mood === "dark" ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
