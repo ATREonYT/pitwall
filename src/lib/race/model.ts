@@ -142,11 +142,12 @@ export interface Lever {
  * the scales), a tenth less drag, and a third less rolling friction. These are steps good teams
  * take in a season; the numbers say which to take first.
  */
-export function levers(car: CarFigures, calibration: Calibration, minMassG: number): Lever[] {
+export function levers(car: CarFigures, calibration: Calibration, minMassG: number | null): Lever[] {
   const base = simulate(car, calibration).timeS;
   const time = (next: CarFigures, friction = calibration.friction) => simulate(next, { impulseNs: calibration.impulseNs, friction }).timeS;
   const list: Lever[] = [];
-  const spare = Math.max(0, car.massG - (minMassG + MASS_MARGIN_G));
+  // Without a minimum in the team's rules there is no saying how much mass is spare, so no mass lever.
+  const spare = minMassG === null ? 0 : Math.max(0, car.massG - (minMassG + MASS_MARGIN_G));
   if (spare > 0.05) list.push({ key: "mass", change: spare, savingS: base - time({ ...car, massG: car.massG - spare }), perUnitS: base - time({ ...car, massG: car.massG - 1 }) });
   list.push({ key: "drag", change: car.dragN * 0.1, savingS: base - time({ ...car, dragN: car.dragN * 0.9 }), perUnitS: base - time({ ...car, dragN: car.dragN - 0.01 }) });
   list.push({ key: "friction", change: calibration.friction / 3, savingS: base - time(car, (calibration.friction * 2) / 3), perUnitS: base - time(car, calibration.friction - 0.01) });

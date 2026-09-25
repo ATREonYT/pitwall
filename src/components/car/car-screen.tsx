@@ -19,6 +19,7 @@ import { addDays, memberById, shortDate, todayDate, weekStart } from "@/lib/seas
 import { useModels } from "@/lib/car/models";
 import { useSeason } from "@/lib/season/store";
 import { minMassG } from "@/lib/car/engineering";
+import { teamRuleset } from "@/lib/spec/team";
 import { replaceQuery } from "@/lib/season/url";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,6 @@ import { usePlan } from "@/lib/billing/store";
 import type { Version } from "@/lib/season/types";
 
 const t = messages.screens.car;
-const MASS_FLOOR_G = minMassG();
 /** A version that has never run has no best time: 0 stands for none. */
 const bestText = (bestS: number) => (bestS > 0 ? bestS.toFixed(3) : "–");
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
@@ -43,6 +43,7 @@ export function CarScreen() {
   const modelFor = useModels((state) => state.modelFor);
   const params = useSearchParams();
   const versions = season.versions;
+  const massFloor = minMassG(teamRuleset(season));
   // A new team has no version yet: every tab that shows one says how to add the first instead.
   const latest = versions[0];
   const selectedId = params.get("version") ?? latest?.id;
@@ -115,7 +116,7 @@ export function CarScreen() {
        <Screen>
         <div data-tour="car" className="bg-panel border-border/50 grid gap-1 rounded-xl border p-1 md:grid-cols-3 [&>*]:min-w-0">
           <Trend title={t.versions.charts.best} unit=" s" points={ordered.filter((v) => v.bestS > 0).map((v) => ({ label: v.id, value: v.bestS, note: v.name }))} format={(v) => v.toFixed(3)} />
-          <Trend title={t.versions.charts.mass} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={{ value: MASS_FLOOR_G, label: fill(t.versions.charts.floor, { value: MASS_FLOOR_G.toFixed(0) }) }} color="var(--cat-2)" />
+          <Trend title={t.versions.charts.mass} unit=" g" points={ordered.map((v) => ({ label: v.id, value: v.massG, note: v.name }))} format={(v) => v.toFixed(1)} target={massFloor !== null ? { value: massFloor, label: fill(t.versions.charts.floor, { value: massFloor.toFixed(0) }) } : undefined} color="var(--cat-2)" />
           <Trend title={t.versions.charts.drag} unit=" N" points={ordered.map((v) => ({ label: v.id, value: v.dragN, note: v.name }))} format={(v) => v.toFixed(3)} color="var(--cat-3)" target={season.race.dragN ? { value: season.race.dragN, label: fill(messages.car.targets.dragLine, { value: season.race.dragN.toFixed(3) }) } : undefined} />
         </div>
         <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,2.3fr)_minmax(19rem,1fr)] xl:gap-6 [&>*]:min-w-0">

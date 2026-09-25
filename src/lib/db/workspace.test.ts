@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Tx } from "@/lib/db/client";
-import { loadMembers, loadRows, loadTeam, saveChanges } from "@/lib/db/queries/workspace";
+import { loadMembers, loadRows, loadSingle, loadTeam, saveChanges } from "@/lib/db/queries/workspace";
 import * as schema from "@/lib/db/schema";
 import { ALICE, BOB, CAROL, DAVE, createTestDatabase, seedPeople, type TestDatabase } from "./__tests__/harness";
 
@@ -105,6 +105,15 @@ describe.skipIf(!ADMIN_URL)("the team's workspace records", () => {
     expect(ids).toContain("ch-general");
     expect(ids).not.toContain("dm-ab");
     expect(ids).not.toContain("m-dm");
+  });
+
+  it("reads a team's rules back as one value, for the race engineer on the server", async () => {
+    expect(await as(BOB, (tx) => loadSingle(tx, teamId, "rules"))).toBeNull();
+    const rules = { rulesetId: "development-2025-26", overrides: { "development-2025-26": { mass_g: { min: 61 } } }, confirmed: null };
+    await as(ALICE, (tx) => saveChanges(tx, teamId, ALICE, [{ kind: "rules", id: "_", data: rules }]));
+    expect(await as(BOB, (tx) => loadSingle(tx, teamId, "rules"))).toEqual(rules);
+    // The teacher reads the rules the check runs against, like the rest of the plan.
+    expect(await as(DAVE, (tx) => loadSingle(tx, teamId, "rules"))).toEqual(rules);
   });
 
   it("refuses a record that names someone else as its writer or has an unknown shape", async () => {

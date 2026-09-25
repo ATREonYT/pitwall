@@ -416,7 +416,10 @@ export interface SpecRecord {
   /** Who did the checking, which is what makes it a record rather than a guess. */
   checkedById?: Id | null;
   /** Each rule as it was measured, so a failed practice says what to fix. */
-  rules?: { key: string; measured: number | boolean | null; pass: boolean; penalty: number }[];
+  rules?: { key: string; measured: number | boolean | null; pass: boolean; penalty: number; unset?: boolean; unpriced?: boolean; near?: boolean }[];
+  /** The rule set it was checked against, and what the car would have scored out of its starting points. */
+  rulesetId?: string;
+  score?: number;
   at?: number;
 }
 
@@ -562,6 +565,28 @@ export interface Season {
   handbook: HandbookPage[];
   /** The pre-event checklist's ticked items, by key. */
   preEvent: string[];
+  /** The rule set the team races under, the figures it typed in from its own copy, and who checked them. */
+  rules: TeamRules;
+}
+
+/** A figure a team typed in from its own copy of the rules, over the rule set's value. */
+export interface RuleOverride {
+  /** Null takes the limit away; absent keeps the rule set's. */
+  min?: number | null;
+  max?: number | null;
+  /** Points per unit for a measurement, or for a declaration the points it costs. */
+  penalty?: number | null;
+  clause?: string;
+  critical?: boolean;
+}
+
+export interface TeamRules {
+  /** The rule set chosen by id, or null to follow the newest one for the team's class. */
+  rulesetId: string | null;
+  /** By rule set id, then rule key, so figures typed for one set survive trying another. */
+  overrides: Record<string, Record<string, RuleOverride>>;
+  /** Who checked a set's values against the team's own copy of the rules, which copy and when. Changing a value clears it. */
+  confirmed: { rulesetId: string; byId: Id; at: number; document: string } | null;
 }
 
 /** The team's own settings for the playbook: what is behind them, what they chose to leave out, how much time they have. */

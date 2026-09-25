@@ -6,10 +6,12 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
+import { ruleClassOf, rulesetById } from "@/lib/spec/rulesets";
+import { chosenRuleset, overridesFor } from "@/lib/spec/team";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -44,8 +46,14 @@ interface SeasonState {
   submitCheckin: (input: { done: string; doing: string; stuck: string }) => void;
   toggleObligation: (sponsorId: Id, index: number) => void;
   setSponsorStage: (sponsorId: Id, stage: Sponsor["stage"]) => void;
+  /** Races under another rule set, or back to the newest one for the team's class with null. */
+  setRuleset: (id: string | null) => void;
+  /** Figures typed in from the team's own copy of the rules, over the chosen set's, by rule key; null puts the set's back. */
+  setRuleOverrides: (changes: Record<string, RuleOverride | null>) => void;
+  /** Records that someone checked the chosen set's values against the team's own copy of the rules. */
+  confirmRules: (document: string) => void;
   /** A scrutineering record: who checked, which car (or the CAD figures) and every rule as measured. */
-  saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number; carId?: Id | null; rules?: SpecRecord["rules"] }) => void;
+  saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number; carId?: Id | null; rules?: SpecRecord["rules"]; rulesetId?: string; score?: number }) => void;
   addVersion: (input: { name: string; notes: string }) => Version;
   /** A run off the timing gate. A faster run becomes its version's best time. */
   logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string; sessionId?: Id | null; lane?: string; carId?: Id | null }) => TrackRun;
@@ -174,7 +182,10 @@ export const useSeason = create<SeasonState>((set, get) => ({
   setStretch: (on) => set((state) => ({ season: { ...state.season, playbook: { ...state.season.playbook, stretch: on } } })),
 
   setupSeason: (input) => {
-    const { season, report } = buildSetup(get().season, input);
+    const { season: planned, report } = buildSetup(get().season, input);
+    // A set chosen for another class stops applying when the class changes: the new class's newest takes over.
+    const pinned = rulesetById(planned.rules.rulesetId);
+    const season = pinned && pinned.ruleClass !== ruleClassOf(planned.team.className) ? { ...planned, rules: { ...planned.rules, rulesetId: null } } : planned;
     set({ later: [], season: logged(season, "created", fill(a.setup, { who: nameOf(season, season.me), count: report.count })) });
     return report;
   },
@@ -483,6 +494,40 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   removeBlackout: (id) =>
     set((state) => ({ season: { ...state.season, blackouts: state.season.blackouts.filter((blackout) => blackout.id !== id) } })),
+
+  setRuleset: (id) =>
+    set((state) => {
+      const rules = { ...state.season.rules, rulesetId: id && rulesetById(id) ? id : null };
+      const season = { ...state.season, rules };
+      return { season: logged(season, "spec", fill(a.rulesChosen, { who: nameOf(season, season.me), set: chosenRuleset(rules, season.team.className).name })) };
+    }),
+
+  setRuleOverrides: (changes) =>
+    set((state) => {
+      const current = state.season.rules;
+      const chosen = chosenRuleset(current, state.season.team.className);
+      const own = { ...overridesFor(current, chosen.id) };
+      const touched = chosen.rules.filter((rule) => rule.key in changes);
+      if (touched.length === 0) return state;
+      for (const rule of touched) {
+        const override = changes[rule.key];
+        if (override && Object.keys(override).length > 0) own[rule.key] = override;
+        else delete own[rule.key];
+      }
+      // A changed figure has not been checked against the copy yet, whoever checked the old one.
+      const confirmed = current.confirmed?.rulesetId === chosen.id ? null : current.confirmed;
+      const season = { ...state.season, rules: { ...current, overrides: { ...current.overrides, [chosen.id]: own }, confirmed } };
+      const what = touched.length === 1 ? touched[0]!.label.toLowerCase() : fill(messages.screens.car.spec.rules.figures, { count: touched.length });
+      return { season: logged(season, "spec", fill(a.rulesFigure, { who: nameOf(season, season.me), rule: what, set: chosen.name })) };
+    }),
+
+  confirmRules: (document) =>
+    set((state) => {
+      const chosen = chosenRuleset(state.season.rules, state.season.team.className);
+      const confirmed = { rulesetId: chosen.id, byId: state.season.me, at: Date.now(), document: document.trim() };
+      const season = { ...state.season, rules: { ...state.season.rules, confirmed } };
+      return { season: logged(season, "spec", fill(a.rulesConfirmed, { who: nameOf(season, season.me), set: chosen.name, document: confirmed.document })) };
+    }),
 
   saveSpecRecord: (versionId, result) =>
     set((state) => {

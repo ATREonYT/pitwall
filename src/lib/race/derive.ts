@@ -1,4 +1,5 @@
 import { measuredFriction, minMassG } from "@/lib/car/engineering";
+import { teamRuleset } from "@/lib/spec/team";
 import { calibrate, levers, median, simulate, spread, TYPICAL_FRICTION, type Calibration, type Lever } from "@/lib/race/model";
 import type { Id, Season, TrackRun, Version } from "@/lib/season/types";
 
@@ -44,7 +45,8 @@ export interface RaceSummary {
   /** The model's time for the current version, next to its median run. */
   modelS: number;
   levers: Lever[];
-  minMassG: number;
+  /** The class minimum from the team's rules; null until the rules give one. */
+  minMassG: number | null;
   starters: Starter[];
   /** The most reliable quick starter, and the race-day reaction they would save over the one starting now. */
   bestStarter: Starter | null;
@@ -107,7 +109,7 @@ export function raceSummary(season: Season): RaceSummary {
     versions.filter((entry) => Number.isFinite(entry.medianS)).map((entry) => ({ massG: entry.version.massG, dragN: entry.version.dragN, timeS: entry.medianS })),
     friction?.value ?? TYPICAL_FRICTION,
   );
-  const minimum = minMassG();
+  const minimum = minMassG(teamRuleset(season));
   const car = current ? { massG: current.version.massG, dragN: current.version.dragN } : null;
   const people = starters(season);
   const latest = season.trackRuns.find((run) => run.starterId !== null);

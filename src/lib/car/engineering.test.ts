@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { rulesetById } from "@/lib/spec/rulesets";
 import { aeroByVersion, dragAtReference, draggingWheels, frictionFromRolldown, latestMeasurements, massBudget, measuredFriction, minMassG, offNominal } from "@/lib/car/engineering";
 import { MASS_MARGIN_G } from "@/lib/race/model";
 import { exampleSeason } from "@/lib/season/example";
@@ -24,8 +25,9 @@ describe("the mass budget", () => {
     expect(massBudget([part("a", 47.5)], 48).headroomG).toBeLessThan(0);
   });
 
-  it("reads the minimum from the ruleset", () => {
-    expect(minMassG()).toBe(48);
+  it("reads the minimum from the rule set, and has none where the set gives none", () => {
+    expect(minMassG(rulesetById("final-2026")!)).toBe(48);
+    expect(minMassG(rulesetById("entry-2025-26")!)).toBeNull();
   });
 });
 

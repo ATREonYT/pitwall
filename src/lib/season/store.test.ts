@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { nextTasksFor } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
+import { teamRuleset } from "@/lib/spec/team";
 
 describe("season store", () => {
   beforeEach(() => useSeason.getState().reset());
@@ -297,5 +298,60 @@ describe("sessions and the note for the next person", () => {
     expect(useSeason.getState().season.buildLog).toHaveLength(before);
     useSeason.getState().logWork({ partId: "bp-wheels", minutes: 30, text: "Reamed the two tight seats", moveOn: false, evidence: false, stuck: "" });
     expect(useSeason.getState().season.build.parts.find((part) => part.id === "bp-wheels")!.stuck).toBe("");
+  });
+});
+
+describe("the team's rules", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("races the sample under the final's set, and switches set for everyone's check", () => {
+    expect(teamRuleset(useSeason.getState().season).id).toBe("final-2026");
+    useSeason.getState().setRuleset("professional-2025-26");
+    const { season } = useSeason.getState();
+    expect(teamRuleset(season).id).toBe("professional-2025-26");
+    expect(season.activity[0]?.kind).toBe("spec");
+  });
+
+  it("keeps the figures typed for a set, clears them one by one, and ignores unknown rules", () => {
+    useSeason.getState().setRuleOverrides({ mass_g: { min: 50 }, nothing_mm: { min: 3 } });
+    let { season } = useSeason.getState();
+    expect(season.rules.overrides["final-2026"]).toEqual({ mass_g: { min: 50 } });
+    expect(teamRuleset(season).rules.find((rule) => rule.key === "mass_g")).toMatchObject({ min: 50 });
+    useSeason.getState().setRuleOverrides({ mass_g: null });
+    season = useSeason.getState().season;
+    expect(season.rules.overrides["final-2026"]).toEqual({});
+  });
+
+  it("records who checked the values against which copy, and a changed value clears it", () => {
+    useSeason.getState().confirmRules("  Technical regulations, issue 1.2 ");
+    let { season } = useSeason.getState();
+    expect(season.rules.confirmed).toMatchObject({ rulesetId: "final-2026", byId: "u-alex", document: "Technical regulations, issue 1.2" });
+    expect(teamRuleset(season).unverified).toBe(false);
+    useSeason.getState().setRuleOverrides({ wing_mm: { min: 45 } });
+    season = useSeason.getState().season;
+    expect(season.rules.confirmed).toBeNull();
+    expect(teamRuleset(season).unverified).toBe(true);
+  });
+
+  it("saves a scrutineering record with the set it was checked against and the score", () => {
+    useSeason.getState().saveSpecRecord("v4", { passed: 5, total: 6, penalty: 4, carId: null, rulesetId: "final-2026", score: 96, rules: [] });
+    expect(useSeason.getState().season.specRecords[0]).toMatchObject({ versionId: "v4", rulesetId: "final-2026", score: 96, checkedById: "u-alex" });
+  });
+});
+
+describe("changing class", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("drops a set chosen for the old class, so the new class's newest applies", () => {
+    useSeason.getState().setupSeason({ stage: "underway", eventName: "Regional final", daysOut: 60, deadlineDaysOut: 46, className: "Development", hoursPerWeek: 5, stretch: false, done: [] });
+    const { season } = useSeason.getState();
+    expect(season.rules.rulesetId).toBeNull();
+    expect(teamRuleset(season).id).toBe("development-2026-27");
+  });
+
+  it("keeps a set chosen for the same class", () => {
+    useSeason.getState().setRuleset("professional-2025-26");
+    useSeason.getState().setupSeason({ stage: "underway", eventName: "Regional final", daysOut: 60, deadlineDaysOut: 46, className: "Professional", hoursPerWeek: 5, stretch: false, done: [] });
+    expect(teamRuleset(useSeason.getState().season).id).toBe("professional-2025-26");
   });
 });

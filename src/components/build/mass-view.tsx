@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { massBudget, minMassG } from "@/lib/car/engineering";
+import { teamRuleset } from "@/lib/spec/team";
 import { fill, messages } from "@/lib/messages";
 import { MASS_MARGIN_G } from "@/lib/race/model";
 import { useSeason } from "@/lib/season/store";
@@ -60,12 +61,14 @@ export function MassSection() {
   const season = useSeason((state) => state.season);
   const open = useUi((state) => state.open);
   const parts = season.build.parts;
-  const min = minMassG();
-  const budget = useMemo(() => massBudget(parts, min), [parts, min]);
+  const min = minMassG(teamRuleset(season));
+  const budget = useMemo(() => massBudget(parts, min ?? 0), [parts, min]);
   const target = season.race.massG;
   const sorted = [...parts].sort((x, y) => (y.massG ?? -1) - (x.massG ?? -1));
   const headline = budget.complete ? fill(m.complete, { grams: budget.weighedG.toFixed(2) }) : fill(m.partial, { grams: budget.weighedG.toFixed(2), count: budget.missing.length });
-  const verdict = !budget.complete
+  const verdict = min === null
+    ? m.noMinimum
+    : !budget.complete
     ? m.partialNote
     : budget.headroomG >= 0
       ? fill(m.headroom, { grams: budget.headroomG.toFixed(1), limit: min, margin: MASS_MARGIN_G })
@@ -76,7 +79,7 @@ export function MassSection() {
     <Section label={m.title} count={parts.length} action={target ? <span className="text-muted-foreground text-xs">{fill(messages.car.targets.massLine, { value: target })}</span> : undefined}>
       <div className="flex flex-col gap-1 px-2 pt-1 pb-2">
         <p className="text-sm font-medium">{headline}</p>
-        <p className={cn("text-xs text-pretty", budget.complete && budget.headroomG < 0 ? "text-danger" : "text-muted-foreground")}>{verdict}</p>
+        <p className={cn("text-xs text-pretty", min !== null && budget.complete && budget.headroomG < 0 ? "text-danger" : "text-muted-foreground")}>{verdict}</p>
         {offTarget !== null ? <p className="text-muted-foreground text-xs">{Math.abs(offTarget) < 0.05 ? fill(m.onTarget, { target: target! }) : fill(offTarget > 0 ? m.overTarget : m.underTarget, { grams: Math.abs(offTarget).toFixed(1), target: target! })}</p> : null}
       </div>
       {sorted.map((part) => (

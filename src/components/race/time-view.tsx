@@ -45,7 +45,7 @@ function copyFor(lever: Lever, summary: RaceSummary): LeverCopy {
   const per = secs(lever.perUnitS);
   if (lever.key === "mass") {
     const change = lever.change.toFixed(1);
-    return { key: lever.key, savingS: lever.savingS, title: t.levers.mass.title, short: t.levers.mass.short, body: fill(t.levers.mass.body, { change, limit: summary.minMassG.toFixed(1), margin: MASS_MARGIN_G.toFixed(1), per }), task: fill(t.levers.mass.task, { change, version }) };
+    return { key: lever.key, savingS: lever.savingS, title: t.levers.mass.title, short: t.levers.mass.short, body: fill(t.levers.mass.body, { change, limit: (summary.minMassG ?? 0).toFixed(1), margin: MASS_MARGIN_G.toFixed(1), per }), task: fill(t.levers.mass.task, { change, version }) };
   }
   if (lever.key === "drag") {
     return { key: lever.key, savingS: lever.savingS, title: t.levers.drag.title, short: t.levers.drag.short, body: fill(t.levers.drag.body, { change: lever.change.toFixed(3), per }), task: fill(t.levers.drag.task, { version }) };

@@ -54,7 +54,10 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
   const asked = Math.max(serverQuestions, entries.filter((entry) => entry.when.startsWith(month)).length);
   const allowance = gate(plan, "engineer", { versions: 0, packs: 0, questions: asked });
 
-  const { findings, unmeasured } = useMemo(() => explain(ruleset, evaluation), [ruleset, evaluation]);
+  const { findings, unmeasured, unset } = useMemo(() => explain(ruleset, evaluation), [ruleset, evaluation]);
+  const priced = findings.filter((finding) => finding.priced);
+  const points = priced.reduce((sum, finding) => sum + finding.points, 0);
+  const unpriced = findings.length - priced.length;
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
@@ -76,7 +79,8 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
       const response = await fetch("/api/ai/rules", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: text, versionName, measurements: values }),
+        // The sample names its rule set; a signed-in team's is read from its workspace on the server.
+        body: JSON.stringify({ question: text, versionName, measurements: values, rulesetId: ruleset.id }),
       });
       const data = (await response.json().catch(() => ({}))) as { configured?: boolean; refused?: boolean; budget?: boolean; answer?: RulesAnswer; model?: string; promptSummary?: string };
       if (data.configured === false) return setReply({ kind: "notConfigured" });
@@ -100,11 +104,11 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
         label={t.checkTitle}
         action={
           <span className={cn("num text-[0.6875rem]", findings.length === 0 ? "text-ok" : "text-danger")}>
-            {findings.length === 0 ? "" : fill(findings.length === 1 ? t.failingOne : t.failing, { count: findings.length, points: findings.reduce((sum, finding) => sum + finding.points, 0) })}
+            {findings.length === 0 ? "" : unpriced > 0 ? fill(t.failingSome, { count: findings.length, points, unpriced }) : fill(findings.length === 1 ? t.failingOne : t.failing, { count: findings.length, points })}
           </span>
         }
       >
-        {findings.length === 0 && unmeasured.length === 0 ? (
+        {findings.length === 0 && unmeasured.length === 0 && unset.length === 0 ? (
           <p className="text-ok flex items-center gap-2 px-2 py-3 text-sm">
             <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
             {t.clean}
@@ -115,14 +119,20 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               <li key={finding.key} className="row-item border-hairline flex flex-col gap-0.5 border-b px-2 py-2.5 last:border-b-0">
                 <div className="flex items-center gap-2">
                   <span className="row-title">{finding.problem}</span>
-                  <span className="num text-danger ml-auto shrink-0 text-[0.6875rem]">{fill(t.pointsUnder, { points: finding.points, clause: finding.clause })}</span>
+                  <span className={cn("num ml-auto shrink-0 text-[0.6875rem]", finding.priced ? "text-danger" : "text-warn")}>
+                    {finding.priced ? fill(finding.clause ? t.pointsUnder : t.pointsNoClause, { points: finding.points, clause: finding.clause }) : finding.clause ? fill(t.unpriced, { clause: finding.clause }) : t.unpricedNoClause}
+                  </span>
                 </div>
                 <span className="text-muted-foreground text-xs">{finding.fix}</span>
               </li>
             ))}
-            {unmeasured.length > 0 ? (
-              <li className="text-warn px-2 py-2.5 text-xs">{fill(t.unmeasured, { list: unmeasured.map((rule) => rule.label.toLowerCase()).join(", ") })}</li>
+            {unmeasured.some((rule) => rule.kind === "numeric") ? (
+              <li className="text-warn px-2 py-2.5 text-xs">{fill(t.unmeasured, { list: unmeasured.filter((rule) => rule.kind === "numeric").map((rule) => rule.label.toLowerCase()).join(", ") })}</li>
             ) : null}
+            {unmeasured.some((rule) => rule.kind === "boolean") ? (
+              <li className="text-muted-foreground px-2 py-2.5 text-xs">{fill(t.undeclared, { list: unmeasured.filter((rule) => rule.kind === "boolean").map((rule) => rule.label.toLowerCase()).join(", ") })}</li>
+            ) : null}
+            {unset.length > 0 ? <li className="text-muted-foreground px-2 py-2.5 text-xs">{fill(t.unset, { list: unset.map((rule) => rule.label.toLowerCase()).join(", ") })}</li> : null}
           </ul>
         )}
       </Section>

@@ -1,91 +1,167 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Weight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Engineer } from "@/components/car/engineer";
+import { RulesPanel, ruleTerms } from "@/components/car/rules-panel";
 import { Callout } from "@/components/workspace/callout";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
 import { Stat, StatStrip } from "@/components/workspace/stat";
-import { latestMeasurements, offNominal } from "@/lib/car/engineering";
+import { ballastFor, latestMeasurements, offNominal } from "@/lib/car/engineering";
 import { RACE_CAR } from "@/lib/car/race-dims";
 import { fill, messages } from "@/lib/messages";
+import { MASS_MARGIN_G } from "@/lib/race/model";
 import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
-import type { Deliverable, Id, Measurement, Version } from "@/lib/season/types";
-import { describeRule, evaluate, type Measurements } from "@/lib/spec/evaluate";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import type { Deliverable, Id, Measurement, RaceCar, Season, Version } from "@/lib/season/types";
+import { counts, evaluate, NEAR_MARGIN, rangeText, type Measurements } from "@/lib/spec/evaluate";
+import { ruleLabel } from "@/lib/spec/rulesets";
+import { teamRuleset } from "@/lib/spec/team";
+import type { Evaluation, RuleResult, Ruleset } from "@/lib/spec/types";
 import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
+import { usePreviewMode } from "@/lib/workspace-navigation";
 
 const t = messages.screens.car.spec;
 const me = messages.car.measure;
 const d = messages.car.deliverables;
-const KEYS = Object.keys(me.keys) as (keyof typeof me.keys)[];
+const rl = messages.spec.rules;
 const STAGES: Measurement["stage"][] = ["made", "finished", "race"];
 const KINDS: Deliverable["kind"][] = ["drawing", "render", "cad", "other"];
 const NEXT: Record<Deliverable["status"], Deliverable["status"]> = { todo: "draft", draft: "checked", checked: "final", final: "draft" };
 
-/** What CAD says the version measures: its own mass and box, and the drawing's axles, wheels and wing. */
-function cadFigures(version: Version): Measurements {
-  return { mass_g: version.massG, width_mm: version.bboxMm.width, height_mm: version.bboxMm.height, wheelbase_mm: RACE_CAR.rearAxleX - RACE_CAR.frontAxleX, wheel_mm: RACE_CAR.wheelRadius * 2, wing_mm: RACE_CAR.frontWingSpan, virtual_cargo: true, halo_unmodified: true, logo_decal: true, team_number: false };
-}
+/** The sample car's own drawings, which only the sample's versions are built from. */
+const SAMPLE_FIGURES: Measurements = { wheelbase_mm: RACE_CAR.rearAxleX - RACE_CAR.frontAxleX, wheel_mm: RACE_CAR.wheelRadius * 2, wing_mm: RACE_CAR.frontWingSpan };
 
-/** The CAD figures with whatever the car measured laid over them. */
-function withMeasured(cad: Measurements, measured: Map<string, Measurement>): Measurements {
-  const out = { ...cad };
-  for (const [key, entry] of measured) if (key in out) out[key] = entry.measured;
-  return out;
+/** The cars that race and are scrutineered: every car of the version but the one on the stand. */
+function raceCarsOf(cars: readonly RaceCar[]): RaceCar[] {
+  return cars.filter((car) => car.label.trim().toLowerCase() !== "display");
 }
 
 /**
- * Spec check (SPEC §4.4, §7.3): the version's CAD figures, or a made car as the team measured it,
- * against the rules. It recalculates as you type and saves a record with who checked what, rule by
- * rule, so a failed practice scrutineering says what to fix. The pre-event list and the drawings
- * and renders the judges receive sit with it, kept with the team rather than in the page.
+ * What the check starts from for a version, or for one car of it: the version's own mass and box,
+ * then whatever the last record for it held (declarations included), then anything measured on the
+ * car since. So nothing typed on this sheet has to be typed twice.
+ */
+function startingValues(season: Season, version: Version, carId: Id | null, sample: boolean): Measurements {
+  const out: Measurements = {};
+  if (version.massG > 0) out.mass_g = version.massG;
+  if (version.bboxMm.length > 0) out.length_mm = version.bboxMm.length;
+  if (version.bboxMm.width > 0) out.width_mm = version.bboxMm.width;
+  if (version.bboxMm.height > 0) out.height_mm = version.bboxMm.height;
+  if (sample) Object.assign(out, SAMPLE_FIGURES);
+  const record = season.specRecords.find((entry) => entry.versionId === version.id && (entry.carId ?? null) === carId && entry.rules);
+  for (const rule of record?.rules ?? []) if (rule.measured !== null) out[rule.key] = rule.measured;
+  if (carId) {
+    for (const [key, entry] of latestMeasurements(season.measurements, carId)) if (!record?.at || entry.at > record.at) out[key] = entry.measured;
+  }
+  return out;
+}
+
+function sheetPill(result: RuleResult | undefined, ruleset: Ruleset) {
+  if (!result) return null;
+  if (result.optional) return <Pill tone={result.measured === true ? "brand" : "muted"}>{result.measured === true ? t.entered : t.optional}</Pill>;
+  if (result.unset) return <Pill tone="muted">{t.noLimit}</Pill>;
+  if (result.measured === null) {
+    const rule = ruleset.rules.find((entry) => entry.key === result.key);
+    return <Pill tone="muted">{rule?.kind === "boolean" ? t.notChecked : t.notMeasured}</Pill>;
+  }
+  if (result.pass) return result.near ? <Pill tone="warn">{t.near}</Pill> : <Pill tone="ok">{t.pass}</Pill>;
+  if (result.unpriced) return <Pill tone="danger">{t.failNotKnown}</Pill>;
+  return <Pill tone="danger">{result.penalty > 0 ? `${t.fail} · −${result.penalty} ${t.points}` : t.fail}</Pill>;
+}
+
+/** Whether anyone has checked this car itself: a record saved for it, or something measured on it. */
+function carChecked(season: Season, version: Version, carId: Id): boolean {
+  return season.specRecords.some((entry) => entry.versionId === version.id && entry.carId === carId) || season.measurements.some((entry) => entry.carId === carId);
+}
+
+/** What a car has lost so far, or that nobody has checked it yet. */
+function carState(evaluation: Evaluation | null): string {
+  if (!evaluation) return t.carUnchecked;
+  return evaluation.total > 0 ? fill(t.carLost, { points: evaluation.total }) : t.carClean;
+}
+
+/**
+ * Spec check (SPEC §4.4, §7.3), laid out like a scrutineer's sheet: every rule in the team's rule
+ * set, measured or declared, for the version's CAD figures or one of its made cars. It recalculates
+ * as you type, says which passes sit near a limit, what ballast a light car needs, and what cars A
+ * and B would score between them, and saves a record with who checked what, rule by rule.
  */
 export function SpecCheck({ version }: { version: Version }) {
+  const preview = usePreviewMode();
   const season = useSeason((state) => state.season);
   const saveSpecRecord = useSeason((state) => state.saveSpecRecord);
   const togglePreEvent = useSeason((state) => state.togglePreEvent);
+  const ruleset = teamRuleset(season);
   const cars = season.cars.filter((car) => car.versionId === version.id);
-  const [source, setSource] = useState<Id | "">(() => cars.find((car) => season.measurements.some((entry) => entry.carId === car.id))?.id ?? "");
+  const raceCars = raceCarsOf(cars);
+  const [source, setSource] = useState<Id | "">(() => raceCars.find((car) => season.measurements.some((entry) => entry.carId === car.id))?.id ?? "");
   const measured = useMemo(() => (source ? latestMeasurements(season.measurements, source) : new Map<string, Measurement>()), [season.measurements, source]);
-  const [values, setValues] = useState<Measurements>(() => withMeasured(cadFigures(version), source ? latestMeasurements(season.measurements, source) : new Map()));
+  const [values, setValues] = useState<Measurements>(() => startingValues(season, version, source || null, preview));
   const [saved, setSaved] = useState(false);
-  const result = useMemo(() => evaluate(exampleRuleset, values), [values]);
-  const numeric = exampleRuleset.rules.filter((rule) => rule.kind === "numeric");
-  const booleans = exampleRuleset.rules.filter((rule) => rule.kind === "boolean");
+  const result = useMemo(() => evaluate(ruleset, values), [ruleset, values]);
+  const numeric = ruleset.rules.filter((rule) => rule.kind === "numeric");
+  const booleans = ruleset.rules.filter((rule) => rule.kind === "boolean");
   const byKey = new Map(result.results.map((entry) => [entry.key, entry]));
   const car = cars.find((entry) => entry.id === source);
+  const counted = result.results.filter(counts);
+  const near = result.results.filter((entry) => entry.near).length;
+  const ballast = ballastFor(ruleset, typeof values.mass_g === "number" ? values.mass_g : null);
+  // Both race cars are scrutineered and each infringement comes off once per car: the car on the
+  // sheet as typed, the other as last recorded.
+  // A car nobody has measured or recorded yet has no score of its own, only the CAD's.
+  const perCar = raceCars.map((entry) => ({ car: entry, evaluation: entry.id === source ? result : carChecked(season, version, entry.id) ? evaluate(ruleset, startingValues(season, version, entry.id, preview)) : null }));
+  const teamScore = perCar.length > 0 ? Math.max(0, ruleset.startPoints - perCar.reduce((sum, entry) => sum + (entry.evaluation?.total ?? 0), 0)) : result.score;
+  const unchecked = counted.filter((entry) => entry.measured === null).length;
 
   function pickSource(next: Id | "") {
     setSource(next);
     setSaved(false);
-    setValues(withMeasured(cadFigures(version), next ? latestMeasurements(season.measurements, next) : new Map()));
+    setValues(startingValues(season, version, next || null, preview));
+  }
+
+  function change(key: string, value: number | boolean | undefined) {
+    setSaved(false);
+    setValues((current) => ({ ...current, [key]: value }));
   }
 
   function save() {
     saveSpecRecord(version.id, {
       passed: result.passed,
-      total: result.results.length,
+      total: counted.length,
       penalty: result.total,
       carId: car?.id ?? null,
-      rules: result.results.map((entry) => ({ key: entry.key, measured: entry.measured ?? null, pass: entry.pass, penalty: entry.penalty })),
+      rulesetId: ruleset.id,
+      score: result.score,
+      rules: result.results.map((entry) => ({ key: entry.key, measured: entry.measured ?? null, pass: entry.pass, penalty: entry.penalty, ...(entry.unset ? { unset: true } : {}), ...(entry.unpriced ? { unpriced: true } : {}), ...(entry.near ? { near: true } : {}) })),
     });
     setSaved(true);
   }
 
+  const what = car ? carName(car.label) : version.name;
   return (
     <Screen>
-      {exampleRuleset.unverified ? <Callout tone="warn">{t.ruleset}</Callout> : null}
+      <RulesPanel />
       <StatStrip>
-        <Stat label={fill(t.forVersion, { version: version.name })} value={`${result.passed} / ${result.results.length}`} tone={result.failed === 0 ? "ok" : "default"} />
-        <Stat label={t.total} value={result.total > 0 ? `−${result.total}` : "0"} unit={t.points} tone={result.total > 0 ? "danger" : "ok"} />
+        <Stat label={fill(t.forVersion, { version: version.name })} value={`${result.passed} / ${counted.length}`} tone={result.failed === 0 ? "ok" : "default"}>
+          {unchecked > 0 ? <span className="text-muted-foreground text-xs">{fill(t.unchecked, { count: unchecked })}</span> : null}
+        </Stat>
+        <Stat label={perCar.length > 1 ? t.teamScore : t.score} value={String(Math.round(teamScore * 100) / 100)} unit={fill(t.scoreOf, { start: ruleset.startPoints })} tone={teamScore < ruleset.startPoints ? "danger" : "ok"}>
+          {perCar.length > 0 ? (
+            <span className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
+              {perCar.map((entry) => (
+                <span key={entry.car.id}>{fill(t.carLine, { car: carName(entry.car.label), state: carState(entry.evaluation) })}</span>
+              ))}
+            </span>
+          ) : null}
+        </Stat>
+        {near > 0 ? <Stat label={t.nearCount} value={String(near)} tone="default" /> : null}
       </StatStrip>
       {cars.length > 0 ? (
         <label className="text-muted-foreground flex items-center gap-2 px-1 text-xs">
@@ -100,25 +176,41 @@ export function SpecCheck({ version }: { version: Version }) {
           </select>
         </label>
       ) : null}
-      <Engineer ruleset={exampleRuleset} values={values} evaluation={result} versionName={version.name} />
-      <Section label={t.measured}>
+      {ballast ? (
+        <Callout tone={ballast.shortG > 0 ? "danger" : "warn"} icon={<Weight className="size-4" />}>
+          <span className="flex flex-col gap-0.5 text-pretty">
+            <span>{fill(ballast.shortG > 0 ? t.ballast.short : t.ballast.margin, { what, short: ballast.shortG.toFixed(1), min: numeric.find((rule) => rule.key === "mass_g" && rule.kind === "numeric")?.min ?? "", add: ballast.addG.toFixed(1), to: ballast.toG.toFixed(1), margin: MASS_MARGIN_G.toFixed(1) })}</span>
+            {ballast.shortG > 0 ? (
+              <span className="text-muted-foreground text-xs">
+                {ballast.priced && ballast.scrutineerG !== null
+                  ? fill(t.ballast.arriving, { points: ballast.penalty, grams: ballast.scrutineerG.toFixed(1) })
+                  : ballast.priced
+                    ? fill(t.ballast.arrivingPoints, { points: ballast.penalty })
+                    : ballast.scrutineerG !== null
+                      ? fill(t.ballast.arrivingGrams, { grams: ballast.scrutineerG.toFixed(1) })
+                      : t.ballast.arrivingUnknown}
+              </span>
+            ) : null}
+          </span>
+        </Callout>
+      ) : null}
+      <Engineer ruleset={ruleset} values={values} evaluation={result} versionName={version.name} />
+      <Section label={t.measured} count={numeric.length}>
+        {near > 0 ? <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{fill(t.nearNote, { mm: NEAR_MARGIN.mm, g: NEAR_MARGIN.g })}</p> : null}
         {numeric.map((rule) => {
           const entry = byKey.get(rule.key);
           const value = values[rule.key];
           const taken = measured.get(rule.key);
+          const help = rl[rule.key as keyof typeof rl]?.help;
           return (
-            <div key={rule.key} className="row-item hover:bg-accent/40 grid grid-cols-[1fr_7rem_auto] items-center gap-3 px-3 py-2 md:grid-cols-[1fr_8rem_10rem_9rem]">
+            <div key={rule.key} className="row-item hover:bg-accent/40 grid grid-cols-[1fr_7rem_auto] items-center gap-3 px-3 py-2 md:grid-cols-[1fr_8rem_12rem_9.5rem]">
               <span className="flex min-w-0 flex-col">
-                <label htmlFor={`spec-${rule.key}`} className="row-title">
+                <label htmlFor={`spec-${rule.key}`} className="row-title" title={help || undefined}>
                   {rule.label}
                 </label>
-                <span className="text-muted-foreground truncate text-xs">
-                  {car ? (taken ? fill(me.fromCar, { car: carName(car.label) }) : t.fromCad) : null}
-                  <span className="num md:hidden">
-                    {car ? " · " : ""}
-                    {describeRule(rule)}
-                  </span>
-                </span>
+                <span className="text-muted-foreground truncate text-xs">{car ? (taken ? fill(me.fromCar, { car: carName(car.label) }) : t.fromCad) : messages.spec.categories[rule.category]}</span>
+                {/* On a phone the limit sits under the name; the points and clause wait for the wider sheet. */}
+                <span className="num text-muted-foreground text-xs md:hidden">{rangeText(rule) || t.noLimit}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <input
@@ -127,54 +219,45 @@ export function SpecCheck({ version }: { version: Version }) {
                   step="0.1"
                   inputMode="decimal"
                   value={typeof value === "number" ? value : ""}
-                  onChange={(event) => {
-                    setSaved(false);
-                    setValues((current) => ({ ...current, [rule.key]: event.target.value === "" ? undefined : Number(event.target.value) }));
-                  }}
-                  className={cn("num focus-visible:border-brand border-border/60 h-8 w-20 rounded-lg border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && "border-danger/60")}
+                  onChange={(event) => change(rule.key, event.target.value === "" ? undefined : Number(event.target.value))}
+                  className={cn("num focus-visible:border-brand border-border/60 h-8 w-20 rounded-lg border bg-transparent px-2 text-right text-sm outline-none", entry && !entry.pass && entry.measured !== null && !entry.unset && "border-danger/60", entry?.near && "border-warn/70")}
                 />
                 <span className="text-muted-foreground text-xs">{rule.unit}</span>
               </span>
-              <span className="num text-muted-foreground hidden text-xs md:block">
-                {describeRule(rule)} · {rule.sourceClause}
-              </span>
-              <span className="flex justify-end">{entry?.pass ? <Pill tone="ok">{t.pass}</Pill> : <Pill tone="danger">{entry && entry.penalty > 0 ? `${t.fail} · −${entry.penalty} ${t.points}` : t.fail}</Pill>}</span>
+              <span className="num text-muted-foreground hidden text-xs text-pretty md:block">{ruleTerms(rule)}</span>
+              <span className="flex justify-end">{sheetPill(entry, ruleset)}</span>
             </div>
           );
         })}
       </Section>
-      <Section label={t.booleans}>
+      <Section label={t.booleans} count={booleans.length}>
         {booleans.map((rule) => {
           const entry = byKey.get(rule.key);
-          const checked = values[rule.key] === true;
+          const value = values[rule.key];
+          const help = rl[rule.key as keyof typeof rl]?.help;
           return (
             <Row
               key={rule.key}
-              leading={
-                <Checkbox
-                  id={`spec-${rule.key}`}
-                  checked={checked}
-                  onCheckedChange={(next) => {
-                    setSaved(false);
-                    setValues((current) => ({ ...current, [rule.key]: next === true }));
-                  }}
-                  className="size-4 rounded-[3px]"
-                />
-              }
-              title={
-                <label htmlFor={`spec-${rule.key}`} className="cursor-pointer">
-                  {rule.label}
-                </label>
-              }
-              meta={rule.sourceClause}
+              wrap
+              title={<span title={help || undefined}>{rule.label}</span>}
+              meta={[messages.spec.categories[rule.category], ruleTerms(rule)].filter(Boolean).join(" · ")}
               trailing={
-                entry?.pass ? (
-                  <Pill tone="ok">{t.pass}</Pill>
-                ) : (
-                  <Pill tone="danger">
-                    −{rule.penalty} {t.points}
-                  </Pill>
-                )
+                <>
+                  <span className="hidden sm:flex">{sheetPill(entry, ruleset)}</span>
+                  <span role="group" aria-label={rule.label} className="border-border/60 flex overflow-hidden rounded-md border">
+                    {([true, false] as const).map((option) => (
+                      <button
+                        key={String(option)}
+                        type="button"
+                        aria-pressed={value === option}
+                        onClick={() => change(rule.key, value === option ? undefined : option)}
+                        className={cn("h-7 px-2.5 text-xs outline-none focus-visible:underline", value === option ? (option ? "bg-ok-dim text-ok font-medium" : "bg-danger-dim text-danger font-medium") : "text-muted-foreground hover:bg-accent/60")}
+                      >
+                        {option ? t.yes : t.no}
+                      </button>
+                    ))}
+                  </span>
+                </>
               }
             />
           );
@@ -186,7 +269,7 @@ export function SpecCheck({ version }: { version: Version }) {
           {t.save}
         </Button>
       </div>
-      <MeasurementsSection version={version} />
+      <MeasurementsSection version={version} ruleset={ruleset} />
       <Section label={t.checklist}>
         {t.items.map((item) => {
           const ticked = season.preEvent.includes(item.key);
@@ -212,12 +295,14 @@ export function SpecCheck({ version }: { version: Version }) {
 }
 
 /** The newest of each measurement on the cars built from this version, against CAD. */
-function MeasurementsSection({ version }: { version: Version }) {
+function MeasurementsSection({ version, ruleset }: { version: Version; ruleset: Ruleset }) {
   const season = useSeason((state) => state.season);
   const addMeasurement = useSeason((state) => state.addMeasurement);
   const cars = season.cars.filter((car) => car.versionId === version.id);
   const rows = cars.flatMap((car) => [...latestMeasurements(season.measurements, car.id).values()].map((entry) => ({ car, entry })));
   const pickable = cars.length > 0 ? cars : season.cars;
+  // What the rules measure, so a made car's figure lands on the sheet under the rule it answers.
+  const measurable = ruleset.rules.filter((rule) => rule.kind === "numeric");
   return (
     <Section
       label={me.title}
@@ -235,7 +320,7 @@ function MeasurementsSection({ version }: { version: Version }) {
             description={me.dialog.description}
             fields={[
               { key: "car", label: me.dialog.car, type: "select", options: pickable.map((car) => ({ value: car.id, label: carName(car.label) })) },
-              { key: "what", label: me.dialog.what, type: "select", options: KEYS.map((key) => ({ value: key, label: me.keys[key] })) },
+              { key: "what", label: me.dialog.what, type: "select", options: [...measurable.map((rule) => ({ value: rule.key, label: rule.label })), { value: "other", label: me.keys.other }] },
               { key: "label", label: me.dialog.label },
               { key: "nominal", label: me.dialog.nominal, type: "number" },
               { key: "measured", label: me.dialog.measured, type: "number", required: true },
@@ -245,21 +330,22 @@ function MeasurementsSection({ version }: { version: Version }) {
             onSubmit={(values) => {
               const value = Number(values.measured?.replace(",", "."));
               if (!Number.isFinite(value) || value <= 0) return me.dialog.invalid;
-              const key = values.what as keyof typeof me.keys;
+              const key = values.what ?? "other";
+              const rule = measurable.find((entry) => entry.key === key);
               const nominal = values.nominal?.trim() ? Number(values.nominal.replace(",", ".")) : null;
-              const label = key === "other" ? values.label?.trim() || me.keys.other : me.keys[key];
+              const label = rule ? rule.label : values.label?.trim() || me.keys.other;
               addMeasurement({
-                key: key === "other" ? `other:${label.toLowerCase()}` : key,
+                key: rule ? rule.key : `other:${label.toLowerCase()}`,
                 label,
                 nominal: nominal !== null && Number.isFinite(nominal) ? nominal : null,
                 measured: value,
-                unit: key === "mass_g" ? "g" : "mm",
+                unit: rule?.unit ?? "mm",
                 carId: values.car || null,
                 partId: null,
                 stage: values.stage as Measurement["stage"],
               });
             }}
-            success={(values) => fill(me.dialog.saved, { label: values.what === "other" ? values.label?.trim() || me.keys.other : me.keys[values.what as keyof typeof me.keys] })}
+            success={(values) => fill(me.dialog.saved, { label: values.what === "other" || !values.what ? values.label?.trim() || me.keys.other : ruleLabel(values.what) })}
           />
         ) : undefined
       }

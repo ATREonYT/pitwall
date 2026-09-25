@@ -70,7 +70,7 @@ export function WhatIf({ summary }: { summary: RaceSummary }) {
               {delta < 0 ? fill(t.faster, { delta: secs(-delta), version }) : delta > 0 ? fill(t.slower, { delta: secs(delta), version }) : fill(t.same, { version })}
             </span>
             <span className="text-muted-foreground text-xs">{fill(t.top, { speed: result.topSpeedMs.toFixed(1) })}</span>
-            {result.underMass ? <span className="text-warn text-xs text-pretty">{fill(t.underMass, { limit: summary.minMassG.toFixed(1) })}</span> : null}
+            {result.underMass && summary.minMassG !== null ? <span className="text-warn text-xs text-pretty">{fill(t.underMass, { limit: summary.minMassG.toFixed(1) })}</span> : null}
             {changed && delta < 0 && !result.underMass ? (
               <span className="mt-1">
                 <PlanIt title={fill(t.task, { version, mass: now.massG.toFixed(1), drag: now.dragN.toFixed(3) })} role="design" />

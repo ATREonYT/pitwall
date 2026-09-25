@@ -17,6 +17,8 @@ export interface Finding {
   clause: string;
   label: string;
   points: number;
+  /** False when the rule set gives no figure for the points, so `points` is 0 and not "free". */
+  priced: boolean;
   /** One sentence saying what is wrong, in real units. */
   problem: string;
   /** One sentence saying what to do about it. */
@@ -33,19 +35,27 @@ function numericFinding(rule: NumericRule, measured: number, points: number): Fi
   const gap = Math.abs(measured - limit);
   const problem = fill(below ? t.findings.under : t.findings.over, { label: rule.label, measured: trim(measured), limit: trim(limit), unit: rule.unit });
   const fix = fill(below ? t.findings.add : t.findings.remove, { gap: trim(Math.ceil(gap * 10) / 10), unit: rule.unit, label: rule.label.toLowerCase() });
-  return { key: rule.key, clause: rule.sourceClause, label: rule.label, points, problem, fix };
+  return { key: rule.key, clause: rule.sourceClause, label: rule.label, points, priced: rule.penaltyPerUnit !== null, problem, fix };
 }
 
 /**
- * Every rule the car currently fails, explained. Missing measurements are called out separately,
- * because "we have not measured it" is a different problem from "it is wrong".
+ * Every rule the car currently fails, explained, the costliest first and the ones the rule set does
+ * not price after them. Missing measurements are called out separately, because "we have not
+ * measured it" is a different problem from "it is wrong", and so are limits the team has not typed
+ * in yet. Optional challenges never fail.
  */
-export function explain(ruleset: Ruleset, evaluation: Evaluation): { findings: Finding[]; unmeasured: Rule[] } {
+export function explain(ruleset: Ruleset, evaluation: Evaluation): { findings: Finding[]; unmeasured: Rule[]; unset: Rule[] } {
   const findings: Finding[] = [];
   const unmeasured: Rule[] = [];
+  const unset: Rule[] = [];
   for (const rule of ruleset.rules) {
     const result = evaluation.results.find((entry) => entry.key === rule.key);
-    if (!result || result.pass) continue;
+    if (!result || result.pass || result.optional) continue;
+    if (result.unset) {
+      unset.push(rule);
+      continue;
+    }
+    // Not measured, or a declaration nobody has gone through yet.
     if (result.measured === null) {
       unmeasured.push(rule);
       continue;
@@ -57,13 +67,15 @@ export function explain(ruleset: Ruleset, evaluation: Evaluation): { findings: F
         key: rule.key,
         clause: rule.sourceClause,
         label: rule.label,
-        points: rule.penalty,
+        points: rule.penalty ?? 0,
+        priced: rule.penalty !== null,
         problem: fill(t.findings.declared, { label: rule.label }),
         fix: fill(t.findings.declare, { label: rule.label.toLowerCase() }),
       });
     }
   }
-  return { findings: findings.sort((a, b) => b.points - a.points), unmeasured };
+  const sorted = findings.sort((a, b) => Number(b.priced) - Number(a.priced) || b.points - a.points);
+  return { findings: sorted, unmeasured, unset };
 }
 
 /** What comes back from the model. Structured, so the screen renders data and not prose. */
@@ -92,19 +104,24 @@ export interface RulesRequest {
  */
 export function buildRulesPrompt(ruleset: Ruleset, request: RulesRequest): { system: string; user: string } {
   const evaluation = evaluate(ruleset, request.measurements);
+  // Null means the rule set has no figure: the model must say so rather than fill it in.
   const rules = ruleset.rules.map((rule) =>
     rule.kind === "numeric"
-      ? { key: rule.key, clause: rule.sourceClause, label: rule.label, unit: rule.unit, min: rule.min ?? null, max: rule.max ?? null, penaltyPerUnit: rule.penaltyPerUnit, rounding: rule.rounding }
-      : { key: rule.key, clause: rule.sourceClause, label: rule.label, declaration: true, penalty: rule.penalty },
+      ? { key: rule.key, clause: rule.sourceClause || null, label: rule.label, category: rule.category, unit: rule.unit, min: rule.min ?? null, max: rule.max ?? null, penaltyPerUnit: rule.penaltyPerUnit, perWheel: rule.perWheel ?? false, cap: rule.cap ?? null, rounding: rule.rounding, critical: rule.critical ?? false }
+      : { key: rule.key, clause: rule.sourceClause || null, label: rule.label, category: rule.category, declaration: true, penalty: rule.penalty, optional: rule.optional ?? false, critical: rule.critical ?? false },
   );
   const system = [
     "You are the race engineer inside a workspace used by a school racing team. The people asking are students, most of them fifteen to seventeen years old.",
     "Principles, which you follow without exception:",
     ...PRINCIPLES.map((line, index) => `${index + 1}. ${line}`),
     `The competition's own guidance on AI, which the team is held to: "${GUIDANCE}"`,
-    "Answer only from the rules provided below. If the rules provided do not cover the question, say so plainly and set grounded to false; never guess a value, a clause or a penalty. Cite the clause for every fact you use. Keep the answer to three short sentences in plain English. Never write anything the team could paste into a judged portfolio.",
-    ruleset.unverified ? "These rule values have not yet been verified against the current regulations document; say so if the question turns on an exact value." : "",
-    `Ruleset ${ruleset.name} (${ruleset.id}) as JSON:`,
+    "Answer only from the rules provided below. If the rules provided do not cover the question, say so plainly and set grounded to false; never guess a value, a clause or a penalty. Cite the clause for every fact you use; where a rule's clause is null, name the rule instead and say its clause is not recorded. Where a limit or a penalty is null, say the rule set does not give it and the team should read its own copy of the rules. Keep the answer to three short sentences in plain English. Never write anything the team could paste into a judged portfolio.",
+    ruleset.unverified
+      ? "These rule values have not yet been checked against the team's copy of the regulations; say so if the question turns on an exact value."
+      : "The team has checked these rule values against its own copy of the regulations.",
+    `Rule set ${ruleset.name} (${ruleset.id}), season ${ruleset.season}. Where the values come from: ${ruleset.basis}`,
+    `Every car starts scrutineering on ${ruleset.startPoints} points and penalties come off them.${ruleset.ballastFactor !== null ? ` A car that is short of the minimum mass has ${ruleset.ballastFactor} g of ballast added for every gram it is short.` : ""}`,
+    "Rules as JSON:",
     JSON.stringify(rules),
   ]
     .filter(Boolean)

@@ -50,6 +50,12 @@ export async function loadMembers(tx: Tx, teamId: string): Promise<MemberRow[]> 
   return rows.map((row) => ({ userId: String(row.user_id), role: row.role as MemberRow["role"], name: String(row.display_name), email: String(row.email), joinedAt: new Date(String(row.joined_at)).toISOString() }));
 }
 
+/** One record the team keeps as a single value, like its rules, or null when it has never saved one. */
+export async function loadSingle(tx: Tx, teamId: string, kind: string): Promise<Record<string, unknown> | null> {
+  const [row] = list(await tx.execute(sql`select data from public.workspace_entities where team_id = ${teamId} and kind = ${kind} and id = '_' and not deleted`));
+  return row && row.data && typeof row.data === "object" ? (row.data as Record<string, unknown>) : null;
+}
+
 /** The records written after `since`, and a little before it, in the order they were written. */
 export async function loadRows(tx: Tx, teamId: string, since = 0): Promise<{ rows: StoredRow[]; seq: number }> {
   const rows = list(

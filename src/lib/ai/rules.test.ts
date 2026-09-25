@@ -4,9 +4,12 @@ import { GUIDANCE, LOG_COLUMNS, PRINCIPLES } from "@/lib/ai/principles";
 import { buildRulesPrompt, explain, RulesAnswer } from "@/lib/ai/rules";
 import { exampleSeason } from "@/lib/season/example";
 import { evaluate } from "@/lib/spec/evaluate";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import { rulesetById } from "@/lib/spec/rulesets";
+import { resolveRuleset } from "@/lib/spec/team";
 
-const legal = { mass_g: 50, width_mm: 70, height_mm: 60, wheelbase_mm: 128, wheel_mm: 29, wing_mm: 52, virtual_cargo: true, halo_unmodified: true, logo_decal: true, team_number: true };
+const exampleRuleset = rulesetById("final-2026")!;
+const declared = { virtual_cargo: true, halo_unmodified: true, logo_decal: true, team_number: true, official_block: true, tether_guides: true, chamber_clear: true, four_wheels: true, ballast_container: true, ab_decals: true };
+const legal = { mass_g: 50, width_mm: 70, height_mm: 60, wheelbase_mm: 128, wheel_mm: 29, wing_mm: 52, halo_notch_mm: 34, chamber_d_mm: 18.2, chamber_depth_mm: 50, chamber_height_mm: 35, ...declared };
 
 describe("the rules check that needs no model", () => {
   it("says nothing when the car is legal", () => {
@@ -37,9 +40,29 @@ describe("the rules check that needs no model", () => {
   });
 
   it("separates what has not been measured from what is wrong", () => {
-    const { findings, unmeasured } = explain(exampleRuleset, evaluate(exampleRuleset, { ...legal, wing_mm: undefined }));
+    const { findings, unmeasured } = explain(exampleRuleset, evaluate(exampleRuleset, { ...legal, wing_mm: undefined, ab_decals: undefined }));
     expect(findings).toEqual([]);
-    expect(unmeasured.map((rule) => rule.key)).toEqual(["wing_mm"]);
+    expect(unmeasured.map((rule) => rule.key)).toEqual(["wing_mm", "ab_decals"]);
+  });
+
+  it("puts what the rule set does not price after what it does, and says it is not priced", () => {
+    const { findings } = explain(exampleRuleset, evaluate(exampleRuleset, { ...legal, chamber_d_mm: 18.8, team_number: false }));
+    expect(findings.map((finding) => [finding.key, finding.priced])).toEqual([
+      ["team_number", true],
+      ["chamber_d_mm", false],
+    ]);
+    expect(findings[1]!.problem).toContain("18.5 mm");
+  });
+
+  it("lists limits the team has not typed in yet, apart from the rest", () => {
+    const professional = rulesetById("professional-2025-26")!;
+    const { unset } = explain(professional, evaluate(professional, { wheelbase_mm: 130 }));
+    expect(unset.map((rule) => rule.key)).toEqual(["wheelbase_mm"]);
+  });
+
+  it("never counts an optional challenge the team did not enter", () => {
+    const { findings, unmeasured } = explain(exampleRuleset, evaluate(exampleRuleset, { ...legal, pit_stop: false }));
+    expect([...findings, ...unmeasured].map((entry) => entry.key)).not.toContain("pit_stop");
   });
 });
 
@@ -68,12 +91,27 @@ describe("what the model is allowed to see", () => {
   });
 
   it("says when the values are unverified so the answer can too", () => {
-    expect(prompt.system).toContain("not yet been verified");
+    expect(prompt.system).toContain("not yet been checked against the team's copy");
+  });
+
+  it("says so when the team has checked its copy, and carries the team's own figures", () => {
+    const checked = resolveRuleset({ rulesetId: "final-2026", overrides: { "final-2026": { mass_g: { min: 49 } } }, confirmed: { rulesetId: "final-2026", byId: "u-alex", at: 1, document: "Issue 1" } }, "Professional");
+    const system = buildRulesPrompt(checked, { question: "What is the minimum mass?", measurements: legal, versionName: "v4" }).system;
+    expect(system).toContain("has checked these rule values");
+    expect(system).toContain('"key":"mass_g","clause":"T2.1"');
+    expect(system).toContain('"min":49');
+  });
+
+  it("marks a missing clause or penalty as missing, so the model cannot fill it in", () => {
+    expect(prompt.system).toContain('"key":"chamber_d_mm","clause":null');
+    expect(prompt.system).toContain('"penaltyPerUnit":null');
+    expect(prompt.system).toContain("where a rule's clause is null");
   });
 
   it("caps the question so a pasted essay cannot become the prompt", () => {
     const long = buildRulesPrompt(exampleRuleset, { question: "x".repeat(2000), measurements: legal, versionName: "v4" });
-    expect(long.user.length).toBeLessThan(2000);
+    const capped = buildRulesPrompt(exampleRuleset, { question: "x".repeat(500), measurements: legal, versionName: "v4" });
+    expect(long.user).toBe(capped.user);
   });
 
   it("insists on an answer shape the screen can render", () => {

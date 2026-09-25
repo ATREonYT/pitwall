@@ -1,6 +1,7 @@
 import { DRAG_REF_MS, MASS_MARGIN_G, median, spread } from "@/lib/race/model";
 import type { AeroResult, BuildPart, FrictionTest, Id, Measurement } from "@/lib/season/types";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import { numericPenalty, unitsOutside } from "@/lib/spec/evaluate";
+import type { NumericRule, Ruleset } from "@/lib/spec/types";
 
 /**
  * The numbers an engineering team keeps about its car, worked out from what it logged: how heavy
@@ -9,10 +10,54 @@ import { exampleRuleset } from "@/lib/spec/rulesets/example";
  * and every test gets the same answer.
  */
 
-/** The rules' minimum mass, in grams, from the team's ruleset. One place, so no screen disagrees. */
-export function minMassG(ruleset = exampleRuleset): number {
+function massRule(ruleset: Ruleset): NumericRule | null {
   const rule = ruleset.rules.find((entry) => entry.kind === "numeric" && entry.key === "mass_g");
-  return rule && rule.kind === "numeric" && typeof rule.min === "number" ? rule.min : 48;
+  return rule && rule.kind === "numeric" ? rule : null;
+}
+
+/**
+ * The rules' minimum mass, in grams, from the team's rule set. One place, so no screen disagrees.
+ * Null when the rule set has no minimum yet (the entry class, until the team types one in).
+ */
+export function minMassG(ruleset: Ruleset): number | null {
+  const min = massRule(ruleset)?.min;
+  return typeof min === "number" ? min : null;
+}
+
+export interface Ballast {
+  /** How far under the minimum the car is now; zero when it is only inside the margin. */
+  shortG: number;
+  /** What to add to reach the minimum and the margin kept for scales that disagree, to 0.1 g. */
+  addG: number;
+  /** The car's mass once it is added. */
+  toG: number;
+  /** What the scrutineers would add if it arrived as it is, where the rules say; null where they do not. */
+  scrutineerG: number | null;
+  /** What arriving as it is would cost in points, and whether the rules found give a figure. */
+  penalty: number;
+  priced: boolean;
+}
+
+/**
+ * Ballast for a car under (or just over) the minimum mass. Ballast goes in the container under
+ * the halo, and a car that arrives short has more added for it than it was short by, as well as
+ * any points, so topping it up beforehand is always the cheaper way.
+ */
+export function ballastFor(ruleset: Ruleset, massG: number | null | undefined): Ballast | null {
+  const rule = massRule(ruleset);
+  if (!rule || typeof rule.min !== "number" || typeof massG !== "number" || !Number.isFinite(massG) || massG <= 0) return null;
+  const target = rule.min + MASS_MARGIN_G;
+  if (massG >= target - 1e-9) return null;
+  const addG = Math.ceil((target - massG) * 10 - 1e-9) / 10;
+  const shortG = Math.max(0, Math.round((rule.min - massG) * 100) / 100);
+  return {
+    shortG,
+    addG,
+    toG: Math.round((massG + addG) * 10) / 10,
+    scrutineerG: ruleset.ballastFactor !== null && shortG > 0 ? Math.round(shortG * ruleset.ballastFactor * 10) / 10 : shortG > 0 ? null : 0,
+    penalty: numericPenalty(rule, unitsOutside(rule, massG), ruleset.wheels),
+    priced: rule.penaltyPerUnit !== null,
+  };
 }
 
 export interface MassBudget {
@@ -34,7 +79,7 @@ export interface MassBudget {
  * answer, and the screen says so; once it is complete, the headroom is what there is to lose (or
  * the ballast to add) before scrutineering.
  */
-export function massBudget(parts: readonly BuildPart[], min = minMassG()): MassBudget {
+export function massBudget(parts: readonly BuildPart[], min: number): MassBudget {
   const weighedParts = parts.filter((part) => part.massG !== null && part.massG > 0);
   const weighedG = Math.round(weighedParts.reduce((sum, part) => sum + (part.massG ?? 0), 0) * 100) / 100;
   const missing = parts.filter((part) => part.massG === null || part.massG <= 0);

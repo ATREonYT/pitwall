@@ -12,9 +12,9 @@ import { fill, messages } from "@/lib/messages";
 import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { SpecRecord, Version } from "@/lib/season/types";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
 import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
+import { ruleLabel } from "@/lib/spec/rulesets";
 
 const t = messages.screens.car;
 
@@ -105,7 +105,8 @@ function recordMeta(record: SpecRecord, season: ReturnType<typeof useSeason.getS
   const who = memberById(season, record.checkedById)?.name ?? "?";
   const car = record.carId ? season.cars.find((entry) => entry.id === record.carId) : undefined;
   const line = car ? fill(t.detail.recordBy, { who, car: carName(car.label) }) : fill(t.detail.recordByCad, { who });
-  const failed = (record.rules ?? []).filter((rule) => !rule.pass).map((rule) => exampleRuleset.rules.find((entry) => entry.key === rule.key)?.label ?? rule.key);
+  // What was measured and wrong, not what nobody measured or what had no limit to check against.
+  const failed = (record.rules ?? []).filter((rule) => !rule.pass && !rule.unset && rule.measured !== null).map((rule) => ruleLabel(rule.key));
   return failed.length > 0 ? `${line} · ${fill(t.detail.failed, { rules: failed.join(", ") })}` : line;
 }
 

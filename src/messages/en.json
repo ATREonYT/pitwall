@@ -889,7 +889,7 @@
         "compareWith": "What changed against"
       },
       "spec": {
-        "ruleset": "Example ruleset. Verify every value against the current regulations before release.",
+        "ruleset": "These values have not been checked against your copy of the rules yet. Check each one, then confirm.",
         "measured": "Measured",
         "rule": "Rule",
         "status": "Status",
@@ -930,7 +930,73 @@
         "car": "{car}, as measured",
         "fromCad": "From CAD",
         "fromDeliverables": "{final} of {total} final in the list below",
-        "savedCar": "Scrutineering record saved for {car} of {version}."
+        "savedCar": "Scrutineering record saved for {car} of {version}.",
+        "near": "Near the limit",
+        "notMeasured": "Not measured",
+        "notChecked": "Not checked",
+        "noLimit": "No limit set",
+        "notKnown": "Points not known",
+        "failNotKnown": "Fail · points not known",
+        "optional": "Optional",
+        "entered": "Entered",
+        "yes": "Yes",
+        "no": "No",
+        "perWheel": "per wheel",
+        "capped": "at most {cap}",
+        "score": "Predicted score",
+        "teamScore": "Team score, both cars",
+        "nearCount": "Near a limit",
+        "scoreOf": "of {start}",
+        "carLine": "{car}: {state}",
+        "carClean": "no points lost",
+        "carLost": "−{points} pts",
+        "carUnchecked": "not checked yet",
+        "nearNote": "Sanding takes material off and paint puts mass on after the check, so leave more than {mm} mm and {g} g of room.",
+        "ballast": {
+          "short": "{what} is {short} g under the {min} g minimum. Add {add} g of ballast in the container under the halo, which takes it to {to} g with {margin} g kept for scales that disagree.",
+          "margin": "{what} is inside the {margin} g kept for scales that disagree. Add {add} g of ballast in the container under the halo to reach {to} g.",
+          "arriving": "Arriving as it is would cost {points} points and have {grams} g added for it at scrutineering.",
+          "arrivingPoints": "Arriving as it is would cost {points} points.",
+          "arrivingGrams": "Arriving as it is would have {grams} g added for it at scrutineering, and the rule set does not give the points.",
+          "arrivingUnknown": "The rule set does not say what arriving short costs, so check your copy."
+        },
+        "rules": {
+          "title": "Rules",
+          "set": "Rule set",
+          "checked": "Checked",
+          "unchecked": "Not checked against your copy",
+          "confirmedBy": "Checked by {name} on {date} against {document}.",
+          "values": "Check the values",
+          "managersOnly": "Only a manager can change the rule set or its values.",
+          "figures": "{count} figures",
+          "changed": "{count} changed from the set",
+          "dialog": {
+            "title": "The values in {set}",
+            "description": "Type in any figure that differs from your copy of the rules, then confirm. Changing a value clears the check.",
+            "min": "Min",
+            "max": "Max",
+            "perUnit": "Points per {unit}",
+            "points": "Points",
+            "clause": "Clause",
+            "critical": "Critical",
+            "criticalHelp": "Breaking it can rule the car out of the top awards, whatever it costs in points.",
+            "changed": "Changed",
+            "reset": "Put back",
+            "document": "Your copy of the rules",
+            "documentPlaceholder": "Technical regulations, issue and date",
+            "save": "Save the values",
+            "saved": "Values saved for {set}.",
+            "confirm": "These match our copy",
+            "confirmed": "Checked against {document}.",
+            "needDocument": "Name the copy you checked against, with its issue or date.",
+            "invalid": "Numbers only, like 48 or 18.5.",
+            "measured": "Measured",
+            "declared": "Declared",
+            "minOverMax": "{rule}: the minimum is above the maximum."
+          },
+          "switched": "The check now runs against {set}."
+        },
+        "unchecked": "{count} not checked yet"
       },
       "workshop": {
         "book": "Book a slot",
@@ -1043,7 +1109,7 @@
           "declare": "Make sure the {label} is true on the car, then tick it."
         },
         "askTitle": "Ask the rules",
-        "askNote": "Answers come only from the ruleset loaded here, with the clause. If the rules do not say, it says so.",
+        "askNote": "Answers come only from the rule set loaded here, with the clause where it has one. If the rules do not say, it says so.",
         "placeholder": "Can the rear wing be wider than the body?",
         "ask": "Ask",
         "asking": "Reading the rules",
@@ -1076,7 +1142,13 @@
         "principles": "What the engineer will and will not do",
         "guidance": "The competition's own line on AI",
         "failingOne": "One rule fails on these numbers, costing {points} points.",
-        "left": "{count} questions left this month"
+        "left": "{count} questions left this month",
+        "pointsNoClause": "−{points} pts",
+        "unpriced": "Points not known · {clause}",
+        "unpricedNoClause": "Points not known",
+        "failingSome": "{count} rules fail on these numbers: {points} points, and {unpriced} more the rule set does not price.",
+        "unset": "No limit in your rule set yet: {list}. Type them in from your copy of the rules.",
+        "undeclared": "Not gone through yet: {list}. Answer each one on the sheet below."
       }
     },
     "race": {
@@ -2103,7 +2175,10 @@
       "deliverable": "{who} moved {title} to {status}",
       "receipt": "{who} added a receipt: {what}, {amount}",
       "carAdded": "{who} added {car}",
-      "versionEdited": "{who} updated the figures for {version}"
+      "versionEdited": "{who} updated the figures for {version}",
+      "rulesChosen": "{who} set the rules to {set}",
+      "rulesFigure": "{who} changed {rule} in {set} to match the team's copy",
+      "rulesConfirmed": "{who} checked the {set} rules against {document}"
     },
     "comment": {
       "title": "Comments",
@@ -4022,7 +4097,7 @@
       "complete": "{grams} g, every part weighed",
       "partial": "At least {grams} g: {count} parts not weighed yet",
       "headroom": "{grams} g to lose before the {limit} g limit, keeping {margin} g for the scales",
-      "under": "{grams} g short of the {limit} g limit with {margin} g kept for the scales: keep material or add ballast before scrutineering",
+      "under": "{grams} g short of the {limit} g limit with {margin} g kept for the scales: keep material, or add ballast in the container under the halo before scrutineering",
       "onTarget": "On the {target} g target",
       "weigh": "Weigh",
       "weighDialog": {
@@ -4038,7 +4113,8 @@
       "notWeighed": "Not weighed yet",
       "entered": "{grams} g, entered by hand",
       "overTarget": "{grams} g over the {target} g target",
-      "underTarget": "{grams} g under the {target} g target"
+      "underTarget": "{grams} g under the {target} g target",
+      "noMinimum": "Your rule set has no minimum mass yet. Type it in from your copy of the rules under Car, Spec check."
     },
     "targets": {
       "title": "Design targets",
@@ -4111,5 +4187,157 @@
     "body": "Your work is saved as you go, so nothing you finished is lost. Try the page again; if it keeps happening, tell us what you were doing.",
     "retry": "Try again",
     "home": "Go to the front page"
+  },
+  "spec": {
+    "categories": {
+      "general": "General",
+      "safety": "Safety",
+      "performance": "Performance"
+    },
+    "classes": {
+      "professional": "Professional",
+      "development": "Development",
+      "entry": "Entry"
+    },
+    "rulesets": {
+      "final-2026": {
+        "name": "Professional, international final 2026",
+        "basis": "The first figures come from version 1 of the 2026 international final's technical regulations; the chamber, halo notch and ballast checks come from extracts of the same year's rules. National professional classes often race under the last final's rules."
+      },
+      "professional-2025-26": {
+        "name": "Professional, 2025-26",
+        "basis": "From extracts of the 2025-26 professional technical regulations. One extract gives the minimum mass as 50 g and another as 60 g, so check it first."
+      },
+      "development-2026-27": {
+        "name": "Development, 2026-27",
+        "basis": "The 2026-27 minimum mass of 80 g, which also lets bodies be machined; the other figures carry over from 2025-26 until you check them."
+      },
+      "development-2025-26": {
+        "name": "Development, 2025-26",
+        "basis": "From extracts of the 2025-26 development technical regulations."
+      },
+      "entry-2025-26": {
+        "name": "Entry, 2025-26",
+        "basis": "The kit rules from the 2025-26 entry guidebook. Entry cars are checked by what the team declares rather than by gauge."
+      }
+    },
+    "rules": {
+      "mass_g": {
+        "label": "Mass",
+        "help": "The whole car ready to race, on the same scales every time."
+      },
+      "length_mm": {
+        "label": "Length",
+        "help": "Nose to tail, at the extremities of the assembled car."
+      },
+      "width_mm": {
+        "label": "Width",
+        "help": "At the widest point of the assembled car, wheels included."
+      },
+      "height_mm": {
+        "label": "Height",
+        "help": "From the track to the highest point."
+      },
+      "wheelbase_mm": {
+        "label": "Wheelbase",
+        "help": "Front axle centre to rear axle centre."
+      },
+      "wheel_mm": {
+        "label": "Wheel diameter",
+        "help": "Each wheel counts on its own, so one worn tyre costs points on its own."
+      },
+      "wing_mm": {
+        "label": "Front wing span",
+        "help": "Including the nose or body where it runs through the wing."
+      },
+      "rear_wing_mm": {
+        "label": "Rear wing span",
+        "help": "One unbroken span."
+      },
+      "front_wing_depth_mm": {
+        "label": "Front wing thickness",
+        "help": "At its deepest point."
+      },
+      "rear_wing_depth_mm": {
+        "label": "Rear wing thickness",
+        "help": "At its deepest point."
+      },
+      "wing_clear_mm": {
+        "label": "Clear air round the wings",
+        "help": "The smallest gap between a wing and anything else."
+      },
+      "chamber_d_mm": {
+        "label": "Cartridge chamber diameter",
+        "help": "Across the hole, with a gauge rather than callipers if you have one."
+      },
+      "chamber_depth_mm": {
+        "label": "Cartridge chamber depth",
+        "help": "From the back face to the end of the hole."
+      },
+      "chamber_height_mm": {
+        "label": "Cartridge chamber height",
+        "help": "Centre of the hole above the track."
+      },
+      "halo_notch_mm": {
+        "label": "Halo notch height",
+        "help": "Centre of the notch that catches the arresting cable, above the track."
+      },
+      "virtual_cargo": {
+        "label": "Virtual cargo inside the body and drawn",
+        "help": "Enclosed between the wheel centre lines, dimensioned and hatched on the drawings."
+      },
+      "halo_unmodified": {
+        "label": "Standard halo fitted, unmodified",
+        "help": "Bonded into its pocket in the body."
+      },
+      "helmet_unmodified": {
+        "label": "Standard driver helmet, unmodified",
+        "help": "Any material, no change to its dimensions."
+      },
+      "logo_decal": {
+        "label": "Logo decal applied",
+        "help": ""
+      },
+      "team_number": {
+        "label": "Team number on both sides",
+        "help": ""
+      },
+      "official_block": {
+        "label": "Body cut from an official block",
+        "help": "Bought from the maker or an official distributor."
+      },
+      "one_piece": {
+        "label": "Body is one piece round the no-go-zone and chamber",
+        "help": "One continuous piece of block encloses the no-go-zone and the cartridge chamber behind the front axle."
+      },
+      "tether_guides": {
+        "label": "Both tether guides close round the line and pass the hang test",
+        "help": "The development rules hang 200 g from each guide."
+      },
+      "chamber_clear": {
+        "label": "Nothing passes through the cartridge chamber",
+        "help": "No axle or tether guide runs through it."
+      },
+      "four_wheels": {
+        "label": "Stands on all four wheels with a cartridge in",
+        "help": "With a full cartridge fitted, unaided."
+      },
+      "ballast_container": {
+        "label": "Any ballast is in the container under the halo",
+        "help": "Ballast anywhere else is not allowed."
+      },
+      "ab_decals": {
+        "label": "The two race cars are marked A and B",
+        "help": "A races; B is the replacement."
+      },
+      "kit_parts": {
+        "label": "Kit wheels and axles, unmodified",
+        "help": "Axles may be cut to length and nothing else."
+      },
+      "pit_stop": {
+        "label": "Wheel change in under 60 seconds, without glue",
+        "help": "An optional challenge: a reusable wheel mounting with no adhesive or permanent fixing."
+      }
+    }
   }
 }

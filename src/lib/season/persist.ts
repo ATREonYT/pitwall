@@ -1,4 +1,5 @@
 import type { Season } from "@/lib/season/types";
+import { normalizeTeamRules } from "@/lib/spec/team";
 
 /**
  * How a team's season is stored: one record per thing (a task, a run, a part), so two people
@@ -139,6 +140,7 @@ export const SINGLES: Single[] = [
   },
   { kind: "evidenceTags", get: (season) => season.evidenceTags, set: (season, value) => ({ ...season, evidenceTags: value as Season["evidenceTags"] }) },
   { kind: "preEvent", get: (season) => season.preEvent, set: (season, value) => ({ ...season, preEvent: Array.isArray(value) ? (value as string[]) : [] }) },
+  { kind: "rules", get: (season) => season.rules, set: (season, value) => ({ ...season, rules: normalizeTeamRules(value) }) },
   { kind: "buildMeta", get: (season) => season.build.versionId, set: (season, value) => ({ ...season, build: { ...season.build, versionId: String((value as { versionId?: string }).versionId ?? "") } }), encode: (season) => ({ versionId: season.build.versionId }) },
   {
     kind: "teamMeta",

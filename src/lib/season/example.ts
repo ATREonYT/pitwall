@@ -49,7 +49,7 @@ const BLACKOUTS = [
  */
 export function exampleSeason(): Season {
   return {
-    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Development", inviteCode: "H7K2QX", event: { name: "Regional final", daysOut: EVENT_DAYS, deadlineDaysOut: DEADLINE_DAYS }, startDate: isoDay(ANCHOR.start), today: isoDay(ANCHOR.today), week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
+    team: { id: "team-fr", name: "Falcon Racing", prefix: "FR", className: "Professional", inviteCode: "H7K2QX", event: { name: "Regional final", daysOut: EVENT_DAYS, deadlineDaysOut: DEADLINE_DAYS }, startDate: isoDay(ANCHOR.start), today: isoDay(ANCHOR.today), week: 6, totalWeeks: 14, fundraisingTarget: 3000 },
     me: "u-alex",
     members: [
       { id: "u-alex", name: "Alex", email: "alex@example.com", role: "manager", job: "Team manager", joinedWeek: 1 },
@@ -369,6 +369,8 @@ export function exampleSeason(): Season {
       { id: "hb-1", title: "Print wheels standing up", body: "The first set came out oval printed flat. Standing up, with the seam on the inside face, they came out round.", auto: false, linked: { type: "part", id: "bp-wheels" }, byId: "u-maya", at: at(2) },
     ],
     preEvent: [],
+    // The sample races the top class under the international final's rules, not yet checked against a copy.
+    rules: { rulesetId: "final-2026", overrides: {}, confirmed: null },
   };
 }
 

@@ -5,21 +5,31 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MODEL } from "@/lib/ai/principles";
 import { buildRulesPrompt, RulesAnswer } from "@/lib/ai/rules";
-import { exampleRuleset } from "@/lib/spec/rulesets/example";
+import { rulesetById } from "@/lib/spec/rulesets";
+import { normalizeTeamRules, resolveRuleset } from "@/lib/spec/team";
+import type { Ruleset } from "@/lib/spec/types";
 import { FREE_LIMITS, isPro, PRO_LIMITS } from "@/lib/billing/plans";
 import { withUser } from "@/lib/db/client";
 import { loadTeamPlan, logAi, questionsThisMonth } from "@/lib/db/queries/billing";
+import { loadSingle } from "@/lib/db/queries/workspace";
 import { getUser } from "@/lib/supabase/server";
 import { getActiveTeam } from "@/lib/team";
 
 export const runtime = "nodejs";
 
-/** What the screen may send. The ruleset is chosen here, never by the client. */
+/**
+ * What the screen may send. A signed-in team's rules are read from its own workspace here, never
+ * taken from the client; the sample may name one of the rule sets we ship, and nothing else.
+ */
 const Body = z.object({
   question: z.string().trim().min(3).max(500),
   versionName: z.string().trim().max(80),
   measurements: z.record(z.string().max(40), z.union([z.number(), z.boolean()]).optional()),
+  rulesetId: z.string().max(40).optional(),
 });
+
+/** The sample's rules when it names none: the ones its example team races under. */
+const SAMPLE_RULESET = "final-2026";
 
 /**
  * The sample workspace's budget (SPEC §9.1, item 5), counted in memory per calling address. A
@@ -53,18 +63,22 @@ export async function POST(request: Request) {
   // A signed-in team asks against its own month: the free allowance, or Pro's, from the AI log.
   const asker = await getUser().catch(() => null);
   const active = asker ? await getActiveTeam(asker.id).catch(() => null) : null;
+  let ruleset: Ruleset;
   if (asker && active) {
     // The teacher reads the log; asking is the team's own work.
     if (active.role === "teacher") return NextResponse.json({ configured: true, readOnly: true }, { status: 403 });
-    const [plan, used] = await withUser(asker.id, async (tx) => [await loadTeamPlan(tx, active.team.id), await questionsThisMonth(tx, active.team.id)] as const);
+    const [plan, used, stored] = await withUser(asker.id, async (tx) => [await loadTeamPlan(tx, active.team.id), await questionsThisMonth(tx, active.team.id), await loadSingle(tx, active.team.id, "rules")] as const);
     const limit = isPro(plan) ? PRO_LIMITS.questions : FREE_LIMITS.questions;
     if (used >= limit) return NextResponse.json({ configured: true, budget: true, used, limit }, { status: 429 });
+    // The rules the team races under, with the figures it typed in from its own copy.
+    ruleset = resolveRuleset(normalizeTeamRules(stored), active.team.class);
   } else {
     const who = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     if (!spend(who)) return NextResponse.json({ configured: true, budget: true }, { status: 429 });
+    ruleset = rulesetById(parsed.data.rulesetId) ?? rulesetById(SAMPLE_RULESET)!;
   }
 
-  const { system, user } = buildRulesPrompt(exampleRuleset, parsed.data);
+  const { system, user } = buildRulesPrompt(ruleset, parsed.data);
   const client = new Anthropic();
 
   try {

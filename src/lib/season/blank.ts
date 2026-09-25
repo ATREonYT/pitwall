@@ -1,6 +1,7 @@
 import { exampleSeason } from "@/lib/season/example";
 import { addDays, seasonWeek } from "@/lib/season/persist";
 import type { Member, Season } from "@/lib/season/types";
+import { NO_TEAM_RULES } from "@/lib/spec/team";
 
 /** Today in the person's own calendar, as an ISO date. */
 export function localToday(now = new Date()): string {
@@ -93,5 +94,6 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
     deliverables: [],
     handbook: [],
     preEvent: [],
+    rules: NO_TEAM_RULES,
   };
 }
