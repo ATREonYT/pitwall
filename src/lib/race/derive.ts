@@ -1,6 +1,7 @@
 import { measuredFriction, minMassG } from "@/lib/car/engineering";
 import { teamRuleset } from "@/lib/spec/team";
 import { calibrate, levers, median, simulate, spread, TYPICAL_FRICTION, type Calibration, type Lever } from "@/lib/race/model";
+import { compareRuns, type RunComparison } from "@/lib/race/noise";
 import type { Id, Season, TrackRun, Version } from "@/lib/season/types";
 
 /** Trainer goes needed before a starter's average means much. */
@@ -17,6 +18,8 @@ export interface VersionRuns {
   runs: TrackRun[];
   bestS: number;
   medianS: number;
+  /** The average run, which the check for a real change compares; NaN with no runs. */
+  meanS: number;
   spreadS: number;
 }
 
@@ -56,6 +59,8 @@ export interface RaceSummary {
   loose: boolean;
   /** Rolling friction from the current version's roll-downs, when it has any; the model assumes a typical value without. */
   friction: { value: number; count: number } | null;
+  /** The current version against the last one that ran before it: a real change, or the cartridges. */
+  change: { older: VersionRuns; comparison: RunComparison } | null;
 }
 
 
@@ -75,9 +80,24 @@ export function versionRuns(season: Season): VersionRuns[] {
       runs,
       bestS: best.length ? Math.min(...best) : Number.NaN,
       medianS: times.length ? median(times) : (recorded(version)[0] ?? Number.NaN),
+      meanS: mean(times),
       spreadS: spread(times),
     };
   });
+}
+
+/**
+ * Each version that ran against the last one that ran before it, newest first: whether the gap in
+ * their averages is the car or the cartridges.
+ */
+export function changes(versions: readonly VersionRuns[]): Map<Id, { older: VersionRuns; comparison: RunComparison }> {
+  const out = new Map<Id, { older: VersionRuns; comparison: RunComparison }>();
+  const ran = versions.filter((entry) => entry.runs.length > 0);
+  ran.forEach((entry, index) => {
+    const older = ran[index + 1];
+    if (older) out.set(entry.version.id, { older, comparison: compareRuns(entry.runs.map((run) => run.timeS), older.runs.map((run) => run.timeS)) });
+  });
+  return out;
 }
 
 /** Each member's starts: the trainer's recent clean goes, jump starts, and what the gate saw. */
@@ -132,5 +152,6 @@ export function raceSummary(season: Season): RaceSummary {
     startSavingS: bestStarter && currentStarter && bestStarter.memberId !== currentStarter.memberId && Number.isFinite(saving) && saving > 0 ? saving : 0,
     loose: current ? current.spreadS > LOOSE_SPREAD_S : false,
     friction,
+    change: current ? (changes(versions).get(current.version.id) ?? null) : null,
   };
 }

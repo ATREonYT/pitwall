@@ -5,7 +5,7 @@ import { runningVersion, useTodaysTrackDay } from "@/components/race/track-days"
 import { Button } from "@/components/ui/button";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { fill, messages } from "@/lib/messages";
-import { parseSeconds, RACE_TIME_RANGE, REACTION_RANGE, secs, within } from "@/lib/race/format";
+import { CARTRIDGE_RANGE, parseSeconds, RACE_TIME_RANGE, REACTION_RANGE, secs, within } from "@/lib/race/format";
 import { useSeason } from "@/lib/season/store";
 import { carName } from "@/lib/car/names";
 
@@ -44,6 +44,7 @@ export function LogRun() {
         { key: "starter", label: t.starter, type: "select", options: [...people.map((member) => ({ value: member.id, label: member.name })), { value: "", label: t.nobody }], initial: lastStarter },
         { key: "lane", label: t.lane, placeholder: t.lanePlaceholder, initial: lastRun?.lane ?? "" },
         ...(racing.length > 0 ? [{ key: "car", label: t.car, type: "select" as const, options: [...racing.map((car) => ({ value: car.id, label: carName(car.label) })), { value: "", label: t.none }], initial: lastRun?.carId ?? racing[0]!.id }] : []),
+        { key: "cartridge", label: t.cartridge, placeholder: t.cartridgePlaceholder },
         { key: "note", label: t.note, placeholder: t.notePlaceholder },
       ]}
       submit={t.submit}
@@ -52,7 +53,9 @@ export function LogRun() {
         if (!within(time, RACE_TIME_RANGE)) return t.badTime;
         const reaction = parseSeconds(values.reaction ?? "");
         if (reaction !== null && !within(reaction, REACTION_RANGE)) return t.badReaction;
-        logRun({ versionId: values.version!, timeS: time, reactionS: reaction, starterId: values.starter || null, note: values.note?.trim() ?? "", sessionId: today?.id ?? null, lane: values.lane?.trim() ?? "", carId: values.car || null });
+        const cartridge = values.cartridge?.trim() ? Number(values.cartridge.trim().replace(",", ".")) : null;
+        if (cartridge !== null && !within(cartridge, CARTRIDGE_RANGE)) return t.badCartridge;
+        logRun({ versionId: values.version!, timeS: time, reactionS: reaction, starterId: values.starter || null, note: values.note?.trim() ?? "", sessionId: today?.id ?? null, lane: values.lane?.trim() ?? "", carId: values.car || null, cartridgeG: cartridge });
       }}
       success={(values) => fill(t.saved, { time: secs(parseSeconds(values.time ?? "") ?? Number.NaN), version: versionName(values.version ?? "") })}
     />

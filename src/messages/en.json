@@ -1246,7 +1246,18 @@
         "edit": "Edit",
         "editRun": "Edit the run at {time} s",
         "lane": "Lane",
-        "car": "Car"
+        "car": "Car",
+        "against": "Against the one before",
+        "quicker": "{delta} s quicker",
+        "slower": "{delta} s slower",
+        "beyond": "beyond the scatter",
+        "within": "within the scatter",
+        "fewShort": "needs {runs} runs each",
+        "moreShort": "about {runs} runs each would tell",
+        "tinyShort": "too small to show",
+        "cartridge": "Cartridge {grams} g",
+        "byVersionNote": "A change counts once the gap between two versions' averages is bigger than the scatter of their runs: one cartridge can push a fifth harder than the next, so a best run on its own says little.",
+        "average": "Average"
       },
       "log": {
         "button": "Log a run",
@@ -1269,7 +1280,10 @@
         "lane": "Lane",
         "lanePlaceholder": "1",
         "car": "Car",
-        "none": "None"
+        "none": "None",
+        "cartridge": "Cartridge mass, grams",
+        "cartridgePlaceholder": "Optional, like 29.1",
+        "badCartridge": "Enter the cartridge's mass in grams, like 29.1, or leave it empty."
       },
       "lights": {
         "title": "Lights out",
@@ -1367,6 +1381,13 @@
         "deleted": "Run deleted",
         "saved": "Run saved",
         "description": "Correct a time off the gate, or move the run to the right version, car or track day. The best times work themselves out again."
+      },
+      "change": {
+        "quicker": "{version} averages {delta} s quicker than {older}, more than the cartridges scatter ({newer} and {olderRuns} runs). The change is real.",
+        "slower": "{version} averages {delta} s slower than {older}, more than the cartridges scatter ({newer} and {olderRuns} runs). The change cost time.",
+        "noise": "{version} and {older} are {delta} s apart on average, which is inside the scatter of their runs. About {runs} runs of each would tell.",
+        "tiny": "{version} and {older} are {delta} s apart on average, which is inside the scatter of their runs and too small for a track day to show.",
+        "few": "Run at least {runs} of each of {version} and {older} before calling the change: one cartridge can push a fifth harder than the next."
       }
     },
     "money": {

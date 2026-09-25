@@ -56,7 +56,7 @@ interface SeasonState {
   saveSpecRecord: (versionId: Id, result: { passed: number; total: number; penalty: number; carId?: Id | null; rules?: SpecRecord["rules"]; rulesetId?: string; score?: number }) => void;
   addVersion: (input: { name: string; notes: string }) => Version;
   /** A run off the timing gate. A faster run becomes its version's best time. */
-  logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string; sessionId?: Id | null; lane?: string; carId?: Id | null }) => TrackRun;
+  logRun: (input: { versionId: Id; timeS: number; reactionS: number | null; starterId: Id | null; note: string; sessionId?: Id | null; lane?: string; carId?: Id | null; cartridgeG?: number | null }) => TrackRun;
   /** One go on the reaction trainer for whoever is signed in; null is a jump start. */
   recordStart: (ms: number | null) => void;
   setRaceTarget: (targetS: number) => void;
@@ -99,8 +99,8 @@ interface SeasonState {
   logAero: (input: Omit<AeroResult, "id" | "byId" | "at">, evidence: boolean) => AeroResult;
   addTrackDay: (input: Omit<TrackDay, "id" | "at">) => TrackDay;
   /** Runs off a timing file, all at once. */
-  importRuns: (rows: { versionId: Id; timeS: number; reactionS: number | null; note: string; sessionId: Id | null; lane: string; carId: Id | null }[]) => number;
-  editRun: (id: Id, patch: Partial<Pick<TrackRun, "timeS" | "reactionS" | "note" | "lane" | "carId" | "sessionId" | "versionId">>) => void;
+  importRuns: (rows: { versionId: Id; timeS: number; reactionS: number | null; note: string; sessionId: Id | null; lane: string; carId: Id | null; cartridgeG?: number | null }[]) => number;
+  editRun: (id: Id, patch: Partial<Pick<TrackRun, "timeS" | "reactionS" | "note" | "lane" | "carId" | "sessionId" | "versionId" | "cartridgeG">>) => void;
   deleteRun: (id: Id) => void;
   logFrictionTest: (input: Omit<FrictionTest, "id" | "byId" | "at">) => FrictionTest;
   addMeasurement: (input: Omit<Measurement, "id" | "byId" | "at">) => Measurement;

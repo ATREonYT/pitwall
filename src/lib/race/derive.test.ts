@@ -23,6 +23,13 @@ describe("the race summary for the sample team", () => {
     expect(Math.abs(summary.modelS - (summary.current?.medianS ?? 0))).toBeLessThan(0.015);
   });
 
+  it("says the newest version's gain over the one before is bigger than the cartridges' scatter", () => {
+    expect(summary.change?.older.version.id).toBe("v3");
+    expect(summary.change?.comparison.verdict).toBe("quicker");
+    expect(summary.change!.comparison.deltaS).toBeCloseTo(-0.0137, 3);
+    expect(Math.abs(summary.change!.comparison.deltaS)).toBeGreaterThan(summary.change!.comparison.noiseS);
+  });
+
   it("puts getting down to the minimum mass first for a car 1.1 g over it", () => {
     expect(summary.minMassG).toBe(48);
     expect(summary.levers[0]?.key).toBe("mass");

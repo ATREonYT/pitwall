@@ -27,6 +27,12 @@ describe("importing runs from a timing file", () => {
     expect(skipped).toBe(2);
   });
 
+  it("reads the cartridge's mass when the file weighs them, and drops a weight no cartridge has", () => {
+    const { runs } = parseRunsCsv("time,cartridge (g)\n1.203,29.1 g\n1.207,3\n");
+    expect(runs.map((run) => run.cartridgeG)).toEqual([29.1, null]);
+    expect(parseRunsCsv("time\n1.2\n").runs[0]).not.toHaveProperty("cartridgeG");
+  });
+
   it("returns nothing for an empty file", () => {
     expect(parseRunsCsv("")).toEqual({ runs: [], skipped: 0 });
   });

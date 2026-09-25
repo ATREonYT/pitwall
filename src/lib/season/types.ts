@@ -114,6 +114,8 @@ export interface TrackRun {
   lane?: string;
   /** Which physical car ran, when the team races more than one. */
   carId?: Id | null;
+  /** The cartridge weighed before it went in, in grams: a light one explains a slow run. */
+  cartridgeG?: number | null;
 }
 
 /**

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { RunsChart } from "@/components/race/runs-chart";
 import { EditRun, ImportRuns, TrackDaysSection } from "@/components/race/track-days";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyRow, Screen, Section } from "@/components/workspace/row";
 import { fill, messages } from "@/lib/messages";
-import { versionRuns } from "@/lib/race/derive";
+import { changes, versionRuns } from "@/lib/race/derive";
+import type { RunComparison } from "@/lib/race/noise";
 import { secs } from "@/lib/race/format";
 import { useSeason } from "@/lib/season/store";
 import type { TrackRun } from "@/lib/season/types";
@@ -16,6 +17,18 @@ import { carName } from "@/lib/car/names";
 const t = messages.screens.race.runs;
 
 const when = (daysAgo: number) => (daysAgo <= 0 ? t.today : daysAgo === 1 ? t.yesterday : fill(t.daysAgo, { days: daysAgo }));
+
+/** A version against the one before, in a phrase: the gap in averages, and whether it beats the scatter. */
+function verdictText(comparison: RunComparison) {
+  const gap = Number.isFinite(comparison.deltaS) ? fill(comparison.deltaS <= 0 ? t.quicker : t.slower, { delta: secs(Math.abs(comparison.deltaS)) }) : "";
+  if (comparison.verdict === "few") {
+    return <span className="text-muted-foreground">{[gap, fill(t.fewShort, { runs: comparison.runsNeeded ?? 3 })].filter(Boolean).join(", ")}</span>;
+  }
+  if (comparison.verdict === "noise") {
+    return <span className="text-muted-foreground">{`${gap}, ${t.within}; ${comparison.runsNeeded ? fill(t.moreShort, { runs: comparison.runsNeeded }) : t.tinyShort}`}</span>;
+  }
+  return <span className={comparison.verdict === "quicker" ? "text-ok" : "text-danger"}>{`${gap}, ${t.beyond}`}</span>;
+}
 
 /**
  * The Runs view: every run off the gate, as a chart that shows each version's spread and a log
@@ -29,7 +42,9 @@ export function RunsView() {
   const versionName = new Map(season.versions.map((version) => [version.id, version.name]));
   const starter = (run: TrackRun) => (run.starterId ? (names.get(run.starterId) ?? "") : "");
   const carLabel = new Map(season.cars.map((car) => [car.id, car.label]));
-  const where = (run: TrackRun) => [run.lane ? `${t.lane} ${run.lane}` : "", run.carId ? carName(carLabel.get(run.carId) ?? "?") : ""].filter(Boolean).join(" · ");
+  const where = (run: TrackRun) =>
+    [run.lane ? `${t.lane} ${run.lane}` : "", run.carId ? carName(carLabel.get(run.carId) ?? "?") : "", typeof run.cartridgeG === "number" ? fill(t.cartridge, { grams: run.cartridgeG.toFixed(1) }) : ""].filter(Boolean).join(" · ");
+  const against = useMemo(() => changes(versions), [versions]);
 
   if (season.trackRuns.length === 0) {
     return (
@@ -69,26 +84,42 @@ export function RunsView() {
       </Section>
 
       <Section label={t.byVersion} count={withRuns.length} flush>
+        <p className="text-muted-foreground px-3 pt-1 pb-2 text-xs text-pretty">{t.byVersionNote}</p>
         <Table className="table-fixed">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="col-head w-[22%]">{t.version}</TableHead>
+              <TableHead className="col-head w-[34%] sm:w-[22%]">{t.version}</TableHead>
               <TableHead className="col-head text-right">{t.best}</TableHead>
-              <TableHead className="col-head text-right">{t.median}</TableHead>
+              <TableHead className="col-head text-right">{t.average}</TableHead>
               <TableHead className="col-head text-right">{t.spread}</TableHead>
               <TableHead className="col-head hidden text-right sm:table-cell">{t.runsHeader}</TableHead>
+              <TableHead className="col-head hidden w-[30%] md:table-cell">{t.against}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {withRuns.map((entry, index) => (
-              <TableRow key={entry.version.id}>
-                <TableCell className={cn("font-medium", index === 0 ? "text-foreground" : "text-muted-foreground")}>{entry.version.name}</TableCell>
-                <TableCell className="num text-right">{secs(entry.bestS)}</TableCell>
-                <TableCell className="num text-right">{secs(entry.medianS)}</TableCell>
-                <TableCell className="num text-muted-foreground text-right">{Number.isNaN(entry.spreadS) ? "–" : `±${secs(entry.spreadS)}`}</TableCell>
-                <TableCell className="num text-muted-foreground hidden text-right sm:table-cell">{entry.runs.length}</TableCell>
-              </TableRow>
-            ))}
+            {withRuns.map((entry, index) => {
+              const change = against.get(entry.version.id);
+              return (
+                <Fragment key={entry.version.id}>
+                  <TableRow className={cn("align-top", change && "border-b-0 md:border-b")}>
+                    <TableCell className={cn("font-medium break-words whitespace-normal", index === 0 ? "text-foreground" : "text-muted-foreground")}>{entry.version.name}</TableCell>
+                    <TableCell className="num text-right">{secs(entry.bestS)}</TableCell>
+                    <TableCell className="num text-right">{secs(entry.meanS)}</TableCell>
+                    <TableCell className="num text-muted-foreground text-right">{Number.isNaN(entry.spreadS) ? "–" : `±${secs(entry.spreadS)}`}</TableCell>
+                    <TableCell className="num text-muted-foreground hidden text-right sm:table-cell">{entry.runs.length}</TableCell>
+                    <TableCell className="hidden text-xs whitespace-normal md:table-cell">{change ? verdictText(change.comparison) : "–"}</TableCell>
+                  </TableRow>
+                  {/* On a phone the verdict gets the whole width under its version; wider screens give it a column. */}
+                  {change ? (
+                    <TableRow className="hover:bg-transparent md:hidden">
+                      <TableCell colSpan={5} className="pt-0 text-xs whitespace-normal">
+                        {verdictText(change.comparison)}
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
+                </Fragment>
+              );
+            })}
           </TableBody>
         </Table>
       </Section>

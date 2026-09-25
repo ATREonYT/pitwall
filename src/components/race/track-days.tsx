@@ -11,7 +11,7 @@ import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { When } from "@/components/workspace/when";
 import { fill, messages } from "@/lib/messages";
 import { parseRunsCsv } from "@/lib/race/import";
-import { parseSeconds, RACE_TIME_RANGE, REACTION_RANGE, secs, within } from "@/lib/race/format";
+import { CARTRIDGE_RANGE, parseSeconds, RACE_TIME_RANGE, REACTION_RANGE, secs, within } from "@/lib/race/format";
 import { useSeason } from "@/lib/season/store";
 import type { Season, TrackDay, TrackRun } from "@/lib/season/types";
 import { daysAgoOf } from "@/lib/season/when";
@@ -111,7 +111,7 @@ export function ImportRuns() {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (parsed.runs.length === 0) return setError(i.invalid);
-    const count = importRuns(parsed.runs.map((run) => ({ versionId: version, timeS: run.timeS, reactionS: run.reactionS, note: run.note, lane: run.lane, sessionId: dayValue || null, carId: car || null })));
+    const count = importRuns(parsed.runs.map((run) => ({ versionId: version, timeS: run.timeS, reactionS: run.reactionS, note: run.note, lane: run.lane, sessionId: dayValue || null, carId: car || null, ...(run.cartridgeG !== undefined ? { cartridgeG: run.cartridgeG } : {}) })));
     toast.success(fill(i.saved, { count }));
     setText("");
     setError(null);
@@ -244,6 +244,7 @@ export function EditRun({ run }: { run: TrackRun }) {
         { key: "lane", label: l.lane, initial: run.lane ?? "" },
         ...(season.cars.length > 0 ? [{ key: "car", label: l.car, type: "select" as const, options: [{ value: "", label: l.none }, ...season.cars.map((car) => ({ value: car.id, label: carName(car.label) }))], initial: run.carId ?? "" }] : []),
         ...(season.trackDays.length > 0 ? [{ key: "day", label: l.day, type: "select" as const, options: [{ value: "", label: l.none }, ...season.trackDays.map((day) => ({ value: day.id, label: `${day.venue} · ${new Date(day.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` }))], initial: run.sessionId ?? "" }] : []),
+        { key: "cartridge", label: l.cartridge, placeholder: l.cartridgePlaceholder, initial: typeof run.cartridgeG === "number" ? String(run.cartridgeG) : "" },
         { key: "note", label: l.note, initial: run.note },
       ]}
       submit={messages.workspace.save}
@@ -252,7 +253,9 @@ export function EditRun({ run }: { run: TrackRun }) {
         if (!within(time, RACE_TIME_RANGE)) return l.badTime;
         const reaction = parseSeconds(values.reaction ?? "");
         if (reaction !== null && !within(reaction, REACTION_RANGE)) return l.badReaction;
-        editRun(run.id, { versionId: values.version!, timeS: time, reactionS: reaction, lane: values.lane?.trim() ?? "", note: values.note?.trim() ?? "", ...(values.car !== undefined ? { carId: values.car || null } : {}), ...(values.day !== undefined ? { sessionId: values.day || null } : {}) });
+        const cartridge = values.cartridge?.trim() ? Number(values.cartridge.trim().replace(",", ".")) : null;
+        if (cartridge !== null && !within(cartridge, CARTRIDGE_RANGE)) return l.badCartridge;
+        editRun(run.id, { versionId: values.version!, timeS: time, reactionS: reaction, lane: values.lane?.trim() ?? "", note: values.note?.trim() ?? "", cartridgeG: cartridge, ...(values.car !== undefined ? { carId: values.car || null } : {}), ...(values.day !== undefined ? { sessionId: values.day || null } : {}) });
       }}
       success={t.editRun.saved}
       secondary={{ label: t.editRun.delete, onClick: () => deleteRun(run.id), success: t.editRun.deleted }}

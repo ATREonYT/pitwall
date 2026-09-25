@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ArrowRight, ChevronRight, Timer, TriangleAlert } from "lucide-react";
+import { ArrowRight, ChevronRight, Scale, Timer, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/workspace/callout";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
@@ -67,6 +67,23 @@ function SavingBar({ savingS, scaleS, track }: { savingS: number; scaleS: number
       </div>
       <span className="num text-foreground w-16 shrink-0 text-right text-xs font-medium">{fill(t.saving, { time: secs(savingS) })}</span>
     </div>
+  );
+}
+
+/** Whether the newest version is really quicker than the one before, or the cartridges were kinder. */
+function ChangeNote({ summary }: { summary: RaceSummary }) {
+  const { current, change } = summary;
+  if (!current || !change) return null;
+  const { comparison, older } = change;
+  const names = { version: current.version.name, older: older.version.name, delta: secs(Math.abs(comparison.deltaS)), newer: comparison.newerRuns, olderRuns: comparison.olderRuns };
+  if (comparison.verdict === "few") return <Callout icon={<Scale className="size-4" />}>{fill(t.change.few, { ...names, runs: comparison.runsNeeded ?? 3 })}</Callout>;
+  if (comparison.verdict === "noise") {
+    return <Callout icon={<Scale className="size-4" />}>{comparison.runsNeeded ? fill(t.change.noise, { ...names, runs: comparison.runsNeeded }) : fill(t.change.tiny, names)}</Callout>;
+  }
+  return (
+    <Callout tone={comparison.verdict === "slower" ? "warn" : "brand"} icon={<Scale className="size-4" />}>
+      {fill(comparison.verdict === "quicker" ? t.change.quicker : t.change.slower, names)}
+    </Callout>
   );
 }
 
@@ -154,6 +171,8 @@ export function TimeView() {
               <span className="font-medium">{fill(t.next, { lever: next })}</span>
             </Callout>
           ) : null}
+
+          {summary.change ? <ChangeNote summary={summary} /> : null}
 
           {summary.loose ? (
             <Callout tone="warn" icon={<TriangleAlert className="text-warn size-4" />}>

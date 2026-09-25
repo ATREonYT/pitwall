@@ -1,10 +1,12 @@
-import { RACE_TIME_RANGE, REACTION_RANGE, within } from "@/lib/race/format";
+import { CARTRIDGE_RANGE, RACE_TIME_RANGE, REACTION_RANGE, within } from "@/lib/race/format";
 
 export interface ImportedRun {
   timeS: number;
   reactionS: number | null;
   lane: string;
   note: string;
+  /** The cartridge's mass in grams, when the file has a column for it. */
+  cartridgeG?: number | null;
 }
 
 export interface ImportResult {
@@ -55,7 +57,8 @@ function numberOf(cell: string | undefined, separator: string): number | null {
 
 /**
  * Race runs from a timing file or a pasted column. A header row, when there is one, says which
- * column is which (time, reaction, lane, note in any order and wording the gear uses); without one,
+ * column is which (time, reaction, lane, note and cartridge mass, in any order and wording the gear
+ * uses); without one,
  * the first number with decimals on each line that could be a race time is the time. Anything that
  * is not a race time is skipped and counted, never guessed at.
  */
@@ -69,6 +72,7 @@ export function parseRunsCsv(text: string): ImportResult {
   const timeAt = find((name) => /time|secs?|elapsed|race/.test(name) && !/react|start|date|clock/.test(name));
   const laneAt = find((name) => /lane|track/.test(name));
   const noteAt = find((name) => /note|comment|remark/.test(name));
+  const cartridgeAt = find((name) => /cartridge|canister|co2|gas/.test(name));
   const hasHeader = timeAt >= 0 || head.every((cell) => numberOf(cell, separator) === null);
   const body = hasHeader ? lines.slice(1) : lines;
   const runs: ImportedRun[] = [];
@@ -79,7 +83,7 @@ export function parseRunsCsv(text: string): ImportResult {
     if (timeAt >= 0) time = numberOf(row[timeAt], separator);
     else {
       for (const [index, cell] of row.entries()) {
-        if (index === reactionAt || index === laneAt || index === noteAt) continue;
+        if (index === reactionAt || index === laneAt || index === noteAt || index === cartridgeAt) continue;
         // A gate writes times with decimals; a whole number on its own is a run or lane number.
         if (!/\d[.,]\d/.test(cell)) continue;
         const value = numberOf(cell, separator);
@@ -94,11 +98,13 @@ export function parseRunsCsv(text: string): ImportResult {
       continue;
     }
     const reaction = reactionAt >= 0 ? numberOf(row[reactionAt], separator) : null;
+    const cartridge = cartridgeAt >= 0 ? numberOf((row[cartridgeAt] ?? "").replace(/\s*g$/i, ""), separator) : null;
     runs.push({
       timeS: Math.round(time * 1000) / 1000,
       reactionS: reaction !== null && within(reaction, REACTION_RANGE) ? Math.round(reaction * 1000) / 1000 : null,
       lane: laneAt >= 0 ? (row[laneAt] ?? "").slice(0, 20) : "",
       note: noteAt >= 0 ? (row[noteAt] ?? "").slice(0, 200) : "",
+      ...(cartridgeAt >= 0 ? { cartridgeG: cartridge !== null && within(cartridge, CARTRIDGE_RANGE) ? Math.round(cartridge * 100) / 100 : null } : {}),
     });
   }
   return { runs, skipped };
