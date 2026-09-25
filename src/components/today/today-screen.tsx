@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TomorrowBand } from "@/components/plan/tomorrow-band";
 import { WorkCard } from "@/components/build/work-card";
 import { RaceCard } from "@/components/race/race-card";
+import { PitchCard } from "@/components/pitch/pitch-card";
 import { CatchUpCard } from "@/components/today/catch-up";
 import { NextMove } from "@/components/today/next-move";
 import { TeamToday } from "@/components/today/team-today";
@@ -165,6 +166,7 @@ export function TodayScreen({ embedded = false, className }: { embedded?: boolea
         <div className="flex min-w-0 flex-col gap-(--screen-gap)">
         <WorkCard />
         <RaceCard />
+        <PitchCard />
         <WeekCard />
         {embedded ? null : <GettingStarted />}
         {checkedIn ? null : (

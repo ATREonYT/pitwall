@@ -11,6 +11,7 @@
     "race": "Race",
     "money": "Money",
     "marketing": "Marketing",
+    "pitch": "Pitch",
     "portfolio": "Portfolio",
     "chat": "Chat",
     "team": "Team",
@@ -270,6 +271,19 @@
         "event": "Event date",
         "notSet": "Not set yet",
         "set": "Set it"
+      },
+      "pitch": {
+        "title": "The talk",
+        "last": "{time}",
+        "lastLine": "Last run-through {when}, {verdict}",
+        "fits": "inside the {limit} limit",
+        "over": "{time} over the {limit} limit",
+        "none": "Not timed yet",
+        "noneLine": "Time a run-through, even a rough one: the talk only gets better out loud.",
+        "mine": "Your next question: {question}",
+        "team": "Next question to practise: {question}",
+        "empty": "Nobody has planned the talk yet. It is judged, and worth more than any portfolio.",
+        "open": "Open Pitch"
       }
     },
     "plan": {
@@ -1976,6 +1990,278 @@
         "square": "All square",
         "none": "No sponsors pledged or received yet."
       }
+    },
+    "pitch": {
+      "title": "Pitch",
+      "blurb": "The talk, the judges' questions, the stand and the team's look: the judged work that is not the car.",
+      "tabs": {
+        "talk": "Talk",
+        "questions": "Questions",
+        "stand": "Stand",
+        "identity": "Identity"
+      },
+      "areas": {
+        "team": "The team",
+        "design": "Design",
+        "testing": "Analysis and testing",
+        "making": "Making the car",
+        "enterprise": "Enterprise and sponsors",
+        "management": "Project management",
+        "sustainability": "Sustainability",
+        "close": "The close"
+      },
+      "talk": {
+        "outline": "Outline",
+        "outlineNote": "Each part answers something the judges score. Give every part a speaker, and keep the whole inside the limit with room to spare.",
+        "limit": "Time limit",
+        "planned": "Planned",
+        "spare": "{time} spare",
+        "over": "{time} over the limit",
+        "last": "Last run-through",
+        "lastNone": "Not timed yet",
+        "noSpeaker": "No speaker",
+        "missing": "Nothing in the outline yet on {areas}.",
+        "unspoken": "{count} parts have no speaker yet.",
+        "unspokenOne": "One part has no speaker yet.",
+        "silent": "{names} do not speak yet. Judges notice a team where only one or two talk.",
+        "speakers": "Who speaks",
+        "add": "Add a part",
+        "template": "Start from the usual outline",
+        "templateAdded": "Outline added: {count} parts to make your own.",
+        "empty": "No outline yet. Start from the usual one and change it, or add parts one by one.",
+        "up": "Move {part} up",
+        "down": "Move {part} down",
+        "limitDialog": {
+          "title": "The talk's time limit",
+          "description": "From the event's own rules. Some events give longer when the team presents through an interpreter.",
+          "field": "Limit, like 10:00",
+          "submit": "Set the limit",
+          "saved": "Limit set to {time}.",
+          "invalid": "Type the limit as minutes and seconds, like 10:00."
+        },
+        "partDialog": {
+          "title": "Add a part",
+          "editTitle": "Edit the part",
+          "name": "What it covers",
+          "namePlaceholder": "How we tested the wheels",
+          "area": "What the judges score it under",
+          "speaker": "Who gives it",
+          "seconds": "How long, like 1:30",
+          "notes": "Prompts, not a script",
+          "notesPlaceholder": "Three tests, the numbers, the choice we made",
+          "submit": "Add the part",
+          "save": "Save",
+          "saved": "Saved {part}.",
+          "added": "Added {part}.",
+          "invalid": "Type the time as minutes and seconds, like 1:30.",
+          "remove": "Remove the part",
+          "removed": "Removed {part}."
+        }
+      },
+      "timer": {
+        "rehearse": "Time a run-through",
+        "title": "Run-through",
+        "start": "Start",
+        "next": "Next part",
+        "finish": "Finish",
+        "discard": "Discard",
+        "now": "Now",
+        "upNext": "Next: {part}",
+        "lastPart": "Last part",
+        "elapsed": "Elapsed",
+        "thisPart": "This part",
+        "plannedFor": "Planned {time}",
+        "partOver": "{time} over its plan",
+        "left": "{time} left of the limit",
+        "overLimit": "{time} over the limit",
+        "ready": "Start when the first speaker starts. Press Next part at each hand-over, and Finish at the last word.",
+        "noParts": "Add the outline first: the timer runs part by part."
+      },
+      "result": {
+        "title": "{time} for the whole talk",
+        "fits": "Inside the {limit} limit with {spare} to spare.",
+        "over": "{over} over the {limit} limit.",
+        "longParts": "Ran long: {list}.",
+        "audience": "Who watched",
+        "audiencePlaceholder": "The team, a teacher, a sponsor, a class",
+        "feedback": "What they said",
+        "feedbackPlaceholder": "Show the car earlier; the enterprise part was rushed",
+        "save": "Save the run-through",
+        "saved": "Run-through saved: {time}."
+      },
+      "history": {
+        "title": "Run-throughs",
+        "note": "Time the talk the way it will be given, and rehearse in front of people outside the team: a stranger's questions are the nearest thing to a judge's.",
+        "none": "No run-throughs yet. Time the first one, even a rough one.",
+        "line": "{time} · {audience}",
+        "chart": "Run-through times",
+        "limitLine": "Limit {time}",
+        "overBy": "{time} over",
+        "under": "fits"
+      },
+      "questions": {
+        "title": "Questions",
+        "note": "Judges question every portfolio face to face, and again at the stand. Know who answers what, and practise out loud from prompts, never a script.",
+        "interviews": {
+          "engineering": "Design and engineering",
+          "enterprise": "Enterprise",
+          "management": "Project management",
+          "stand": "At the stand"
+        },
+        "confidence": {
+          "0": "Not yet",
+          "1": "Shaky",
+          "2": "Getting there",
+          "3": "Solid"
+        },
+        "practised": "Practised {when}",
+        "never": "Not practised yet",
+        "practiseNow": "Practised",
+        "practisedToast": "Marked as practised just now.",
+        "next": "Practise next",
+        "nextNote": "The shakiest questions, and the ones longest without practice.",
+        "nextNone": "Every question is solid and practised this week.",
+        "add": "Add a question",
+        "template": "Add the usual questions",
+        "templateAdded": "{count} questions added. Give each one an owner.",
+        "none": "No questions yet. Start from the usual ones, then add what your judges asked last time.",
+        "unowned": "Nobody answers {count} of these yet.",
+        "unownedOne": "Nobody answers one of these yet.",
+        "count": "{solid} of {total} solid",
+        "dialog": {
+          "title": "Add a question",
+          "editTitle": "Edit the question",
+          "question": "The question",
+          "questionPlaceholder": "Why this wheel design over the others you tried?",
+          "interview": "Which interview",
+          "owner": "Who answers it",
+          "points": "What a good answer covers",
+          "pointsPlaceholder": "Three designs tested, the numbers, the one we kept",
+          "confidence": "How sure",
+          "submit": "Add it",
+          "save": "Save",
+          "added": "Question added.",
+          "saved": "Question saved.",
+          "remove": "Remove the question",
+          "removed": "Question removed."
+        },
+        "thisWeek": "Practised this week",
+        "solid": "Solid"
+      },
+      "stand": {
+        "frame": "The frame",
+        "frameNote": "The organiser's frame, from the event's own rules. Everything on the stand has to fit it and be carried in by hand.",
+        "width": "Width, mm",
+        "depth": "Depth, mm",
+        "height": "Height, mm",
+        "frameSaved": "Frame saved.",
+        "frameUnset": "Not set",
+        "frameLine": "{width} wide, {depth} deep, {height} high",
+        "setFrame": "Set the frame",
+        "items": "What goes on it",
+        "itemsNote": "The stand is judged on its content, how clear it is and how it works for visitors, and how it was designed goes in the enterprise portfolio. Run it like a second build.",
+        "kinds": {
+          "panel": "Panel",
+          "screen": "Screen",
+          "model": "Model",
+          "interactive": "Interactive",
+          "structure": "Structure",
+          "other": "Other"
+        },
+        "statuses": {
+          "idea": "Idea",
+          "designing": "Designing",
+          "making": "Making",
+          "ready": "Ready"
+        },
+        "next": {
+          "idea": "Start designing",
+          "designing": "Start making",
+          "making": "Mark ready",
+          "ready": "Reopen"
+        },
+        "ready": "{ready} of {total} ready",
+        "budget": "{planned} planned against a stand budget of {budget}",
+        "noBudget": "{planned} planned. Add a stand line to the budget to follow it.",
+        "none": "Nothing on the stand yet. Start with the header, the design story and something visitors can try.",
+        "add": "Add to the stand",
+        "dialog": {
+          "title": "Add to the stand",
+          "editTitle": "Edit",
+          "name": "What it is",
+          "namePlaceholder": "Design process panel",
+          "kind": "Kind",
+          "owner": "Who makes it",
+          "cost": "What it should cost",
+          "notes": "Notes",
+          "submit": "Add it",
+          "save": "Save",
+          "added": "Added {item}.",
+          "saved": "Saved {item}.",
+          "invalid": "The cost needs to be a number, or empty.",
+          "remove": "Remove it",
+          "removed": "Removed {item}.",
+          "status": "Where it is"
+        },
+        "packing": "Packing list",
+        "packingNote": "Everything carried in by hand, ticked on the way out and again on the way home.",
+        "packed": "{done} of {total} packed",
+        "packingTemplate": "Add the usual packing list",
+        "packingAdded": "{count} things added to pack.",
+        "packingNone": "Nothing to pack yet.",
+        "addPacking": "Add to pack",
+        "packingDialog": {
+          "title": "Add something to pack",
+          "label": "What",
+          "submit": "Add it",
+          "added": "Added {label}."
+        },
+        "risk": "Risk assessment and method statement written",
+        "riskNote": "Some events ask for one before the stand goes up. Say who builds it, in what order, and what could go wrong.",
+        "cost": "Planned cost",
+        "readyLabel": "Ready",
+        "before": "Before it goes up"
+      },
+      "identity": {
+        "colours": "Colours",
+        "coloursNote": "The main colour first. Use exactly these values on the car, the stand, the slides and every page.",
+        "addColour": "Add a colour",
+        "colourDialog": {
+          "title": "Add a colour",
+          "name": "Name",
+          "namePlaceholder": "Team blue",
+          "hex": "Hex value",
+          "hexPlaceholder": "#1F4FD8",
+          "use": "Where it goes",
+          "usePlaceholder": "Car body, headings",
+          "submit": "Add it",
+          "added": "Added {name}.",
+          "invalid": "Type the colour as a hex value, like #1F4FD8."
+        },
+        "removeColour": "Remove {name}",
+        "noColours": "No colours yet.",
+        "fonts": "Fonts",
+        "heading": "Headings",
+        "body": "Body text",
+        "tagline": "Tagline",
+        "taglinePlaceholder": "What the team is about, in a line",
+        "logo": "Logo files",
+        "logoPlaceholder": "Where the logo and its versions are kept",
+        "details": "Type and words",
+        "save": "Save",
+        "saved": "Identity saved.",
+        "follows": "Does everything follow it?",
+        "followsNote": "Judges score the team's identity on its own, and again through the stand and the documents. One look, everywhere.",
+        "coverage": "{done} of {total} follow it",
+        "keys": {
+          "car": "Car livery",
+          "stand": "Stand panels",
+          "portfolios": "Portfolio pages",
+          "slides": "Talk slides",
+          "social": "Social profiles",
+          "clothing": "Team clothing"
+        }
+      }
     }
   },
   "marketing": {
@@ -2142,6 +2428,7 @@
         "race": "Race time and reaction time: where the next hundredth is, every run off the timing gate, and the start lights to practise on.",
         "money": "Sponsors you are chasing and what the season is costing.",
         "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
+        "pitch": "The judged talk timed part by part, the judges' questions, the stand and the team's look.",
         "portfolio": "The evidence you are collecting and the gaps still open.",
         "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
         "team": "Who is on the team, what they carry, and the code that lets someone in.",
@@ -2199,7 +2486,11 @@
       "versionEdited": "{who} updated the figures for {version}",
       "rulesChosen": "{who} set the rules to {set}",
       "rulesFigure": "{who} changed {rule} in {set} to match the team's copy",
-      "rulesConfirmed": "{who} checked the {set} rules against {document}"
+      "rulesConfirmed": "{who} checked the {set} rules against {document}",
+      "rehearsed": "{who} timed a run-through of the talk: {time}",
+      "talkPlanned": "{who} added {count} parts to the talk",
+      "standReady": "{who} got {item} ready for the stand",
+      "identity": "{who} updated the team's look"
     },
     "comment": {
       "title": "Comments",
@@ -4359,6 +4650,112 @@
         "label": "Wheel change in under 60 seconds, without glue",
         "help": "An optional challenge: a reusable wheel mounting with no adhesive or permanent fixing."
       }
+    }
+  },
+  "pitch": {
+    "templates": {
+      "outline": [
+        {
+          "title": "Who we are and how we work",
+          "area": "team",
+          "seconds": 60
+        },
+        {
+          "title": "The design and the thinking behind it",
+          "area": "design",
+          "seconds": 90
+        },
+        {
+          "title": "Analysis and testing: what the numbers said",
+          "area": "testing",
+          "seconds": 90
+        },
+        {
+          "title": "Making the car",
+          "area": "making",
+          "seconds": 60
+        },
+        {
+          "title": "Our brand, marketing and sponsors",
+          "area": "enterprise",
+          "seconds": 90
+        },
+        {
+          "title": "Planning, money and risks",
+          "area": "management",
+          "seconds": 60
+        },
+        {
+          "title": "Sustainability and reaching others",
+          "area": "sustainability",
+          "seconds": 45
+        },
+        {
+          "title": "What we learned, and the close",
+          "area": "close",
+          "seconds": 45
+        }
+      ],
+      "questions": [
+        {
+          "interview": "engineering",
+          "question": "Why did you choose this shape over the others you tried?"
+        },
+        {
+          "interview": "engineering",
+          "question": "How did you check that your simulation results were right?"
+        },
+        {
+          "interview": "engineering",
+          "question": "What would you change if you started the design again?"
+        },
+        {
+          "interview": "engineering",
+          "question": "How did you make sure both race cars came out the same?"
+        },
+        {
+          "interview": "enterprise",
+          "question": "What do your sponsors get back from you, and how do you know?"
+        },
+        {
+          "interview": "enterprise",
+          "question": "Who is your audience, and how did you reach people who did not already follow you?"
+        },
+        {
+          "interview": "enterprise",
+          "question": "How did you spend your budget, and what would you do differently?"
+        },
+        {
+          "interview": "management",
+          "question": "How did you plan the season, and what changed from the plan?"
+        },
+        {
+          "interview": "management",
+          "question": "What was your biggest risk, and what did you do about it?"
+        },
+        {
+          "interview": "management",
+          "question": "How did you share the work, and what happened when someone was away?"
+        },
+        {
+          "interview": "stand",
+          "question": "Talk me through your stand: what should a visitor take away?"
+        },
+        {
+          "interview": "stand",
+          "question": "How did you decide what goes on the stand?"
+        }
+      ],
+      "packing": [
+        "Both race cars in their case",
+        "Spare wheels, wings and nose",
+        "Printed portfolios, and the digital copies",
+        "Laptop with the CAD files and the talk",
+        "Chargers and an extension lead",
+        "Stand panels and their fixings",
+        "Tools: screwdrivers, tape, cable ties",
+        "Team clothing"
+      ]
     }
   }
 }

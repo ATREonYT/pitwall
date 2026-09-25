@@ -66,7 +66,7 @@ describe("AppShell", () => {
     expect(screen.getByRole("button", { name: "Account menu" })).toHaveTextContent("alice@example.com");
   });
 
-  it("opens More on the bottom bar with the six secondary sections and closes it on navigation", () => {
+  it("opens More on the bottom bar with the seven secondary sections and closes it on navigation", () => {
     renderShell();
     const more = screen.getByRole("button", { name: "More" });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -77,6 +77,7 @@ describe("AppShell", () => {
       "Race",
       "Money",
       "Marketing",
+      "Pitch",
       "Portfolio",
       "Team",
       "Settings",

@@ -6,12 +6,13 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, Identity, JudgeQuestion, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
 import { ruleClassOf, rulesetById } from "@/lib/spec/rulesets";
 import { chosenRuleset, overridesFor } from "@/lib/spec/team";
+import { clock } from "@/lib/pitch/model";
 
 /**
  * The season in the browser. Actions are optimistic and synchronous; the tickets add the
@@ -119,6 +120,28 @@ interface SeasonState {
   setDesignTargets: (targets: { massG: number | null; dragN: number | null }) => void;
   /** Money spent: onto its budget line, and to the enterprise evidence as a receipt. */
   addReceipt: (input: { what: string; amount: number; category: string }) => void;
+  /** The talk's outline: a part added, changed, moved or taken out, or the usual outline to start from. */
+  addTalkPart: (input: Omit<TalkPart, "id">) => TalkPart;
+  updateTalkPart: (id: Id, patch: Partial<Omit<TalkPart, "id">>) => void;
+  removeTalkPart: (id: Id) => void;
+  moveTalkPart: (id: Id, by: -1 | 1) => void;
+  addTalkTemplate: () => number;
+  /** A timed run-through, with who watched and what they said. */
+  saveRehearsal: (input: Omit<Rehearsal, "id" | "at" | "byId">) => Rehearsal;
+  addQuestion: (input: Omit<JudgeQuestion, "id" | "practisedAt">) => JudgeQuestion;
+  updateQuestion: (id: Id, patch: Partial<Omit<JudgeQuestion, "id">>) => void;
+  removeQuestion: (id: Id) => void;
+  /** Its owner answered it out loud just now. */
+  practiseQuestion: (id: Id) => void;
+  addQuestionTemplate: () => number;
+  addStandItem: (input: Omit<StandItem, "id">) => StandItem;
+  updateStandItem: (id: Id, patch: Partial<Omit<StandItem, "id">>) => void;
+  removeStandItem: (id: Id) => void;
+  addPackingItem: (label: string) => void;
+  togglePacked: (id: Id) => void;
+  addPackingTemplate: () => number;
+  setPitch: (patch: Partial<PitchMeta>) => void;
+  setIdentity: (patch: Partial<Identity>) => void;
   reset: () => void;
 }
 
@@ -851,6 +874,101 @@ export const useSeason = create<SeasonState>((set, get) => ({
     });
     get().addEvidence({ type: "photo", title: fill(messages.screens.money.receiptDialog.evidence, { what, amount: amount.toFixed(2) }), section: "enterprise", linked: null, tag: "finance" });
   },
+
+  addTalkPart: (input) => {
+    const part: TalkPart = { id: nextId("tp"), ...input };
+    set((state) => ({ season: { ...state.season, talk: [...state.season.talk, part] } }));
+    return part;
+  },
+
+  updateTalkPart: (id, patch) => set((state) => ({ season: { ...state.season, talk: state.season.talk.map((part) => (part.id === id ? { ...part, ...patch } : part)) } })),
+
+  removeTalkPart: (id) => set((state) => ({ season: { ...state.season, talk: state.season.talk.filter((part) => part.id !== id) } })),
+
+  moveTalkPart: (id, by) =>
+    set((state) => {
+      const talk = [...state.season.talk];
+      const from = talk.findIndex((part) => part.id === id);
+      const to = from + by;
+      if (from < 0 || to < 0 || to >= talk.length) return state;
+      [talk[from], talk[to]] = [talk[to]!, talk[from]!];
+      return { season: { ...state.season, talk } };
+    }),
+
+  addTalkTemplate: () => {
+    const template = messages.pitch.templates.outline;
+    set((state) => {
+      const parts: TalkPart[] = template.map((entry) => ({ id: nextId("tp"), title: entry.title, area: entry.area as TalkPart["area"], speakerId: null, seconds: entry.seconds, notes: "" }));
+      const season = { ...state.season, talk: [...state.season.talk, ...parts] };
+      return { season: logged(season, "created", fill(a.talkPlanned, { who: nameOf(season, season.me), count: parts.length })) };
+    });
+    return template.length;
+  },
+
+  saveRehearsal: (input) => {
+    const rehearsal: Rehearsal = { id: nextId("rh"), at: Date.now(), byId: get().season.me, ...input };
+    set((state) => {
+      const season = { ...state.season, rehearsals: [rehearsal, ...state.season.rehearsals] };
+      return { season: logged(season, "test", fill(a.rehearsed, { who: nameOf(season, season.me), time: clock(rehearsal.totalS) })) };
+    });
+    return rehearsal;
+  },
+
+  addQuestion: (input) => {
+    const question: JudgeQuestion = { id: nextId("q"), practisedAt: null, ...input };
+    set((state) => ({ season: { ...state.season, questions: [...state.season.questions, question] } }));
+    return question;
+  },
+
+  updateQuestion: (id, patch) => set((state) => ({ season: { ...state.season, questions: state.season.questions.map((question) => (question.id === id ? { ...question, ...patch } : question)) } })),
+
+  removeQuestion: (id) => set((state) => ({ season: { ...state.season, questions: state.season.questions.filter((question) => question.id !== id) } })),
+
+  practiseQuestion: (id) => get().updateQuestion(id, { practisedAt: Date.now() }),
+
+  addQuestionTemplate: () => {
+    // Only the usual questions the team does not already have, so pressing it twice adds nothing.
+    const have = new Set(get().season.questions.map((question) => question.question.trim().toLowerCase()));
+    const fresh = messages.pitch.templates.questions.filter((entry) => !have.has(entry.question.toLowerCase()));
+    const questions: JudgeQuestion[] = fresh.map((entry) => ({ id: nextId("q"), interview: entry.interview as JudgeQuestion["interview"], question: entry.question, ownerId: null, points: "", practisedAt: null, confidence: 0 }));
+    set((state) => ({ season: { ...state.season, questions: [...state.season.questions, ...questions] } }));
+    return questions.length;
+  },
+
+  addStandItem: (input) => {
+    const item: StandItem = { id: nextId("si"), ...input };
+    set((state) => ({ season: { ...state.season, standItems: [...state.season.standItems, item] } }));
+    return item;
+  },
+
+  updateStandItem: (id, patch) =>
+    set((state) => {
+      const item = state.season.standItems.find((entry) => entry.id === id);
+      if (!item) return state;
+      const season = { ...state.season, standItems: state.season.standItems.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) };
+      return patch.status === "ready" && item.status !== "ready" ? { season: logged(season, "build", fill(a.standReady, { who: nameOf(season, season.me), item: item.title })) } : { season };
+    }),
+
+  removeStandItem: (id) => set((state) => ({ season: { ...state.season, standItems: state.season.standItems.filter((item) => item.id !== id) } })),
+
+  addPackingItem: (label) => set((state) => ({ season: { ...state.season, packing: [...state.season.packing, { id: nextId("pk"), label, packed: false }] } })),
+
+  togglePacked: (id) => set((state) => ({ season: { ...state.season, packing: state.season.packing.map((item) => (item.id === id ? { ...item, packed: !item.packed } : item)) } })),
+
+  addPackingTemplate: () => {
+    const have = new Set(get().season.packing.map((item) => item.label.trim().toLowerCase()));
+    const fresh = messages.pitch.templates.packing.filter((label) => !have.has(label.toLowerCase()));
+    set((state) => ({ season: { ...state.season, packing: [...state.season.packing, ...fresh.map((label) => ({ id: nextId("pk"), label, packed: false }))] } }));
+    return fresh.length;
+  },
+
+  setPitch: (patch) => set((state) => ({ season: { ...state.season, pitch: { ...state.season.pitch, ...patch } } })),
+
+  setIdentity: (patch) =>
+    set((state) => {
+      const season = { ...state.season, identity: { ...state.season.identity, ...patch } };
+      return { season: logged(season, "evidence", fill(a.identity, { who: nameOf(season, season.me) })) };
+    }),
 
   reset: () => set({ season: exampleSeason(), later: [] }),
 }));

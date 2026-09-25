@@ -371,6 +371,63 @@ export function exampleSeason(): Season {
     preEvent: [],
     // The sample races the top class under the international final's rules, not yet checked against a copy.
     rules: { rulesetId: "final-2026", overrides: {}, confirmed: null },
+    talk: [
+      { id: "tp-1", title: "Who we are and how we work", area: "team", speakerId: "u-alex", seconds: 60, notes: "Four of us, one job each, the weekly check-in" },
+      { id: "tp-2", title: "The design and the thinking behind it", area: "design", speakerId: "u-noa", seconds: 90, notes: "Four versions, what each one changed, why v4" },
+      { id: "tp-3", title: "Analysis and testing: what the numbers said", area: "testing", speakerId: "u-maya", seconds: 90, notes: "CFD against the tunnel, 18 timed runs, the spin tests" },
+      { id: "tp-4", title: "Making the car", area: "making", speakerId: "u-maya", seconds: 60, notes: "Two sides on the CNC, the tool that broke and what we changed" },
+      { id: "tp-5", title: "Our brand, marketing and sponsors", area: "enterprise", speakerId: "u-dan", seconds: 90, notes: "The look, who we reached, what sponsors got back" },
+      { id: "tp-6", title: "Planning, money and risks", area: "management", speakerId: "u-alex", seconds: 60, notes: "The plan against what happened, the budget, the top risk" },
+      { id: "tp-7", title: "Sustainability and reaching others", area: "sustainability", speakerId: "u-dan", seconds: 45, notes: "Reused stand panels, the primary school visit" },
+      { id: "tp-8", title: "What we learned, and the close", area: "close", speakerId: "u-alex", seconds: 45, notes: "Three lessons, thank the sponsors, one line to remember" },
+    ],
+    rehearsals: [
+      { id: "rh-3", at: at(2), parts: { "tp-1": 62, "tp-2": 92, "tp-3": 95, "tp-4": 61, "tp-5": 88, "tp-6": 62, "tp-7": 46, "tp-8": 68 }, totalS: 574, audience: "A year 9 class", feedback: "Clear. They asked how we balance the wheels and nobody had the answer ready.", byId: "u-alex" },
+      { id: "rh-2", at: at(5), parts: { "tp-1": 66, "tp-2": 104, "tp-3": 98, "tp-4": 64, "tp-5": 92, "tp-6": 64, "tp-7": 48, "tp-8": 85 }, totalS: 621, audience: "Our teacher", feedback: "Show the car before the CFD. The close ran on: cut it to three points.", byId: "u-alex" },
+      { id: "rh-1", at: at(9), parts: { "tp-1": 75, "tp-2": 128, "tp-3": 110, "tp-4": 70, "tp-5": 85, "tp-6": 72, "tp-7": 55, "tp-8": 67 }, totalS: 662, audience: "The team", feedback: "Far too long on CFD, and the enterprise part felt rushed after it.", byId: "u-alex" },
+    ],
+    questions: [
+      { id: "q-1", interview: "engineering", question: "Why did you choose this shape over the others you tried?", ownerId: "u-noa", points: "Three noses in CFD, the drag of each, why v4", practisedAt: at(2), confidence: 3 },
+      { id: "q-2", interview: "engineering", question: "How did you check that your simulation results were right?", ownerId: "u-noa", points: "The tunnel run on v3 against its CFD figure", practisedAt: at(9), confidence: 2 },
+      { id: "q-3", interview: "engineering", question: "What would you change if you started the design again?", ownerId: "u-noa", points: "", practisedAt: null, confidence: 0 },
+      { id: "q-4", interview: "engineering", question: "How did you make sure both race cars came out the same?", ownerId: "u-maya", points: "Same toolpath, weighed after each stage, A and B within 0.3 g", practisedAt: at(4), confidence: 1 },
+      { id: "q-13", interview: "engineering", question: "How do you balance the wheels?", ownerId: "u-maya", points: "Spin test each wheel, reprint any that drag", practisedAt: null, confidence: 0 },
+      { id: "q-5", interview: "enterprise", question: "What do your sponsors get back from you, and how do you know?", ownerId: "u-dan", points: "Logo on the car and the stand, two posts a month, the reach report", practisedAt: at(3), confidence: 2 },
+      { id: "q-6", interview: "enterprise", question: "Who is your audience, and how did you reach people who did not already follow you?", ownerId: "u-dan", points: "", practisedAt: at(12), confidence: 1 },
+      { id: "q-7", interview: "enterprise", question: "How did you spend your budget, and what would you do differently?", ownerId: "u-alex", points: "The budget lines, the machining saving, what we would cut", practisedAt: null, confidence: 0 },
+      { id: "q-8", interview: "management", question: "How did you plan the season, and what changed from the plan?", ownerId: "u-alex", points: "The plan from the playbook, the freeze that moved a week and why", practisedAt: at(1), confidence: 3 },
+      { id: "q-9", interview: "management", question: "What was your biggest risk, and what did you do about it?", ownerId: "u-alex", points: "", practisedAt: at(6), confidence: 2 },
+      { id: "q-10", interview: "management", question: "How did you share the work, and what happened when someone was away?", ownerId: null, points: "", practisedAt: null, confidence: 0 },
+      { id: "q-11", interview: "stand", question: "Talk me through your stand: what should a visitor take away?", ownerId: "u-dan", points: "", practisedAt: null, confidence: 0 },
+      { id: "q-12", interview: "stand", question: "How did you decide what goes on the stand?", ownerId: "u-noa", points: "", practisedAt: null, confidence: 0 },
+    ],
+    standItems: [
+      { id: "si-1", title: "Header with the team name and logo", kind: "panel", ownerId: "u-dan", status: "ready", cost: 45, notes: "" },
+      { id: "si-2", title: "The design story, v1 to v4", kind: "panel", ownerId: "u-noa", status: "designing", cost: 30, notes: "Four versions, one number each" },
+      { id: "si-3", title: "Screen with the CFD fly-through", kind: "screen", ownerId: "u-noa", status: "idea", cost: 0, notes: "Borrow the school's monitor" },
+      { id: "si-4", title: "Car on a turntable visitors can spin", kind: "interactive", ownerId: "u-maya", status: "making", cost: 60, notes: "" },
+      { id: "si-5", title: "Sponsor wall", kind: "panel", ownerId: "u-dan", status: "designing", cost: 35, notes: "" },
+    ],
+    packing: [
+      { id: "pk-1", label: "Both race cars in their case", packed: false },
+      { id: "pk-2", label: "Spare wheels, wings and nose", packed: false },
+      { id: "pk-3", label: "Printed portfolios, and the digital copies", packed: false },
+      { id: "pk-4", label: "Laptop with the CAD files and the talk", packed: false },
+      { id: "pk-5", label: "Stand panels and their fixings", packed: false },
+      { id: "pk-6", label: "Team clothing", packed: true },
+    ],
+    pitch: { talkLimitS: 600, frameMm: { width: 2000, depth: 1000, height: 2400 }, riskAssessment: false },
+    identity: {
+      colours: [
+        { id: "c-1", name: "Falcon blue", hex: "#1F4FD8", use: "Car body, headings, the stand header" },
+        { id: "c-2", name: "Graphite", hex: "#23262B", use: "Text, the stand frame" },
+        { id: "c-3", name: "Signal amber", hex: "#F2A900", use: "One highlight a page, the car's nose" },
+      ],
+      fonts: { heading: "Space Grotesk", body: "Inter" },
+      tagline: "Fast because we measure",
+      logoNote: "Team drive, Brand folder: logo, logo on dark, icon",
+      follows: { car: true, stand: false, portfolios: true, slides: true, social: true, clothing: false },
+    },
   };
 }
 

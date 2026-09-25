@@ -569,6 +569,100 @@ export interface Season {
   preEvent: string[];
   /** The rule set the team races under, the figures it typed in from its own copy, and who checked them. */
   rules: TeamRules;
+  /** The judged talk, part by part, in the order it is given. */
+  talk: TalkPart[];
+  /** Timed run-throughs of the talk, newest first. */
+  rehearsals: Rehearsal[];
+  /** Questions the judges may ask in the interviews, and who answers each. */
+  questions: JudgeQuestion[];
+  /** What goes on the stand, run like a second build. */
+  standItems: StandItem[];
+  /** The hand-carry list for the stand, ticked on the way out and on the way home. */
+  packing: PackingItem[];
+  /** The talk's time limit, the stand's frame and its risk assessment. */
+  pitch: PitchMeta;
+  /** The team's look, which the car, the stand, the talk and every document follow. */
+  identity: Identity;
+}
+
+/** What a part of the talk answers for the judges, so the outline covers every area they score. */
+export type TalkArea = "team" | "design" | "testing" | "making" | "enterprise" | "management" | "sustainability" | "close";
+
+export interface TalkPart {
+  id: Id;
+  title: string;
+  area: TalkArea;
+  speakerId: Id | null;
+  /** How long it should take, in seconds. */
+  seconds: number;
+  /** What it must get across, in the speaker's own words: prompts, never a script to read. */
+  notes: string;
+}
+
+export interface Rehearsal {
+  id: Id;
+  at: number;
+  /** Seconds each part took, by part id. */
+  parts: Record<Id, number>;
+  totalS: number;
+  /** Who watched: the team, a teacher, a sponsor, a class. */
+  audience: string;
+  feedback: string;
+  byId: Id;
+}
+
+/** The judged interviews: one for each portfolio and one at the stand. */
+export type Interview = "engineering" | "enterprise" | "management" | "stand";
+
+export interface JudgeQuestion {
+  id: Id;
+  interview: Interview;
+  question: string;
+  ownerId: Id | null;
+  /** What a good answer covers, as prompts. */
+  points: string;
+  /** When its owner last answered it out loud; null until they have. */
+  practisedAt: number | null;
+  /** How sure the owner is of it: 0 not yet, 3 solid. */
+  confidence: 0 | 1 | 2 | 3;
+}
+
+export interface StandItem {
+  id: Id;
+  title: string;
+  kind: "panel" | "screen" | "model" | "interactive" | "structure" | "other";
+  ownerId: Id | null;
+  status: "idea" | "designing" | "making" | "ready";
+  /** What it should cost, in the team's currency. */
+  cost: number;
+  notes: string;
+}
+
+export interface PackingItem {
+  id: Id;
+  label: string;
+  packed: boolean;
+}
+
+export interface PitchMeta {
+  /** The talk's limit in seconds, from the event's own rules. */
+  talkLimitS: number;
+  /** The organiser's frame for the stand, in millimetres, as the event gives it. */
+  frameMm: { width: number | null; depth: number | null; height: number | null };
+  /** The risk assessment and method statement for building the stand is written. */
+  riskAssessment: boolean;
+}
+
+export interface Identity {
+  /** The team's colours, main one first. */
+  colours: { id: Id; name: string; hex: string; use: string }[];
+  fonts: { heading: string; body: string };
+  /** One line that says what the team is about. */
+  tagline: string;
+  /** Where the logo and its versions are kept. */
+  logoNote: string;
+  /** Which of the car, the stand, the documents and the rest follow the look, by key. */
+  follows: Record<string, boolean>;
 }
 
 /** A figure a team typed in from its own copy of the rules, over the rule set's value. */

@@ -1,7 +1,7 @@
 /**
  * Product navigation (SPEC §3). Pure data so the shell and its tests share one source.
  */
-export type NavKey = "today" | "plan" | "car" | "race" | "money" | "marketing" | "portfolio" | "chat" | "team" | "settings";
+export type NavKey = "today" | "plan" | "car" | "race" | "money" | "marketing" | "pitch" | "portfolio" | "chat" | "team" | "settings";
 
 export interface NavItem {
   key: NavKey;
@@ -18,6 +18,7 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "race", href: "/app/race", shortcut: "r" },
   { key: "money", href: "/app/money", shortcut: "m" },
   { key: "marketing", href: "/app/marketing", shortcut: "k" },
+  { key: "pitch", href: "/app/pitch", shortcut: "i" },
   { key: "portfolio", href: "/app/portfolio", shortcut: "f" },
   { key: "chat", href: "/app/chat", shortcut: "h" },
   { key: "team", href: "/app/team", shortcut: "e" },
@@ -30,7 +31,7 @@ export type NavGroupKey = "build" | "enterprise" | "people";
 export const RAIL_GROUPS: readonly { key: NavGroupKey; keys: readonly NavKey[]; items: readonly NavItem[] }[] = (
   [
     { key: "build", keys: ["today", "plan", "car", "race"] },
-    { key: "enterprise", keys: ["money", "marketing", "portfolio"] },
+    { key: "enterprise", keys: ["money", "marketing", "pitch", "portfolio"] },
     { key: "people", keys: ["chat", "team", "settings"] },
   ] as const
 ).map((group) => ({ ...group, items: group.keys.map((key) => RAIL_ITEMS.find((item) => item.key === key)!) }));
@@ -39,7 +40,7 @@ export const RAIL_GROUPS: readonly { key: NavGroupKey; keys: readonly NavKey[]; 
 export const BAR_KEYS = ["today", "plan", "car", "chat"] as const satisfies readonly NavKey[];
 
 /** Sections behind "More" on phones. */
-export const MORE_KEYS = ["race", "money", "marketing", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
+export const MORE_KEYS = ["race", "money", "marketing", "pitch", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
 
 const BY_KEY = Object.fromEntries(RAIL_ITEMS.map((item) => [item.key, item])) as Record<NavKey, NavItem>;
 
