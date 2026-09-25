@@ -166,7 +166,11 @@ export function PlanScreen() {
         <div className="gutter flex items-center gap-3 px-4 pt-4 md:px-6">
           <ViewSwitch label={t.views} value={view} options={SCHEDULE_VIEWS.map((key) => ({ value: key, label: t.tabs[key], icon: VIEW_ICONS[key] }))} onChange={chooseView} />
         </div>
-        {view === "calendar" ? <CalendarTab /> : null}
+        {view === "calendar" ? (
+          <Screen>
+            <CalendarTab />
+          </Screen>
+        ) : null}
         {view === "timeline" ? (
        <Screen>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(15rem,1fr)] [&>*]:min-w-0">
