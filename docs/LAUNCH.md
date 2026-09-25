@@ -1,10 +1,12 @@
 # SubOne: launch audit and roadmap
 
-24 September 2026. What is done, what it still needs before a public launch, what can come after, how the product brings a team back every day, and how it makes money. Written for Alex; the competition is not named here, as elsewhere in the product.
+24 September 2026, updated 25 September with the research round (section 7). What is done, what it still needs before a public launch, what can come after, how the product brings a team back every day, and how it makes money. Written for Alex; the competition is not named here, as elsewhere in the product.
 
 ## The short answer
 
-**Ready.** A team can sign up, make a team, invite its members and a teacher, plan its season from the playbook, and run it every day: Today, the board, sessions on the car, the build part by part, versions, aero, friction, mass, the rules check, the workshop, race time, sponsors, budget, marketing, portfolio evidence and chat. Everything a team does is saved to the database and kept in step across its devices. Pro can be bought by the teacher, and appears exactly where a team first needs it.
+**Ready.** A team can sign up, make a team, invite its members and a teacher, plan its season from the playbook, and run it every day: Today, the board, sessions on the car, the build part by part, versions, aero, friction, mass, the rules check against its own class's rules, the workshop, race time, the judged talk and interviews, the stand, sponsors, budget, marketing, portfolio evidence and chat. Everything a team does is saved to the database and kept in step across its devices. Pro can be bought by the teacher, and appears exactly where a team first needs it.
+
+**The research round.** A study of how the cars are built, marketed and kept on schedule (the report is in the City-boy repository, `reports/`) found that the rules check used one figure for every team, and that the judged talk, the stand and the team's identity, 220 of 1,000 points at the last international final, had no home. Both are fixed; section 7 lists the work, and section 5 the findings held for updates.
 
 **Before launch.** Configuration rather than code, mostly: the Supabase project, Stripe, email, the legal pages, a domain, and one end-to-end run on the real services. Four pieces of code are also needed:
 
@@ -33,15 +35,17 @@ Cosmetic polish is held back for these updates on purpose. Section 6.
 | A new team | Starts blank with its people, channels, budget lines and portfolio checklists. Today leads with "Plan the season first", and the playbook plans the season backwards from the event date. | Done |
 | Today | Next move with why it matters, Since you were last here, The team today, due tomorrow, the week's milestones, who is waiting on you, the car card, race time, the week, getting started, the check-in, warnings, the trail. | Done |
 | Plan | Calendar, playbook with setup, Gantt timeline, board, workload, risks with warnings that become tasks. | Done |
-| Car | Build (parts, stages, owners, sessions, mass budget, weighings, cars), versions with editable figures and targets, aero (drag figures per version, priced in race seconds), 3D viewer (compare, explode, sponsors, length/width/height), spec check (a measured car or CAD, saved rule by rule with who checked, pre-event list, drawings and renders with a separate checker), workshop (bookings that refuse clashes, machining runs that file failures in the handbook). | Done; 3D uploads are per browser (section 4) |
-| Race | Time to find, what each change is worth, what-if, track days with conditions, CSV import from timing gear, edit and delete runs, friction from roll-downs, spin tests, start lights and starters. | Done |
-| Money, marketing, portfolio | Sponsors and obligations, budget with receipts, marketing plan and posts, evidence tagged to checklist items, the checklist. | Done; evidence has no photo upload yet |
+| Car | Build (parts, stages, owners, sessions, mass budget, weighings, cars), versions with editable figures and targets, aero (drag figures per version, priced in race seconds), 3D viewer (compare, explode, sponsors, length/width/height), workshop (bookings that refuse clashes, machining runs that file failures in the handbook). The rules check runs against the team's class and season: five rule sets, each value editable to match the team's own copy and confirmed against it, a scrutineer's sheet for cars A and B with a predicted score, near-limit warnings and a ballast calculator, saved rule by rule with who checked. | Done; every rule value is unverified until a team confirms it (O3); 3D uploads are per browser (section 4) |
+| Race | Time to find, what each change is worth, what-if, track days with conditions, CSV import from timing gear with cartridge masses, edit and delete runs, whether a new version is quicker than the cartridges' scatter, friction from roll-downs, spin tests, start lights and starters, the wheel change against the clock. | Done |
+| Pitch | The judged talk as an outline covering every judged area, with speakers and times against the limit, a run-through timer part by part and every run-through kept with its feedback; the interview questions with owners, prompts and practice; the stand run like a second build with its frame, cost and packing list; the team's colours, type and a check that everything follows them. The last run-through and the next question to practise are on Today. | Done |
+| Money, marketing, portfolio | Sponsors and obligations, support in kind priced and totalled next to cash, budget with receipts, marketing plan and posts with their figures and reach past followers, evidence tagged to checklist items, the checklist, page limits from the team's rules, the submission date. | Done; evidence has no photo upload yet |
 | Chat | Channels, threads on tasks and versions, slash commands, unread counts per person. | Done, at ten-second freshness; live chat is an update |
 | Settings | Profile, blackouts, quiet hours, notification choices (kept in this browser), a preview of the weekly email, leave team, delete account. | Done |
 | Paying for Pro | Plans per team written only by the payment webhook, checkout for the teacher, the billing portal, invoice requests from schools, each paid feature gated where it is needed. | Done; needs the Stripe account |
 | Race engineer (AI) | Rules questions answered with the clause, labelled as AI, logged as the person who asked, counted per team per month against the plan. | Done for rules questions; the other AI features are later updates |
 | The site | Front page with the live car, pricing, guide, privacy and terms (drafts), the sample workspace at /preview, early-access form, a self-contained snapshot for sharing. | Done |
-| Tests | 258 unit and component tests. 27 database tests of every access rule, run against Postgres. The sync engine is tested against a fake server. | Green |
+| Team | The roster with each person's load and check-ins, the five jobs every team has with a holder and a backup for each and the gaps named, invite code, teacher invites, the handbook, the AI log. | Done |
+| Tests | 328 unit and component tests. 27 database tests of every access rule, run against Postgres. The sync engine is tested against a fake server. | Green |
 
 ## 2. The daily process
 
@@ -55,6 +59,7 @@ The product is built to be opened once a day for a reason, not out of habit or g
 4. **Work on the car.** Start a session with "by the end of this session I will". This one sentence is the best-evidenced lever in the research.
 5. **Park it.** Write down what you did, the next step and anything you are stuck on. That note is the next person's handover, and a session left running for three hours asks to be parked.
 6. **The week.** The check-in starts from the work already logged. The weekly email sums up your week, what is next for you, and the team's runs, build and deadlines.
+7. **Out loud.** Today shows the last run-through of the talk and the one question you should practise next. Five minutes answering it out loud, or a timed run-through in front of someone new, is worth more points than most evenings on the car.
 
 **For a manager.** They also get the attention strip (overdue, due this week, blocked, nobody's) with "Hand out work", warnings that turn into tasks, and the team's workload.
 
@@ -67,6 +72,7 @@ The product is built to be opened once a day for a reason, not out of habit or g
 - days in a week with a saved change (`workspace_entities.updated_at`);
 - sessions parked (`buildLog`);
 - runs logged (`trackRuns`);
+- run-throughs timed and questions practised (`rehearsals`, `questions`);
 - questions asked (`ai_log`).
 
 A weekly SQL query over those is enough for the beta. No analytics SDK, no pixels.
@@ -196,6 +202,17 @@ Not needed to launch, and worth doing as the product grows:
 - **Hebrew interface** (post-v1 T43), and other languages after it.
 - **Native wrapper** (post-v1 T41) once the PWA is proven.
 
+**From the research, held for updates.** Each has a place in the release train below or is waiting for data:
+
+- **Mock interviews** from the race engineer, built from the team's own evidence and questions, coaching rather than writing anything the team could paste into a portfolio. The natural next paid moment.
+- **Sponsor return.** Each obligation linked to the post, livery or stand panel that fulfils it; a monthly cash-flow forecast with a "sponsor pays late" case; a travel budget for a second, international campaign.
+- **Workshop detail.** The two machined sides as linked runs with datum, tool, stepover and post-processor; print jobs with material and outcome; outside machining with lead times; each part's source (kit, bought, team-made, sponsor-made) and the class's spares.
+- **CAD into the rules.** Overall dimensions read from a STEP file into the spec check, and the organiser's envelope shown over the model.
+- **Aero records** with the drag coefficient, the frontal area it used and the CFD set-up.
+- **Plan.** A second campaign when a team qualifies; saved baselines so plan against actual becomes evidence; the risk register's dated history; a sustainability log; photo consent and a teacher's approval for public posts.
+- **Season rollover**, carrying the handbook, sponsors, jobs and lessons into the next season.
+- **Benchmarks, with consent.** Pooled and anonymised paint mass, machining times and the length of a design-make-test loop: numbers no public source has and SubOne already records.
+
 ## 6. Release train
 
 An update every two weeks. Each pairs one engineering feature with one cosmetic pass, and says what is new in the product itself, so a returning team sees the change.
@@ -208,6 +225,9 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 | 4 · CAD in | STEP conversion and Onshape pull; shared 3D storage if not done before launch | Viewer: materials, lighting presets |
 | 5 · The engineer, wider | A4 test-data summary, A5 portfolio gaps | Race screen charts |
 | 6 · Race day | Pit display mode; offline logging at the track | Start lights and timing screens |
+| 7 · Sponsor return | Obligations linked to what fulfils them; cash-flow forecast with a late sponsor; the travel budget | Money board and sponsor drawer |
+| 8 · The interviews | Mock interviews from the race engineer (Pro), from the team's evidence and question bank | Pitch: the run-through timer full-screen |
+| 9 · Workshop detail | Two-sided machining runs, print jobs, outside machining, part sources and spares | Workshop and build list |
 
 **Cosmetic passes held back on purpose.** Each keeps to `docs/DESIGN.md`: white, no gradients, motion only where it shows what changed.
 
@@ -220,7 +240,19 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 
 ## 7. This round
 
-Committed on `claude/workspace`:
+The research round, 25 September, committed on `claude/workspace`:
+
+| Commit | What |
+|---|---|
+| `16b583f` | Rule sets by class and season, checked by the team; the spec check as a scrutineer's sheet for cars A and B, with near-limit warnings and ballast; the race engineer reads the team's own rules |
+| `802aa58` | Race runs say whether a change beats the cartridges' scatter; cartridge masses on runs |
+| `9614c0a` | Pitch: the judged talk, the interviews, the stand and the team's look; the talk on Today |
+| `f6527a7` | Portfolio limits from the rules, the submission date, the five jobs with backups, support in kind, reach past followers |
+| `df7da76` | Playbook steps link to where they are done; the wheel change against the clock |
+
+Nothing added in this round is paid. Each is a reason to open the workspace between meetings (a run-through, a question to practise, a check before machining), and the rules check stays free because a team should never pay to stay legal.
+
+The round before, 24 September:
 
 | Commit | What |
 |---|---|
@@ -238,3 +270,5 @@ Committed on `claude/workspace`:
 3. **The digest for students: opt-in or opt-out.** Recommended: opt-in for students, opt-out for teachers.
 4. **School invoices.** What a school pays for several teams.
 5. **The launch blockers in section 4**: O1 to O4, and the legal review.
+6. **The rule sets to ship (O3).** Five ship, all marked unverified: professional at the 2026 international final (the brief's figures, copied from version 1 of that final's rules, so a 48 g minimum), professional 2025-26 (50 g, one extract says 60 g), development 2026-27 (80 g) and 2025-26 (60 g), and entry 2025-26 (declarations only). Where no source gave a penalty or a limit the set says so and the team types it in. Check the international final's figures against its current issue before launch; a team's own confirmation overrides them either way.
+7. **The next paid moment.** Mock interviews from the race engineer (update 8), since they cost model calls and come when a team already rehearses in the product.

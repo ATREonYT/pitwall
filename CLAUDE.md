@@ -63,7 +63,13 @@ src/lib/season/sync.ts         keeps the season on screen and the team's records
 src/lib/billing/*              Free and Pro: plans, entitlements, the Stripe calls; docs/LAUNCH.md
 src/lib/car/engineering.ts     mass budget, drag per version, friction, measurements (unit tested)
 docs/LAUNCH.md                 the launch audit: done, needed, the daily process, money, release train
-src/lib/spec/*                 spec rules per year (JSON) + evaluator (unit tested)
+src/lib/spec/*                 rule sets by class and season (rulesets/index.ts), a team's own figures and
+                               confirmation (team.ts), the evaluator (unit tested)
+src/lib/pitch/model.ts         the judged talk, interviews, stand and identity: plan, run-through report,
+                               what to practise next (unit tested); screens in src/components/pitch
+src/lib/race/noise.ts          whether a version beats the cartridges' scatter (Welch's t-test)
+src/lib/season/jobs.ts         the five jobs every team has, holders, backups and gaps
+src/lib/portfolio/limits.ts    a portfolio's page limit: the team's, the rule set's, or unknown
 src/lib/cad/*                  loaders, STEP worker, version diff
 src/workers/*                  web workers
 supabase/migrations/*          SQL, incl. RLS policies
