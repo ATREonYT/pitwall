@@ -24,8 +24,12 @@ const b = messages.build;
  * furthest behind with a box to say what they will have done by the end of this session (a plan
  * that small is the one people keep). Parking the stint asks for the next step, which is the note
  * the next person reads. A tip for the part sits underneath, a different one each day.
+ *
+ * Compact, as Today shows it beside the next move, it keeps to the part and one button: the box
+ * for the goal opens when the session is started, the tip stays with the part, and someone with
+ * no part of their own sees nothing rather than an empty card.
  */
-export function WorkCard({ className }: { className?: string }) {
+export function WorkCard({ className, compact = false }: { className?: string; compact?: boolean }) {
   const season = useSeason((state) => state.season);
   const startSession = useSeason((state) => state.startSession);
   const endSession = useSeason((state) => state.endSession);
@@ -35,13 +39,16 @@ export function WorkCard({ className }: { className?: string }) {
   const session = season.sessions.find((entry) => entry.memberId === season.me);
   const [chosen, setChosen] = useState(mine[0]?.id ?? "");
   const [goal, setGoal] = useState("");
+  const [composing, setComposing] = useState(!compact);
   const part = season.build.parts.find((entry) => entry.id === (session ? session.partId : chosen)) ?? mine[0];
   const day = Math.floor(todayDate(season).getTime() / 86_400_000);
-  const tip = tipOfTheDay(part ? [part] : mine, day);
+  const tip = compact ? undefined : tipOfTheDay(part ? [part] : mine, day);
   const minutes = session && now !== null ? Math.max(0, Math.round((now - session.startedAt) / 60_000)) : null;
 
+  if (compact && !session && !part) return null;
+
   return (
-    <section className={cn("bg-panel border-border/50 flex flex-col gap-3 rounded-xl border px-4 py-4", className)} aria-labelledby="work-card-title">
+    <section className={cn("bg-panel border-border/50 flex flex-col rounded-xl border px-4", compact && !composing && !session ? "gap-1.5 py-3" : "gap-3 py-4", className)} aria-labelledby="work-card-title">
       <div className="flex items-center gap-2">
         <h2 id="work-card-title" className="col-head">
           {session ? s.now : s.yourPart}
@@ -65,6 +72,25 @@ export function WorkCard({ className }: { className?: string }) {
             </Button>
           </div>
         </>
+      ) : part && compact && !composing ? (
+        // One row until a session is started: the part, where it stands, and the two things to do.
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" onClick={() => open({ kind: "part", id: part.id })} className="hover:bg-accent/50 -mx-2 flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[0.9375rem] font-medium">{part.name}</span>
+              <span className="text-muted-foreground truncate text-xs">{part.next || b.noNext}</span>
+            </span>
+            <StageTrack part={part} />
+          </button>
+          <span className="flex items-center gap-3">
+            <Button size="sm" variant="outline" onClick={() => setComposing(true)}>
+              {s.start}
+            </Button>
+            <button type="button" onClick={() => open({ kind: "log", partId: part.id })} className="text-foreground/80 hover:text-foreground text-xs underline-offset-4 hover:underline">
+              {s.log}
+            </button>
+          </span>
+        </div>
       ) : part ? (
         <>
           <button type="button" onClick={() => open({ kind: "part", id: part.id })} className="hover:bg-accent/50 -mx-2 flex flex-col gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors">
@@ -74,6 +100,7 @@ export function WorkCard({ className }: { className?: string }) {
             </span>
             <span className="text-muted-foreground text-sm text-pretty">{part.next || b.noNext}</span>
           </button>
+          {composing ? (
           <form
             className="flex flex-col gap-2"
             onSubmit={(event) => {
@@ -101,6 +128,7 @@ export function WorkCard({ className }: { className?: string }) {
               </span>
             </label>
           </form>
+          ) : null}
           <button type="button" onClick={() => open({ kind: "log", partId: part.id })} className="text-foreground/80 hover:text-foreground w-fit text-xs underline-offset-4 hover:underline">
             {s.log}
           </button>

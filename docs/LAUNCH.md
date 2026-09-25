@@ -240,7 +240,22 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 
 ## 7. This round
 
-The research round, 25 September, committed on `claude/workspace`:
+The calm round, 25 September, from the research into comparable apps (City-boy, `reports/Team app UX layout and monetization.md`):
+
+- **Today in five modules.** The next move, what needs you, the season, the team, and the race engineer, in about half the height. Seventeen blocks went, including two feeds that repeated each other and four prompts that each asked to be started. "Needs you" is the only count on the screen. A new team sees its setup list where the team feed goes, with its first step already ticked.
+- **Plan in four tabs.** Calendar, timeline and board are views of one Schedule tab, and each person's last view is remembered. Old links to them still work.
+- **No prices for students.** A student at a Pro feature is told who manages the plan, with no button, price or countdown. Only adults see prices.
+- **Letter shortcuts can be turned off** (Settings, Keyboard), as WCAG 2.1.4 asks; Ctrl+K and ⌘K always open search.
+
+Still to build from the research's first wave, in order:
+
+1. The navigation frame: a personal block in the sidebar (Today, Inbox, My tasks), a phone bar each person can rearrange, and one header layout everywhere.
+2. Quiet by default for students: school hours added to the quiet hours, push only after opting in, number badges only for what needs action, and a weekly digest for teachers.
+3. Chat a safeguarding lead can approve: no one-to-one adult and student threads, a log nobody can edit, a report button, and adult approval before anything leaves the team.
+4. Every adult way to pay: the school's purchase order number on the invoice, a PDF quote, a VAT receipt, and a link a sponsor can pay; then the Schools pack (DPIA, data processing agreement, sub-processors, retention, AI statement, safeguarding, security, accessibility statement).
+5. Team-level measures counted by SubOne itself: weekly active teams, activation in the first 14 days, and how often each notification is acted on or muted.
+
+The research round before it, 25 September, committed on `claude/workspace`:
 
 | Commit | What |
 |---|---|
@@ -272,3 +287,6 @@ The round before, 24 September:
 5. **The launch blockers in section 4**: O1 to O4, and the legal review.
 6. **The rule sets to ship (O3).** Five ship, all marked unverified: professional at the 2026 international final (the brief's figures, copied from version 1 of that final's rules, so a 48 g minimum), professional 2025-26 (50 g, one extract says 60 g), development 2026-27 (80 g) and 2025-26 (60 g), and entry 2025-26 (declarations only). Where no source gave a penalty or a limit the set says so and the team types it in. Check the international final's figures against its current issue before launch; a team's own confirmation overrides them either way.
 7. **The next paid moment.** Mock interviews from the race engineer (update 8), since they cost model calls and come when a team already rehearses in the product.
+8. **The monthly price against the pass.** At £9 a month a UK season of six months costs £54, less than the £69 pass. The research suggests about £12 a month, or keeping £9 and making the pass the default everywhere a school or sponsor pays.
+9. **A "free forever" list.** Teachers trust a published list of what stays free and a promise never to move it into Pro; the backlashes at Strava, Garmin and WHOOP came from taking free things back. It is a commitment, so it is yours to make.
+10. **A School or Trust tier and a sponsor link.** Several teams on one invoice, and a checkout a sponsor pays with a "software partner" certificate the team can use as sponsorship evidence. Both need a price and a yes.

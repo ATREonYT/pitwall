@@ -131,8 +131,8 @@ export function NextMove() {
                     {f.start}
                   </Button>
                 ) : null}
-                <Button variant="ghost" size="sm" onClick={() => open({ kind: "task", id: focus.id })} aria-label={`${f.open}: ${focus.title}`}>
-                  {f.open}
+                <Button variant="ghost" size="sm" onClick={() => open({ kind: "task", id: focus.id })} aria-label={`${f.details}: ${focus.title}`}>
+                  {f.details}
                 </Button>
                 {ready > 1 ? (
                   <Button variant="ghost" size="sm" className="text-muted-foreground ml-auto" onClick={() => putOff(focus.id)}>

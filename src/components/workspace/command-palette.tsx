@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { messages } from "@/lib/messages";
 import { RAIL_ITEMS } from "@/lib/nav";
 import { useUi } from "@/lib/season/ui-store";
+import { lettersOn } from "@/lib/season/prefs";
 import { cn } from "@/lib/utils";
 import { ClipboardPen, Plus } from "lucide-react";
 
@@ -139,7 +140,8 @@ export function CommandKeys() {
         setOpen(!useUi.getState().palette);
         return;
       }
-      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      // Single letters only when this person has them on (Settings, Keyboard).
+      if (typing || event.metaKey || event.ctrlKey || event.altKey || !lettersOn()) return;
       if (event.key === "c" && !pendingG) {
         event.preventDefault();
         openDrawer({ kind: "new-task" });

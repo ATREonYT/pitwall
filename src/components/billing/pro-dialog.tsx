@@ -74,11 +74,12 @@ export function ProDialog() {
             <p className="text-sm font-medium">{fill(pro ? b.status.pro : b.status.free, { team })}</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <PlanColumn title={b.dialog.freeTitle} price={formatPrice(0)} items={list(b.freeList)} />
+              {/* Prices are for the adult who buys; a student sees what each plan does. */}
+              <PlanColumn title={b.dialog.freeTitle} price={buyer || preview ? formatPrice(0) : undefined} items={list(b.freeList)} />
               <PlanColumn
                 title={b.dialog.proTitle}
-                price={fill(b.perMonth, { price: formatPrice(PRICES.monthly) })}
-                sub={fill(b.perYear, { price: formatPrice(PRICES.yearly) })}
+                price={buyer || preview ? fill(b.perMonth, { price: formatPrice(PRICES.monthly) }) : undefined}
+                sub={buyer || preview ? fill(b.perYear, { price: formatPrice(PRICES.yearly) }) : undefined}
                 items={b.proList.map((item) => fill(item, { questions: PRO_LIMITS.questions }))}
                 highlight
               />
@@ -154,12 +155,12 @@ export function ProDialog() {
   );
 }
 
-function PlanColumn({ title, price, sub, items, highlight = false }: { title: string; price: string; sub?: string; items: string[]; highlight?: boolean }) {
+function PlanColumn({ title, price, sub, items, highlight = false }: { title: string; price?: string; sub?: string; items: string[]; highlight?: boolean }) {
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl p-4", highlight ? "bg-foreground text-background" : "bg-accent/50")}>
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium">{title}</span>
-        <span className="text-lg font-semibold tracking-tight">{price}</span>
+        {price ? <span className="text-lg font-semibold tracking-tight">{price}</span> : null}
         {sub ? <span className={cn("text-xs", highlight ? "text-background/70" : "text-muted-foreground")}>{sub}</span> : null}
       </div>
       <ul className="flex flex-col gap-1.5">

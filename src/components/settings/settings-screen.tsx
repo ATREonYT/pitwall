@@ -161,6 +161,19 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
           </div>
         </Section>
 
+        <Section label={t.keyboard}>
+          <Field label={t.shortcuts} hint={t.shortcutsNote} htmlFor="settings-shortcuts">
+            <Switch
+              id="settings-shortcuts"
+              checked={prefs.shortcuts}
+              onCheckedChange={(on) => {
+                prefs.setShortcuts(on);
+                toast.success(t.prefSaved);
+              }}
+            />
+          </Field>
+        </Section>
+
           </>
         }
         rail={

@@ -474,3 +474,17 @@ Alex asked whether anything else was needed for the site. Every public page and 
 - **The header folds before it breaks.** Below 900 pixels the links go into the menu button (they wrapped and pushed the buttons off the edge between 768 and 860). The menu scrolls when it is taller than the screen, so its last links can be reached on a phone. The product menu is three columns of three, and drops the tour card below 1100 pixels, where the tour is still under Resources.
 - **The form says what went wrong.** Fields that fail the check are marked and the first gets the focus, as the message always claimed. A full server or too many tries no longer tells someone to check fields that were fine.
 - **Pro's list says it includes Free.** The card lists only what Pro adds, so it now opens with "Everything in Free, and:".
+
+## 2026-09-25 · Calm first: Today in five modules, Plan in four tabs, no prices for students
+
+Alex asked for research into big apps with a similar idea, how to make SubOne look and work at its best without overstimulating anyone, good layout functions, monetization and how bigger apps build better experiences, and then to start building. The report is in City-boy (`reports/Team app UX layout and monetization.md`); its first wave starts here.
+
+- **Today answers two questions.** What should I do now, and is anything wrong. Five modules: the next move (with the person's part beside it), what needs you, where the season stands, the team, and the race engineer. The duplicate feeds, the tour banner, the tip, the race and talk cards and the 14-week strip left Today; their figures stay on Race, Pitch and the parts. A stint under way moves to the top, because it is what the person is doing now.
+- **One count on the screen.** "Needs you" is the only block with a number, so the number means something: someone waiting on your work, a teammate stuck, your check-in, and a manager's loose ends. A member sees warnings about their own tasks; a manager or teacher sees the team's.
+- **Teachers get the team's week** instead of a next move, and no race engineer, because a teacher writes nothing and asks nothing.
+- **The setup list replaces the team feed** until it is done or hidden, and its first step ("Open your team's workspace") is ticked from the start.
+- **The race engineer from Today never sends by itself.** Asking opens the rules check with the question typed in, so nothing is spent until the person presses the button there.
+- **Plan's formats are views, not tabs.** Calendar, timeline and board show the same work, so they sit in one Schedule tab behind a switch, remembered per browser; `?tab=calendar|timeline|board` still opens the view it names.
+- **Students see no price.** UK advertising rules forbid urging children to buy or to ask an adult to; the notes say who manages the plan and stop there.
+- **Letter shortcuts have an off switch**, for speech input and anyone who types by accident.
+

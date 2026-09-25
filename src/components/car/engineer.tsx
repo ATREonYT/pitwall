@@ -1,7 +1,7 @@
 "use client";
 
 import { Bot, ClipboardCheck, Send, ShieldCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/workspace/callout";
@@ -18,6 +18,7 @@ import { useSeason } from "@/lib/season/store";
 import type { Measurements } from "@/lib/spec/evaluate";
 import type { Evaluation, Ruleset } from "@/lib/spec/types";
 import { cn } from "@/lib/utils";
+import { useSearchParams } from "@/lib/workspace-navigation";
 
 const t = messages.screens.car.engineer;
 const NOTICE_KEY = "pitwall.ai-notice";
@@ -58,7 +59,15 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
   const priced = findings.filter((finding) => finding.priced);
   const points = priced.reduce((sum, finding) => sum + finding.points, 0);
   const unpriced = findings.length - priced.length;
-  const [question, setQuestion] = useState("");
+  // A question asked from Today arrives in the address, typed in and waiting, never sent for them.
+  const prefill = useSearchParams().get("ask")?.slice(0, 500) ?? "";
+  const [question, setQuestion] = useState(prefill);
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!prefill) return;
+    box.current?.scrollIntoView({ block: "center" });
+    box.current?.focus({ preventScroll: true });
+  }, [prefill]);
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
   const [noticeSeen, setNoticeSeen] = useState(true);
@@ -172,7 +181,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               void ask();
             }}
           >
-            <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} aria-label={t.askTitle} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/60" />
+            <input ref={box} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} aria-label={t.askTitle} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/60" />
             <Button type="submit" size="sm" disabled={busy || question.trim().length < 3}>
               <Send />
               {busy ? t.asking : t.ask}

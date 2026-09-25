@@ -1,8 +1,8 @@
 "use client";
 
-import { GripVertical, UserPlus } from "lucide-react";
+import { CalendarDays, ChartGantt, Columns3, GripVertical, UserPlus } from "lucide-react";
 import { useSearchParams } from "@/lib/workspace-navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CalendarTab } from "@/components/plan/calendar";
 import { PlaybookTab } from "@/components/plan/playbook-tab";
@@ -18,6 +18,7 @@ import { Row, Screen, Section } from "@/components/workspace/row";
 import { Meter } from "@/components/workspace/stat";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
+import { ViewSwitch } from "@/components/workspace/view-switch";
 import { fill, messages } from "@/lib/messages";
 import { OVERLOAD_HOURS_PER_WEEK, burnUp, criticalPath, hoursByWeek, memberById, milestoneById, milestoneProgress, shortDate, tasksForMilestone, todayDate, weekPosition, weekStart, workload } from "@/lib/season/derive";
 import { exampleSettings } from "@/lib/season/example";
@@ -34,7 +35,19 @@ const w = messages.workspace;
 const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
 const hours = (tasks: Task[]) => Math.round((tasks.reduce((sum, task) => sum + task.estimateMin, 0) / 60) * 10) / 10;
 
-/** Plan (SPEC §4.3) on the season: Calendar, the Playbook, Timeline, Board with drag, Workload, Risks. Deep-linkable by ?tab= and ?filter=. */
+/** The calendar, the timeline and the board show the same work, so they are views of one tab. */
+const SCHEDULE_VIEWS = ["calendar", "timeline", "board"] as const;
+type ScheduleView = (typeof SCHEDULE_VIEWS)[number];
+const VIEW_ICONS = { calendar: CalendarDays, timeline: ChartGantt, board: Columns3 } as const;
+const VIEW_KEY = "pitwall.plan.view";
+const asView = (value: string | null | undefined): ScheduleView | null => ((SCHEDULE_VIEWS as readonly string[]).includes(value ?? "") ? (value as ScheduleView) : null);
+
+/**
+ * Plan (SPEC §4.3) on the season, in four tabs: the Schedule (calendar, timeline or board, one
+ * switch between them, and the person's last choice remembered), the Playbook, Workload and Risks.
+ * Deep-linkable by ?tab=, ?view= and ?filter=; the old ?tab=calendar, timeline and board links
+ * still open their view.
+ */
 export function PlanScreen() {
   const season = useSeason((state) => state.season);
   const setTaskStatus = useSeason((state) => state.setTaskStatus);
@@ -42,6 +55,25 @@ export function PlanScreen() {
   const params = useSearchParams();
   const filter = params.get("filter") ?? "all";
   const [milestoneFilter, setMilestoneFilter] = useState<string>("all");
+  const [remembered, setRemembered] = useState<ScheduleView | null>(null);
+  // Read after the first paint: the server cannot know which view this person used last.
+  useEffect(() => {
+    try {
+      setRemembered(asView(window.localStorage.getItem(VIEW_KEY)));
+    } catch {
+      // No storage: every visit opens on the calendar.
+    }
+  }, []);
+  const view = asView(params.get("view")) ?? asView(params.get("tab")) ?? remembered ?? "calendar";
+  const chooseView = (next: ScheduleView) => {
+    replaceQuery({ view: next === "calendar" ? null : next, tab: null });
+    setRemembered(next);
+    try {
+      window.localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Remembered for this visit only.
+    }
+  };
   const { drag, handle } = useColumnDrag<TaskStatus>((id, to) => setTaskStatus(id, to));
   const isManager = season.members.find((member) => member.id === season.me)?.role === "manager";
 
@@ -72,10 +104,8 @@ export function PlanScreen() {
   const thisWeekHours = hoursByWeek(season)[season.team.week - 1] ?? 0;
   const nowBurn = burn.find((point) => point.week === season.team.week) ?? burn[burn.length - 1]!;
   const tabs = [
-    { value: "calendar", label: t.tabs.calendar },
+    { value: "schedule", label: t.tabs.schedule },
     { value: "playbook", label: t.tabs.playbook },
-    { value: "timeline", label: t.tabs.timeline },
-    { value: "board", label: t.tabs.board },
     { value: "workload", label: t.tabs.workload },
     { value: "risks", label: t.tabs.risks },
   ];
@@ -117,7 +147,7 @@ export function PlanScreen() {
       title={t.title}
       subtitle={t.blurb}
       tabs={tabs}
-      defaultValue="calendar"
+      defaultValue="schedule"
       actions={
         <>
           {isManager ? (
@@ -132,17 +162,12 @@ export function PlanScreen() {
         </>
       }
     >
-      <ViewTab value="calendar">
-        <CalendarTab />
-      </ViewTab>
-
-      <ViewTab value="playbook">
-        <Screen>
-          <PlaybookTab />
-        </Screen>
-      </ViewTab>
-
-      <ViewTab value="timeline">
+      <ViewTab value="schedule">
+        <div className="gutter flex items-center gap-3 px-4 pt-4 md:px-6">
+          <ViewSwitch label={t.views} value={view} options={SCHEDULE_VIEWS.map((key) => ({ value: key, label: t.tabs[key], icon: VIEW_ICONS[key] }))} onChange={chooseView} />
+        </div>
+        {view === "calendar" ? <CalendarTab /> : null}
+        {view === "timeline" ? (
        <Screen>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(15rem,1fr)] [&>*]:min-w-0">
           <div className="bg-panel border-border/50 rounded-xl border px-4 py-3.5">
@@ -222,9 +247,9 @@ export function PlanScreen() {
         />
         </div>
        </Screen>
-      </ViewTab>
+        ) : null}
 
-      <ViewTab value="board">
+        {view === "board" ? (
        <Screen>
         <div className="flex items-center gap-1.5 px-1">
           {(["all", "mine", "unassigned"] as const).map((key) => (
@@ -259,6 +284,13 @@ export function PlanScreen() {
         </Kanban>
         <DragGhost drag={drag}>{dragged ? <Card task={dragged} status={dragged.status} ghost /> : null}</DragGhost>
        </Screen>
+        ) : null}
+      </ViewTab>
+
+      <ViewTab value="playbook">
+        <Screen>
+          <PlaybookTab />
+        </Screen>
       </ViewTab>
 
       <ViewTab value="workload">

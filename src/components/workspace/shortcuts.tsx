@@ -10,6 +10,7 @@ import { messages } from "@/lib/messages";
 import { RAIL_ITEMS } from "@/lib/nav";
 import { COMMANDS } from "@/lib/season/commands";
 import { useUi } from "@/lib/season/ui-store";
+import { lettersOn } from "@/lib/season/prefs";
 import { tourHref, useTour } from "@/lib/tour";
 
 const h = messages.workspace.help;
@@ -27,7 +28,7 @@ export function Shortcuts() {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
-      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (typing || event.metaKey || event.ctrlKey || event.altKey || !lettersOn()) return;
       if (event.key === "?") {
         event.preventDefault();
         setOpen(!useUi.getState().help);

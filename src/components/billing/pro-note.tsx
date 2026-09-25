@@ -23,8 +23,9 @@ export function ProBadge({ className }: { className?: string }) {
 /**
  * Where a free team meets Pro: in place of the thing, at the moment it is wanted, saying what it
  * is and what the team keeps without it. The team's teacher or mentor gets the way to switch it
- * on; a student is told plainly who can, and is never asked to go and persuade them. In the sample
- * workspace the button shows the sample team on Pro instead.
+ * on. A student is told plainly who manages the plan and sees no button, price or countdown, so
+ * nothing on their screen asks them to buy or to persuade an adult to. In the sample workspace
+ * the button shows the sample team on Pro instead.
  */
 export function ProNote({ feature, className, compact = false }: { feature: Feature; className?: string; compact?: boolean }) {
   const role = useMyRole();
@@ -43,9 +44,11 @@ export function ProNote({ feature, className, compact = false }: { feature: Feat
         {compact ? null : <span className="text-muted-foreground text-sm text-pretty">{body}</span>}
         {!adult && !preview ? <span className="text-muted-foreground text-xs">{b.student}</span> : null}
       </div>
-      <Button size="sm" variant={adult || preview ? "default" : "outline"} className="shrink-0 self-start sm:self-center" onClick={() => setDialog(true)}>
-        {adult ? b.buy : preview ? b.preview.show : b.open}
-      </Button>
+      {adult || preview ? (
+        <Button size="sm" className="shrink-0 self-start sm:self-center" onClick={() => setDialog(true)}>
+          {adult ? b.buy : b.preview.show}
+        </Button>
+      ) : null}
     </div>
   );
 }

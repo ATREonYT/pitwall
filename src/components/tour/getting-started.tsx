@@ -6,13 +6,29 @@ import { useEffect } from "react";
 import Link from "@/lib/workspace-navigation";
 import { Segmented } from "@/components/charts/segmented";
 import { fill, messages } from "@/lib/messages";
-import { START_KEYS_MANAGER, START_KEYS_MEMBER, useOnboarding, type StartKey } from "@/lib/onboarding";
+import { START_KEYS_MANAGER, START_KEYS_MEMBER, startDone, useOnboarding, type StartKey } from "@/lib/onboarding";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { useTour } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
 const s = messages.start;
+
+/**
+ * Whether the setup list still has something to do, so Today can put it where the team feed goes
+ * until it is finished or hidden. False until the list has loaded from this browser.
+ */
+export function useSetupOpen(): boolean {
+  const season = useSeason((state) => state.season);
+  const ready = useOnboarding((state) => state.ready);
+  const done = useOnboarding((state) => state.done);
+  const hidden = useOnboarding((state) => state.hidden);
+  const hydrate = useOnboarding((state) => state.hydrate);
+  useEffect(() => hydrate(), [hydrate]);
+  if (!ready || hidden) return false;
+  const manager = season.members.find((member) => member.id === season.me)?.role === "manager";
+  return !(manager ? START_KEYS_MANAGER : START_KEYS_MEMBER).every((key) => startDone(key, done));
+}
 
 /**
  * Five things that teach the whole loop, each a button that does it. They tick themselves when
@@ -33,7 +49,7 @@ export function GettingStarted() {
   if (!ready || hidden) return null;
   const manager = season.members.find((member) => member.id === season.me)?.role === "manager";
   const keys = manager ? START_KEYS_MANAGER : START_KEYS_MEMBER;
-  const count = keys.filter((key) => done.includes(key)).length;
+  const count = keys.filter((key) => startDone(key, done)).length;
   const complete = count === keys.length;
 
   const focusNextMove = () => {
@@ -43,6 +59,7 @@ export function GettingStarted() {
   };
 
   const actions: Record<StartKey, { href?: string; run?: () => void }> = {
+    joined: {},
     tour: { run: startTour },
     finish: { run: focusNextMove },
     plan: { href: "/app/plan?tab=playbook" },
@@ -69,7 +86,7 @@ export function GettingStarted() {
         ) : (
           <ul className="flex flex-col">
             {keys.map((key) => {
-              const finished = done.includes(key);
+              const finished = startDone(key, done);
               const action = actions[key];
               const inner = (
                 <>

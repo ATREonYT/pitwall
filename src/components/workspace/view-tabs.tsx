@@ -11,6 +11,7 @@ import { replaceQuery } from "@/lib/season/url";
 
 /** The mark beside each view, so a row of views reads the way a database's views do. */
 const TAB_ICONS: Record<string, LucideIcon> = {
+  schedule: CalendarDays,
   calendar: CalendarDays,
   playbook: BookOpen,
   timeline: ChartGantt,

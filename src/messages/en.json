@@ -139,55 +139,6 @@
         "allDone": "Nothing left on your list. Check the board for more.",
         "estimate": "min"
       },
-      "blocking": {
-        "title": "You're blocking",
-        "waitsOn": "waits on",
-        "empty": "Nobody is waiting on you."
-      },
-      "checkin": {
-        "title": "Weekly check-in",
-        "body": "Done, doing, stuck. Three lines, one minute.",
-        "action": "Start check-in",
-        "done": "Check-in logged for this week.",
-        "week": "Week {week}"
-      },
-      "warnings": {
-        "title": "Warnings",
-        "show": "Show",
-        "none": "Nothing to warn about. Enjoy it."
-      },
-      "chat": {
-        "title": "Chat",
-        "unread": "{count} unread",
-        "latest": "Latest mention",
-        "open": "Open chat"
-      },
-      "strip": {
-        "event": "Event",
-        "deadline": "Deadline",
-        "week": "W{week}",
-        "weekOf": "{from} to {to}",
-        "now": "Now",
-        "due": "Due this week",
-        "none": "Nothing due",
-        "eventDay": "{name}",
-        "milestones": "Milestones",
-        "thisWeek": "This week"
-      },
-      "needs": {
-        "title": "What needs you",
-        "overdue": "Overdue",
-        "dueWeek": "Due this week",
-        "blocked": "Blocked",
-        "unowned": "No owner",
-        "clear": "Nothing overdue. Nothing blocked.",
-        "handOut": "Hand out"
-      },
-      "thisWeek": {
-        "title": "Running this week",
-        "none": "Nothing is scheduled for this week.",
-        "weeks": "Weeks {from} to {to}"
-      },
       "blurb": "What needs you today",
       "focus": {
         "title": "Your next move",
@@ -196,6 +147,7 @@
         "start": "Start",
         "done": "Done",
         "open": "Where it is done",
+        "details": "Details",
         "notNow": "Not now",
         "inProgress": "In progress",
         "then": "After that",
@@ -225,11 +177,6 @@
         "phase": "Now",
         "playbook": "Open the playbook"
       },
-      "attention": {
-        "title": "Needs attention",
-        "more": "Show {count} more",
-        "fewer": "Show fewer"
-      },
       "race": {
         "title": "Race time",
         "toFind": "{gap} s to find",
@@ -251,22 +198,6 @@
         "openChat": "Open chat",
         "done": "Got it"
       },
-      "team": {
-        "title": "The team today",
-        "now": "{name} on {part}",
-        "nowCar": "{name} on the car",
-        "nowMeta": "By the end: {goal}",
-        "minutes": "{minutes} min in",
-        "parked": "{name} parked {part}",
-        "parkedCar": "{name} worked on the car",
-        "parkedToday": "today",
-        "parkedYesterday": "yesterday",
-        "parkedNext": "Next: {next}",
-        "stuck": "{name} is stuck on {part}",
-        "stuckNobody": "{part} is stuck",
-        "help": "Help",
-        "quiet": "Nobody else has been on the car since yesterday."
-      },
       "unplanned": {
         "event": "Event date",
         "notSet": "Not set yet",
@@ -284,12 +215,60 @@
         "team": "Next question to practise: {question}",
         "empty": "Nobody has planned the talk yet. It is judged, and worth more than any portfolio.",
         "open": "Open Pitch"
+      },
+      "needsYou": {
+        "title": "Needs you",
+        "none": "Nothing needs you right now.",
+        "more": "Show {count} more",
+        "fewer": "Show fewer",
+        "waiting": "{name} is waiting on your {key}",
+        "stuck": "{name} is stuck on {part}",
+        "stuckNobody": "{part} is stuck",
+        "checkin": "Your check-in for week {week}",
+        "checkinMeta": "Done, doing, stuck. Three lines, one minute.",
+        "unowned": "{count} tasks have no owner",
+        "unownedOne": "One task has no owner",
+        "unownedMeta": "Nobody will pick them up until someone is named.",
+        "open": "Open",
+        "help": "Help",
+        "start": "Start",
+        "handOut": "Hand out",
+        "show": "Show"
+      },
+      "season": {
+        "title": "Season",
+        "week": "Week {week} of {total}",
+        "days": "days",
+        "running": "Running this week",
+        "none": "Nothing is scheduled for this week.",
+        "timeline": "Open the timeline",
+        "progress": "{done} of {total} done",
+        "deadline": "Deadline"
+      },
+      "feed": {
+        "recent": "Latest from the team",
+        "quiet": "Nothing from the team yet. What people do shows up here.",
+        "now": "{name} on {part}",
+        "nowCar": "{name} on the car",
+        "minutes": "{minutes} min",
+        "live": "On the car now"
+      },
+      "ask": {
+        "title": "Ask the race engineer",
+        "label": "AI",
+        "placeholder": "Ask about the rules or your car",
+        "submit": "Ask",
+        "note": "Answers come from your class's rules and your car's own measurements, and every question is logged for the team.",
+        "legal": "Is {version} legal under our class's rules?",
+        "ballast": "How much ballast would {version} need?",
+        "closest": "Which of {version}'s measurements sit closest to a limit?"
       }
     },
     "plan": {
       "title": "Plan",
       "empty": "No plan yet. Season setup comes next.",
       "tabs": {
+        "schedule": "Schedule",
         "calendar": "Calendar",
         "timeline": "Timeline",
         "board": "Board",
@@ -297,6 +276,7 @@
         "risks": "Risks",
         "playbook": "Playbook"
       },
+      "views": "View",
       "timeline": {
         "week": "W",
         "today": "Today",
@@ -1916,6 +1896,9 @@
         "digest": "One summary on Sunday evening.",
         "warnings": "Buffers, overloads and missed check-ins."
       },
+      "keyboard": "Keyboard",
+      "shortcuts": "Letter shortcuts",
+      "shortcutsNote": "c for a new task, g then a letter to jump, ? for help. Turn them off if you use speech input or tend to press keys by accident. Ctrl+K or ⌘K still opens search.",
       "profileNote": "How the rest of the team sees you.",
       "accountNote": "Yours to take back at any time.",
       "blurb": "You, your time, your notifications",
@@ -3681,21 +3664,14 @@
     "back": "Back",
     "finish": "Finish",
     "close": "End the tour",
-    "welcome": {
-      "title": "New here?",
-      "body": "This is a sample team six weeks into its season. A two-minute tour shows how the workspace carries a season from the first meeting to race day.",
-      "start": "Take the tour",
-      "later": "Not now",
-      "bodyTeam": "A two-minute tour shows where everything lives. Your workspace starts empty and fills in as the team works."
-    },
     "steps": {
       "next": {
         "title": "One thing at a time",
         "body": "Your next move, with why it matters and what done looks like. Two more wait behind it, and the rest stays out of sight until it is your turn."
       },
       "strip": {
-        "title": "The season on one line",
-        "body": "This week, the portfolio deadline and the event, with every milestone in the week it lands."
+        "title": "The season at a glance",
+        "body": "How far off the deadline and the event are, the week you are in, and what is running this week."
       },
       "playbook": {
         "title": "Everything the season asks",
@@ -3727,6 +3703,7 @@
     "doneTitle": "You are set up",
     "doneBody": "That is the whole loop. The rest of the season runs the same way.",
     "steps": {
+      "joined": "Open your team's workspace",
       "tour": "Take the two-minute tour",
       "finish": "Finish your next move",
       "plan": "Plan a missing step from the playbook",
@@ -4212,7 +4189,7 @@
     "buy": "Switch on Pro",
     "manage": "Manage billing",
     "invoice": "Pay by invoice",
-    "student": "Pro is bought for the whole team by its teacher or mentor.",
+    "student": "Your team's plan is managed by your teacher or mentor.",
     "yours": "Everything the team makes stays the team's on either plan, and can always be copied out as plain text.",
     "notConfigured": "Payments are not switched on for this workspace yet.",
     "dialog": {

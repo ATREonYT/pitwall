@@ -7,10 +7,19 @@ import { create } from "zustand";
  * when the person actually does it (see SeasonSignals), and the list is kept per browser so it
  * does not start over when the sample season does.
  */
-export type StartKey = "tour" | "finish" | "plan" | "checkin" | "handout" | "evidence";
+export type StartKey = "joined" | "tour" | "finish" | "plan" | "checkin" | "handout" | "evidence";
 
-export const START_KEYS_MANAGER: readonly StartKey[] = ["tour", "finish", "plan", "checkin", "handout"];
-export const START_KEYS_MEMBER: readonly StartKey[] = ["tour", "finish", "plan", "checkin", "evidence"];
+/**
+ * "joined" is ticked from the start: being in the workspace is the first step, and a list that
+ * opens with one done is one people carry on with.
+ */
+export const START_KEYS_MANAGER: readonly StartKey[] = ["joined", "tour", "finish", "plan", "checkin", "handout"];
+export const START_KEYS_MEMBER: readonly StartKey[] = ["joined", "tour", "finish", "plan", "checkin", "evidence"];
+
+/** Whether a step counts as done: the first always, the rest once the person has done them. */
+export function startDone(key: StartKey, done: readonly StartKey[]): boolean {
+  return key === "joined" || done.includes(key);
+}
 
 const KEY = "pitwall.start";
 

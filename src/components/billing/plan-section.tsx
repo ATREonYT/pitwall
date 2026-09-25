@@ -10,6 +10,7 @@ import { useMyRole, usePlan } from "@/lib/billing/store";
 import { shortDate } from "@/lib/season/derive";
 import { fill, messages } from "@/lib/messages";
 import { useSeason } from "@/lib/season/store";
+import { usePreviewMode } from "@/lib/workspace-navigation";
 
 const b = messages.billing;
 
@@ -23,6 +24,7 @@ export function PlanSection() {
   const questions = usePlan((state) => state.questions);
   const setDialog = usePlan((state) => state.setDialog);
   const role = useMyRole();
+  const preview = usePreviewMode();
   const season = useSeason((state) => state.season);
   const usage = usageOf(season, questions);
   const pro = isPro(plan);
@@ -60,9 +62,14 @@ export function PlanSection() {
         />
       ))}
       <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3">
-        <Button size="sm" variant={canBuy(role) && !pro ? "default" : "outline"} onClick={() => setDialog(true)}>
-          {canBuy(role) ? (pro ? b.manage : b.buy) : b.open}
-        </Button>
+        {/* Students see who manages the plan, never a way to buy it or its price. */}
+        {canBuy(role) || preview ? (
+          <Button size="sm" variant={canBuy(role) && !pro ? "default" : "outline"} onClick={() => setDialog(true)}>
+            {canBuy(role) ? (pro ? b.manage : b.buy) : b.open}
+          </Button>
+        ) : (
+          <span className="text-muted-foreground text-xs text-pretty">{b.student}</span>
+        )}
         <span className="text-muted-foreground text-xs text-pretty">{b.yours}</span>
       </div>
     </Section>
