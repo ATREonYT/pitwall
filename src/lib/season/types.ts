@@ -591,6 +591,16 @@ export interface Season {
   identity: Identity;
   /** Who holds each of the five jobs every team has, and who could step in for them. */
   cover: JobCover[];
+  /** Timed wheel changes, newest first. */
+  wheelChanges: WheelChange[];
+}
+
+/** One wheel off and back on, timed: practice for the pit-stop challenge. */
+export interface WheelChange {
+  id: Id;
+  memberId: Id;
+  seconds: number;
+  at: number;
 }
 
 /** The five jobs every team has; one person can hold several. */

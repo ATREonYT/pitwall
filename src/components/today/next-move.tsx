@@ -9,7 +9,7 @@ import { Due } from "@/components/workspace/due";
 import { Pill } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { criticalPath, milestoneById } from "@/lib/season/derive";
-import { playById } from "@/lib/season/playbook";
+import { PLAY_WHERE, playById } from "@/lib/season/playbook";
 import { WIP_LIMIT, nextUp, playCopy } from "@/lib/season/plan";
 import { useSeason } from "@/lib/season/store";
 import type { Task } from "@/lib/season/types";
@@ -104,6 +104,17 @@ export function NextMove() {
                     <dt>{f.doneLooks}</dt>
                     <dd>{copy.done}</dd>
                   </div>
+                  {focus?.playId && PLAY_WHERE[focus.playId] ? (
+                    <div>
+                      <dt className="sr-only">{f.open}</dt>
+                      <dd>
+                        <Link href={PLAY_WHERE[focus.playId]!} className="text-foreground inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline">
+                          {f.open}
+                          <ArrowRight className="size-3" aria-hidden="true" />
+                        </Link>
+                      </dd>
+                    </div>
+                  ) : null}
                 </dl>
               ) : null}
 

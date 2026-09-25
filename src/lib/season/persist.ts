@@ -101,6 +101,7 @@ export const COLLECTIONS: Collection[] = [
   top("questions", false),
   top("standItems", false),
   top("packing", false),
+  top("wheelChanges", true),
   {
     kind: "parts",
     get: (season) => season.build.parts as unknown as Item[],

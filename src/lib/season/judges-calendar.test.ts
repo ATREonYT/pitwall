@@ -103,3 +103,21 @@ describe("in the store", () => {
     expect(useSeason.getState().season.marketing.posts.find((post) => post.id === "p-1")).toMatchObject({ reach: 700, nonFollowerPct: 30 });
   });
 });
+
+describe("the wheel change", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("logs a timed change for whoever is signed in, newest first, to a tenth", () => {
+    useSeason.getState().logWheelChange(48.26);
+    const [latest] = useSeason.getState().season.wheelChanges;
+    expect(latest).toMatchObject({ memberId: "u-alex", seconds: 48.3 });
+    expect(useSeason.getState().season.activity[0]?.text).toContain("48.3 s");
+  });
+
+  it("is saved with the workspace", () => {
+    const before = blank();
+    const wheelChanges = [{ id: "wc-1", memberId: "u", seconds: 55.1, at: 1 }];
+    const changes = diffSeasons(before, { ...before, wheelChanges });
+    expect(applyRows(before, changes.map((change) => ({ ...change, seq: 1 }))).wheelChanges).toEqual(wheelChanges);
+  });
+});

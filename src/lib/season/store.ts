@@ -6,7 +6,7 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, Identity, JobCover, JudgeQuestion, TeamJob, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, Identity, JobCover, JudgeQuestion, TeamJob, WheelChange, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
@@ -145,6 +145,8 @@ interface SeasonState {
   addPackingTemplate: () => number;
   setPitch: (patch: Partial<PitchMeta>) => void;
   setIdentity: (patch: Partial<Identity>) => void;
+  /** A timed wheel change by whoever is signed in. */
+  logWheelChange: (seconds: number) => void;
   /** Who holds one of the five jobs, or who backs it up. */
   setJobCover: (job: TeamJob, patch: Partial<Pick<JobCover, "holderId" | "backupId">>) => void;
   /** A portfolio's page limit from the team's own rules; null goes back to the rule set's. */
@@ -982,6 +984,13 @@ export const useSeason = create<SeasonState>((set, get) => ({
     set((state) => {
       const season = { ...state.season, identity: { ...state.season.identity, ...patch } };
       return { season: logged(season, "evidence", fill(a.identity, { who: nameOf(season, season.me) })) };
+    }),
+
+  logWheelChange: (seconds) =>
+    set((state) => {
+      const change: WheelChange = { id: nextId("wc"), memberId: state.season.me, seconds: Math.round(seconds * 10) / 10, at: Date.now() };
+      const season = { ...state.season, wheelChanges: [change, ...state.season.wheelChanges] };
+      return { season: logged(season, "test", fill(a.wheelChange, { who: nameOf(season, season.me), time: `${change.seconds.toFixed(1)} s` })) };
     }),
 
   setJobCover: (job, patch) =>

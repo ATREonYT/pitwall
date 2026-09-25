@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ChevronDown, ChevronRight, CircleDashed, CircleMinus, CircleDot, Ellipsis, Settings2, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronRight, CircleDashed, CircleMinus, CircleDot, Ellipsis, Settings2, X } from "lucide-react";
+import Link from "@/lib/workspace-navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PointsBars, type PointsRow } from "@/components/charts/points-bars";
@@ -14,7 +15,7 @@ import { Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { addDays, memberById, shortDate, todayDate } from "@/lib/season/derive";
-import { PHASES, type AreaKey, type PhaseKey } from "@/lib/season/playbook";
+import { PHASES, PLAY_WHERE, type AreaKey, type PhaseKey } from "@/lib/season/playbook";
 import { coverage, playCopy, readiness, schedule, type PlayCoverage } from "@/lib/season/plan";
 import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/types";
@@ -144,6 +145,17 @@ function PlayRow({ entry, season, manager }: { entry: PlayCoverage; season: Seas
                 <dt>{messages.screens.today.focus.doneLooks}</dt>
                 <dd>{copy.done}</dd>
               </div>
+              {PLAY_WHERE[entry.play.id] ? (
+                <div>
+                  <dt className="sr-only">{pb.open}</dt>
+                  <dd>
+                    <Link href={PLAY_WHERE[entry.play.id]!} className="text-foreground inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline">
+                      {pb.open}
+                      <ArrowRight className="size-3" aria-hidden="true" />
+                    </Link>
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           </motion.div>
         ) : null}

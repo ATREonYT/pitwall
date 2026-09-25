@@ -106,5 +106,6 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
     pitch: BLANK_PITCH,
     identity: BLANK_IDENTITY,
     cover: BLANK_COVER,
+    wheelChanges: [],
   };
 }

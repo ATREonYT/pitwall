@@ -209,3 +209,14 @@ describe("buildSetup", () => {
     expect(missingPlays(season)).toEqual([]);
   });
 });
+
+describe("where each step is done", () => {
+  it("points only at steps that exist, and at screens of the workspace", async () => {
+    const { PLAYS, PLAY_WHERE } = await import("@/lib/season/playbook");
+    const ids = new Set(PLAYS.map((play) => play.id));
+    for (const [id, href] of Object.entries(PLAY_WHERE)) {
+      expect(ids.has(id)).toBe(true);
+      expect(href).toMatch(/^\/app\/(today|plan|car|race|money|marketing|pitch|portfolio|chat|team|settings)(\?tab=[a-z]+)?$/);
+    }
+  });
+});

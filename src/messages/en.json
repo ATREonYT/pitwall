@@ -195,7 +195,7 @@
         "doneLooks": "Done looks like",
         "start": "Start",
         "done": "Done",
-        "open": "Open",
+        "open": "Where it is done",
         "notNow": "Not now",
         "inProgress": "In progress",
         "then": "After that",
@@ -508,7 +508,7 @@
         "markDone": "Already done",
         "skip": "Leave out",
         "undo": "Undo",
-        "open": "Open",
+        "open": "Where it is done",
         "due": "Due {date}",
         "should": "By {date}",
         "phaseCount": "{done} of {total}",
@@ -1402,6 +1402,20 @@
         "noise": "{version} and {older} are {delta} s apart on average, which is inside the scatter of their runs. About {runs} runs of each would tell.",
         "tiny": "{version} and {older} are {delta} s apart on average, which is inside the scatter of their runs and too small for a track day to show.",
         "few": "Run at least {runs} of each of {version} and {older} before calling the change: one cartridge can push a fifth harder than the next."
+      },
+      "wheel": {
+        "title": "Wheel change",
+        "note": "An optional challenge at some events: one wheel off and back on in under a minute, on a reusable mounting with no glue. Timing it also proves the wheels are made to come off.",
+        "start": "Start the clock",
+        "stop": "Wheel back on",
+        "discard": "Discard",
+        "best": "Best",
+        "last": "Last",
+        "none": "No wheel changes timed yet.",
+        "saved": "{time} logged for {name}.",
+        "under": "under a minute",
+        "over": "over a minute",
+        "running": "Changing a wheel"
       }
     },
     "money": {
@@ -2572,7 +2586,8 @@
       "standReady": "{who} got {item} ready for the stand",
       "identity": "{who} updated the team's look",
       "job": "{who} made {name} {job}",
-      "jobBackup": "{who} made {name} the backup {job}"
+      "jobBackup": "{who} made {name} the backup {job}",
+      "wheelChange": "{who} changed a wheel in {time}"
     },
     "comment": {
       "title": "Comments",

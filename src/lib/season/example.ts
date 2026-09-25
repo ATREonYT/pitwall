@@ -436,6 +436,11 @@ export function exampleSeason(): Season {
       { job: "graphics", holderId: "u-dan", backupId: null },
       { job: "resources", holderId: "u-alex", backupId: null },
     ],
+    wheelChanges: [
+      { id: "wc-3", memberId: "u-maya", seconds: 52.4, at: at(2) },
+      { id: "wc-2", memberId: "u-noa", seconds: 71.8, at: at(2) },
+      { id: "wc-1", memberId: "u-maya", seconds: 64.1, at: at(3) },
+    ],
   };
 }
 

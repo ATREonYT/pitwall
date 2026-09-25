@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { StartLights } from "@/components/race/start-lights";
+import { WheelChangeSection } from "@/components/race/wheel-change";
 import { Screen, Section, SplitScreen } from "@/components/workspace/row";
 import { Stat, StatStrip } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
@@ -44,6 +45,7 @@ export function StartsView() {
         </Section>
       }
       rail={
+        <>
         <Section label={t.starters.title} count={summary.starters.length}>
           <ul className="flex flex-col">
             {summary.starters.map((starter) => {
@@ -74,6 +76,8 @@ export function StartsView() {
           </ul>
           <p className="text-muted-foreground px-2 pt-2 pb-1 text-xs text-pretty">{t.starters.note}</p>
         </Section>
+        <WheelChangeSection />
+        </>
       }
     />
   );

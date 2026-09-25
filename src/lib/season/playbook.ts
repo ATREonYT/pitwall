@@ -50,6 +50,50 @@ export const PHASE_AFTER: Record<PhaseKey, PhaseKey[]> = { setup: [], identity: 
 /** The length of season the dates below are written for. */
 export const TEMPLATE_WEEKS = 20;
 
+/**
+ * Where in the workspace each step is actually done, for the steps that have a place: the plan
+ * says what and when, and one press takes you to the screen that does it.
+ */
+export const PLAY_WHERE: Record<string, string> = {
+  "team-roles": "/app/team",
+  "read-rules": "/app/car?tab=spec",
+  "risk-register": "/app/plan?tab=risks",
+  "season-plan": "/app/plan?tab=timeline",
+  "team-identity": "/app/pitch?tab=identity",
+  budget: "/app/money?tab=budget",
+  "sponsor-pack": "/app/money",
+  "sponsor-outreach": "/app/money",
+  "social-accounts": "/app/marketing?tab=channels",
+  "marketing-plan": "/app/marketing",
+  cfd: "/app/car?tab=aero",
+  iterate: "/app/car?tab=versions",
+  "rules-check": "/app/car?tab=spec",
+  renders: "/app/car?tab=spec",
+  drawings: "/app/car?tab=spec",
+  "book-machine": "/app/car?tab=workshop",
+  cam: "/app/car?tab=workshop",
+  "dry-run": "/app/car?tab=workshop",
+  "machine-body": "/app/car?tab=workshop",
+  "wheels-wings": "/app/car",
+  "finish-paint": "/app/car",
+  assemble: "/app/car",
+  "spare-car": "/app/car",
+  "track-test": "/app/race?tab=runs",
+  "self-scrutineer": "/app/car?tab=spec",
+  "reaction-practice": "/app/race?tab=starts",
+  "pit-stop": "/app/race?tab=starts",
+  "pm-evidence": "/app/portfolio?tab=checklist",
+  "de-portfolio": "/app/portfolio?tab=checklist",
+  "enterprise-portfolio": "/app/portfolio?tab=checklist",
+  "ai-log": "/app/team",
+  submit: "/app/portfolio?tab=exports",
+  "pit-design": "/app/pitch?tab=stand",
+  "pit-build": "/app/pitch?tab=stand",
+  presentation: "/app/pitch",
+  rehearse: "/app/pitch",
+  pack: "/app/pitch?tab=stand",
+};
+
 const p = (id: string, phase: PhaseKey, area: AreaKey, role: RoleKey, tier: Tier, hours: number, weeksBefore: number, after: string[] = [], extra: Partial<Play> = {}): Play => ({
   id,
   phase,
