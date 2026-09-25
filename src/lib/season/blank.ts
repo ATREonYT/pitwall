@@ -3,6 +3,7 @@ import { addDays, seasonWeek } from "@/lib/season/persist";
 import type { Member, Season } from "@/lib/season/types";
 import { NO_TEAM_RULES } from "@/lib/spec/team";
 import { BLANK_IDENTITY, BLANK_PITCH } from "@/lib/pitch/model";
+import { BLANK_COVER } from "@/lib/season/jobs";
 
 /** Today in the person's own calendar, as an ISO date. */
 export function localToday(now = new Date()): string {
@@ -80,7 +81,8 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
     checkins: [],
     activity: [],
     specRecords: [],
-    portfolios: sample.portfolios.map((portfolio) => ({ ...portfolio, draftPages: 0 })),
+    // The checklists are the judges' criteria; the page limits come from the team's rules, not the sample's.
+    portfolios: sample.portfolios.map((portfolio) => ({ ...portfolio, pages: 0, draftPages: 0 })),
     exports: [],
     evidenceTags: {},
     marketing: { objectives: [], channels: [], posts: [], cadence: sample.marketing.cadence },
@@ -103,5 +105,6 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
     packing: [],
     pitch: BLANK_PITCH,
     identity: BLANK_IDENTITY,
+    cover: BLANK_COVER,
   };
 }

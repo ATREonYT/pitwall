@@ -110,9 +110,11 @@ export function workload(season: Season): { rows: WorkloadRow[]; unassignedHours
   return { rows, unassignedHours };
 }
 
-export function sponsorTotals(season: Season): { raised: number; pledged: number; target: number } {
+/** Cash received and pledged against the target, and support in kind priced from sponsors who said yes. */
+export function sponsorTotals(season: Season): { raised: number; pledged: number; target: number; inKind: number } {
   const sum = (stage: string) => season.sponsors.filter((sponsor) => sponsor.stage === stage).reduce((total, sponsor) => total + sponsor.amount, 0);
-  return { raised: sum("received"), pledged: sum("pledged"), target: season.team.fundraisingTarget };
+  const inKind = season.sponsors.filter((sponsor) => sponsor.stage === "received" || sponsor.stage === "pledged").reduce((total, sponsor) => total + (sponsor.inKindValue ?? 0), 0);
+  return { raised: sum("received"), pledged: sum("pledged"), target: season.team.fundraisingTarget, inKind };
 }
 
 export function budgetTotals(season: Season): { planned: number; actual: number } {

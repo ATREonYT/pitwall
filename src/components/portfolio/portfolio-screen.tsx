@@ -13,7 +13,10 @@ import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
 import { fill, messages } from "@/lib/messages";
 import { checklistCoverage, evidenceByWeek, memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
-import type { Evidence } from "@/lib/season/types";
+import type { Evidence, Portfolio } from "@/lib/season/types";
+import { pageLimit } from "@/lib/portfolio/limits";
+import { teamRuleset } from "@/lib/spec/team";
+import { addDays, shortDate } from "@/lib/season/derive";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +51,8 @@ export function PortfolioScreen() {
   // Every checklist criterion once, so a piece of evidence can say what it counts towards.
   const criteria = [...new Map(season.portfolios.flatMap((portfolio) => portfolio.criteria).map((criterion) => [criterion.tag, criterion])).values()];
   const days = [...new Set(season.evidence.map((entry) => entry.when))];
+  const ruleset = teamRuleset(season);
+  const limitOf = (portfolio: Portfolio) => pageLimit(portfolio, ruleset);
 
   function target(entry: Evidence): { href?: string; onClick?: () => void } {
     const link = entry.linked;
@@ -175,7 +180,7 @@ export function PortfolioScreen() {
           return (
             <Section
               key={portfolio.key}
-              label={`${t.evidence.sections[portfolio.section]} · ${fill(t.checklist.budget, { pages: portfolio.pages })}`}
+              label={`${t.evidence.sections[portfolio.section]} · ${limitOf(portfolio) ? fill(t.checklist.budget, { pages: limitOf(portfolio)!.pages }) : t.checklist.budgetUnknown}`}
               action={
                 <div className="flex items-center gap-3">
                   <span className="num text-muted-foreground hidden text-xs sm:inline">{fill(t.checklist.covered, { done, total: cov.covered.length })}</span>
@@ -223,17 +228,28 @@ export function PortfolioScreen() {
 
       <ViewTab value="exports">
        <Screen>
+        <DeadlineNote />
         {season.portfolios.map((portfolio) => {
           const history = season.exports.filter((record) => record.portfolioKey === portfolio.key);
           const lastExport = history[0];
           const since = season.evidence.filter((entry) => entry.section === portfolio.section).length - (lastExport ? Math.max(0, season.evidence.filter((entry) => entry.section === portfolio.section).length - 2) : 0);
+          const limit = limitOf(portfolio);
+          const over = limit ? portfolio.draftPages - limit.pages : 0;
           return (
-            <Section key={portfolio.key} label={t.evidence.sections[portfolio.section]} action={<Button variant="outline" size="xs" disabled title={t.exports.soon}>{t.exports.generate}</Button>}>
+            <Section key={portfolio.key} label={t.evidence.sections[portfolio.section]} action={<span className="flex items-center gap-1"><PageLimitDialog portfolioKey={portfolio.key} pages={portfolio.pagesByTeam ? portfolio.pages : null} /><Button variant="outline" size="xs" disabled title={t.exports.soon}>{t.exports.generate}</Button></span>}>
               <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                <Segmented done={portfolio.draftPages} total={portfolio.pages} tone="brand" className="w-32" label={t.exports.budget.replace("{used}", String(portfolio.draftPages)).replace("{limit}", String(portfolio.pages))} />
-                <span className="num text-xs">{fill(t.exports.budget, { used: portfolio.draftPages, limit: portfolio.pages })}</span>
+                {limit ? (
+                  <>
+                    <Segmented done={Math.min(portfolio.draftPages, limit.pages)} total={limit.pages} tone={over > 0 ? "danger" : "brand"} className="w-32" label={fill(t.exports.budget, { used: portfolio.draftPages, limit: limit.pages })} />
+                    <span className="num text-xs">{fill(t.exports.budget, { used: portfolio.draftPages, limit: limit.pages })}</span>
+                    <span className="text-muted-foreground text-xs">{limit.source === "rules" ? t.exports.fromRules : t.exports.fromTeam}</span>
+                  </>
+                ) : (
+                  <span className="text-warn text-xs">{t.exports.noLimit}</span>
+                )}
                 <span className="num text-muted-foreground ml-auto text-xs">{fill(t.exports.since, { count: Math.max(0, since) })}</span>
               </div>
+              {over > 0 ? <p className="text-danger px-3 pb-2 text-xs text-pretty">{fill(t.exports.over, { pages: over })}</p> : null}
               {history.length ? (
                 history.map((record) => <Row key={record.id} leading={<FileText className="text-muted-foreground size-4" aria-hidden="true" />} title={record.label} meta={`${record.when} · ${record.pages} ${t.exports.pagesWord} · ${t.exports.by} ${memberById(season, record.byId)?.name ?? ""}`} trailing={<Pill>{t.exports.draft}</Pill>} />)
               ) : (
@@ -250,5 +266,45 @@ export function PortfolioScreen() {
        </Screen>
       </ViewTab>
     </ViewTabs>
+  );
+}
+
+/** When the portfolios are due, and how far ahead of the event: a late one loses points. */
+function DeadlineNote() {
+  const team = useSeason((state) => state.season.team);
+  const days = team.event.deadlineDaysOut;
+  const text =
+    days > 0
+      ? fill(t.exports.due, { days, date: shortDate(addDays(new Date(`${team.today}T00:00:00Z`), days)), gap: team.event.daysOut - days, event: team.event.name })
+      : days === 0
+        ? t.exports.dueToday
+        : t.exports.duePast;
+  return <p className={cn("px-1 text-xs text-pretty", days <= 7 ? "text-warn" : "text-muted-foreground")}>{text}</p>;
+}
+
+/** The team's own page limit for a portfolio, from its event's rules, or back to the rule set's. */
+function PageLimitDialog({ portfolioKey, pages }: { portfolioKey: string; pages: number | null }) {
+  const setPortfolioPages = useSeason((state) => state.setPortfolioPages);
+  const d = t.exports.limitDialog;
+  return (
+    <QuickDialog
+      trigger={
+        <Button variant="ghost" size="xs">
+          {t.exports.setLimit}
+        </Button>
+      }
+      title={d.title}
+      description={d.description}
+      fields={[{ key: "pages", label: d.field, initial: pages ? String(pages) : "" }]}
+      submit={d.submit}
+      onSubmit={(values) => {
+        const raw = values.pages?.trim() ?? "";
+        if (!raw) return void setPortfolioPages(portfolioKey, null);
+        const value = Number(raw);
+        if (!Number.isInteger(value) || value < 1 || value > 60) return d.invalid;
+        setPortfolioPages(portfolioKey, value);
+      }}
+      success={d.saved}
+    />
   );
 }

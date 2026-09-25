@@ -6,7 +6,7 @@ import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, Identity, JudgeQuestion, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, Identity, JobCover, JudgeQuestion, TeamJob, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
@@ -74,7 +74,8 @@ interface SeasonState {
   startSession: (input: { partId: Id | null; goal: string }) => void;
   /** Stops my stint without logging anything. Logging work ends it too. */
   endSession: () => void;
-  addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number }) => void;
+  addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number; inKind?: string; inKindValue?: number | null }) => void;
+  updateSponsor: (id: Id, patch: Partial<Pick<Sponsor, "name" | "contact" | "amount" | "inKind" | "inKindValue">>) => void;
   inviteTeacher: (email: string) => void;
   regenerateCode: () => string;
   /** The code the server issued, shown at once rather than after the next sync. */
@@ -88,6 +89,8 @@ interface SeasonState {
   addChannelWeek: (channelId: Id, week: ChannelWeek) => void;
   addPost: (post: Omit<Post, "id">) => void;
   setPostStatus: (id: Id, status: PostStatus) => void;
+  /** A posted post's figures, from the channel's insights. */
+  setPostFigures: (id: Id, figures: Pick<Post, "reach" | "interactions" | "nonFollowerPct">) => void;
   addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null; /** The checklist criterion it counts towards. */ tag?: string }) => Evidence;
   /** Sends a message, or runs the slash command it starts with. */
   sendMessage: (channelId: Id, body: string) => CommandResult;
@@ -142,6 +145,10 @@ interface SeasonState {
   addPackingTemplate: () => number;
   setPitch: (patch: Partial<PitchMeta>) => void;
   setIdentity: (patch: Partial<Identity>) => void;
+  /** Who holds one of the five jobs, or who backs it up. */
+  setJobCover: (job: TeamJob, patch: Partial<Pick<JobCover, "holderId" | "backupId">>) => void;
+  /** A portfolio's page limit from the team's own rules; null goes back to the rule set's. */
+  setPortfolioPages: (key: string, pages: number | null) => void;
   reset: () => void;
 }
 
@@ -362,6 +369,11 @@ export const useSeason = create<SeasonState>((set, get) => ({
       season: { ...state.season, marketing: { ...state.season.marketing, posts: state.season.marketing.posts.map((post) => (post.id === id ? { ...post, status } : post)) } },
     })),
 
+  setPostFigures: (id, figures) =>
+    set((state) => ({
+      season: { ...state.season, marketing: { ...state.season.marketing, posts: state.season.marketing.posts.map((post) => (post.id === id ? { ...post, ...figures } : post)) } },
+    })),
+
   // A new version starts from the last one's numbers, because that is what the next one is measured against.
   addVersion: (input) => {
     const latest = get().season.versions[0];
@@ -469,10 +481,12 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   addSponsor: (input) =>
     set((state) => {
-      const sponsor: Sponsor = { id: nextId("s"), name: input.name, contact: input.contact, stage: input.stage, amount: input.amount, inKind: "", obligations: [] };
+      const sponsor: Sponsor = { id: nextId("s"), name: input.name, contact: input.contact, stage: input.stage, amount: input.amount, inKind: input.inKind ?? "", inKindValue: input.inKindValue ?? null, obligations: [] };
       const season = { ...state.season, sponsors: [...state.season.sponsors, sponsor] };
       return { season: logged(season, "sponsor", fill(a.sponsorAdded, { who: nameOf(season, season.me), name: sponsor.name }), { type: "sponsor", id: sponsor.id }) };
     }),
+
+  updateSponsor: (id, patch) => set((state) => ({ season: { ...state.season, sponsors: state.season.sponsors.map((sponsor) => (sponsor.id === id ? { ...sponsor, ...patch } : sponsor)) } })),
 
   inviteTeacher: (email) =>
     set((state) => {
@@ -969,6 +983,21 @@ export const useSeason = create<SeasonState>((set, get) => ({
       const season = { ...state.season, identity: { ...state.season.identity, ...patch } };
       return { season: logged(season, "evidence", fill(a.identity, { who: nameOf(season, season.me) })) };
     }),
+
+  setJobCover: (job, patch) =>
+    set((state) => {
+      const cover = state.season.cover.map((entry) => (entry.job === job ? { ...entry, ...patch } : entry));
+      const season = { ...state.season, cover };
+      const who = patch.holderId !== undefined ? patch.holderId : patch.backupId;
+      if (!who) return { season };
+      const jobName = messages.screens.team.jobs.names[job].toLowerCase();
+      return { season: logged(season, "assigned", fill(patch.holderId !== undefined ? a.job : a.jobBackup, { who: nameOf(season, season.me), name: nameOf(season, who), job: jobName })) };
+    }),
+
+  setPortfolioPages: (key, pages) =>
+    set((state) => ({
+      season: { ...state.season, portfolios: state.season.portfolios.map((portfolio) => (portfolio.key === key ? { ...portfolio, pages: pages ?? 0, pagesByTeam: pages !== null } : portfolio)) },
+    })),
 
   reset: () => set({ season: exampleSeason(), later: [] }),
 }));

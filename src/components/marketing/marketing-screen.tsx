@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2, Megaphone, Plus, Upload } from "lucide-react";
+import { ChartColumn, Link2, Megaphone, Plus, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { Row, Screen, Section } from "@/components/workspace/row";
 import { Meter, Stat, StatStrip } from "@/components/workspace/stat";
 import { Pill, Who } from "@/components/workspace/status";
 import { ViewTab, ViewTabs } from "@/components/workspace/view-tabs";
-import { byKind, cadence, engagementRate, growth, nudges, phaseProgress, sponsorDelivery } from "@/lib/marketing/insights";
+import { beyondFollowers, byKind, cadence, engagementRate, growth, nudges, phaseProgress, sponsorDelivery } from "@/lib/marketing/insights";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { fill, messages } from "@/lib/messages";
 import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
@@ -41,6 +42,7 @@ export function MarketingScreen() {
   const rate = useMemo(() => (channel ? growth(channel, FOLLOWER_TARGET) : null), [channel]);
   const pace = useMemo(() => (channel ? cadence(channel, season.marketing.cadence) : null), [channel, season.marketing.cadence]);
   const kinds = useMemo(() => byKind(season.marketing.posts), [season.marketing.posts]);
+  const beyond = useMemo(() => beyondFollowers(season.marketing.posts), [season.marketing.posts]);
   const delivery = useMemo(() => sponsorDelivery(season), [season]);
   const next = useMemo(() => nudges(season, FOLLOWER_TARGET), [season]);
   const latest = channel?.weeks[channel.weeks.length - 1];
@@ -191,8 +193,10 @@ export function MarketingScreen() {
                         <span className="row-meta num block truncate">
                           {t.kinds[post.kind]}
                           {post.status === "posted" ? ` · ${post.reach !== undefined ? fill(t.posts.figures, { reach: post.reach, interactions: post.interactions ?? 0 }) : t.posts.noFigures}` : ""}
+                          {post.status === "posted" && typeof post.nonFollowerPct === "number" ? ` · ${fill(t.posts.nonFollowers, { pct: post.nonFollowerPct })}` : ""}
                         </span>
                       </span>
+                      {post.status === "posted" ? <PostFigures post={post} /> : null}
                       <select value={post.status} onChange={(event) => setPostStatus(post.id, event.target.value as PostStatus)} aria-label={t.posts.status} className="border-border/60 bg-panel num h-7 rounded-lg border px-1.5 text-[0.6875rem] outline-none focus-visible:border-brand">
                         {STATUSES.map((status) => (
                           <option key={status} value={status}>
@@ -206,6 +210,19 @@ export function MarketingScreen() {
                 })}
             </Section>
             <div className="flex flex-col gap-(--screen-gap)">
+              <Section label={t.posts.beyond.title}>
+                <div className="flex flex-col gap-1.5 px-2 pt-1 pb-2">
+                  <p className="text-muted-foreground text-xs text-pretty">{t.posts.beyond.note}</p>
+                  {beyond ? (
+                    <>
+                      <p className="text-sm">{fill(t.posts.beyond.average, { pct: beyond.averagePct, count: beyond.count })}</p>
+                      {beyond.best ? <p className="text-muted-foreground text-xs">{fill(t.posts.beyond.best, { post: beyond.best.title, pct: beyond.best.nonFollowerPct ?? 0 })}</p> : null}
+                    </>
+                  ) : (
+                    <p className="text-muted-foreground text-sm text-pretty">{t.posts.beyond.none}</p>
+                  )}
+                </div>
+              </Section>
               <Section label={t.posts.byKind}>
                 <p className="text-muted-foreground px-2 pt-1 pb-2 text-xs">{t.posts.byKindNote}</p>
                 {kinds.map((entry) => (
@@ -396,5 +413,38 @@ function PostForm({ channelId, onAdd }: { channelId: string; onAdd: (post: Omit<
       <input type="number" value={days} onChange={(event) => setDays(event.target.value)} aria-label={t.posts.when} className="num border-border/60 h-7 w-14 rounded-lg border bg-transparent px-1.5 text-right text-xs outline-none" />
       <Button type="submit" size="xs">{t.posts.add}</Button>
     </form>
+  );
+}
+
+/** A posted post's figures, typed in from the channel's insights, the non-follower share with them. */
+function PostFigures({ post }: { post: Post }) {
+  const setPostFigures = useSeason((state) => state.setPostFigures);
+  const d = t.posts.figuresDialog;
+  return (
+    <QuickDialog
+      trigger={
+        <Button size="icon" variant="ghost" className="size-7 shrink-0" aria-label={fill(d.title, { post: post.title })} title={t.posts.figuresButton}>
+          <ChartColumn className="size-3.5" />
+        </Button>
+      }
+      title={fill(d.title, { post: post.title })}
+      description={d.description}
+      fields={[
+        { key: "reach", label: d.reach, type: "number", initial: post.reach !== undefined ? String(post.reach) : "" },
+        { key: "interactions", label: d.interactions, type: "number", initial: post.interactions !== undefined ? String(post.interactions) : "" },
+        { key: "nonFollowers", label: d.nonFollowers, type: "number", initial: post.nonFollowerPct !== undefined ? String(post.nonFollowerPct) : "" },
+      ]}
+      submit={d.submit}
+      onSubmit={(values) => {
+        const read = (value: string | undefined) => (value?.trim() ? Number(value) : undefined);
+        const reach = read(values.reach);
+        const interactions = read(values.interactions);
+        const pct = read(values.nonFollowers);
+        const bad = (value: number | undefined, max = Number.POSITIVE_INFINITY) => value !== undefined && (!Number.isFinite(value) || value < 0 || value > max);
+        if (bad(reach) || bad(interactions) || bad(pct, 100)) return d.invalid;
+        setPostFigures(post.id, { reach, interactions, nonFollowerPct: pct === undefined ? undefined : Math.round(pct) });
+      }}
+      success={fill(d.saved, { post: post.title })}
+    />
   );
 }

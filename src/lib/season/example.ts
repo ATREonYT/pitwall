@@ -188,7 +188,7 @@ export function exampleSeason(): Season {
     ],
     sponsors: [
       { id: "s-1", name: "Northgate Tools", contact: "Priya S.", stage: "received", amount: 800, inKind: "", obligations: [{ label: "Logo on car", done: true }, { label: "Pit display", done: true }, { label: "Instagram post", done: true }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
-      { id: "s-2", name: "Harbour Print", contact: "Tom L.", stage: "received", amount: 0, inKind: "Pit display print", obligations: [{ label: "Logo on car", done: true }, { label: "Pit display", done: true }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
+      { id: "s-2", name: "Harbour Print", contact: "Tom L.", stage: "received", amount: 0, inKind: "Pit display print", inKindValue: 120, obligations: [{ label: "Logo on car", done: true }, { label: "Pit display", done: true }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
       { id: "s-3", name: "Fenwick Engineering", contact: "Ravi K.", stage: "pledged", amount: 1200, inKind: "", obligations: [{ label: "Logo on car", done: false }, { label: "Pit display", done: false }, { label: "Instagram post", done: false }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
       { id: "s-4", name: "Corner Bakery", contact: "Ella M.", stage: "contacted", amount: 150, inKind: "", obligations: [{ label: "Logo on car", done: false }, { label: "Thank-you letter", done: false }, { label: "Portfolio mention", done: false }] },
       { id: "s-5", name: "Ridge Composites", contact: "Sam O.", stage: "prospect", amount: 0, inKind: "Carbon offcuts", obligations: [{ label: "Logo on car", done: false }, { label: "Pit display", done: false }, { label: "Portfolio mention", done: false }] },
@@ -299,11 +299,11 @@ export function exampleSeason(): Season {
         },
       ],
       posts: [
-        { id: "p-1", channelId: "ch-ig", title: "Meet the team", kind: "team", status: "posted", dayOffset: -34, ownerId: "u-dan", sponsorId: null, reach: 640, interactions: 58 },
-        { id: "p-2", channelId: "ch-ig", title: "First CFD result, colour map", kind: "build", status: "posted", dayOffset: -22, ownerId: "u-noa", sponsorId: null, reach: 1310, interactions: 120 },
-        { id: "p-3", channelId: "ch-ig", title: "Northgate Tools on the sidepod", kind: "sponsor", status: "posted", dayOffset: -15, ownerId: "u-dan", sponsorId: "s-1", reach: 720, interactions: 44 },
-        { id: "p-4", channelId: "ch-ig", title: "v4 body off the CNC", kind: "build", status: "posted", dayOffset: -9, ownerId: "u-maya", sponsorId: null, reach: 1880, interactions: 171 },
-        { id: "p-5", channelId: "ch-ig", title: "Test runs 13 to 18, slow-mo", kind: "behind", status: "posted", dayOffset: -3, ownerId: "u-maya", sponsorId: null, reach: 2210, interactions: 188 },
+        { id: "p-1", channelId: "ch-ig", title: "Meet the team", kind: "team", status: "posted", dayOffset: -34, ownerId: "u-dan", sponsorId: null, reach: 640, interactions: 58, nonFollowerPct: 22 },
+        { id: "p-2", channelId: "ch-ig", title: "First CFD result, colour map", kind: "build", status: "posted", dayOffset: -22, ownerId: "u-noa", sponsorId: null, reach: 1310, interactions: 120, nonFollowerPct: 48 },
+        { id: "p-3", channelId: "ch-ig", title: "Northgate Tools on the sidepod", kind: "sponsor", status: "posted", dayOffset: -15, ownerId: "u-dan", sponsorId: "s-1", reach: 720, interactions: 44, nonFollowerPct: 31 },
+        { id: "p-4", channelId: "ch-ig", title: "v4 body off the CNC", kind: "build", status: "posted", dayOffset: -9, ownerId: "u-maya", sponsorId: null, reach: 1880, interactions: 171, nonFollowerPct: 63 },
+        { id: "p-5", channelId: "ch-ig", title: "Test runs 13 to 18, slow-mo", kind: "behind", status: "posted", dayOffset: -3, ownerId: "u-maya", sponsorId: null, reach: 2210, interactions: 188, nonFollowerPct: 71 },
         { id: "p-6", channelId: "ch-ig", title: "Wing bracket print, timelapse", kind: "build", status: "scheduled", dayOffset: 2, ownerId: "u-dan", sponsorId: null },
         { id: "p-7", channelId: "ch-ig", title: "Thank you post for every sponsor", kind: "sponsor", status: "drafted", dayOffset: 5, ownerId: "u-dan", sponsorId: null },
         { id: "p-8", channelId: "ch-ig", title: "Countdown: 10 days to the regional final", kind: "event", status: "idea", dayOffset: EVENT_DAYS - 10, ownerId: null, sponsorId: null },
@@ -428,6 +428,14 @@ export function exampleSeason(): Season {
       logoNote: "Team drive, Brand folder: logo, logo on dark, icon",
       follows: { car: true, stand: false, portfolios: true, slides: true, social: true, clothing: false },
     },
+    // Four people, five jobs: Alex holds two, and two jobs have nobody behind them yet.
+    cover: [
+      { job: "manager", holderId: "u-alex", backupId: "u-dan" },
+      { job: "design", holderId: "u-noa", backupId: "u-maya" },
+      { job: "manufacturing", holderId: "u-maya", backupId: "u-noa" },
+      { job: "graphics", holderId: "u-dan", backupId: null },
+      { job: "resources", holderId: "u-alex", backupId: null },
+    ],
   };
 }
 

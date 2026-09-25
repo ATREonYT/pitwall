@@ -72,6 +72,11 @@ export interface Ruleset {
   ballastFactor: number | null;
   /** How many wheels a per-wheel penalty counts. */
   wheels: number;
+  /**
+   * The most pages each judged portfolio may have, where the rules found say, covers included.
+   * Judges stop reading at the limit, so a page past it scores nothing.
+   */
+  portfolioPages: Partial<Record<"design_engineering" | "project_management" | "enterprise", number>>;
   rules: Rule[];
 }
 

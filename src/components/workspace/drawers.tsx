@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Due } from "@/components/workspace/due";
 import { Frame, Line } from "@/components/workspace/drawer-frame";
 import { LogDrawer, PartDrawer } from "@/components/build/drawers";
+import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { Segmented } from "@/components/charts/segmented";
@@ -298,7 +299,10 @@ function SponsorDrawer({ id }: { id: Id }) {
       <Line label={t.sponsor.amount}>
         <span className="num">{sponsor.amount ? sponsor.amount.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }) : t.none}</span>
       </Line>
-      {sponsor.inKind ? <Line label={t.sponsor.inKind}>{sponsor.inKind}</Line> : null}
+      {sponsor.inKind ? <Line label={t.sponsor.inKind}>{sponsor.inKindValue ? fill(t.sponsor.worth, { what: sponsor.inKind, amount: sponsor.inKindValue.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }) }) : sponsor.inKind}</Line> : null}
+      <div className="flex justify-end px-5 pb-1">
+        <EditSponsor sponsorId={sponsor.id} />
+      </div>
       <div className="flex h-9 items-center justify-between px-5">
         <span className="col-head">{t.sponsor.obligations}</span>
         <span className="num text-muted-foreground text-xs">{fill(t.sponsor.done, { done, total: sponsor.obligations.length })}</span>
@@ -312,6 +316,38 @@ function SponsorDrawer({ id }: { id: Id }) {
         ))}
       </div>
     </Frame>
+  );
+}
+
+/** Cash and support in kind for one sponsor, both of which count. */
+function EditSponsor({ sponsorId }: { sponsorId: Id }) {
+  const sponsor = useSeason((state) => state.season.sponsors.find((entry) => entry.id === sponsorId));
+  const updateSponsor = useSeason((state) => state.updateSponsor);
+  const d = t.sponsor.editDialog;
+  if (!sponsor) return null;
+  return (
+    <QuickDialog
+      trigger={
+        <Button size="xs" variant="ghost">
+          {t.sponsor.edit}
+        </Button>
+      }
+      title={d.title}
+      description={d.description}
+      fields={[
+        { key: "amount", label: d.amount, type: "number", initial: String(sponsor.amount) },
+        { key: "inKind", label: d.inKind, initial: sponsor.inKind },
+        { key: "inKindValue", label: d.inKindValue, type: "number", initial: sponsor.inKindValue ? String(sponsor.inKindValue) : "" },
+      ]}
+      submit={d.submit}
+      onSubmit={(values) => {
+        const amount = values.amount?.trim() ? Number(values.amount) : 0;
+        const worth = values.inKindValue?.trim() ? Number(values.inKindValue) : null;
+        if (!Number.isFinite(amount) || amount < 0 || (worth !== null && (!Number.isFinite(worth) || worth < 0))) return d.invalid;
+        updateSponsor(sponsor.id, { amount, inKind: values.inKind?.trim() ?? "", inKindValue: worth });
+      }}
+      success={fill(d.saved, { name: sponsor.name })}
+    />
   );
 }
 

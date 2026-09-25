@@ -1,6 +1,7 @@
 import type { Season } from "@/lib/season/types";
 import { normalizeTeamRules } from "@/lib/spec/team";
 import { normalizeIdentity, normalizePitch } from "@/lib/pitch/model";
+import { normalizeCover } from "@/lib/season/jobs";
 
 /**
  * How a team's season is stored: one record per thing (a task, a run, a part), so two people
@@ -149,6 +150,7 @@ export const SINGLES: Single[] = [
   { kind: "rules", get: (season) => season.rules, set: (season, value) => ({ ...season, rules: normalizeTeamRules(value) }) },
   { kind: "pitch", get: (season) => season.pitch, set: (season, value) => ({ ...season, pitch: normalizePitch(value) }) },
   { kind: "identity", get: (season) => season.identity, set: (season, value) => ({ ...season, identity: normalizeIdentity(value) }) },
+  { kind: "cover", get: (season) => season.cover, set: (season, value) => ({ ...season, cover: normalizeCover(value) }) },
   { kind: "buildMeta", get: (season) => season.build.versionId, set: (season, value) => ({ ...season, build: { ...season.build, versionId: String((value as { versionId?: string }).versionId ?? "") } }), encode: (season) => ({ versionId: season.build.versionId }) },
   {
     kind: "teamMeta",

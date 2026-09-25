@@ -328,6 +328,8 @@ export interface Sponsor {
   stage: "prospect" | "contacted" | "pledged" | "received";
   amount: number;
   inKind: string;
+  /** What the support in kind would cost to buy, so it counts next to cash; null when nobody has priced it. */
+  inKindValue?: number | null;
   obligations: Obligation[];
 }
 
@@ -434,8 +436,10 @@ export interface ChecklistCriterion {
 export interface Portfolio {
   key: string;
   section: EvidenceSection;
-  /** Page budget from the ruleset. */
+  /** The team's own page limit; 0 when it has not set one and the rule set's applies. */
   pages: number;
+  /** The team typed the limit in from its own rules, over whatever the rule set says. */
+  pagesByTeam?: boolean;
   /** Pages drafted so far. */
   draftPages: number;
   criteria: ChecklistCriterion[];
@@ -497,6 +501,8 @@ export interface Post {
   /** Filled in once it is posted, from the channel's insights. */
   reach?: number;
   interactions?: number;
+  /** Share of its views from people who do not follow the team yet, 0 to 100: growth, where followers are only size. */
+  nonFollowerPct?: number;
 }
 
 export interface Marketing {
@@ -583,6 +589,17 @@ export interface Season {
   pitch: PitchMeta;
   /** The team's look, which the car, the stand, the talk and every document follow. */
   identity: Identity;
+  /** Who holds each of the five jobs every team has, and who could step in for them. */
+  cover: JobCover[];
+}
+
+/** The five jobs every team has; one person can hold several. */
+export type TeamJob = "manager" | "design" | "manufacturing" | "graphics" | "resources";
+
+export interface JobCover {
+  job: TeamJob;
+  holderId: Id | null;
+  backupId: Id | null;
 }
 
 /** What a part of the talk answers for the judges, so the outline covers every area they score. */

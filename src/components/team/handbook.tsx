@@ -55,11 +55,15 @@ export function HandbookSection() {
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="row-title text-pretty">{page.title}</span>
               <span className="text-foreground/80 text-[0.8125rem] text-pretty">{page.body}</span>
-              <span className="row-meta">
-                {memberById(season, page.byId)?.name ?? ""} · <When at={page.at} />
+              <span className="row-meta flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span>
+                  {memberById(season, page.byId)?.name ?? ""} · <When at={page.at} />
+                </span>
+                {/* Under the text rather than beside it, so a narrow rail never squeezes the lesson into a column. */}
+                {page.auto ? <Pill>{h.auto}</Pill> : null}
               </span>
             </span>
-            {page.auto ? <Pill className="shrink-0">{h.auto}</Pill> : <Who name={memberById(season, page.byId)?.name ?? "?"} className="shrink-0" />}
+            {page.auto ? null : <Who name={memberById(season, page.byId)?.name ?? "?"} className="shrink-0" />}
           </li>
         ))}
       </ul>

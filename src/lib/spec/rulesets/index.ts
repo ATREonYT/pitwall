@@ -24,7 +24,7 @@ function declared(key: RuleKey, input: BooleanInput): BooleanRule {
   return { kind: "boolean", key, label: L[key].label, sourceClause: "", penalty: null, ...input };
 }
 
-function set(id: keyof typeof S, ruleClass: RuleClass, season: string, extra: Pick<Ruleset, "ballastFactor">, rules: Rule[]): Ruleset {
+function set(id: keyof typeof S, ruleClass: RuleClass, season: string, extra: Pick<Ruleset, "ballastFactor" | "portfolioPages">, rules: Rule[]): Ruleset {
   return { id, ruleClass, season, name: S[id].name, basis: S[id].basis, unverified: true, startPoints: 100, wheels: 4, rules, ...extra };
 }
 
@@ -43,7 +43,7 @@ const haloNotch = () => measured("halo_notch_mm", { unit: "mm", min: 33, max: 35
  * it copied from version 1 of that final's technical regulations; the chamber, halo notch, ballast
  * and pit-stop checks come from extracts of the same year's rules.
  */
-const final2026 = set("final-2026", "professional", "2026", { ballastFactor: 2 }, [
+const final2026 = set("final-2026", "professional", "2026", { ballastFactor: 2, portfolioPages: { enterprise: 12, project_management: 5 } }, [
   measured("mass_g", { unit: "g", min: 48.0, penaltyPerUnit: 10, sourceClause: "T2.1", category: "performance" }),
   measured("width_mm", { unit: "mm", min: 65, max: 85, penaltyPerUnit: 5, sourceClause: "T3.2", category: "general" }),
   measured("height_mm", { unit: "mm", max: 65, penaltyPerUnit: 5, sourceClause: "T3.3", category: "general" }),
@@ -66,7 +66,7 @@ const final2026 = set("final-2026", "professional", "2026", { ballastFactor: 2 }
 ]);
 
 /** The top class in national competitions in 2025-26, which used the 2025 final's rules. */
-const professional2526 = set("professional-2025-26", "professional", "2025-26", { ballastFactor: null }, [
+const professional2526 = set("professional-2025-26", "professional", "2025-26", { ballastFactor: null, portfolioPages: { enterprise: 10, project_management: 5 } }, [
   measured("mass_g", { unit: "g", min: 50.0, category: "performance" }),
   measured("width_mm", { unit: "mm", min: 65, max: 85, category: "general" }),
   measured("height_mm", { unit: "mm", max: 65, category: "general" }),
@@ -87,7 +87,7 @@ const professional2526 = set("professional-2025-26", "professional", "2025-26", 
 
 /** The development class, 2025-26: kit parts, a machined or printed body, a 60 g minimum. */
 function development(id: "development-2025-26" | "development-2026-27", season: string, minMassG: number): Ruleset {
-  return set(id, "development", season, { ballastFactor: 2 }, [
+  return set(id, "development", season, { ballastFactor: 2, portfolioPages: { enterprise: 5, project_management: 5 } }, [
     // 10 points for 0.1 to 1.0 g short, rising to 30 for 2.1 to 3.0 g: 10 a started gram, at most 30.
     measured("mass_g", { unit: "g", min: minMassG, penaltyPerUnit: 10, cap: 30, category: "performance" }),
     measured("length_mm", { unit: "mm", min: 170, max: 210, category: "general" }),
@@ -110,7 +110,7 @@ function development(id: "development-2025-26" | "development-2026-27", season: 
 }
 
 /** The entry class: kit wheels, axles and guides, checked by declaration rather than by gauge. */
-const entry2526 = set("entry-2025-26", "entry", "2025-26", { ballastFactor: null }, [
+const entry2526 = set("entry-2025-26", "entry", "2025-26", { ballastFactor: null, portfolioPages: {} }, [
   measured("mass_g", { unit: "g", category: "performance" }),
   declared("kit_parts", { category: "general" }),
   declared("tether_guides", { category: "safety" }),

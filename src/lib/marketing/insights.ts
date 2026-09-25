@@ -139,3 +139,22 @@ export function nudges(season: Season, target: number): Nudge[] {
   if (unowned > 0) out.push({ kind: "unowned", count: unowned });
   return out;
 }
+
+export interface Beyond {
+  /** Average share of views from non-followers, over the posts that have it. */
+  averagePct: number;
+  count: number;
+  best: Post | null;
+}
+
+/**
+ * How far past its followers the team reaches: the average non-follower share of its posts, and
+ * the post that reached furthest. Null until at least one post has the figure.
+ */
+export function beyondFollowers(posts: readonly Post[]): Beyond | null {
+  const measured = posts.filter((post) => post.status === "posted" && typeof post.nonFollowerPct === "number");
+  if (measured.length === 0) return null;
+  const averagePct = Math.round(measured.reduce((sum, post) => sum + post.nonFollowerPct!, 0) / measured.length);
+  const best = measured.reduce<Post | null>((top, post) => (!top || post.nonFollowerPct! > top.nonFollowerPct! ? post : top), null);
+  return { averagePct, count: measured.length, best };
+}

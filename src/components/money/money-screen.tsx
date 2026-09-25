@@ -57,7 +57,11 @@ export function MoneyScreen() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="row-title truncate">{sponsor.name}</div>
-          <div className="text-muted-foreground truncate text-[0.6875rem]">{sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : `${t.sponsors.inKind}: ${sponsor.inKind}`}</div>
+          <div className="text-muted-foreground text-[0.6875rem] text-pretty">
+            {sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : null}
+            {sponsor.amount && sponsor.inKind ? " · " : null}
+            {sponsor.inKind ? (sponsor.inKindValue ? fill(t.sponsors.inKindWorth, { what: sponsor.inKind, amount: money(sponsor.inKindValue) }) : `${t.sponsors.inKind}: ${sponsor.inKind}`) : null}
+          </div>
           <div className="mt-1.5 flex items-center gap-2">
             <Segmented done={done} total={sponsor.obligations.length} tone="ok" className="w-16" label={t.sponsors.obligations} />
             <span className="num text-muted-foreground text-[0.625rem]">
@@ -88,10 +92,14 @@ export function MoneyScreen() {
             { key: "contact", label: t.sponsors.addDialog.contact },
             { key: "stage", label: t.sponsors.addDialog.stage, type: "select", options: STAGES.map((stage) => ({ value: stage, label: t.sponsors.stages[stage] })) },
             { key: "amount", label: t.sponsors.addDialog.amount, type: "number", initial: "0" },
+            { key: "inKind", label: t.sponsors.addDialog.inKind },
+            { key: "inKindValue", label: t.sponsors.addDialog.inKindValue, type: "number" },
           ]}
           submit={t.sponsors.addDialog.submit}
           onSubmit={(values) => {
-            addSponsor({ name: values.name!.trim(), contact: values.contact?.trim() ?? "", stage: values.stage as Stage, amount: Math.max(0, Number(values.amount) || 0) });
+            const worth = values.inKindValue?.trim() ? Number(values.inKindValue) : null;
+            if (worth !== null && (!Number.isFinite(worth) || worth < 0)) return t.sponsors.addDialog.invalid;
+            addSponsor({ name: values.name!.trim(), contact: values.contact?.trim() ?? "", stage: values.stage as Stage, amount: Math.max(0, Number(values.amount) || 0), inKind: values.inKind?.trim() ?? "", inKindValue: worth });
           }}
           success={(values) => fill(t.sponsors.addDialog.added, { name: values.name!.trim() })}
         />
@@ -104,6 +112,7 @@ export function MoneyScreen() {
             <Counter value={totals.raised} format={money} className="metric-xl text-ok" />
             <span className="num text-muted-foreground text-xs">
               {t.sponsors.received} · <span className="text-foreground">{money(totals.pledged)}</span> {t.sponsors.pledged} · <span className="text-foreground">{money(totals.target)}</span> {t.sponsors.targetWord}
+              {totals.inKind > 0 ? <> · {fill(t.sponsors.inKindTotal, { amount: money(totals.inKind) })}</> : null}
             </span>
             <span className="num text-muted-foreground ml-auto text-xs">{fill(t.sponsors.percent, { percent: Math.round((totals.raised / totals.target) * 100) })}</span>
           </div>

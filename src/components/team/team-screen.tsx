@@ -16,6 +16,8 @@ import { useUi } from "@/lib/season/ui-store";
 import { useIdentity } from "@/lib/team/identity";
 import { TeamMark } from "@/components/workspace/team-mark";
 import { HandbookSection } from "@/components/team/handbook";
+import { JobsSection } from "@/components/team/jobs-section";
+import { jobsOf } from "@/lib/season/jobs";
 import { MemberMenu, RotateCodeButton, TeacherInviteButton } from "@/components/team/team-admin";
 import { AiLogSection } from "@/components/team/ai-log";
 import { PlanSection } from "@/components/billing/plan-section";
@@ -98,6 +100,7 @@ export function TeamScreen() {
 
       <SplitScreen
         main={
+          <>
           <section className="flex flex-col gap-2">
             <div className="flex h-7 items-center gap-2.5 px-1">
               <h2 className="section-title">{t.roster}</h2>
@@ -121,7 +124,7 @@ export function TeamScreen() {
                           <span className="metric-sm truncate">{member.name}</span>
                           {member.id === season.me ? <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.you}</span> : null}
                         </div>
-                        <div className="text-foreground/70 truncate text-xs font-medium">{member.job}</div>
+                        <div className="text-foreground/70 truncate text-xs font-medium">{jobsOf(season.cover, member.id).map((job) => t.jobs.names[job]).join(", ") || member.job}</div>
                         <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-foreground block truncate text-xs">{member.email}</a>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
@@ -167,6 +170,8 @@ export function TeamScreen() {
               })}
             </div>
           </section>
+          <JobsSection />
+          </>
         }
         rail={
           <>

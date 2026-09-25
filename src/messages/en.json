@@ -1438,8 +1438,13 @@
           "stage": "Stage",
           "amount": "Amount",
           "submit": "Add sponsor",
-          "added": "{name} added to the pipeline."
-        }
+          "added": "{name} added to the pipeline.",
+          "inKind": "In kind, like machining time or printing",
+          "inKindValue": "What that would cost to buy",
+          "invalid": "Amounts are numbers, like 250, or empty."
+        },
+        "inKindTotal": "plus {amount} in kind",
+        "inKindWorth": "In kind: {what}, worth {amount}"
       },
       "budget": {
         "receipt": "Add receipt",
@@ -1538,7 +1543,8 @@
         "budget": "{pages} pages",
         "covered": "{done} of {total} criteria",
         "latest": "Latest",
-        "evidenceCount": "{count} items"
+        "evidenceCount": "{count} items",
+        "budgetUnknown": "page limit not set"
       },
       "exports": {
         "generate": "Generate PDF",
@@ -1585,7 +1591,23 @@
         "history": "Export history",
         "by": "by",
         "pagesWord": "pages",
-        "draft": "Draft"
+        "draft": "Draft",
+        "fromRules": "Limit from your rule set",
+        "fromTeam": "Limit set by the team",
+        "noLimit": "No page limit yet: set it from your rules.",
+        "over": "{pages} pages over the limit. Judges stop reading at the limit, so those pages score nothing.",
+        "setLimit": "Set the page limit",
+        "limitDialog": {
+          "title": "Page limit",
+          "description": "Type the limit from your event's own rules, covers included. Leave it empty to follow the rule set.",
+          "field": "Pages",
+          "submit": "Set it",
+          "saved": "Page limit saved.",
+          "invalid": "Type a whole number of pages, or leave it empty."
+        },
+        "due": "Portfolios are due in {days} days, on {date}: {gap} days before the {event}. A late one loses points.",
+        "dueToday": "Portfolios are due today.",
+        "duePast": "The portfolio deadline has passed."
       },
       "blurb": "Evidence for the judges"
     },
@@ -1821,6 +1843,33 @@
         "not-configured": "This is not switched on for the workspace yet.",
         "failed": "That did not work. Try again in a moment.",
         "signed-out": "You are signed out. Sign in and try again."
+      },
+      "jobs": {
+        "title": "Jobs",
+        "note": "Five jobs every team needs. One person can hold several, and each needs a backup who could step in: a job with nobody behind it stops when its holder is away.",
+        "names": {
+          "manager": "Team manager",
+          "design": "Design engineer",
+          "manufacturing": "Manufacturing engineer",
+          "graphics": "Graphic designer",
+          "resources": "Resource manager"
+        },
+        "owns": {
+          "manager": "The plan, the portfolios and getting the cars ready",
+          "design": "The car, its CAD and the drawings",
+          "manufacturing": "The workshop, the machines and the build",
+          "graphics": "The team's look, the livery, marketing and the stand",
+          "resources": "Money, sponsors and what is spent"
+        },
+        "holder": "Holder",
+        "backup": "Backup",
+        "nobody": "Nobody",
+        "unheld": "Nobody holds {jobs} yet.",
+        "noBackup": "No backup for {jobs}.",
+        "same": "{name} is the backup for their own job: {job}.",
+        "covered": "Every job has a holder and a backup.",
+        "managersOnly": "Only a manager can hand out jobs.",
+        "count": "{held} of 5 held"
       }
     },
     "settings": {
@@ -1980,7 +2029,26 @@
         "byKind": "What works",
         "byKindNote": "Mean reach per post, from posts with their figures back.",
         "cadence": "Cadence",
-        "cadenceNote": "{actual} posts a week against the {promised} you promised."
+        "cadenceNote": "{actual} posts a week against the {promised} you promised.",
+        "nonFollowers": "{pct}% from non-followers",
+        "figuresButton": "Figures",
+        "figuresDialog": {
+          "title": "Figures for {post}",
+          "description": "From the channel's own insights, a day or two after posting.",
+          "reach": "Accounts reached",
+          "interactions": "Likes, comments, saves and shares",
+          "nonFollowers": "Share of views from non-followers, %",
+          "submit": "Save",
+          "saved": "Figures saved for {post}.",
+          "invalid": "Numbers only, and the share between 0 and 100."
+        },
+        "beyond": {
+          "title": "Reach beyond your followers",
+          "note": "The share of views from people who do not follow you yet shows growth better than a follower count does, and judges ask about it.",
+          "average": "{pct}% of views came from non-followers on average, across {count} posts.",
+          "best": "Furthest reach: {post}, {pct}% from non-followers.",
+          "none": "Add the non-follower share from each post's insights to see how far past your followers you reach."
+        }
       },
       "sponsorsTab": {
         "title": "What sponsors were promised",
@@ -2384,7 +2452,19 @@
       "inKind": "In kind",
       "contact": "Contact",
       "obligations": "Obligations",
-      "done": "{done} of {total} done"
+      "done": "{done} of {total} done",
+      "worth": "{what}, worth {amount}",
+      "edit": "Edit",
+      "editDialog": {
+        "title": "Edit the sponsor",
+        "description": "Cash and support in kind both count: a sponsor who machines your bodies gives as much as one who pays for them.",
+        "amount": "Cash",
+        "inKind": "In kind, like machining time or printing",
+        "inKindValue": "What that would cost to buy",
+        "submit": "Save",
+        "saved": "Saved {name}.",
+        "invalid": "Amounts are numbers, like 250, or empty."
+      }
     },
     "checkin": {
       "title": "Weekly check-in",
@@ -2490,7 +2570,9 @@
       "rehearsed": "{who} timed a run-through of the talk: {time}",
       "talkPlanned": "{who} added {count} parts to the talk",
       "standReady": "{who} got {item} ready for the stand",
-      "identity": "{who} updated the team's look"
+      "identity": "{who} updated the team's look",
+      "job": "{who} made {name} {job}",
+      "jobBackup": "{who} made {name} the backup {job}"
     },
     "comment": {
       "title": "Comments",
