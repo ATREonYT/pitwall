@@ -65,8 +65,11 @@ export function SetupSheet({ open, onOpenChange }: { open: boolean; onOpenChange
   const current = STEPS[step]!;
   const result = useMemo(() => (current === "review" && !dateError ? buildSetup(season, input) : null), [current, dateError, season, JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What is already planned stays as it is for a team part of the way through, so it cannot be ticked.
-  const planned = answers.stage === "underway" ? new Set(coverage(season).filter((entry) => entry.status === "planned").map((entry) => entry.play.id)) : new Set<string>();
+  // A team's first setup replaces nothing, so what it planned before, like the head start, stays.
+  const first = season.team.event.set === false;
+  const keeps = answers.stage === "underway" || first;
+  // What is already planned stays as it is when the plan is kept, so it cannot be ticked.
+  const planned = keeps ? new Set(coverage(season).filter((entry) => entry.status === "planned").map((entry) => entry.play.id)) : new Set<string>();
   const shown = PLAYS.filter((play) => play.id !== "race-day" && (play.tier !== "stretch" || answers.stretch));
 
   const go = (next: number) => {
@@ -199,7 +202,7 @@ export function SetupSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                     <p className="text-sm font-medium">{s.done.question}</p>
                     <span className="num text-muted-foreground shrink-0 text-xs">{fill(s.done.count, { count: answers.done.size })}</span>
                   </div>
-                  {answers.stage === "underway" ? <p className="text-muted-foreground -mt-1 text-xs">{s.done.hint}</p> : null}
+                  {keeps && planned.size > 0 ? <p className="text-muted-foreground -mt-1 text-xs">{s.done.hint}</p> : null}
                   {PHASES.map((phase) => {
                     const plays = shown.filter((play) => play.phase === phase);
                     if (plays.length === 0) return null;
@@ -239,8 +242,8 @@ export function SetupSheet({ open, onOpenChange }: { open: boolean; onOpenChange
               {current === "review" ? (
                 result ? (
                   <div className="flex flex-col gap-4">
-                    <p className={cn("rounded-lg px-3 py-2.5 text-xs leading-relaxed", answers.stage === "starting" ? "bg-warn-dim text-foreground" : "bg-accent/60 text-foreground")}>
-                      {answers.stage === "starting" ? (preview ? s.review.startingPreview : s.review.starting) : s.review.underway}
+                    <p className={cn("rounded-lg px-3 py-2.5 text-xs leading-relaxed", keeps ? "bg-accent/60 text-foreground" : "bg-warn-dim text-foreground")}>
+                      {answers.stage === "underway" ? s.review.underway : first ? s.review.first : preview ? s.review.startingPreview : s.review.starting}
                     </p>
                     <FitSummary season={result.season} report={result.report} />
                   </div>

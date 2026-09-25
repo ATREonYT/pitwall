@@ -240,7 +240,22 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 
 ## 7. This round
 
-The calm round, 25 September, from the research into comparable apps (City-boy, `reports/Team app UX layout and monetization.md`):
+The calendar round, 25 September:
+
+- **A calendar that can be read.**
+  - The month takes the full width until a screen has room for the picked day beside it, so each day's entries can be read in the grid.
+  - The key sits above the grid, and the season's weeks run down the side.
+  - A short note says how the calendar works, and "How it works" brings it back.
+  - A picked day takes a task, a workshop session or days off.
+- **A head start for new teams.** Eight steps worth starting before the plan's own dates. Each says why, and a manager plans them in one press, with owners, for the first three weeks. The steps are on the calendar, and folded on Today in weeks 1 to 4.
+- **Setting up keeps the head start.** A new team's event stays a placeholder, with no made-up dates on its calendar, until the setup sets it. A team's first setup replaces nothing it has already planned.
+- **The landing car keeps its paint** (`3d509f6`):
+  - a lighter livery;
+  - the upload is checked before the car shows;
+  - the still picture comes back if the graphics context is lost;
+  - the car is rebuilt when the context returns.
+
+The calm round before it, 25 September, from the research into comparable apps (City-boy, `reports/Team app UX layout and monetization.md`):
 
 - **Today in five modules.** The next move, what needs you, the season, the team, and the race engineer, in about half the height. Seventeen blocks went, including two feeds that repeated each other and four prompts that each asked to be started. "Needs you" is the only count on the screen. A new team sees its setup list where the team feed goes, with its first step already ticked.
 - **Plan in four tabs.** Calendar, timeline and board are views of one Schedule tab, and each person's last view is remembered. Old links to them still work.

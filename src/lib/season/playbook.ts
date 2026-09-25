@@ -94,6 +94,23 @@ export const PLAY_WHERE: Record<string, string> = {
   pack: "/app/pitch?tab=stand",
 };
 
+/**
+ * A head start: the steps teams that do well begin in their first weeks, long before the plan's
+ * own dates would have them. They are the ones with long lead times (machine slots, sponsors'
+ * decisions, parts that take weeks to arrive) and the habits that pay off all season. `day` is
+ * when to aim for, in days from when the team asks.
+ */
+export const HEAD_START: readonly { id: string; day: number }[] = [
+  { id: "read-rules", day: 3 },
+  { id: "team-roles", day: 3 },
+  { id: "meeting-rhythm", day: 5 },
+  { id: "book-machine", day: 7 },
+  { id: "budget", day: 10 },
+  { id: "aero-research", day: 14 },
+  { id: "order-blocks", day: 14 },
+  { id: "sponsor-pack", day: 21 },
+];
+
 const p = (id: string, phase: PhaseKey, area: AreaKey, role: RoleKey, tier: Tier, hours: number, weeksBefore: number, after: string[] = [], extra: Partial<Play> = {}): Play => ({
   id,
   phase,

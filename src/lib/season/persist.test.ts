@@ -88,6 +88,14 @@ describe("a new team", () => {
     expect(season.channels.map((channel) => channel.name)).toEqual(["general", "design", "manufacturing", "marketing"]);
   });
 
+  it("remembers that its event date was set, across a reload", () => {
+    const blank = blankSeason({ team: { id: "t", name: "North Star Racing", className: "entry", inviteCode: "ABCDEF", fundraisingTarget: null }, members: [person], me: person.id, today: "2026-09-24" });
+    expect(blank.team.event.set).toBe(false);
+    const setUp: Season = { ...blank, team: { ...blank.team, event: { ...blank.team.event, daysOut: 90, deadlineDaysOut: 70, set: true } } };
+    const back = applyRows(blank, stored(diffSeasons(blank, setUp)));
+    expect(back.team.event).toEqual({ name: blank.team.event.name, daysOut: 90, deadlineDaysOut: 70, set: true });
+  });
+
   it("makes a prefix from any name", () => {
     expect(teamPrefix("Falcon Racing")).toBe("FR");
     expect(teamPrefix("Apex")).toBe("AP");

@@ -75,7 +75,7 @@ export function composeDigest(season: Season, memberId: Id): Digest {
       runs.length > 0 ? fill(d.teamRuns, { count: runs.length, best: secs(Math.min(...runs.map((run) => run.timeS))), target: secs(season.race.targetS) }) : d.teamNoRuns,
       fill(d.teamParts, { share: Math.round(progress.share * 100), done: progress.done, total: progress.total }),
       teamFinished === 0 ? d.teamTasksNone : teamFinished === 1 ? d.teamTasksOne : fill(d.teamTasks, { count: teamFinished }),
-      fill(d.teamEvent, { days: season.team.event.daysOut, event: season.team.event.name.toLowerCase(), deadline: season.team.event.deadlineDaysOut }),
+      season.team.event.set === false ? d.teamEventUnset : fill(d.teamEvent, { days: season.team.event.daysOut, event: season.team.event.name.toLowerCase(), deadline: season.team.event.deadlineDaysOut }),
       ...(teacher ? [fill(d.teamCheckins, { count: checkedIn, total: people.length })] : []),
     ],
   });

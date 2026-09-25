@@ -389,15 +389,16 @@ function CheckinDrawer() {
   );
 }
 
-function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
+function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays?: number }) {
   const season = useSeason((state) => state.season);
   const addTask = useSeason((state) => state.addTask);
   const open = useUi((state) => state.open);
   const [title, setTitle] = useState("");
-  const [milestone, setMilestone] = useState<Id>(milestoneId ?? season.milestones.find((entry) => entry.end >= season.team.week)?.id ?? season.milestones[0]!.id);
+  // A team with no milestones yet gets one made for the task (see addTask), so the choice is hidden.
+  const [milestone, setMilestone] = useState<Id>(milestoneId ?? season.milestones.find((entry) => entry.end >= season.team.week)?.id ?? season.milestones[0]?.id ?? "");
   const [assignee, setAssignee] = useState<Id | null>(season.me);
   const [estimate, setEstimate] = useState(30);
-  const [due, setDue] = useState(7);
+  const [due, setDue] = useState(dueInDays ?? 7);
   return (
     <Frame open title={t.newTask.title} kicker={t.newTask.hint} description={t.newTask.title}>
       <form
@@ -415,15 +416,17 @@ function NewTaskDrawer({ milestoneId }: { milestoneId?: Id }) {
           </label>
           <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[0.8125rem] outline-none" />
         </div>
-        <Line label={t.task.milestone}>
-          <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
-            {season.milestones.map((entry) => (
-              <option key={entry.id} value={entry.id} className="bg-popover">
-                {entry.title}
-              </option>
-            ))}
-          </select>
-        </Line>
+        {season.milestones.length > 0 ? (
+          <Line label={t.task.milestone}>
+            <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
+              {season.milestones.map((entry) => (
+                <option key={entry.id} value={entry.id} className="bg-popover">
+                  {entry.title}
+                </option>
+              ))}
+            </select>
+          </Line>
+        ) : null}
         <Line label={t.task.assignee}>
           <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
             <option value="" className="bg-popover">
@@ -470,7 +473,7 @@ export function Drawers() {
     case "checkin":
       return <CheckinDrawer />;
     case "new-task":
-      return <NewTaskDrawer milestoneId={drawer.milestoneId} />;
+      return <NewTaskDrawer milestoneId={drawer.milestoneId} dueInDays={drawer.dueInDays} />;
     case "assign":
       return <AssignDrawer memberId={drawer.memberId} />;
     case "identity":

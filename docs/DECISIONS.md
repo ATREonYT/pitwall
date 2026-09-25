@@ -488,3 +488,22 @@ Alex asked for research into big apps with a similar idea, how to make SubOne lo
 - **Students see no price.** UK advertising rules forbid urging children to buy or to ask an adult to; the notes say who manages the plan and stop there.
 - **Letter shortcuts have an off switch**, for speech input and anyone who types by accident.
 
+## 2026-09-25 · A calendar that can be read, a head start for new teams, and a car that keeps its paint
+
+Alex asked for the calendar to be easier to understand and use, for starter teams to be able to get ahead of the game, and for the landing car, which turned white after a while, to keep its colours.
+
+- **The month gets the width.** Below 1536 pixels the month spans the screen, with the picked day and the next two weeks side by side under it; from 1536 up the day sits beside it. On a laptop a day went from about 80 to about 140 pixels wide, so what is on it can be read in the grid ("CAD freeze", not "CAD free…"). Picking a day brings its details into sight when they are below the fold.
+- **What the grid says at a glance.** The key sits above the grid, and the season's week numbers run down the side. Exam weeks are shaded across every day they cover. The deadline and the event have their own colours and names ("Portfolio deadline" and the event's name, not the event's name twice), and today is marked in words as well as with a circle.
+- **It explains itself once.** A short note says how things land on the calendar and what the W numbers are. "Got it" puts it away in that browser, and "How it works" in the month's header brings it back.
+- **You add to the day you picked**: a task due that day, a workshop session on it, or days off starting from it, each with the day already filled in.
+- **Only what needs acting on sits above the month.** The day-before reminder shows only when something is due tomorrow or late. The head start shows while a step is missing, or in the first four weeks. The sticky month and the fortnight's sticky day headers went, because they slid under the page header.
+- **The head start is eight steps**: the rules, roles, a weekly rhythm, machine time, the budget, research into past cars, blocks and parts, and the sponsor pack. Each pays to start before the plan's own date, and each says why. A manager plans the missing ones in one press, for days 3 to 21, each with an owner; members see who can. The eight share one milestone, "Getting started", so the season's setup still draws each phase where its steps fall.
+- **On Today it is folded**, one press from its list. It shows in weeks 1 to 4 while a step is missing, and once the steps are planned it stays for the rest of the visit so their dates and owners can be read.
+- **Planning is not setting the season up.** A new team's event is a placeholder until the setup gives it a date. That is now stored (`event.set`, saved with the team) rather than guessed from whether anything is planned. Until then the calendar shows no made-up event or deadline and keeps asking for the date, and the digest says the date is not set.
+- **A first setup replaces nothing.** "Starting out" still replaces a season that was set up before, as the sheet warns. A team's first setup keeps its head start, anything else it planned and its check-ins, and the sheet says so.
+- **A task added before any plan no longer breaks**: it goes under "Getting started" instead of failing for want of a milestone.
+- **The landing car.** The likely cause of the white car is the browser losing the graphics context, or running out of graphics memory; the livery took 116 MB. That drops the paint and leaves the white base. Now:
+  - the livery is drawn at 2048 pixels at most (1024 on a phone);
+  - the upload is checked before the car shows;
+  - a lost context brings back the still picture;
+  - a restored context rebuilds the car from the start.

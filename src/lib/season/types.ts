@@ -514,7 +514,7 @@ export interface Marketing {
 }
 
 export interface Season {
-  team: { id: Id; name: string; prefix: string; className: string; inviteCode: string; event: { name: string; daysOut: number; deadlineDaysOut: number };
+  team: { id: Id; name: string; prefix: string; className: string; inviteCode: string; event: { name: string; daysOut: number; deadlineDaysOut: number; /** False while a new team's event is still a placeholder, until the season is set up. Older seasons leave it out. */ set?: boolean };
     /** ISO date of the Monday week 1 starts. */
     startDate: string;
     /** ISO date of "today" in the example. Real teams use the clock. */

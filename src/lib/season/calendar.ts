@@ -8,6 +8,7 @@
  */
 import { addDays, memberById, milestoneById, parseShortDate, todayDate, weekStart } from "@/lib/season/derive";
 import type { Blackout, Id, LinkRef, Season } from "@/lib/season/types";
+import { messages } from "@/lib/messages";
 
 export type EntryKind = "milestone" | "task" | "booking" | "blackout" | "event" | "deadline" | "post";
 
@@ -173,29 +174,34 @@ export function calendarEntries(season: Season, blackouts: Blackout[] = []): Cal
     });
   }
 
-  entries.push({
-    id: "e:deadline",
-    kind: "deadline",
-    title: season.team.event.name,
-    date: startOfDay(addDays(today, season.team.event.deadlineDaysOut)),
-    ...owner(season, season.me),
-    link: null,
-    done: false,
-    heavy: true,
-    judged: false,
-  });
-  entries.push({
-    id: "e:event",
-    kind: "event",
-    title: season.team.event.name,
-    date: startOfDay(addDays(today, season.team.event.daysOut)),
-    ownerId: null,
-    ownerName: "",
-    link: null,
-    done: false,
-    heavy: true,
-    judged: false,
-  });
+  // A new team's event is a placeholder until the season is set up: no made-up dates on its calendar.
+  if (season.team.event.set !== false) {
+    entries.push({
+      id: "e:deadline",
+      kind: "deadline",
+      // Its own name: two entries both called "Regional final" read as the same day twice.
+      title: messages.screens.plan.calendar.deadlineTitle,
+      detail: season.team.event.name,
+      date: startOfDay(addDays(today, season.team.event.deadlineDaysOut)),
+      ...owner(season, season.me),
+      link: null,
+      done: false,
+      heavy: true,
+      judged: false,
+    });
+    entries.push({
+      id: "e:event",
+      kind: "event",
+      title: season.team.event.name,
+      date: startOfDay(addDays(today, season.team.event.daysOut)),
+      ownerId: null,
+      ownerName: "",
+      link: null,
+      done: false,
+      heavy: true,
+      judged: false,
+    });
+  }
 
   return entries.sort((a, b) => a.date.getTime() - b.date.getTime() || a.kind.localeCompare(b.kind));
 }

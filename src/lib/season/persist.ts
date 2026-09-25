@@ -123,6 +123,8 @@ interface TeamMeta {
   /** ISO dates, so they stay right however long ago they were written. */
   eventOn: string;
   deadlineOn: string;
+  /** Whether the event dates were given by the team rather than a new team's placeholder. */
+  eventSet?: boolean;
   startDate: string;
   totalWeeks: number;
   fundraisingTarget: number;
@@ -162,6 +164,7 @@ export const SINGLES: Single[] = [
       eventName: season.team.event.name,
       eventOn: addDays(season.team.today, season.team.event.daysOut),
       deadlineOn: addDays(season.team.today, season.team.event.deadlineDaysOut),
+      eventSet: season.team.event.set,
       startDate: season.team.startDate,
       totalWeeks: season.team.totalWeeks,
       fundraisingTarget: season.team.fundraisingTarget,
@@ -175,7 +178,7 @@ export const SINGLES: Single[] = [
           ...season.team,
           prefix: meta.prefix || season.team.prefix,
           className: meta.className || season.team.className,
-          event: { name: meta.eventName || season.team.event.name, daysOut: daysBetween(today, meta.eventOn), deadlineDaysOut: daysBetween(today, meta.deadlineOn) },
+          event: { name: meta.eventName || season.team.event.name, daysOut: daysBetween(today, meta.eventOn), deadlineDaysOut: daysBetween(today, meta.deadlineOn), ...(typeof meta.eventSet === "boolean" ? { set: meta.eventSet } : {}) },
           startDate: meta.startDate || season.team.startDate,
           totalWeeks: meta.totalWeeks || season.team.totalWeeks,
           week: seasonWeek(meta.startDate || season.team.startDate, today, meta.totalWeeks || season.team.totalWeeks),

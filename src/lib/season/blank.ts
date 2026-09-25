@@ -52,7 +52,7 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
       prefix: teamPrefix(team.name),
       className: CLASS_NAMES[team.className] ?? team.className,
       inviteCode: team.inviteCode,
-      event: { name: sample.team.event.name, daysOut, deadlineDaysOut: daysOut - 14 },
+      event: { name: sample.team.event.name, daysOut, deadlineDaysOut: daysOut - 14, set: false },
       startDate: monday,
       today,
       week: seasonWeek(monday, today, totalWeeks),

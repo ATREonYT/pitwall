@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
-import { buildSetup, playCopy, schedule, type FitReport, type SetupInput } from "@/lib/season/plan";
+import { buildSetup, gettingStarted, playCopy, schedule, withScheduled, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
 import type { ActivityEntry, AeroResult, Booking, Identity, JobCover, JudgeQuestion, TeamJob, WheelChange, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
@@ -24,7 +24,8 @@ interface SeasonState {
   later: Id[];
   putOff: (id: Id) => void;
   /** Plans playbook steps as dated, owned tasks, and says how the plan fits the team's hours. */
-  planPlays: (ids: string[]) => FitReport;
+  /** Plans the steps named; `early` gives some of them their own day, as the head start does. */
+  planPlays: (ids: string[], early?: Readonly<Record<string, number>>) => FitReport;
   /** Marks a step done without a task, leaves it out, or clears the mark. */
   markPlay: (id: string, mark: "done" | "skip" | null) => void;
   /** Sets the season up from the playbook, for a team starting out or part of the way through. */
@@ -163,6 +164,18 @@ const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36).slice(-4
 const a = messages.workspace.activity;
 
 /** One trail entry, newest first. Every action that changes something the team can see writes one. */
+/**
+ * The milestone a new task goes under. A team that has not planned its season yet has none, and a
+ * task added before then goes under one that says so, rather than the task having nowhere to live.
+ */
+function withMilestone(season: Season, wanted: Id): { season: Season; milestoneId: Id } {
+  if (season.milestones.some((milestone) => milestone.id === wanted)) return { season, milestoneId: wanted };
+  const current = season.milestones.find((milestone) => milestone.start <= season.team.week && season.team.week <= milestone.end) ?? season.milestones[0];
+  if (current) return { season, milestoneId: current.id };
+  const start = gettingStarted(season, season.team.week, season.team.week + 1);
+  return { season: { ...season, milestones: [start] }, milestoneId: start.id };
+}
+
 function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
   const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: clockLabel(), at: Date.now(), kind, text, link };
   return { ...season, activity: [entry, ...season.activity].slice(0, 60) };
@@ -189,13 +202,14 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   putOff: (id) => set((state) => ({ later: [...state.later.filter((entry) => entry !== id), id] })),
 
-  planPlays: (ids) => {
+  planPlays: (ids, early) => {
     const season = get().season;
-    const { tasks, milestones, report } = schedule(season, ids);
+    const planned = schedule(season, ids, early);
+    const { tasks, report } = planned;
     if (tasks.length === 0) return report;
     const who = nameOf(season, season.me);
     const text = tasks.length === 1 ? fill(a.plannedOne, { who, title: tasks[0]!.title }) : fill(a.planned, { who, count: tasks.length });
-    const next = { ...season, tasks: [...season.tasks, ...tasks], milestones: [...season.milestones, ...milestones] };
+    const next = { ...season, tasks: [...season.tasks, ...tasks], milestones: withScheduled(season.milestones, planned) };
     set({ season: logged(next, "created", text, tasks.length === 1 ? { type: "task", id: tasks[0]!.id } : null) });
     return report;
   },
@@ -299,7 +313,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
   },
 
   addTask: (input) => {
-    const season = get().season;
+    const { season, milestoneId } = withMilestone(get().season, input.milestoneId);
     const task: Task = {
       id: nextId("t"),
       key: nextKey(season),
@@ -307,7 +321,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
       description: "",
       status: "todo",
       assigneeId: input.assigneeId,
-      milestoneId: input.milestoneId,
+      milestoneId,
       estimateMin: input.estimateMin,
       dueInDays: input.dueInDays,
       priority: input.priority ?? 2,
@@ -616,7 +630,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
       case "task": {
         if (!command.rest) return { kind: "error", text: fill(r.needsText, { name: "/task" }) };
         const linkedTask = linked?.type === "task" ? season.tasks.find((task) => task.id === linked.id) : undefined;
-        const milestoneId = linkedTask?.milestoneId ?? season.milestones.find((milestone) => milestone.end >= season.team.week)?.id ?? season.milestones[0]!.id;
+        const milestoneId = linkedTask?.milestoneId ?? season.milestones.find((milestone) => milestone.end >= season.team.week)?.id ?? season.milestones[0]?.id ?? "";
         const task = get().addTask({ title: command.rest, milestoneId, assigneeId: null, estimateMin: 30, dueInDays: 7 });
         post(trimmed, { type: "task", id: task.id });
         return { kind: "notice", text: fill(r.taskMade, { key: task.key }) };

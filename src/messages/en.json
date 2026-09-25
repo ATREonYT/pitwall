@@ -405,15 +405,12 @@
         "everyone": "Everyone",
         "mine": "Just mine",
         "unassigned": "Nobody yet",
-        "nothing": "Nothing on this day.",
         "nothingAhead": "Nothing in the next two weeks.",
         "more": "{count} more",
         "ahead": "Next two weeks",
         "inDays": "in {count} days",
         "daysAgo": "{count} days ago",
         "late": "{count} days late",
-        "owner": "{name} has it",
-        "noOwner": "Nobody has this yet",
         "reminder": {
           "title": "Due tomorrow",
           "none": "Nothing due tomorrow.",
@@ -434,7 +431,7 @@
           "deadline": "Deadline",
           "post": "Post"
         },
-        "legend": "What the colours mean",
+        "legend": "Key",
         "weekdays": [
           "Mon",
           "Tue",
@@ -457,7 +454,54 @@
           "October",
           "November",
           "December"
-        ]
+        ],
+        "how": {
+          "title": "How the calendar works",
+          "body": "Anything with a date lands here by itself: tasks on the day they are due, milestones at the end of their week, workshop sessions, exam weeks and the event. W1, W2 and so on are the weeks of your season. Pick a day to see everything on it and to add to it.",
+          "hide": "Got it",
+          "open": "How it works"
+        },
+        "show": "Show",
+        "week": "W{week}",
+        "weekLabel": "Season week {week}",
+        "todayMark": "Today",
+        "deadlineTitle": "Portfolio deadline",
+        "emptyDay": "Nothing on this day yet.",
+        "addTo": "Add to this day",
+        "addTask": "Task",
+        "addSession": "Workshop session",
+        "addOff": "Days off",
+        "kindsHelp": {
+          "milestone": "The end of a stage of work",
+          "task": "Due that day",
+          "booking": "Time booked on a machine or in the workshop",
+          "blackout": "Days the team cannot work, like exams",
+          "event": "The competition itself",
+          "deadline": "The day the portfolios go in",
+          "post": "A post planned for that day"
+        },
+        "session": {
+          "title": "Add a workshop session",
+          "body": "Time on a machine or in the workshop, so nobody else books it and the team knows who is going.",
+          "what": "What for",
+          "whatPlaceholder": "Machine the body",
+          "machine": "Machine or room",
+          "machinePlaceholder": "CNC router",
+          "day": "Day",
+          "start": "Starts at",
+          "hours": "How long",
+          "hour": "{count} h",
+          "who": "Who is going",
+          "submit": "Add session",
+          "added": "{what} is on the calendar.",
+          "outside": "Pick a day inside the season."
+        },
+        "unplanned": {
+          "title": "Your season is not on the calendar yet",
+          "titleSome": "The rest of your season is not on the calendar yet",
+          "body": "Give the date of your event and the hours each of you has in a week. The season plans itself back from the event, and every step lands here with a date and an owner.",
+          "action": "Set up the season"
+        }
       },
       "playbook": {
         "points": "Where the points are",
@@ -566,6 +610,7 @@
           },
           "review": {
             "starting": "This replaces the plan and tasks with a new season drawn from your event date.",
+            "first": "Your season is drawn back from your event date. Anything already planned, like the head start, stays as it is.",
             "startingPreview": "This replaces the sample team's plan and tasks. Reload the page to bring the sample back.",
             "underway": "Your tasks stay as they are. These steps are added around them."
           },
@@ -576,6 +621,34 @@
         },
         "summaryOf": "of {total} steps done",
         "summaryDetail": "{planned} planned, {missing} not planned yet"
+      },
+      "headStart": {
+        "title": "Get ahead",
+        "lead": "Teams that do well start a few steps in their first weeks, long before they are due. Put them in your plan and each one lands on the calendar with a date and an owner.",
+        "plan": "Put {count} in our plan",
+        "planOne": "Put it in our plan",
+        "planned": "{count} steps are in your plan and on the calendar.",
+        "managers": "Your team manager can put these in the plan.",
+        "ahead": "You are ahead: all {count} are planned or done.",
+        "showAll": "Show the {count} steps",
+        "hideAll": "Hide the steps",
+        "aim": "Aim for {when}",
+        "status": {
+          "done": "Done",
+          "planned": "{when} · {name}",
+          "missing": "Not in the plan yet",
+          "skipped": "Left out"
+        },
+        "why": {
+          "read-rules": "Every design choice depends on them, and most penalties come from rules nobody read.",
+          "team-roles": "One owner for each job, with a backup, so nothing waits on a single person.",
+          "meeting-rhythm": "A fixed weekly meeting and check-in is what keeps a season steady when exams hit.",
+          "book-machine": "Machine slots go first. Losing access to a machine is one of the most common reasons teams fall behind.",
+          "budget": "Sponsors ask what the money is for, and a budget answers before they ask.",
+          "aero-research": "Seeing what made last season's fastest cars fast saves weeks of guessing.",
+          "order-blocks": "Blocks and kit parts can take weeks to arrive.",
+          "sponsor-pack": "Sponsors decide slowly. Asking in the first month gives them time to say yes."
+        }
       }
     },
     "car": {
@@ -2679,7 +2752,8 @@
       "offlineShort": "Offline",
       "readonly": "Read only. Teachers see the team's work and do not change it.",
       "readonlyShort": "Read only"
-    }
+    },
+    "startMilestone": "Getting started"
   },
   "charts": {
     "flat": "No change",
@@ -4573,6 +4647,7 @@
     "teamTasks": "{count} tasks finished by the team.",
     "teamTasksOne": "One task finished by the team.",
     "teamEvent": "{days} days to the {event}, {deadline} days to the portfolio deadline.",
+    "teamEventUnset": "The event date is not set yet. Set up the season to plan back from it.",
     "teamCheckins": "{count} of {total} people checked in this week.",
     "stuck": "Stuck",
     "stuckLine": "{name} on {part}: {stuck}",

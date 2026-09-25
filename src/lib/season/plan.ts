@@ -1,6 +1,6 @@
 import { messages } from "@/lib/messages";
 import { criticalPath, isOpen, milestoneProgress, parseShortDate, todayDate } from "@/lib/season/derive";
-import { AREAS, AREA_POINTS, PHASE_AFTER, PHASE_LEAD, PLAYS, TEMPLATE_WEEKS, playById, type AreaKey, type PhaseKey, type Play, type RoleKey } from "@/lib/season/playbook";
+import { AREAS, AREA_POINTS, HEAD_START, PHASE_AFTER, PHASE_LEAD, PLAYS, TEMPLATE_WEEKS, playById, type AreaKey, type PhaseKey, type Play, type RoleKey } from "@/lib/season/playbook";
 import type { Id, Member, Milestone, Season, Task } from "@/lib/season/types";
 
 /**
@@ -213,8 +213,24 @@ export interface FitReport {
 
 export interface Scheduled {
   tasks: Task[];
+  /** Milestones this plan drew. */
   milestones: Milestone[];
+  /** Milestones that were there already and had to widen to hold their new steps. */
+  grown: Milestone[];
   report: FitReport;
+}
+
+/** Where work lives before the season is set up: a head start, or a task added before any plan. */
+export const START_MILESTONE = "m-start";
+
+export function gettingStarted(season: Season, start: number, end: number): Milestone {
+  return { id: START_MILESTONE, title: messages.workspace.startMilestone, ownerRole: messages.playbook.roles.manager, ownerId: season.me, start, end, bufferWeeks: 0, dependsOn: [], critical: false, phase: "setup" };
+}
+
+/** A season's milestones with the ones a plan widened swapped in and the ones it drew added. */
+export function withScheduled(existing: readonly Milestone[], scheduled: Pick<Scheduled, "milestones" | "grown">): Milestone[] {
+  const grown = new Map(scheduled.grown.map((milestone) => [milestone.id, milestone]));
+  return [...existing.map((milestone) => grown.get(milestone.id) ?? milestone), ...scheduled.milestones];
 }
 
 function unique(base: string, taken: Set<string>): string {
@@ -230,7 +246,7 @@ function unique(base: string, taken: Set<string>): string {
  * and an owner by role. Steps whose date has already gone are spread over the coming days at the
  * pace the team can keep, rather than all falling due tomorrow.
  */
-export function schedule(season: Season, ids: string[]): Scheduled {
+export function schedule(season: Season, ids: string[], early: Readonly<Record<string, number>> = {}): Scheduled {
   const wanted = new Set(ids);
   const factor = compression(season);
   const cover = coverageById(season);
@@ -276,6 +292,31 @@ export function schedule(season: Season, ids: string[]): Scheduled {
   const tight: string[] = [];
   let catchUp = 0;
 
+  // A head start's steps share "Getting started" rather than each drawing its phase's milestone
+  // weeks before the rest of that phase, which the season's setup draws when it comes.
+  const grown = new Map<Id, Milestone>();
+  const startMilestone = (week: number): Milestone => {
+    const index = milestones.findIndex((milestone) => milestone.id === START_MILESTONE);
+    const found = milestones[index];
+    if (!found) {
+      const milestone = gettingStarted(season, week, week);
+      milestones.push(milestone);
+      created.push(milestone);
+      return milestone;
+    }
+    if (created.includes(found) || grown.has(found.id)) {
+      found.start = Math.min(found.start, week);
+      found.end = Math.max(found.end, week);
+      return found;
+    }
+    if (found.start <= week && week <= found.end) return found;
+    // One that was already there is copied before it widens: the season's own stays as it was.
+    const wider = { ...found, start: Math.min(found.start, week), end: Math.max(found.end, week) };
+    milestones[index] = wider;
+    grown.set(wider.id, wider);
+    return wider;
+  };
+
   const phaseMilestone = (phase: PhaseKey, week: number): Milestone => {
     const same = milestones.filter((milestone) => milestone.phase === phase && !milestone.point);
     if (same.length > 0) {
@@ -309,7 +350,8 @@ export function schedule(season: Season, ids: string[]): Scheduled {
 
   for (const play of PLAYS) {
     if (!wanted.has(play.id) || play.id === "race-day") continue;
-    let day = idealDue(season, play, factor);
+    // A head start names its own day, well before the plan's; the rest follow the event.
+    let day = early[play.id] ?? idealDue(season, play, factor);
     if (day < MIN_LEAD_DAYS) {
       // Its date has gone: catch it up at the pace the team can manage, earliest first.
       day = MIN_LEAD_DAYS + Math.floor(catchUp / (capacity / 7));
@@ -333,7 +375,7 @@ export function schedule(season: Season, ids: string[]): Scheduled {
     const owner = ownerFor(play, day);
     if (owner) carry(owner.id, day, play.hours);
     // Thanks and the handover land after the event; their milestone stays on the season's last week.
-    const milestone = phaseMilestone(play.phase, Math.min(week, season.team.totalWeeks));
+    const milestone = early[play.id] !== undefined ? startMilestone(week) : phaseMilestone(play.phase, Math.min(week, season.team.totalWeeks));
     const copy = PLAY_COPY[play.id];
     keyNumber += 1;
     const task: Task = {
@@ -363,7 +405,7 @@ export function schedule(season: Season, ids: string[]): Scheduled {
     }
   }
 
-  return { tasks, milestones: created, report: fit(season, tasks, capacity, tight) };
+  return { tasks, milestones: created, grown: [...grown.values()], report: fit(season, tasks, capacity, tight) };
 }
 
 function fit(season: Season, added: Task[], capacity: number, tight: string[]): FitReport {
@@ -534,19 +576,21 @@ export function buildSetup(season: Season, input: SetupInput): { season: Season;
   const done = new Set(input.done.filter((id) => playById(id)));
   let next: Season = {
     ...season,
-    team: { ...season.team, className: input.className, event: { name: input.eventName.trim() || season.team.event.name, daysOut, deadlineDaysOut } },
+    team: { ...season.team, className: input.className, event: { name: input.eventName.trim() || season.team.event.name, daysOut, deadlineDaysOut, set: true } },
     playbook: { marks: {}, hoursPerWeek: Math.min(20, Math.max(1, Math.round(input.hoursPerWeek))), stage: input.stage, stretch: input.stretch },
   };
 
-  if (input.stage === "starting") {
+  // A season that was set up before is replaced when the team starts again, as the sheet warns. A
+  // team's first setup replaces nothing: what it planned already, like the head start, and its
+  // check-ins stay, and week 1 moves to this week only while nothing is planned against the old one.
+  const first = season.team.event.set === false;
+  const empty = season.tasks.length === 0 && season.milestones.length === 0;
+  if (input.stage === "starting" && (!first || empty)) {
     const monday = new Date(todayDate(season).getTime() - dow * DAY);
     next = withoutDanglingLinks({
       ...next,
       team: { ...next.team, startDate: monday.toISOString().slice(0, 10), week: 1, totalWeeks: Math.floor((dow + daysOut) / 7) + 1 },
-      tasks: [],
-      milestones: [],
-      checkins: [],
-      activity: [],
+      ...(first ? {} : { tasks: [], milestones: [], checkins: [], activity: [] }),
     });
   } else {
     next = { ...next, team: { ...next.team, totalWeeks: Math.max(season.team.week, season.team.week + Math.floor((dow + daysOut) / 7)) } };
@@ -559,6 +603,29 @@ export function buildSetup(season: Season, input: SetupInput): { season: Season;
   next = { ...next, playbook: { ...next.playbook, marks } };
 
   const planned = schedule(next, missingPlays(next));
-  next = { ...next, tasks: [...next.tasks, ...planned.tasks], milestones: [...next.milestones, ...planned.milestones] };
+  next = { ...next, tasks: [...next.tasks, ...planned.tasks], milestones: withScheduled(next.milestones, planned) };
   return { season: next, report: planned.report };
 }
+
+/** One step of the head start, with where the team stands on it. */
+export interface HeadStartItem {
+  play: Play;
+  /** The day to aim for when it is planned now, in days from today. */
+  day: number;
+  status: PlayStatus;
+  /** Its open task, when it is planned: who has it and when it is due. */
+  task?: Task;
+}
+
+/** The head start as this team stands: each step, whether it is done, planned or still to put in. */
+export function headStart(season: Season): HeadStartItem[] {
+  const cover = coverageById(season);
+  return HEAD_START.flatMap(({ id, day }) => {
+    const entry = cover.get(id);
+    if (!entry) return [];
+    return [{ play: entry.play, day, status: entry.status, task: entry.tasks.find((task) => task.status !== "done") }];
+  });
+}
+
+/** The days the head start aims for, by step, for `schedule`. */
+export const HEAD_START_DAYS: Readonly<Record<string, number>> = Object.fromEntries(HEAD_START.map(({ id, day }) => [id, day]));
