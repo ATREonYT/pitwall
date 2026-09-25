@@ -20,7 +20,7 @@ import path from "node:path";
 const base = "http://localhost:3001";
 const out = process.argv[2] ?? process.env.OUT ?? ".snapshot";
 fs.mkdirSync(out, { recursive: true });
-const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "race", "money", "marketing", "portfolio", "chat", "team", "settings"];
+const WORKSPACE = ["today", "plan", "car", "car-viewer", "version-v4", "version-v3", "version-v2", "version-v1", "race", "money", "marketing", "pitch", "portfolio", "chat", "team", "settings"];
 const SHOWCASE = "/demo/showcase-car.glb";
 /** Every car a page can open, and the text file each travels in beside the pages. */
 const CARS = { "/demo/car-v4.glb": "car-v4.b64.txt", "/demo/car-v3.glb": "car-v3.b64.txt", [SHOWCASE]: "showcase-car.b64.txt" };
