@@ -65,6 +65,7 @@ export function Pricing() {
               <Link href="/login" className="site-button site-button-ink site-button-lg">
                 {p.proCta}
               </Link>
+              <p className="pricing-includes">{p.proIncludes}</p>
               <ul>
                 {pro.map((item) => (
                   <li key={item}>

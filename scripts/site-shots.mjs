@@ -21,6 +21,7 @@ const SHOTS = [
   { name: "car", route: "/preview/car?tab=viewer&plan=pro", wait: 8000 },
   { name: "money", route: "/preview/money?plan=pro", wait: 1200 },
   { name: "marketing", route: "/preview/marketing?plan=pro", wait: 1200 },
+  { name: "pitch", route: "/preview/pitch?plan=pro", wait: 1200 },
   { name: "portfolio", route: "/preview/portfolio?plan=pro", wait: 1200 },
   { name: "chat", route: "/preview/chat?plan=pro", wait: 1200 },
 ];

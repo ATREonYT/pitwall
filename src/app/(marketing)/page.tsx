@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { Landing } from "@/components/marketing/landing";
 import { workSample } from "@/lib/build/sample";
+import { messages } from "@/lib/messages";
 import { raceSample } from "@/lib/race/sample";
 import { regionOptions } from "@/lib/regions";
+
+/** The name alone says nothing to someone meeting it in a search result or a shared link. */
+export const metadata: Metadata = { title: { absolute: messages.site.meta.title } };
 
 /**
  * The landing. Region names for the beta form are worked out here, on the server, and handed

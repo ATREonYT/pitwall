@@ -336,6 +336,11 @@
   box-shadow: none;
   outline: none;
 }
+/* A field that failed the check keeps its red line, focused or not, until it is edited. */
+.field-lines [aria-invalid="true"],
+.field-lines [aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+}
 
 /*
   Row density. A team that lives in the plan all day wants more on screen; a team that dips in

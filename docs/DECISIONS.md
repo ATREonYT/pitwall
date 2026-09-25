@@ -464,3 +464,13 @@ Alex asked for a deep dive into how the cars are built in CAD and made, the mark
 - **Jobs are the five every team has**, each with a holder and a backup, kept apart from the free-text job a member had, which still shows when someone holds none of the five.
 - **In kind is counted, not added to the target.** Support in kind is priced and shown next to cash, but the fundraising bar stays cash, because the target is money the team has to find.
 - **Nothing new is paid.** The rules check stays free because no team should pay to stay legal; the next paid moment is mock interviews (docs/LAUNCH.md, release train).
+
+## 2026-09-25 · The site checked again: Pitch on the front page, sharing, tablets and the form
+
+Alex asked whether anything else was needed for the site. Every public page and every preview screen was crawled at 390, 820, 1024 and 1280 pixels: no errors, no sideways scrolling, every control named, every picture described. What the crawl and a read-through found is fixed here.
+
+- **The front page tells the whole product.** Pitch joins the showcase, the product menu, the four moves and the pricing list. The rules card, the FAQ and the steps now say what the class rules check and the talk timer do.
+- **A shared link shows the car.** One card for every page, drawn from the front page's own stage, with each page's title and description; the front page's title says what SubOne is instead of the name alone.
+- **The header folds before it breaks.** Below 900 pixels the links go into the menu button (they wrapped and pushed the buttons off the edge between 768 and 860). The menu scrolls when it is taller than the screen, so its last links can be reached on a phone. The product menu is three columns of three, and drops the tour card below 1100 pixels, where the tour is still under Resources.
+- **The form says what went wrong.** Fields that fail the check are marked and the first gets the focus, as the message always claimed. A full server or too many tries no longer tells someone to check fields that were fine.
+- **Pro's list says it includes Free.** The card lists only what Pro adds, so it now opens with "Everything in Free, and:".

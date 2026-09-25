@@ -6,7 +6,8 @@
  *   pnpm site:graphics
  *
  * Writes public/site/car-*.jpg and car-drawing-*.png, plus car-drawing.json with where the car
- * sits in each drawing, which the page uses to lay dimension lines over it.
+ * sits in each drawing, which the page uses to lay dimension lines over it, and share.jpg, the card
+ * a shared link shows, taken last because it stands the new poster on the front page's stage.
  */
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
@@ -52,4 +53,15 @@ for (const still of STILLS) {
 }
 fs.writeFileSync(path.join(OUT, "car-drawing.json"), JSON.stringify(drawings, null, 2) + "\n");
 console.log("car-drawing.json:", JSON.stringify(drawings));
+{
+  const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: "light" });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/render/share`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
+  const file = path.join(OUT, "share.jpg");
+  await page.screenshot({ path: file, type: "jpeg", quality: 90 });
+  console.log(`share.jpg: ${Math.round(fs.statSync(file).size / 1024)} KB`);
+  await context.close();
+}
 await browser.close();

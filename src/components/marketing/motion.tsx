@@ -39,7 +39,9 @@ export function Lines({ lines, start = 0 }: { lines: readonly string[]; start?: 
     <>
       {lines.map((line, i) => (
         <span key={line} className="line">
+          {/* The space keeps the lines apart for screen readers and copied text; on screen each line is its own block. */}
           <span style={{ "--i": start + i } as React.CSSProperties}>{line}</span>
+          {i < lines.length - 1 ? " " : null}
         </span>
       ))}
     </>

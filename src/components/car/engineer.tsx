@@ -172,7 +172,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               void ask();
             }}
           >
-            <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/60" />
+            <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} aria-label={t.askTitle} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/60" />
             <Button type="submit" size="sm" disabled={busy || question.trim().length < 3}>
               <Send />
               {busy ? t.asking : t.ask}

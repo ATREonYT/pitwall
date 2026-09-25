@@ -20,7 +20,7 @@ type ViewKey = keyof typeof t.frame.views;
 const VIEW_KEYS = Object.keys(t.frame.views) as ViewKey[];
 const TOUR_STEP_MS = 6000;
 /** Where each of the four moves is done in the product. */
-const MOVES = ["plan", "car", "money", "portfolio"] as const;
+const MOVES = ["plan", "car", "money", "pitch"] as const;
 
 /**
  * The public site. A dark stage with the sample team's car on it, held while the car turns, then

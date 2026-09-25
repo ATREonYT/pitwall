@@ -13,7 +13,7 @@ import type { NavKey } from "@/lib/nav";
 import { startTour } from "@/lib/tour";
 
 const t = messages.site;
-const PRODUCT_KEYS = ["today", "plan", "car", "race", "money", "marketing", "portfolio", "chat"] as const satisfies readonly NavKey[];
+const PRODUCT_KEYS = ["today", "plan", "car", "race", "money", "marketing", "pitch", "portfolio", "chat"] as const satisfies readonly NavKey[];
 const RESOURCES: { key: keyof typeof t.nav.resourcesMenu.items; href: string; icon: LucideIcon; tour?: boolean }[] = [
   { key: "guide", href: "/guide", icon: BookOpen },
   { key: "judging", href: "/guide#judging", icon: Scale },
@@ -41,7 +41,7 @@ export function SiteHeader() {
       <div className="site-wrap flex w-full items-center gap-7" style={{ position: "relative" }}>
         <Wordmark href="/" />
         <MenuBar label={t.nav.main} className="site-nav-links">
-          <NavMenu label={t.nav.product} width="44rem">
+          <NavMenu label={t.nav.product} width="min(58rem, calc(100vw - 188px))">
             <ProductPanel />
           </NavMenu>
           <NavMenu label={t.nav.resources} width="26rem">
@@ -69,7 +69,7 @@ export function SiteHeader() {
             ))}
             <Link href="/pricing" onClick={() => setMenu(false)}>{t.nav.pricing}</Link>
             <Link href="/#beta" onClick={() => setMenu(false)}>{t.nav.early}</Link>
-            <Link href="/login">{t.nav.signIn}</Link>
+            <Link href="/login" className="site-menu-signin">{t.nav.signIn}</Link>
           </div>
         )}
       </div>
@@ -83,7 +83,7 @@ function ProductPanel() {
     <div className="menu-product">
       <div>
         <p className="menu-label">{m.label}</p>
-        <ul className="menu-list menu-list-2">
+        <ul className="menu-list menu-list-3">
           {PRODUCT_KEYS.map((key) => {
             const Icon = NAV_ICONS[key];
             return (

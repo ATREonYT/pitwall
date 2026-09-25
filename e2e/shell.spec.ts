@@ -13,7 +13,7 @@ function trackErrors(page: Page): string[] {
 test("the landing page renders its sections without console errors", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/small car/i);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/next hundredth/i);
   await expect(page.getByRole("link", { name: "Explore the workspace" }).first()).toBeVisible();
   for (const id of ["product", "beta"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
@@ -22,15 +22,28 @@ test("the landing page renders its sections without console errors", async ({ pa
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("the beta form validates and submits", async ({ page }) => {
+test("the beta form marks what is wrong and clears it once edited", async ({ page }) => {
   await page.goto("/#beta");
   const form = page.getByTestId("beta-form");
   await form.getByLabel("Email").fill("not-an-email");
   await form.getByLabel("Team name").fill("Team Playwright");
   await form.getByRole("button", { name: "Request an invite" }).click();
   await expect(form.getByRole("alert")).toContainText("Check the highlighted fields");
+  await expect(form.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+  await expect(form.getByLabel("Email")).toBeFocused();
+  await expect(form.getByLabel("Country")).toHaveAttribute("aria-invalid", "true");
+  await expect(form.getByLabel("Team name")).not.toHaveAttribute("aria-invalid");
 
   await form.getByLabel("Email").fill(`beta+${Date.now()}@example.com`);
+  await expect(form.getByLabel("Email")).not.toHaveAttribute("aria-invalid");
+});
+
+test("the beta form submits (needs pnpm supabase:start)", async ({ page }) => {
+  test.skip(!(await supabaseAvailable()), "Needs `pnpm supabase:start`");
+  await page.goto("/#beta");
+  const form = page.getByTestId("beta-form");
+  await form.getByLabel("Email").fill(`beta+${Date.now()}@example.com`);
+  await form.getByLabel("Team name").fill("Team Playwright");
   await form.getByLabel("Country").selectOption("IL");
   await form.getByRole("button", { name: "Request an invite" }).click();
   await expect(page.locator("#beta").getByRole("status")).toContainText("You're on the list");

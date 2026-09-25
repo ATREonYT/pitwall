@@ -2358,6 +2358,8 @@
       "successTitle": "You're on the list",
       "successBody": "We'll be in touch before your regional.",
       "error": "Could not send that. Check the fields and try again.",
+      "busy": "Too many requests from this connection in the last hour. Try again later.",
+      "down": "Could not send that just now. Try again in a few minutes.",
       "invalid": "Check the highlighted fields.",
       "line": "Start on the front row."
     }
@@ -2828,6 +2830,10 @@
             "title": "Marketing",
             "body": "Objectives, channels and a content calendar from your own figures."
           },
+          "pitch": {
+            "title": "Pitch",
+            "body": "The talk timed part by part, the judges' questions and the stand."
+          },
           "portfolio": {
             "title": "Portfolio",
             "body": "Evidence as you go, against the criteria the judges read."
@@ -2882,6 +2888,10 @@
       "car": "Sample car · Falcon Racing 07",
       "size": "{length} × {width} × {height} mm",
       "cue": "Scroll to turn the car"
+    },
+    "meta": {
+      "title": "SubOne · The team workspace for school racing",
+      "shareAlt": "SubOne, the team workspace for school racing, with the sample team's car on a dark stage."
     },
     "statement": {
       "eyebrow": "What it does",
@@ -3030,8 +3040,8 @@
         ]
       },
       "rules": {
-        "title": "The rules, checked as you go",
-        "body": "Type the measurements and see which rules pass and which would cost points.",
+        "title": "Your class's rules, checked as you go",
+        "body": "Pick your class and season, type the measurements, and see which rules pass, which sit near a limit and what would cost points.",
         "rows": [
           [
             "Mass",
@@ -3041,11 +3051,11 @@
           [
             "Team number on both sides",
             "T8.2",
-            "-2 pts"
+            "−2 pts"
           ],
           [
-            "Rear wing width",
-            "within limit",
+            "Front wing span",
+            "62 mm · 50 mm minimum",
             "pass"
           ]
         ],
@@ -3115,8 +3125,8 @@
           "title": "The time still to find, and where it is",
           "body": "Every run logged, every change ranked by the time it takes off.",
           "points": [
-            "Best, target and the time to find, with the days left",
             "Mass, drag and friction ranked by what they take off this car",
+            "Whether a new version is really quicker, or the cartridges were kinder",
             "A reaction trainer that picks the quickest reliable starter"
           ],
           "alt": "The Race screen: the time still to find, and the changes that would take it off, ranked by what each is worth."
@@ -3150,7 +3160,7 @@
           "points": [
             "Mass, drag and best time per version, with the change since the last",
             "Outside view first, then the internals, with a to-do per part",
-            "A rules check that always works, and an engineer to ask"
+            "Your class's rules for the season, checked car by car, and an engineer to ask"
           ],
           "alt": "The Car screen: a 3D model of the car with view controls, and a list of parts with what needs doing on each."
         },
@@ -3175,6 +3185,17 @@
             "What kind of post earns its reach"
           ],
           "alt": "The Marketing screen: objectives by phase with progress, headline figures, and the next steps suggested from the numbers."
+        },
+        "pitch": {
+          "label": "Pitch",
+          "title": "The talk, the questions and the stand",
+          "body": "The judged work that is not the car, planned and practised the way the car is.",
+          "points": [
+            "An outline for every judged area, timed part by part against the limit",
+            "The judges' questions, who answers each, and which to practise next",
+            "The stand run like a second build, and one look on everything"
+          ],
+          "alt": "The Pitch screen: the talk's outline with a speaker and a time for each part, and every run-through against the time limit."
         },
         "portfolio": {
           "label": "Portfolio",
@@ -3218,7 +3239,7 @@
         ],
         [
           "Race and show",
-          "The portfolio builds itself from the evidence you kept."
+          "Rehearse the talk against the clock, and let the portfolio build itself from the evidence you kept."
         ]
       ],
       "open": "Open {section}"
@@ -3236,8 +3257,16 @@
           "It fits a small physics model to your own runs. It ranks changes rather than promising times, and gets better with every run you log."
         ],
         [
+          "Does it know our class's rules?",
+          "It carries the rules for each class and season, and asks a manager to check each value against the team's own copy. Where no figure is known it says so rather than guessing."
+        ],
+        [
           "Does the AI write our portfolio?",
           "No. It checks measurements against the rules and answers questions, and every use is logged. The writing is yours."
+        ],
+        [
+          "Does it help with the presentation?",
+          "Yes. An outline that covers every judged area, a timer that follows it part by part, and the judges' questions with who answers each. It coaches; the words stay yours."
         ],
         [
           "What does it cost?",
@@ -4248,9 +4277,11 @@
     "freeList": [
       "The season plan, board, calendar and workload",
       "Today, sessions and the build of the car, part by part",
+      "Your class's rules checked car by car, with a ballast calculator",
+      "The talk, the judges' questions and the stand",
       "Chat, check-ins and the team's momentum",
       "The newest {count} car versions in 3D, and what changed in the last one",
-      "Race runs, best times and the change worth most",
+      "Race runs, and whether a change beats the scatter",
       "Sponsors, budget, evidence and the portfolio checklist",
       "One judge-ready pack, and {questions} race engineer questions a month"
     ],
@@ -4279,6 +4310,7 @@
     "proName": "Pro",
     "proNote": "For the whole team",
     "proCta": "Start free, switch on Pro in the app",
+    "proIncludes": "Everything in Free, and:",
     "or": "or {price} for a school year",
     "faqTitle": "Questions",
     "faq": [

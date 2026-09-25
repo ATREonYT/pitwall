@@ -173,7 +173,7 @@ Worth measuring on twenty real questions before deciding. The engineer stays on 
   4. Invite a teacher and accept on their address.
   5. Buy Pro in Stripe's test mode and see the webhook switch it on.
   6. Delete a test account.
-- **Search and install.** Done this round: `robots.txt` (the workspace and sign-in paths kept out), a sitemap of the public pages and the install manifest. Once the domain is set, give `NEXT_PUBLIC_SITE_URL`. Still to do: a Lighthouse pass on the front page and Today, and the offline composer (T38).
+- **Search, sharing and install.** Done: `robots.txt` (the workspace and sign-in paths kept out), a sitemap of the public pages, the install manifest, and a share card. A link shared in a chat or social app shows `public/site/share.jpg` (redrawn by `pnpm site:graphics`) with the page's own title and description. Once the domain is set, give `NEXT_PUBLIC_SITE_URL`: the card's address is built from it, and until then shared links point at localhost. Still to do: a Lighthouse pass on the front page and Today, and the offline composer (T38).
 
 ### Soon after
 
