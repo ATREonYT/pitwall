@@ -1,8 +1,11 @@
 /**
  * Opens the snapshot the way a host serves it: over http, inside an iframe, under a content
- * security policy with no `data:` in connect-src. The offline copy on file:// has no policy at all,
- * so it hid a blank 3D viewer for a whole release: the example car was fetched as a data: URI and
- * the policy refused the connection. This asserts the car actually arrives.
+ * security policy that lets a page fetch only its own files: no `data:` and no `blob:` in
+ * connect-src. The offline copy on file:// has no policy at all, so it hid a blank 3D viewer for a
+ * whole release: the example car was fetched as a data: URI and the policy refused the connection.
+ * A policy that still allowed blob: then hid a white car on the landing: the loader fetched the
+ * livery through blob: addresses, and the preview's host refuses them. This asserts the car
+ * arrives, and arrives painted.
  *
  * Run: node scripts/make-snapshot.mjs .snapshot && node scripts/check-snapshot.mjs .snapshot
  */
@@ -13,8 +16,8 @@ import { chromium } from "@playwright/test";
 
 const dir = process.argv[2] ?? ".snapshot";
 const PORT = 3102;
-// What a sandboxed host allows: no data: in connect-src, no data: stylesheets.
-const CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:";
+// What a sandboxed host allows: pictures from data: and blob:, but fetches of its own files only, and no data: stylesheets.
+const CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'";
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".glb": "model/gltf-binary" };
 
 const server = http.createServer((req, res) => {
@@ -88,6 +91,39 @@ const today = await hydrated.evaluate(() => ({
 }));
 await hydrated.close();
 
+/**
+ * How much of a picture is the car's blue livery, and how much is bright white. A car drawn
+ * without its livery is its white base paint all over: no blue at all (a painted one is about a
+ * sixth blue in its box, a white one about a quarter white). Decoded on a blank page, which has no
+ * policy to refuse the picture.
+ */
+async function paintOf(png) {
+  const scratch = await context.newPage();
+  const share = await scratch.evaluate(async (src) => {
+    const picture = new Image();
+    picture.src = src;
+    await picture.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const draw = canvas.getContext("2d");
+    draw.drawImage(picture, 0, 0);
+    const { data } = draw.getImageData(0, 0, canvas.width, canvas.height);
+    let blue = 0;
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (b > 140 && b - r > 50 && b - g > 50) blue += 1;
+      else if (r > 200 && g > 200 && b > 200) white += 1;
+    }
+    const total = data.length / 4;
+    return { blue: Math.round((blue / total) * 1000) / 1000, white: Math.round((white / total) * 1000) / 1000 };
+  }, `data:image/png;base64,${png.toString("base64")}`);
+  await scratch.close();
+  return share;
+}
+const painted = (share) => share.blue > 0.05 && share.blue > share.white;
+
 // The site's front door: the page the preview opens on. A blank landing was reported once; never again.
 const landing = await context.newPage();
 const landingErrors = [];
@@ -108,6 +144,26 @@ front.secondPicture = await loaded(".site-show-panel:not([hidden]) .site-show-sh
 // drawings in the engineering band.
 front.render = await loaded(".stage-car img");
 front.live = await landing.waitForSelector(".stage[data-live=true]", { timeout: 20000 }).then(() => true, () => false);
+// Once the poster has faded, the live car must wear its livery, still and after a reader moves
+// the pointer over it and scrolls a little, which is when a white one was seen.
+front.paint = [];
+if (front.live) {
+  // Back up to the stage: switching the pictures above scrolled the page down to them.
+  await landing.evaluate(() => window.scrollTo(0, 0));
+  await landing.waitForTimeout(2000);
+  front.paint.push(await paintOf(await landing.screenshot({ clip: await landing.locator(".stage-car").boundingBox() })));
+  await landing.mouse.move(700, 450);
+  await landing.mouse.move(780, 500, { steps: 8 });
+  await landing.evaluate(async () => {
+    for (let step = 0; step < 10; step += 1) {
+      window.scrollBy(0, 20);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+  });
+  await landing.waitForTimeout(1500);
+  front.paint.push(await paintOf(await landing.screenshot({ clip: await landing.locator(".stage-car").boundingBox() })));
+  await landing.evaluate(() => window.scrollTo(0, 0));
+}
 await landing.locator("#eng-view-side").scrollIntoViewIfNeeded();
 await landing.waitForTimeout(1500);
 front.drawing = await loaded("#eng-view-side img");
@@ -156,6 +212,7 @@ if (!front.picture) faults.push("the landing's product picture did not load");
 if (!front.secondPicture) faults.push("the landing's picture did not load after switching to another part");
 if (!front.render) faults.push("the car's poster on the landing did not load");
 if (!front.live) faults.push("the live car on the landing never took over from its poster");
+for (const [index, share] of front.paint.entries()) if (!painted(share)) faults.push(`the live car on the landing is drawn without its livery ${index === 0 ? "at rest" : "after a move and a scroll"} (${share.blue} blue, ${share.white} white)`);
 if (!front.drawing) faults.push("the side drawing did not load");
 if (!front.topDrawing) faults.push("the top drawing did not load after switching to it");
 for (const error of [...new Set(guideErrors)].slice(0, 3)) faults.push(`the guide threw: ${error}`);
@@ -173,6 +230,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows, car live" : "faulty"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

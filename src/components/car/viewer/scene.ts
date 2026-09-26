@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { carLoader } from "@/lib/car/gltf";
 
 export type ModelFormat = "glb" | "gltf" | "obj" | "stl";
 export type ViewPreset = "iso" | "side" | "front" | "top";
@@ -758,7 +758,7 @@ function managerFor(sidecars?: Sidecars): THREE.LoadingManager {
 async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<THREE.Object3D> {
   const manager = managerFor(sidecars);
   if (format === "glb" || format === "gltf") {
-    const gltf = await new GLTFLoader(manager).loadAsync(url);
+    const gltf = await carLoader(manager).loadAsync(url);
     return gltf.scene;
   }
   if (format === "obj") {

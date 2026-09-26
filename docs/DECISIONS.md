@@ -507,3 +507,12 @@ Alex asked for the calendar to be easier to understand and use, for starter team
   - the upload is checked before the car shows;
   - a lost context brings back the still picture;
   - a restored context rebuilds the car from the start.
+
+## 2026-09-26 · The white car, found: the preview refused the livery
+
+Alex reported that the landing car still turned white when the page was scrolled or the car moved a little.
+
+- **The cause.** The model carries its livery as pictures inside the file. The 3D loader gives each picture a blob: address and fetches it. The shared preview's host lets a page fetch only its own files, so the fetch is refused, the loader drops the picture, and the car is drawn in the white paint under its livery. The poster in front of it is a finished picture, so the car looked right until the live one took over, around the time a reader starts to scroll or move the pointer. The memory work of the day before (a smaller livery, the poster back on a lost context) stays, but it was not this.
+- **The fix.** Every car in the app is now opened with one loader (`src/lib/car/gltf.ts`), which decodes those pictures straight from the file's bytes. That needs no address, so no policy can refuse it. Browsers the loader keeps off bitmaps (Safari before 17, Firefox before 98) keep its own path through an image element, which the preview allows.
+- **Why it was missed.** The snapshot check served the preview under a policy that still allowed blob: fetches. It now allows only the page's own files, and it fails if the landing car is drawn without its livery, at rest or after a move and a scroll. Run against the old snapshot it fails; against the new one it passes. A unit test opens a model under a policy that refuses every fetch and expects the livery on its material.
+- **Still open, in the preview only.** Opening your own model in the 3D viewer goes through a blob: address too, and the preview refuses it ("Could not read that file"). On the site itself it works, since the site sets no such policy.

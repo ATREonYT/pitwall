@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import examples from "@/lib/car/examples.json";
+import { carLoader } from "@/lib/car/gltf";
 import { CarStudio, type StudioFrame, type StudioPose } from "@/lib/car/studio";
 
 /** One picture of the front page's car. */
@@ -177,7 +177,7 @@ export async function createHeroCar(canvas: HTMLCanvasElement): Promise<HeroCar>
   // running: asking for the discrete one invites a lost context when the laptop switches back.
   const sharp = (window.devicePixelRatio || 1) >= 2;
   const studio = new CarStudio(canvas, "dark", { antialias: !sharp, powerPreference: "default" });
-  const car = (await new GLTFLoader().loadAsync(examples.v4.file)).scene;
+  const car = (await carLoader().loadAsync(examples.v4.file)).scene;
   car.traverse((child) => {
     child.castShadow = true;
     child.receiveShadow = true;

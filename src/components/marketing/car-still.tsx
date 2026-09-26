@@ -4,11 +4,11 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { CarScene } from "@/components/car/viewer/scene";
+import { carLoader } from "@/lib/car/gltf";
 import { paintRaceCar } from "@/lib/car/livery";
 import { describePart } from "@/lib/car/parts";
 import { buildRaceCar, type RaceCarVersion } from "@/lib/car/race-car";
@@ -115,7 +115,7 @@ async function studio(host: HTMLElement, url: string, mood: "dark" | "light", po
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   host.appendChild(canvas);
   const room = new CarStudio(canvas, mood, { preserveDrawingBuffer: true, floorGlow });
-  const car = (await new GLTFLoader().loadAsync(url)).scene;
+  const car = (await carLoader().loadAsync(url)).scene;
   car.traverse((child) => {
     child.castShadow = true;
     child.receiveShadow = true;
@@ -209,7 +209,7 @@ async function drawing(host: HTMLElement, url: string, view: "side" | "top") {
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const gltf = await carLoader().loadAsync(url);
   const object = gltf.scene;
   const raw = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
 

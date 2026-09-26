@@ -249,7 +249,7 @@ The calendar round, 25 September:
   - A picked day takes a task, a workshop session or days off.
 - **A head start for new teams.** Eight steps worth starting before the plan's own dates. Each says why, and a manager plans them in one press, with owners, for the first three weeks. The steps are on the calendar, and folded on Today in weeks 1 to 4.
 - **Setting up keeps the head start.** A new team's event stays a placeholder, with no made-up dates on its calendar, until the setup sets it. A team's first setup replaces nothing it has already planned.
-- **The landing car keeps its paint** (`3d509f6`):
+- **The landing car keeps its paint.** The livery reached the car through blob: fetches, which the preview's host refuses, so the live car was drawn white. Every car now decodes its livery straight from the file, and the snapshot check fails on a white car (26 September). Before that (`3d509f6`):
   - a lighter livery;
   - the upload is checked before the car shows;
   - the still picture comes back if the graphics context is lost;
