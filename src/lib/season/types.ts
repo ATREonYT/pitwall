@@ -278,6 +278,11 @@ export interface BuildPart {
   weighings?: { grams: number; stage: BuildStage; at: number; byId: Id }[];
   /** Days since anything changed on it. */
   idleDays: number;
+  /**
+   * The last stint parked on it: who, when, for how long and what they did. Its next step is in
+   * `next`. It stands until somebody picks the part up again.
+   */
+  handover?: { byId: Id; at: number; minutes: number; did: string } | null;
 }
 
 /**
@@ -287,6 +292,8 @@ export interface BuildPart {
 export interface WorkSession {
   memberId: Id;
   partId: Id | null;
+  /** The version on the car when it started, which is the one the work is for. */
+  versionId?: Id | null;
   goal: string;
   /** When it started, in milliseconds since 1970. */
   startedAt: number;
@@ -354,6 +361,8 @@ export interface Evidence {
   when: string;
   byId: Id;
   linked: LinkRef | null;
+  /** A photo taken in a session, as a small JPEG data URL until uploads go to team storage (T15). */
+  image?: string;
 }
 
 export interface Channel {

@@ -132,7 +132,7 @@ export function BuildView() {
             <Stat label={b.thisWeek} value={formatMinutes(week.minutes)} />
           </StatStrip>
 
-          <Section info={{ id: "build-pipeline", body: b.pipelineNote, auto: true }} label={fill(b.heading, { version: version?.name ?? "" })}>
+          <Section info={{ id: "build-pipeline", body: b.pipelineNote }} label={fill(b.heading, { version: version?.name ?? "" })}>
             <div data-tour="build" className="flex flex-col gap-2 px-1 pt-1 pb-1">
               <Pipeline parts={parts} />
             </div>

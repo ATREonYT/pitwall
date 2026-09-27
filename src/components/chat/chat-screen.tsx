@@ -109,7 +109,7 @@ export function ChatScreen() {
         <aside className="bg-panel border-border/50 hidden flex-col rounded-xl border p-1 md:flex">
           {groups.map((group) => (
             <div key={group.label} className="flex flex-col pb-1.5">
-              <span className="label-mono text-muted-foreground px-3 py-1.5">{group.label}</span>
+              <span className="label-quiet text-muted-foreground px-3 py-1.5">{group.label}</span>
               {group.items.map((channel) => (
                 <button key={channel.id} type="button" onClick={() => setActiveId(channel.id)} className={cn("hover:bg-accent/50 row-item relative flex h-8 w-full items-center gap-2 px-3 text-left text-[0.875rem]", channel.id === active.id ? "bg-accent/70 font-medium" : "text-foreground/80")}>
                   {channel.id === active.id ? <span className="bg-brand absolute inset-y-2 left-0.5 w-0.5 rounded-full" aria-hidden="true" /> : null}
@@ -143,7 +143,7 @@ export function ChatScreen() {
           </div>
           <ol className="flex flex-1 flex-col px-3 py-2" aria-label={name}>
             <li className="flex items-center justify-center py-2">
-              <span className="bg-accent/70 label-mono text-muted-foreground rounded-full px-2.5 py-1">{c.today}</span>
+              <span className="bg-accent/70 label-quiet text-muted-foreground rounded-full px-2.5 py-1">{c.today}</span>
             </li>
             {list.map((message, index) => {
               const author = memberById(season, message.authorId);
@@ -250,7 +250,7 @@ export function ChatScreen() {
               <div className={cn("border-border/60 bg-panel-raised mx-1 mb-1 rounded-lg border px-3 py-2 text-xs", result.kind === "error" && "border-danger/40 text-danger")}>
                 {result.kind === "help" ? (
                   <div className="flex flex-col gap-1">
-                    <span className="label-mono text-muted-foreground">{c.result.helpTitle}</span>
+                    <span className="label-quiet text-muted-foreground">{c.result.helpTitle}</span>
                     {COMMANDS.map((command) => (
                       <span key={command.name} className="flex flex-wrap items-baseline gap-2">
                         <span className="num text-brand-foreground">{command.args}</span>

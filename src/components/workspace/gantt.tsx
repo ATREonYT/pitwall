@@ -94,7 +94,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
         ))}
         {load ? (
           <div className="flex flex-col justify-center px-3 md:px-4" style={{ height: LOAD }}>
-            <span className="label-mono text-muted-foreground">{labels.load}</span>
+            <span className="label-quiet text-muted-foreground">{labels.load}</span>
           </div>
         ) : null}
       </div>
@@ -200,7 +200,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
           <line x1={todayX} x2={todayX} y1={HEAD - 32} y2={height} className="stroke-danger" strokeWidth={1} />
           <rect x={todayX - 1} y={HEAD - 32} width={2} height={4} className="fill-danger" />
         </svg>
-        <div className="bg-background/90 pointer-events-none absolute bottom-1 label-mono text-danger rounded-[2px] px-1 py-0.5" style={{ left: Math.min(width - 120, todayX + 4) }}>
+        <div className="bg-background/90 pointer-events-none absolute bottom-1 label-quiet text-danger rounded-[2px] px-1 py-0.5" style={{ left: Math.min(width - 120, todayX + 4) }}>
           {labels.todayAt(shortDate(weekDate(todayAt)))}
         </div>
         {hovered && hover ? <ChartTip x={Math.min(hover.x, width - 40)} y={hover.y + 4} width={width} title={hovered.title} rows={tipRows(hovered)} /> : null}

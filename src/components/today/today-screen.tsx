@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { WorkCard } from "@/components/build/work-card";
 import { NeedsYou } from "@/components/today/needs-you";
 import { NextMove } from "@/components/today/next-move";
+import { RacePulse } from "@/components/today/race-pulse";
 import { SeasonLine } from "@/components/today/season-card";
 import { WeekCard } from "@/components/today/week-card";
 import { GettingStarted, useSetupOpen } from "@/components/tour/getting-started";
@@ -22,7 +23,7 @@ const w = messages.workspace;
 
 /**
  * Today (SPEC §4.2) answers two questions and stops: what should I do now, and is anything wrong.
- * One column: where the season stands in a line, the next move, which leads the screen, and the
+ * One column: where the season and the race stand, a line each, the next move, which leads the screen, and the
  * three things most in need of this person, most pressing first. A new team's setup list follows
  * until it is done, and is gone once it is. The race engineer is a press away on every screen
  * (the Ask button and search), and the team's latest news lives with the people.
@@ -60,7 +61,10 @@ export function TodayScreen({ className }: { className?: string }) {
       {/* One column, in line with the title: the day's work reads down, not across. */}
       <div className="gutter px-4 py-4 md:px-6 md:py-5">
         <div className="flex max-w-3xl flex-col gap-(--screen-gap)">
-          <SeasonLine />
+          <div className="flex flex-col gap-2">
+            <SeasonLine />
+            <RacePulse />
+          </div>
           {teacher ? (
             <WeekCard />
           ) : (

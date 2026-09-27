@@ -24,6 +24,7 @@ describe("the calendar", () => {
     useSeason.getState().reset();
     useUi.setState({ drawer: null });
     window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   it("puts the key above the grid, numbers the season's weeks and names the deadline apart from the event", () => {

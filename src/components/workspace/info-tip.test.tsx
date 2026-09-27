@@ -13,6 +13,7 @@ describe("an explanation behind an information mark", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     window.localStorage.clear();
+    window.sessionStorage.clear();
     useTour.setState({ active: false });
   });
   afterEach(() => vi.useRealTimers());
@@ -62,5 +63,23 @@ describe("an explanation behind an information mark", () => {
     await settle();
     expect(screen.getByText("First note.")).toBeInTheDocument();
     expect(screen.queryByText("Second note.")).not.toBeInTheDocument();
+  });
+
+  it("opens by itself once a visit at most, however many screens have one", async () => {
+    const { unmount } = render(
+      <InfoTip id="calendar" title="How the calendar works" auto>
+        <p>Calendar note.</p>
+      </InfoTip>,
+    );
+    await settle();
+    expect(screen.getByText("Calendar note.")).toBeInTheDocument();
+    unmount();
+    render(
+      <InfoTip id="aero" title="About Drag" auto>
+        <p>Aero note.</p>
+      </InfoTip>,
+    );
+    await settle();
+    expect(screen.queryByText("Aero note.")).not.toBeInTheDocument();
   });
 });

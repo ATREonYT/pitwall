@@ -136,7 +136,15 @@ export function PortfolioScreen() {
                 .map((entry) => (
                   <Row
                     key={entry.id}
-                    leading={<span className="text-muted-foreground">{ICON[entry.type]}</span>}
+                    leading={
+                      entry.image ? (
+                        // A session photo, kept small in the workspace until uploads go to team storage.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={entry.image} alt="" className="border-border/60 size-10 shrink-0 rounded-md border object-cover" />
+                      ) : (
+                        <span className="text-muted-foreground">{ICON[entry.type]}</span>
+                      )
+                    }
                     title={entry.title}
                     meta={`${memberById(season, entry.byId)?.name ?? ""}${entry.linked ? ` · ${t.evidence.linked}: ${entry.linked.type} ${entry.linked.id}` : ""}`}
                     trailing={

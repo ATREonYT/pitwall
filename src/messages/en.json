@@ -251,7 +251,10 @@
         "help": "Help",
         "start": "Start",
         "handOut": "Hand out",
-        "show": "Show"
+        "show": "Show",
+        "handover": "{name} worked on your {part}",
+        "handoverMeta": "Next: {next}",
+        "pickUp": "Pick it up"
       },
       "season": {
         "title": "Season",
@@ -264,6 +267,21 @@
         "deadline": "Deadline",
         "toDeadline": "{days} days to the portfolio deadline",
         "toEvent": "{days} days to the {event}"
+      },
+      "pulse": {
+        "label": "Race",
+        "best": "Best {time} s",
+        "toFind": "{gap} s to target",
+        "under": "{gap} s under target",
+        "biggest": "Biggest opportunity: {lever}",
+        "levers": {
+          "mass": "mass",
+          "drag": "drag",
+          "friction": "rolling friction"
+        },
+        "none": "No runs on {version} yet",
+        "log": "Log a run to see where the time is",
+        "open": "Open Race"
       },
       "feed": {
         "recent": "Latest from the team",
@@ -2680,7 +2698,9 @@
       "identity": "{who} updated the team's look",
       "job": "{who} made {name} {job}",
       "jobBackup": "{who} made {name} the backup {job}",
-      "wheelChange": "{who} changed a wheel in {time}"
+      "wheelChange": "{who} changed a wheel in {time}",
+      "parked": "{who} parked {part} after {minutes} min: {text}. Next: {next}",
+      "stuck": "{who} is stuck on {part}: {note}"
     },
     "comment": {
       "title": "Comments",
@@ -2788,7 +2808,15 @@
       "readonly": "Read only. Teachers see the team's work and do not change it.",
       "readonlyShort": "Read only"
     },
-    "startMilestone": "Getting started"
+    "startMilestone": "Getting started",
+    "ago": {
+      "now": "just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "hour": "an hour ago",
+      "yesterday": "yesterday",
+      "days": "{count} days ago"
+    }
   },
   "charts": {
     "flat": "No change",
@@ -3799,7 +3827,33 @@
       "log": "Log work",
       "on": "{name} on {part}",
       "onCar": "{name} on the car",
-      "longRunning": "Running for {hours} h. Park it with the next step, so whoever picks it up knows where it is."
+      "longRunning": "Running for {hours} h. Park it with the next step, so whoever picks it up knows where it is.",
+      "bar": {
+        "label": "Your session",
+        "working": "Working",
+        "onVersion": "for {version}",
+        "elapsed": "{minutes} min",
+        "elapsedHours": "{hours} h {minutes} min",
+        "photo": "Photo",
+        "photoTitle": "{part}: {when}",
+        "photoAdded": "Photo added to the portfolio's evidence",
+        "photoFailed": "That photo could not be read",
+        "stuck": "Stuck",
+        "stuckTitle": "What is in the way?",
+        "stuckPlaceholder": "The bearings will not press into two of the wheels",
+        "stuckSend": "Ask for help",
+        "stuckSent": "Your team can see what is in the way",
+        "stuckClear": "Not stuck any more",
+        "park": "Park it",
+        "open": "Open {part}"
+      },
+      "handover": {
+        "title": "Handover",
+        "line": "{name} parked this {when} after {minutes} min: {did}",
+        "next": "Next: {next}",
+        "pickUp": "Pick it up"
+      },
+      "startHere": "Start work on this"
     }
   },
   "tips": {

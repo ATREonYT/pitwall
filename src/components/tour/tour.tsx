@@ -180,7 +180,7 @@ export function Tour() {
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
         >
           <div className="flex items-center gap-2">
-            <span className="label-mono text-muted-foreground">{fill(t.step, { n: step + 1, total: TOUR_STEPS.length })}</span>
+            <span className="label-quiet text-muted-foreground">{fill(t.step, { n: step + 1, total: TOUR_STEPS.length })}</span>
             <span className="tour-dots" aria-hidden="true">
               {TOUR_STEPS.map((entry, index) => (
                 <span key={entry.key} className={cn(index === step && "is-current", index < step && "is-past")} />

@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 
 /** Where the tips someone has read are remembered, per browser. */
 const TIPS_KEY = "pitwall.tips";
+/** Set once a tip has opened by itself in this visit: one a visit is plenty. */
+const SHOWN_KEY = "pitwall.tips.shown";
 /** The tip showing itself right now, so two never open over each other. */
 let showing: string | null = null;
 
@@ -19,6 +21,22 @@ function readTips(): string[] {
     return Array.isArray(raw) ? raw.filter((entry): entry is string => typeof entry === "string") : [];
   } catch {
     return [];
+  }
+}
+
+function shownThisVisit(): boolean {
+  try {
+    return window.sessionStorage.getItem(SHOWN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markShown() {
+  try {
+    window.sessionStorage.setItem(SHOWN_KEY, "1");
+  } catch {
+    // Then the limit holds for this page only.
   }
 }
 
@@ -36,7 +54,7 @@ function markRead(id: string) {
  * one that matters most on a screen is `auto`: the first time someone opens that screen it shows
  * itself, once, beside the thing it explains, and "Got it" puts it away for good in this browser.
  * The rest wait to be asked, and every icon brings its note back whenever it is wanted. Never
- * during the tour, and never two at once.
+ * during the tour, never two at once, and never more than one by itself in a visit.
  */
 export function InfoTip({ id, title, label, auto = false, heading = true, children, align = "start", className }: { id: string; title: string; /** The icon's name for a screen reader, when the title alone would not say what it is about. */ label?: string; auto?: boolean; /** Off when the title already sits beside the mark, as a section's does. */ heading?: boolean; children: ReactNode; align?: "start" | "center" | "end"; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -46,13 +64,14 @@ export function InfoTip({ id, title, label, auto = false, heading = true, childr
   const unasked = useRef(false);
 
   useEffect(() => {
-    if (!auto || touring || readTips().includes(id)) return;
+    if (!auto || touring || shownThisVisit() || readTips().includes(id)) return;
     // After the screen has settled, so the tip lands beside something that has stopped moving.
     const timer = window.setTimeout(() => {
       // Only beside something in sight: a note that opens down the page is one nobody sees.
       const place = mark.current?.getBoundingClientRect();
-      if (showing || !place || place.top < 0 || place.bottom > window.innerHeight) return;
+      if (showing || shownThisVisit() || !place || place.top < 0 || place.bottom > window.innerHeight) return;
       showing = id;
+      markShown();
       unasked.current = true;
       setOpen(true);
     }, 700);

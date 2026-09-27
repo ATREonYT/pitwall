@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { Check, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { StageTrack } from "@/components/build/stage-track";
 import { TipList } from "@/components/build/tip-list";
@@ -14,6 +14,7 @@ import { nextStage, stagesFor } from "@/lib/build/model";
 import { tipsForPart } from "@/lib/build/tips";
 import { fill, messages } from "@/lib/messages";
 import { parseSeconds } from "@/lib/race/format";
+import { agoLabel } from "@/lib/season/labels";
 import { useSeason } from "@/lib/season/store";
 import type { BuildPart, Id, WaitKey } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
@@ -36,6 +37,7 @@ export function PartDrawer({ id }: { id: Id }) {
   const setPartStage = useSeason((state) => state.setPartStage);
   const updatePart = useSeason((state) => state.updatePart);
   const weighPart = useSeason((state) => state.weighPart);
+  const startSession = useSeason((state) => state.startSession);
   const open = useUi((state) => state.open);
   const part = season.build.parts.find((entry) => entry.id === id);
   const [next, setNext] = useState(part?.next ?? "");
@@ -58,8 +60,27 @@ export function PartDrawer({ id }: { id: Id }) {
     if (grams !== part?.massG) weighPart(part!.id, grams);
   }
 
+  const handover = part.handover && part.handover.byId !== season.me ? part.handover : null;
+  const working = season.sessions.find((entry) => entry.memberId === season.me);
+
   return (
     <Frame open title={part.name} kicker={kicker} description={b.part.stage}>
+      {handover ? (
+        <div className="bg-accent/50 flex flex-col gap-1 border-b px-5 py-3">
+          <span className="col-head">{b.session.handover.title}</span>
+          <span className="text-[0.875rem] text-pretty">{fill(b.session.handover.line, { name: nameOf(handover.byId), when: agoLabel(handover.at), minutes: handover.minutes, did: handover.did })}</span>
+          {part.next ? <span className="text-[0.875rem] font-medium text-pretty">{fill(b.session.handover.next, { next: part.next })}</span> : null}
+        </div>
+      ) : null}
+      {part.done || working?.partId === part.id ? null : (
+        <div className="flex items-center gap-2 border-b px-5 py-3">
+          <Button size="sm" onClick={() => startSession({ partId: part.id, goal: part.next })}>
+            <Play />
+            {handover ? b.session.handover.pickUp : b.session.startHere}
+          </Button>
+          {part.next ? <span className="text-muted-foreground min-w-0 truncate text-xs">{fill(messages.build.session.by, { goal: part.next })}</span> : null}
+        </div>
+      )}
       {part.stuck ? (
         <div className="bg-warn-dim/70 flex items-start gap-3 border-b px-5 py-3">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">

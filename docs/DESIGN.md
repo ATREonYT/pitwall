@@ -32,7 +32,8 @@ Eight accents (`src/lib/team/accents.ts`) each carry a `fill`, an `ink` for text
 --input        #D6D6D1   input borders
 --hairline     #ECECE9   row dividers, chart and calendar grids
 --foreground   #161616   primary text
---muted-fg     #5A5A54   secondary text, labels (6.9:1 on white; never faded further for text)
+--muted-fg     #52524C   secondary text, labels (7.9:1 on white; never faded further for text)
+--cobalt       #1C37EE   SubOne's cobalt in the workspace: the thin bar on where you are, and the race number on Today
 --primary      #171717   every primary button; hover #2E2E2E; ink on it #FFFFFF
 --brand        team accent fill, default graphite #1F1F1F (see src/lib/team/accents.ts)
 --brand-fg     the accent as text on white
@@ -64,7 +65,9 @@ Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in compo
 | `section-title` | 1rem / 600 | the heading above a panel; a column heading on a board |
 | `row-title` | 0.9375rem / 520 | the first line of a row or card |
 | `row-meta` | 0.8125rem / 400, muted | the second line |
-| `col-head` | mono 0.75rem / 600, uppercase, .06em | table column headings and figure labels |
+| `col-head` | 0.75rem / 500, muted, sentence case | table column headings and figure labels, set in the text face |
+| `label-quiet` | 0.75rem / 500, muted | a step count, a hint, a kicker over a title |
+| `label-mono` | mono 0.75rem / 500, uppercase, .08em | identifiers, codes and keys only (FR-12, an invite code, ⌘K); small monospaced type is for what is measured or named by code |
 
 In the workspace, `text-xs` is 13px and `text-sm` 15px (set on the page that holds the shell, so drawers and dialogs follow); the site keeps Tailwind's 12 and 14. Nothing a person reads in the workspace is under 11px.
 
@@ -101,6 +104,7 @@ Hierarchy is carried by **weight and colour before size**: a metric and its labe
 ## 5. Motion
 - First ask whether it should animate at all: nothing on a keyboard shortcut or a thing seen a hundred times a day; hover and list navigation near-imperceptible; modals, drawers and toasts standard; delight only on rare, first-time moments.
 - Product: transform and opacity only, `ease-out` on entrances (`--ease-out: cubic-bezier(.23,1,.32,1)`), `ease-in-out` for movement on screen, drawers on `--ease-drawer`; 100 to 160 ms for press feedback, 150 to 250 ms for menus, 200 to 300 ms for dialogs and drawers, nothing over 300 ms. Every button scales to 0.98 on press. Nothing loops.
+- Workspace: quick, 150 to 220 ms. A view fades in over 150 ms, a drawer slides in over 220 ms and out over 180; a finished task clears, the next one moves up, and the progress it changes eases to its new value (500 ms, the one slower movement, because it is the result). Slower, cinematic motion is the public site's alone.
 - Public site: the headline rises line by line on load (about 1 s `ease-out`, 90 ms between lines) while the sample car rolls onto the stage along its own line and brakes to a stop (1.5 s `ease-out`), light trails drawing in behind it; then the page moves only with the reader. When the live car takes over from the poster, its track lights up (a grid on the floor in the pool of light, and the line the car runs on, threaded through its guides) and the trails, their job done, fade. The front stage is held while a scroll drives the car: it turns from its front three-quarter to its back as the track rolls back under it, and the headline's lines part as they lift away; the car eases after the scroll rather than jumping with it, and draws nothing while it is still. The scroll cue shows only when there is a car that can turn. The cobalt statement slides up over the stage, which sinks back 5 % as it is covered, its sentence fills in word by word at reading pace, and its three figures count up once. Sections below arrive once as they come into view (headings line by line, the rest fading up 24 px, 70 ms apart), and never again. Cards fill with cobalt on hover, only on screens with a pointer that hovers. The name at the foot of the page rises into place as the footer arrives. Light trails draw once and stop. The product frame walks through its screens every 6 s until touched, and can be paused.
 - `prefers-reduced-motion`: fewer and gentler, never zero; position changes go, opacity stays. On the front page the car stays a still picture (no three.js at all) and does not roll in, nothing moves with the scroll, there is no scroll cue, the statement is simply full, its figures are simply there, and sections fade in.
 

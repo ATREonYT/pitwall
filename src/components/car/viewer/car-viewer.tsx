@@ -681,7 +681,7 @@ function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (files: Fil
           onChange={(event) => onFile([...(event.target.files ?? [])])}
         />
       </label>
-      <span className="label-mono text-muted-foreground">{t.formats}</span>
+      <span className="label-quiet text-muted-foreground">{t.formats}</span>
       <ExportHelp />
     </div>
   );

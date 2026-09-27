@@ -169,9 +169,9 @@ html{scroll-behavior:smooth}
 .next-move-note{font-size:.8125rem;line-height:1.55;color:var(--foreground);opacity:.86;padding-left:10px;border-left:2px solid var(--hairline)}
 .next-move-facts{display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--hairline)}
 @media(min-width:768px){.next-move-facts{grid-template-columns:1fr 1fr;gap:20px}}
-.next-move-facts dt{font-size:.6875rem;font-weight:500;color:var(--muted-foreground);margin-bottom:3px}
-.next-move-facts dd{font-size:.8125rem;line-height:1.55;text-wrap:pretty}
-.next-move-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.next-move-facts dt{font-size:.75rem;font-weight:500;color:var(--muted-foreground);margin-bottom:3px}
+.next-move-facts dd{font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.next-move-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
 .next-move-clear{gap:10px;background:var(--panel-raised);box-shadow:none}
 .week-card-body{padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
 
@@ -192,7 +192,7 @@ html{scroll-behavior:smooth}
 .start-check.is-done{background:var(--brand);border-color:var(--brand)}
 
 @media(prefers-reduced-motion:reduce){.tour-ring{transition:none;animation:none}.tour-dots span{transition:none}}
-@media(max-width:639px){.next-move-card{padding:16px 16px 14px}.next-move-title{font-size:1.0625rem}.tour-card{padding:12px 14px}}
+@media(max-width:639px){.next-move-card{padding:16px 16px 14px}.next-move-title{font-size:1.0625rem}.tour-card{padding:12px 14px}.next-move-actions{gap:2px}.next-move-actions [data-slot=button]{padding-inline:9px}}
 
 /* The hero: the headline beside the car on wide screens, above it on phones. */
 .site-hero-art{margin:28px 0 0}
@@ -306,3 +306,15 @@ html{scroll-behavior:smooth}
 [data-area=engineering] .work-section{gap:14px}
 [data-area=engineering] .section-body .row-item{padding-block:.3125rem}
 @media(max-width:767px){[data-area=engineering]{--screen-gap:1.75rem}}
+/* Where you are carries SubOne's cobalt: a thin bar at the selected place's edge; the rest stays neutral. */
+.workspace-shell [data-slot=sidebar-menu-button][data-active=true],.workspace-shell [data-slot=sidebar-menu-sub-button][data-active=true]{position:relative}
+.workspace-shell [data-slot=sidebar-menu-button][data-active=true]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--cobalt)}
+.workspace-shell [data-slot=sidebar-menu-sub-button][data-active=true]::before{content:"";position:absolute;left:-11px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--cobalt)}
+/* On a phone the page's own title and tab row say where you are, so the trail above them goes rather than be cut short. */
+@media(max-width:767px){.workspace-bar nav{display:none}.workspace-bar .preview-notice{margin-left:auto}}
+/* The session bar: kept in sight above the phone's bar, or at the foot of the work area. */
+.session-bar{bottom:calc(3.5rem + env(safe-area-inset-bottom,0px) + .5rem)}
+@media(min-width:768px){.session-bar{bottom:1rem}}
+.session-live{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 45%,transparent);animation:session-live 2.4s ease-out infinite}
+@keyframes session-live{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 45%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.session-live{animation:none}}

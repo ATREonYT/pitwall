@@ -24,7 +24,7 @@ export function Matrix({ items, xLabel, yLabel, size = 5, className, onSelect }:
   return (
     <div className={cn("relative", className)} onPointerLeave={() => setHover(null)}>
       <div className="grid grid-cols-[1.25rem_1rem_1fr] gap-x-2 gap-y-1">
-        <div className="label-mono text-muted-foreground row-span-1 flex items-center justify-center [writing-mode:vertical-rl] rotate-180">{yLabel}</div>
+        <div className="label-quiet text-muted-foreground row-span-1 flex items-center justify-center [writing-mode:vertical-rl] rotate-180">{yLabel}</div>
         <div className="grid" style={{ gridTemplateRows: `repeat(${size}, minmax(0, 1fr))` }}>
           {[...cells].reverse().map((y) => (
             <span key={y} className="num text-muted-foreground flex items-center justify-end pr-1 text-[0.6875rem]">
@@ -69,7 +69,7 @@ export function Matrix({ items, xLabel, yLabel, size = 5, className, onSelect }:
         </div>
         <div />
         <div />
-        <div className="label-mono text-muted-foreground text-center">{xLabel}</div>
+        <div className="label-quiet text-muted-foreground text-center">{xLabel}</div>
       </div>
       <div data-matrix className="pointer-events-none absolute inset-0" />
       {hover ? (

@@ -19,7 +19,7 @@ export function Frame({ open, title, kicker, description, children }: { open: bo
     <Sheet open={open} onOpenChange={(next) => !next && close()}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="gap-1 border-b px-5 py-4">
-          {kicker ? <div className="label-mono text-muted-foreground">{kicker}</div> : null}
+          {kicker ? <div className="label-quiet text-muted-foreground">{kicker}</div> : null}
           <SheetTitle className="text-[0.9375rem] leading-snug font-semibold">{title}</SheetTitle>
           <SheetDescription className="sr-only">{description}</SheetDescription>
         </SheetHeader>

@@ -25,7 +25,7 @@ export default async function InvitePage() {
       </div>
       <div className="flex w-full max-w-md flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <p className="label-mono text-muted-foreground">{active.team.name}</p>
+          <p className="label-quiet text-muted-foreground">{active.team.name}</p>
           <h1 className="font-display text-4xl">{t.title}</h1>
         </div>
         <InviteCodeCard code={active.team.inviteCode} teamName={active.team.name} />

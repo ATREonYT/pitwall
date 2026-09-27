@@ -272,7 +272,7 @@ function MilestoneDrawer({ id }: { id: Id }) {
         </Line>
       ) : null}
       <div className="flex h-9 items-center justify-between px-5">
-        <span className="label-mono text-muted-foreground">
+        <span className="label-quiet text-muted-foreground">
           {t.milestone.tasks} <span className="num">{tasks.length}</span>
         </span>
         <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "new-task", milestoneId: milestone.id })}>

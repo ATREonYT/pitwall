@@ -271,7 +271,7 @@ export function PlanScreen() {
               </option>
             ))}
           </select>
-          <span className="label-mono text-muted-foreground ml-auto hidden md:inline">{t.board.drag}</span>
+          <span className="label-quiet text-muted-foreground ml-auto hidden md:inline">{t.board.drag}</span>
         </div>
         <Kanban>
           {STATUSES.map((status) => {

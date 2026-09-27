@@ -7,6 +7,7 @@ import { warnings, type Warning } from "@/lib/season/warnings";
 export type Need =
   | { id: string; kind: "waiting"; taskId: Id; key: string; name: string; title: string }
   | { id: string; kind: "stuck"; partId: Id; name: string | null; part: string; note: string }
+  | { id: string; kind: "handover"; partId: Id; name: string; part: string; next: string }
   | { id: string; kind: "checkin"; week: number }
   | { id: string; kind: "unowned"; count: number }
   | { id: string; kind: "warning"; warning: Warning };
@@ -32,6 +33,11 @@ export function needsYou(season: Season, me: Id): Need[] {
     // Your own part being stuck is yours to say, not something asking for you.
     if (part.ownerId === me) continue;
     out.push({ id: `stuck-${part.id}`, kind: "stuck", partId: part.id, name: part.ownerId ? (memberById(season, part.ownerId)?.name ?? null) : null, part: part.name, note: part.stuck });
+  }
+  // A teammate parked one of your parts with a next step: yours to pick up where they stopped.
+  for (const part of season.build.parts) {
+    if (part.done || part.ownerId !== me || !part.handover || part.handover.byId === me) continue;
+    out.push({ id: `handover-${part.id}`, kind: "handover", partId: part.id, name: memberById(season, part.handover.byId)?.name ?? "", part: part.name, next: part.next });
   }
   if (!teacher && !season.checkins.some((checkin) => checkin.memberId === me && checkin.week === season.team.week)) {
     out.push({ id: "checkin", kind: "checkin", week: season.team.week });

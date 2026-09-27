@@ -25,7 +25,7 @@ export function Meter({ value, max, tone = "brand", className }: { value: number
   const tones = { brand: "bg-brand", ok: "bg-ok", warn: "bg-warn", danger: "bg-danger" } as const;
   return (
     <div className={cn("bg-accent h-1.5 w-full overflow-hidden rounded-full", className)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      <div className={cn("h-full rounded-full", tones[tone])} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", tones[tone])} style={{ width: `${pct}%` }} />
     </div>
   );
 }

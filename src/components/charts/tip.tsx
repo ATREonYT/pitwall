@@ -20,7 +20,7 @@ export function ChartTip({ x, y, width, title, rows, footer, className }: { x: n
       className={cn("bg-popover border-border/60 pointer-events-none absolute z-20 min-w-32 rounded-lg border px-2.5 py-2 text-xs", className)}
       style={{ left: flip ? undefined : x + 12, right: flip ? width - x + 12 : undefined, top: Math.max(0, y - 8) }}
     >
-      {title ? <div className="label-mono text-muted-foreground mb-1">{title}</div> : null}
+      {title ? <div className="label-quiet text-muted-foreground mb-1">{title}</div> : null}
       {rows.map((row) => (
         <div key={row.label} className="flex items-center gap-2 py-0.5">
           {row.color ? <span className="inline-block h-0.5 w-3 shrink-0 rounded-full" style={{ background: row.color }} aria-hidden="true" /> : null}

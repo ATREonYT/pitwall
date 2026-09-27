@@ -75,6 +75,8 @@ interface SeasonState {
   startSession: (input: { partId: Id | null; goal: string }) => void;
   /** Stops my stint without logging anything. Logging work ends it too. */
   endSession: () => void;
+  /** Says what a part is stuck on, so a teammate sees it and can help; an empty note clears it. */
+  flagStuck: (partId: Id, note: string) => void;
   addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number; inKind?: string; inKindValue?: number | null }) => void;
   updateSponsor: (id: Id, patch: Partial<Pick<Sponsor, "name" | "contact" | "amount" | "inKind" | "inKindValue">>) => void;
   inviteTeacher: (email: string) => void;
@@ -92,7 +94,7 @@ interface SeasonState {
   setPostStatus: (id: Id, status: PostStatus) => void;
   /** A posted post's figures, from the channel's insights. */
   setPostFigures: (id: Id, figures: Pick<Post, "reach" | "interactions" | "nonFollowerPct">) => void;
-  addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null; /** The checklist criterion it counts towards. */ tag?: string }) => Evidence;
+  addEvidence: (input: { type: Evidence["type"]; title: string; section: Evidence["section"]; linked: LinkRef | null; /** The checklist criterion it counts towards. */ tag?: string; image?: string }) => Evidence;
   /** Sends a message, or runs the slash command it starts with. */
   sendMessage: (channelId: Id, body: string) => CommandResult;
   markRead: (channelId: Id) => void;
@@ -178,7 +180,8 @@ function withMilestone(season: Season, wanted: Id): { season: Season; milestoneI
 
 function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
   const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: clockLabel(), at: Date.now(), kind, text, link };
-  return { ...season, activity: [entry, ...season.activity].slice(0, 60) };
+  // Enough for every object's own history to reach back through a season's busy weeks.
+  return { ...season, activity: [entry, ...season.activity].slice(0, 400) };
 }
 
 const nameOf = (season: Season, id: Id | null) => season.members.find((member) => member.id === id)?.name ?? "";
@@ -473,8 +476,10 @@ export const useSeason = create<SeasonState>((set, get) => ({
     const entry: BuildLogEntry = { id: nextId("bl"), memberId: season.me, partId: part?.id ?? null, daysAgo: 0, minutes: input.minutes, text: input.text, moved: onward ?? (finishes ? part!.stage : null) };
     // The note for whoever picks the part up next: the very next step, and anything in the way.
     const handover = { ...(input.next !== undefined ? { next: input.next.trim() } : {}), ...(input.stuck !== undefined ? { stuck: input.stuck.trim() } : {}) };
-    const parts = part ? season.build.parts.map((each) => (each.id === part.id ? { ...each, ...handover, stage: onward ?? each.stage, done: each.done || finishes, idleDays: 0, waiting: onward || finishes ? null : each.waiting } : each)) : season.build.parts;
-    const text = fill(part ? a.worked : a.workedCar, { who: nameOf(season, season.me), minutes: input.minutes, part: part?.name ?? "", text: input.text });
+    // Parked with a next step, the stint is the handover the next person on the part reads first.
+    const parked = input.next !== undefined && input.next.trim() !== "" ? { handover: { byId: season.me, at: Date.now(), minutes: input.minutes, did: input.text } } : {};
+    const parts = part ? season.build.parts.map((each) => (each.id === part.id ? { ...each, ...handover, ...parked, stage: onward ?? each.stage, done: each.done || finishes, idleDays: 0, waiting: onward || finishes ? null : each.waiting } : each)) : season.build.parts;
+    const text = part && "handover" in parked ? fill(a.parked, { who: nameOf(season, season.me), minutes: input.minutes, part: part.name, text: input.text, next: input.next!.trim() }) : fill(part ? a.worked : a.workedCar, { who: nameOf(season, season.me), minutes: input.minutes, part: part?.name ?? "", text: input.text });
     // Logging is how a stint is parked, so mine ends here.
     const sessions = season.sessions.filter((session) => session.memberId !== season.me);
     let next = logged({ ...season, build: { ...season.build, parts }, buildLog: [entry, ...season.buildLog], sessions }, "build", text, part ? { type: "part", id: part.id } : null);
@@ -489,11 +494,24 @@ export const useSeason = create<SeasonState>((set, get) => ({
   startSession: (input) =>
     set((state) => {
       const season = state.season;
-      const session = { memberId: season.me, partId: input.partId, goal: input.goal.trim(), startedAt: Date.now() };
-      return { season: { ...season, sessions: [...season.sessions.filter((entry) => entry.memberId !== season.me), session] } };
+      const session = { memberId: season.me, partId: input.partId, versionId: season.versions[0]?.id ?? null, goal: input.goal.trim(), startedAt: Date.now() };
+      // Picking a part up is reading its handover: it has done its job.
+      const parts = input.partId ? season.build.parts.map((part) => (part.id === input.partId && part.handover && part.handover.byId !== season.me ? { ...part, handover: null } : part)) : season.build.parts;
+      return { season: { ...season, build: { ...season.build, parts }, sessions: [...season.sessions.filter((entry) => entry.memberId !== season.me), session] } };
     }),
 
   endSession: () => set((state) => ({ season: { ...state.season, sessions: state.season.sessions.filter((entry) => entry.memberId !== state.season.me) } })),
+
+  flagStuck: (partId, note) =>
+    set((state) => {
+      const season = state.season;
+      const part = season.build.parts.find((entry) => entry.id === partId);
+      if (!part) return state;
+      const parts = season.build.parts.map((entry) => (entry.id === partId ? { ...entry, stuck: note.trim(), idleDays: 0 } : entry));
+      const next: Season = { ...season, build: { ...season.build, parts } };
+      if (!note.trim()) return { season: next };
+      return { season: logged(next, "build", fill(a.stuck, { who: nameOf(season, season.me), part: part.name, note: note.trim() }), { type: "part", id: partId }) };
+    }),
 
   addSponsor: (input) =>
     set((state) => {

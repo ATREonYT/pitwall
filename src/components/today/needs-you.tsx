@@ -20,7 +20,7 @@ const SHOWN = 3;
 function tone(need: Need): "danger" | "warn" | "muted" {
   if (need.kind === "waiting") return "danger";
   if (need.kind === "warning") return need.warning.kind === "overdue_task" || need.warning.kind === "cnc_after_buffer" ? "danger" : "warn";
-  if (need.kind === "checkin") return "muted";
+  if (need.kind === "checkin" || need.kind === "handover") return "muted";
   return "warn";
 }
 
@@ -32,6 +32,7 @@ function tone(need: Need): "danger" | "warn" | "muted" {
 export function NeedsYou() {
   const season = useSeason((state) => state.season);
   const open = useUi((state) => state.open);
+  const startSession = useSeason((state) => state.startSession);
   const [all, setAll] = useState(false);
   const list = useMemo(() => needsYou(season, season.me), [season]);
   const shown = all ? list : list.slice(0, SHOWN);
@@ -48,6 +49,8 @@ export function NeedsYou() {
         return <Row key={need.id} wrap leading={dot} title={fill(n.waiting, { name: need.name, key: need.key })} meta={need.title} trailing={action(n.open, () => open({ kind: "task", id: need.taskId }))} />;
       case "stuck":
         return <Row key={need.id} wrap leading={dot} title={need.name ? fill(n.stuck, { name: need.name, part: need.part }) : fill(n.stuckNobody, { part: need.part })} meta={need.note} trailing={action(n.help, () => open({ kind: "part", id: need.partId }))} />;
+      case "handover":
+        return <Row key={need.id} wrap leading={dot} title={fill(n.handover, { name: need.name, part: need.part })} meta={need.next ? fill(n.handoverMeta, { next: need.next }) : undefined} trailing={action(n.pickUp, () => startSession({ partId: need.partId, goal: need.next }))} />;
       case "checkin":
         return <Row key={need.id} wrap leading={dot} title={fill(n.checkin, { week: need.week })} meta={n.checkinMeta} trailing={action(n.start, () => open({ kind: "checkin" }))} />;
       case "unowned":

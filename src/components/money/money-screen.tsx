@@ -125,7 +125,7 @@ export function MoneyScreen() {
         </div>
         <div className="flex h-6 items-center gap-2 px-1">
           <span className="section-title">{t.sponsors.pipeline}</span>
-          <span className="label-mono text-muted-foreground ml-auto hidden md:inline">{t.sponsors.drag}</span>
+          <span className="label-quiet text-muted-foreground ml-auto hidden md:inline">{t.sponsors.drag}</span>
         </div>
         <Kanban>
           {STAGES.map((stage) => {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { nextTasksFor } from "@/lib/season/derive";
+import { needsYou } from "@/lib/season/needs";
 import { useSeason } from "@/lib/season/store";
 import { teamRuleset } from "@/lib/spec/team";
 
@@ -298,6 +299,38 @@ describe("sessions and the note for the next person", () => {
     expect(useSeason.getState().season.buildLog).toHaveLength(before);
     useSeason.getState().logWork({ partId: "bp-wheels", minutes: 30, text: "Reamed the two tight seats", moveOn: false, evidence: false, stuck: "" });
     expect(useSeason.getState().season.build.parts.find((part) => part.id === "bp-wheels")!.stuck).toBe("");
+  });
+});
+
+describe("a session's handover", () => {
+  beforeEach(() => useSeason.getState().reset());
+
+  it("remembers the version the work is for, and parking with a next step leaves a handover the owner is asked to pick up", () => {
+    useSeason.getState().startSession({ partId: "bp-rear-wing", goal: "Endplates thickened" });
+    expect(useSeason.getState().season.sessions.find((session) => session.memberId === "u-alex")?.versionId).toBe("v4");
+    useSeason.getState().logWork({ partId: "bp-rear-wing", minutes: 45, text: "Endplates at 1.2 mm", moveOn: false, evidence: false, next: "Run the CFD again at 20 m/s" });
+    let { season } = useSeason.getState();
+    expect(season.build.parts.find((part) => part.id === "bp-rear-wing")?.handover).toMatchObject({ byId: "u-alex", minutes: 45, did: "Endplates at 1.2 mm" });
+    expect(season.activity[0]?.text).toBe("Alex parked Rear wing after 45 min: Endplates at 1.2 mm. Next: Run the CFD again at 20 m/s");
+    // Noa owns the rear wing: it is hers to pick up, where Alex stopped.
+    expect(needsYou({ ...season, me: "u-noa" }, "u-noa").find((need) => need.kind === "handover")).toMatchObject({ partId: "bp-rear-wing", name: "Alex", next: "Run the CFD again at 20 m/s" });
+    expect(needsYou(season, "u-alex").some((need) => need.kind === "handover")).toBe(false);
+    // Picking it up is reading it.
+    useSeason.setState({ season: { ...season, me: "u-noa" } });
+    useSeason.getState().startSession({ partId: "bp-rear-wing", goal: "Run the CFD again at 20 m/s" });
+    season = useSeason.getState().season;
+    expect(season.build.parts.find((part) => part.id === "bp-rear-wing")?.handover).toBeNull();
+    expect(needsYou(season, "u-noa").some((need) => need.kind === "handover")).toBe(false);
+  });
+
+  it("says what a part is stuck on for the whole team, and clears it with an empty note", () => {
+    useSeason.getState().flagStuck("bp-halo", "The rules PDF does not give the halo's width");
+    let { season } = useSeason.getState();
+    expect(season.build.parts.find((part) => part.id === "bp-halo")?.stuck).toBe("The rules PDF does not give the halo's width");
+    expect(season.activity[0]).toMatchObject({ kind: "build", link: { type: "part", id: "bp-halo" } });
+    useSeason.getState().flagStuck("bp-halo", "");
+    season = useSeason.getState().season;
+    expect(season.build.parts.find((part) => part.id === "bp-halo")?.stuck).toBe("");
   });
 });
 

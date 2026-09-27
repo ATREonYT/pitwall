@@ -152,7 +152,7 @@ export function CarScreen() {
           </Link>
         ))}
         </Section>
-            <p className="label-mono text-muted-foreground px-1">
+            <p className="label-quiet text-muted-foreground px-1">
               {t.versions.charts.lower} · <span className="text-cat-4">{t.versions.best}</span>
             </p>
           </div>

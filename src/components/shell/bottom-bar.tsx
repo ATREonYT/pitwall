@@ -58,7 +58,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
             return (
               <li key={key}>
                 <Link href={AREAS.find((entry) => entry.key === key)!.href!} aria-current={active ? "page" : undefined} className={cn(itemClasses, active && "text-brand-foreground")}>
-                  {active ? <span className="bg-brand/15 absolute inset-x-1.5 inset-y-1 rounded-lg" aria-hidden="true" /> : null}
+                  {active ? <span className="bg-cobalt absolute inset-x-5 top-0 h-0.5 rounded-full" aria-hidden="true" /> : null}
                   <Icon className="relative size-5" />
                   <span className="relative max-w-full truncate px-0.5 text-[0.6875rem] font-medium">{t.areas[key]}</span>
                 </Link>
@@ -67,6 +67,7 @@ export function BottomBar({ pathname, className }: { pathname: string; className
           })}
           <li>
             <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-haspopup="dialog" className={cn(itemClasses, (moreOpen || area === "more") && "text-brand-foreground")}>
+              {area === "more" ? <span className="bg-cobalt absolute inset-x-5 top-0 h-0.5 rounded-full" aria-hidden="true" /> : null}
               <MoreHorizontal className="size-5" />
               <span className="text-[0.6875rem] font-medium">{t.more}</span>
             </button>

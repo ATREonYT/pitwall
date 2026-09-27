@@ -69,7 +69,7 @@ export function TabRow({ label, items, className }: { label: string; items: TabR
   const itemClass = (active: boolean) =>
     cn(
       "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-      active ? "text-foreground after:bg-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full" : "text-muted-foreground hover:text-foreground",
+      active ? "text-foreground after:bg-cobalt after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full" : "text-muted-foreground hover:text-foreground",
     );
 
   return (

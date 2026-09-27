@@ -81,6 +81,16 @@ describe("TodayScreen", () => {
     expect(screen.getByText(/CNC slot is in week 12/)).toBeInTheDocument();
   });
 
+  it("puts the race in one line under the season's: the car, its best, the time to find and where most of it is", () => {
+    render(<TodayScreen />);
+    const pulse = screen.getByRole("link", { name: /^Race: / });
+    expect(pulse).toHaveAttribute("href", "/app/race");
+    expect(pulse).toHaveTextContent("v4");
+    expect(pulse).toHaveTextContent("Best 1.198 s");
+    expect(within(pulse).getByText("0.048 s to target")).toHaveClass("text-cobalt");
+    expect(pulse).toHaveTextContent("Biggest opportunity: mass");
+  });
+
   it("does not hold the race engineer: that is a press away on every screen", () => {
     render(<TodayScreen />);
     expect(screen.queryByRole("region", { name: "Ask the race engineer" })).not.toBeInTheDocument();

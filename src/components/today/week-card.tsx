@@ -38,7 +38,7 @@ export function WeekCard() {
         <h2 id="week-card-title" className="section-title">
           {t.title}
         </h2>
-        <span className="label-mono text-muted-foreground ml-auto">{fill(t.of, { week: season.team.week, total: season.team.totalWeeks })}</span>
+        <span className="label-quiet text-muted-foreground ml-auto">{fill(t.of, { week: season.team.week, total: season.team.totalWeeks })}</span>
       </div>
       <div className="week-card-body flex flex-col gap-3.5">
         <dl className="grid grid-cols-3 gap-3">

@@ -89,7 +89,7 @@ export function SetupSheet({ open, onOpenChange }: { open: boolean; onOpenChange
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="gap-1 border-b px-5 py-4">
-          <span className="label-mono text-muted-foreground">{fill(s.progress, { n: step + 1, total: STEPS.length })}</span>
+          <span className="label-quiet text-muted-foreground">{fill(s.progress, { n: step + 1, total: STEPS.length })}</span>
           <SheetTitle className="text-base font-semibold">{s.steps[current]}</SheetTitle>
           <SheetDescription className="text-muted-foreground text-xs leading-relaxed">{s.description}</SheetDescription>
           <div className="flex gap-1 pt-2" aria-hidden="true">

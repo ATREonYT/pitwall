@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomBar } from "@/components/shell/bottom-bar";
+import { SessionBar } from "@/components/build/session-bar";
 import { SeasonSignals } from "@/components/shell/season-signals";
 import { TeamTheme } from "@/components/shell/team-theme";
 import { WorkspaceBar } from "@/components/shell/workspace-bar";
@@ -56,6 +57,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
         <div id="main" className="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
           <PageTransition>{children}</PageTransition>
         </div>
+        <SessionBar />
       </SidebarInset>
       <BottomBar pathname={pathname} className="md:hidden" />
       <CommandKeys />
