@@ -9,7 +9,8 @@
  * group with the most vertices is the part itself; a group that touches none of it and lies
  * wholly inside another part's box is moved to that part (the smallest, if several hold it).
  * Nothing is moved in space; only the JSON that says which node owns which piece changes, and the
- * report says what moved. Run `pnpm car:demo` afterwards so examples.json records the new size.
+ * report says what moved. Run `pnpm car:demo` and then `pnpm car:compress` afterwards, which packs
+ * the file for the web and records its new size in examples.json.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 

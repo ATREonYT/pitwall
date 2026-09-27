@@ -21,6 +21,7 @@ import type { BuildPart, Comment, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
 import { LoadingBar } from "@/components/car/viewer/loading-bar";
 import { MODEL_ACCEPT, readDropped } from "@/lib/car/intake";
+import { askForLive, keepStill } from "@/lib/car/light";
 import { PinLayer, type PinMark } from "@/components/car/viewer/pin-layer";
 import { Comments, pinNumbers } from "@/components/workspace/comments";
 import { HereNow } from "@/components/workspace/presence";
@@ -91,6 +92,8 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const [pinning, setPinning] = useState(false);
   const [pendingPin, setPendingPin] = useState<Comment["pin"]>(null);
   const [focusComment, setFocusComment] = useState<string | null>(() => params.get("comment"));
+  // On data saver, a slow connection or a small device, a car we ship waits as its still until asked for.
+  const [light, setLight] = useState(() => keepStill());
 
   useEffect(() => {
     try {
@@ -144,8 +147,10 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
 
   // ---------------------------------------------------------------- scene
 
+  const held = light && Boolean(record?.example);
+
   useEffect(() => {
-    if (!host.current || !record || !webgl) return;
+    if (!host.current || !record || !webgl || held) return;
     let live = true;
     const instance = new CarScene(host.current);
     scene.current = instance;
@@ -209,10 +214,11 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
     };
     // The scene is rebuilt only when the file behind it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record?.url, record?.format, version.id, webgl]);
+  }, [record?.url, record?.format, version.id, webgl, held]);
 
   useEffect(() => {
-    if (!ready || !previous) return;
+    // On a light connection the earlier car waits too, until the live one is asked for.
+    if (!ready || !previous || light) return;
     const already = useModels.getState().models[previous.id];
     if (already && already.parts.length > 0) return;
     const record_ = useModels.getState().modelFor(previous.id);
@@ -228,7 +234,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
     return () => {
       live = false;
     };
-  }, [ready, previous]);
+  }, [ready, previous, light]);
 
   const sponsorRef = useRef<string | null>(null);
   useEffect(() => {
@@ -393,7 +399,14 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const poster = record ? (record.poster ?? posters[version.id]) : undefined;
   const threads = threadsOn(season, { type: "version", id: version.id });
   const pinNumber = pinNumbers(threads);
-  const pins: PinMark[] = threads.flatMap(({ root }) => (root.pin && !root.resolved ? [{ id: root.id, n: pinNumber.get(root.id)!, pin: root.pin, text: root.body.slice(0, 60) }] : []));
+  // Points on this version's own car: a model somebody else made, shown for a look, has none of them.
+  const borrowed = Boolean(record?.credit);
+  // Opening somebody else's model puts a half-picked point down.
+  if (borrowed && (pinning || pendingPin)) {
+    setPinning(false);
+    setPendingPin(null);
+  }
+  const pins: PinMark[] = borrowed ? [] : threads.flatMap(({ root }) => (root.pin && !root.resolved ? [{ id: root.id, n: pinNumber.get(root.id)!, pin: root.pin, text: root.body.slice(0, 60) }] : []));
   const focusThread = (id: string) => {
     setFocusComment(id);
     requestAnimationFrame(() => document.getElementById(`comment-${id}`)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
@@ -431,6 +444,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
           layer={layer}
           onLayer={setLayer}
           disabled={status !== "ready" || !webgl}
+          canPin={!borrowed}
           versionId={version.id}
         />
 
@@ -451,7 +465,22 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
           {!record ? <DropZone dragging={dragging} onFile={accept} /> : null}
           {webgl ? <PinLayer scene={scene} ready={status === "ready"} pins={pins} pending={pendingPin} focus={focusComment} onPick={focusThread} /> : null}
           {pinning ? <div className="bg-background/90 pointer-events-none absolute inset-x-0 top-2 mx-auto w-fit rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm">{t.pins.picking}</div> : null}
-          {(status === "loading" || status === "idle") && record && webgl ? <LoadingBar label={fill(t.loading, { name: record.fileName })} bytes={record.sizeBytes} progress={progress} /> : null}
+          {held && record ? (
+            <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 px-4 text-center">
+              <Button
+                size="sm"
+                onClick={() => {
+                  askForLive();
+                  setLight(false);
+                }}
+              >
+                <Box />
+                {fill(t.light.open, { size: formatBytes(record.sizeBytes) })}
+              </Button>
+              <span className="text-muted-foreground bg-background/80 rounded px-1.5 text-xs">{t.light.note}</span>
+            </div>
+          ) : null}
+          {(status === "loading" || status === "idle") && record && webgl && !held ? <LoadingBar label={fill(t.loading, { name: record.fileName })} bytes={record.sizeBytes} progress={progress} /> : null}
           {status === "failed" ? <div className="text-danger absolute inset-0 flex items-center justify-center text-sm">{error ?? t.failed}</div> : null}
           {dragging && record ? (
             <div className="bg-background/80 border-brand/60 pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border border-dashed text-sm">
@@ -617,6 +646,7 @@ function Toolbar({
   pinning,
   onPin,
   disabled,
+  canPin,
   versionId,
 }: {
   mode: SceneMode;
@@ -631,6 +661,7 @@ function Toolbar({
   pinning: boolean;
   onPin: () => void;
   disabled: boolean;
+  canPin: boolean;
   versionId: string;
 }) {
   const views: ViewPreset[] = ["iso", "side", "front", "top"];
@@ -686,7 +717,7 @@ function Toolbar({
 
       {/* What to do with the view, kept together at the end of the row whichever line it lands on. */}
       <div className="ml-auto flex items-center gap-0.5">
-        <button type="button" disabled={disabled} onClick={onPin} aria-pressed={pinning} aria-label={t.pins.add} className={cn("flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", pinning ? "bg-cobalt text-white" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}>
+        <button type="button" disabled={disabled || !canPin} onClick={onPin} aria-pressed={pinning} aria-label={t.pins.add} title={canPin ? undefined : t.pins.borrowed} className={cn("flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", pinning ? "bg-cobalt text-white" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}>
           <MessageSquarePlus className="size-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{t.pins.add}</span>
         </button>

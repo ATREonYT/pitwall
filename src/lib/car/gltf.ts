@@ -1,5 +1,6 @@
 import { Texture, type Loader, type LoadingManager } from "three";
 import { GLTFLoader, type GLTFParser } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 interface EmbeddedImage {
   bufferView?: number;
@@ -41,9 +42,14 @@ function decodeEmbeddedImages(parser: GLTFParser) {
   };
 }
 
-/** The loader every car in the app is opened with. */
+/**
+ * The loader every car in the app is opened with. It opens geometry packed with meshopt, which is
+ * how the sample cars ship (scripts/compress-cars.mjs): a third of the download, decoded by three's
+ * own decoder. A browser that cannot run it keeps the car's still.
+ */
 export function carLoader(manager?: LoadingManager): GLTFLoader {
   const loader = new GLTFLoader(manager);
+  loader.setMeshoptDecoder(MeshoptDecoder);
   loader.register((parser) => {
     decodeEmbeddedImages(parser);
     return { name: "subone_embedded_images" };

@@ -5,6 +5,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform,
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HeroCar, HeroView } from "@/components/marketing/hero-car";
+import { keepStill } from "@/lib/car/light";
 import { Lines } from "@/components/marketing/motion";
 import { RACE_CAR } from "@/lib/car/race-dims";
 import { fill, messages } from "@/lib/messages";
@@ -45,6 +46,40 @@ function whenIdle(run: () => void): () => void {
   }
   const id = globalThis.setTimeout(run, 400);
   return () => globalThis.clearTimeout(id);
+}
+
+/** What says someone is there and about to look: a scroll, the pointer, a touch, a key. */
+const SIGNS = ["pointerdown", "pointermove", "touchstart", "wheel", "scroll", "keydown"] as const;
+/** How long a page with nobody moving waits before fetching the live car anyway. */
+const QUIET_MS = 3_000;
+
+/**
+ * Fetches the live car at the first sign of someone looking, or once the page has sat quiet for a
+ * few seconds and the browser is idle, whichever comes first. The still covers the wait either way,
+ * and a reader who leaves within those seconds never downloads the car at all.
+ */
+function whenWanted(run: () => void): () => void {
+  let done = false;
+  let stopIdle: (() => void) | null = null;
+  const go = () => {
+    if (done) return;
+    done = true;
+    stop();
+    run();
+  };
+  const quiet = globalThis.setTimeout(() => {
+    stopIdle = whenIdle(go);
+  }, QUIET_MS);
+  function stop() {
+    for (const sign of SIGNS) window.removeEventListener(sign, go);
+    globalThis.clearTimeout(quiet);
+    stopIdle?.();
+  }
+  for (const sign of SIGNS) window.addEventListener(sign, go, { passive: true });
+  return () => {
+    done = true;
+    stop();
+  };
 }
 
 function canDraw(): boolean {
@@ -98,7 +133,8 @@ export function Stage({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (reduce !== false || !canDraw()) return;
+    // Data saver, a slow connection or a small device keeps the still: it is the whole car to look at.
+    if (reduce !== false || !canDraw() || keepStill()) return;
     const stage = stageRef.current;
     const box = boxRef.current;
     const canvas = canvasRef.current;
@@ -225,7 +261,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
           starting = false;
         });
     };
-    const stopWaiting = whenIdle(start);
+    const stopWaiting = whenWanted(start);
 
     // A graphics card can drop the page's drawing context: a laptop switching cards, a phone short
     // of memory, a tab left alone. The poster comes straight back instead of an empty or unlit stage,

@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:generate:custom": "drizzle-kit generate --custom",
     "car:demo": "node scripts/make-demo-car.mjs",
+    "car:compress": "node scripts/compress-cars.mjs",
     "car:fixtures": "node scripts/make-fixtures.mjs .fixtures",
     "car:imports": "node scripts/check-imports.mjs .fixtures",
     "snapshot": "node scripts/make-snapshot.mjs .snapshot",

@@ -6,9 +6,9 @@
  * public/demo/car-v4.glb as exported by scripts/adopt-car.mjs; nothing here writes it. v3, the team's
  * earlier version, is modelled from the same car's drawings in src/lib/car/race-car.ts and painted
  * in src/lib/car/livery.ts; the browser builds it, paints it and exports it through /render/car.
- * Run with the app serving on :3001:
+ * Run with the app serving on :3001, then pack the new file for the web:
  *
- *   pnpm car:demo
+ *   pnpm car:demo && pnpm car:compress
  */
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";

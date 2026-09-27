@@ -1078,7 +1078,12 @@
           "add": "Comment on a point",
           "picking": "Click the car where your comment belongs. Esc to stop.",
           "layer": "Comments pinned to the car",
-          "open": "Point {n}: {text}"
+          "open": "Point {n}: {text}",
+          "borrowed": "Comments go on your own car. Close the finished model to add one."
+        },
+        "light": {
+          "open": "Open in 3D · {size}",
+          "note": "Kept as a picture to save data on this connection."
         }
       },
       "spec": {

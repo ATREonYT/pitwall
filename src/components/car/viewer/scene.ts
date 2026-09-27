@@ -622,7 +622,8 @@ export class CarScene {
       // In the car's own space, so the pin stays on the car however it turns or the camera moves.
       const point = this.root.worldToLocal(hit.point.clone());
       const toLocal = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
-      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(toLocal);
+      // A surface's direction turns by the inverse transpose, which a packed file's stretched parts need.
+      const normal = hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).transformDirection(toLocal);
       const round = (value: number) => Math.round(value * 10_000) / 10_000;
       this.onPin([round(point.x), round(point.y), round(point.z)], [round(normal.x), round(normal.y), round(normal.z)]);
       return;
