@@ -93,13 +93,13 @@ export function LineChart({
               {unit ? <span className="text-muted-foreground font-normal"> {unit.trim()}</span> : null}
             </span>
             {delta !== null && delta !== 0 ? (
-              <span className={cn("num min-w-0 truncate text-[0.6875rem] font-medium", good === null ? "text-muted-foreground" : good ? "text-ok" : "text-danger")}>
+              <span className={cn("num min-w-0 truncate text-[0.75rem] font-medium", good === null ? "text-muted-foreground" : good ? "text-ok" : "text-danger")}>
                 {delta > 0 ? "+" : "−"}
                 {format(Math.abs(delta))}
                 {percent === null ? null : ` (${Math.abs(percent).toFixed(1)} %)`}
               </span>
             ) : (
-              <span className="num text-muted-foreground text-[0.6875rem]">{c.flat}</span>
+              <span className="num text-muted-foreground text-[0.75rem]">{c.flat}</span>
             )}
           </div>
         </div>
@@ -120,7 +120,7 @@ export function LineChart({
           {ticks.map((tick) => (
             <g key={tick}>
               <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-              <text x={pad.left - 8 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+              <text x={pad.left - 8 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
                 {format(tick)}
               </text>
             </g>
@@ -133,7 +133,7 @@ export function LineChart({
             <g>
               <rect x={pad.left} y={y(target.value)} width={Math.max(0, width - pad.left - pad.right)} height={Math.max(0, height - pad.bottom - y(target.value))} className="fill-warn opacity-[0.07]" />
               <line x1={pad.left} x2={width - pad.right} y1={y(target.value)} y2={y(target.value)} className="stroke-warn/70" strokeWidth={1} strokeDasharray="4 3" />
-              <text x={pad.left + 4 * scale} y={y(target.value) - 4 * scale} className="fill-warn font-mono text-[0.625rem] font-medium">
+              <text x={pad.left + 4 * scale} y={y(target.value) - 4 * scale} className="fill-warn font-mono text-[0.6875rem] font-medium">
                 {target.label}
               </text>
             </g>
@@ -148,11 +148,11 @@ export function LineChart({
               <g key={p.label}>
                 {isLast ? <circle cx={xs[i]} cy={y(p.value)} r={9 * scale} style={{ fill: color }} className="opacity-15" /> : null}
                 <circle cx={xs[i]} cy={y(p.value)} r={(hover === i ? 5.5 : isLast ? 4.5 : 3.5) * scale} style={{ fill: color }} className="stroke-background" strokeWidth={2} />
-                <text x={xs[i]} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.625rem]", hover === i || isLast ? "fill-foreground" : "fill-muted-foreground")}>
+                <text x={xs[i]} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.6875rem]", hover === i || isLast ? "fill-foreground" : "fill-muted-foreground")}>
                   {p.label}
                 </text>
                 {i === bestIndex && !isLast ? (
-                  <text x={xs[i]} y={y(p.value) - 11 * scale} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem] font-medium">
+                  <text x={xs[i]} y={y(p.value) - 11 * scale} textAnchor="middle" className="fill-foreground font-mono text-[0.6875rem] font-medium">
                     {format(p.value)}
                   </text>
                 ) : null}
@@ -175,7 +175,7 @@ export function LineChart({
       </div>
 
       {footer ? (
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 px-0.5 text-[0.6875rem]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 px-0.5 text-[0.75rem]">
           <Stat label={c.low} value={`${format(min)}${unit}`} />
           <Stat label={c.high} value={`${format(max)}${unit}`} />
           <Stat label={c.mean} value={`${format(mean)}${unit}`} />

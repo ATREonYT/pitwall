@@ -130,7 +130,7 @@ function FrameSection() {
   };
   const set = frame.width || frame.depth || frame.height;
   return (
-    <Section info={{ id: "stand-frame", body: st.frameNote }} label={st.frame} action={set ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(st.frameLine, { width: frame.width ?? "–", depth: frame.depth ?? "–", height: frame.height ?? "–" })}</span> : undefined}>
+    <Section info={{ id: "stand-frame", body: st.frameNote }} label={st.frame} action={set ? <span className="num text-muted-foreground text-[0.75rem]">{fill(st.frameLine, { width: frame.width ?? "–", depth: frame.depth ?? "–", height: frame.height ?? "–" })}</span> : undefined}>
       <form
         className="flex flex-col gap-3 px-2 pt-1 pb-2"
         onSubmit={(event) => {

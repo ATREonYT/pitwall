@@ -69,8 +69,8 @@ export function TeamFeed({ className }: { className?: string }) {
     const body = (
       <>
         <Who name={who} className="size-6 shrink-0 text-[0.5625rem]" />
-        <span className={cn("min-w-0 flex-1 text-[0.8125rem] leading-snug text-pretty", mine && "font-medium")}>{entry.text}</span>
-        <span className="num text-muted-foreground/80 shrink-0 text-[0.625rem]">{when}</span>
+        <span className={cn("min-w-0 flex-1 text-[0.875rem] leading-snug text-pretty", mine && "font-medium")}>{entry.text}</span>
+        <span className="num text-muted-foreground shrink-0 text-[0.6875rem]">{when}</span>
       </>
     );
     return (
@@ -104,8 +104,8 @@ export function TeamFeed({ className }: { className?: string }) {
                   <Who name={name(session.memberId)} className="size-6 text-[0.5625rem]" />
                   <span className="bg-ok ring-panel absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2" aria-hidden="true" />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[0.8125rem]">{session.partId ? fill(f.now, { name: name(session.memberId), part: partName(session.partId) }) : fill(f.nowCar, { name: name(session.memberId) })}</span>
-                {clock !== null ? <span className="num text-muted-foreground/80 shrink-0 text-[0.625rem]">{fill(f.minutes, { minutes: Math.max(0, Math.round((clock - session.startedAt) / 60_000)) })}</span> : null}
+                <span className="min-w-0 flex-1 truncate text-[0.875rem]">{session.partId ? fill(f.now, { name: name(session.memberId), part: partName(session.partId) }) : fill(f.nowCar, { name: name(session.memberId) })}</span>
+                {clock !== null ? <span className="num text-muted-foreground shrink-0 text-[0.6875rem]">{fill(f.minutes, { minutes: Math.max(0, Math.round((clock - session.startedAt) / 60_000)) })}</span> : null}
               </button>
             </li>
           ))}
@@ -115,13 +115,13 @@ export function TeamFeed({ className }: { className?: string }) {
       {fresh ? <p className="text-sm text-pretty">{fill(result.total === 1 ? c.summaryOne : c.summary, { people, count: result.total })}</p> : null}
       {forMe.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <span className="text-muted-foreground px-2 text-[0.6875rem] font-medium">{c.forYou}</span>
+          <span className="text-muted-foreground px-2 text-[0.75rem] font-medium">{c.forYou}</span>
           <ul className="flex flex-col">{forMe.map((entry) => line(entry, true))}</ul>
         </div>
       ) : null}
       {rest.length > 0 ? (
         <div className="flex flex-col gap-1">
-          {forMe.length > 0 ? <span className="text-muted-foreground px-2 text-[0.6875rem] font-medium">{c.rest}</span> : null}
+          {forMe.length > 0 ? <span className="text-muted-foreground px-2 text-[0.75rem] font-medium">{c.rest}</span> : null}
           <ul className="flex flex-col">{rest.map((entry) => line(entry, false))}</ul>
         </div>
       ) : null}

@@ -61,7 +61,7 @@ function TaskDrawer({ id }: { id: Id }) {
               }
               if (event.key === "Escape") setEditing("none");
             }}
-            className="focus-visible:border-brand h-9 flex-1 rounded-lg border bg-transparent px-2.5 text-[0.8125rem] outline-none"
+            className="focus-visible:border-brand h-9 flex-1 rounded-lg border bg-transparent px-2.5 text-[0.875rem] outline-none"
             aria-label={t.task.editTitle}
           />
           <Button size="xs" onClick={() => { editTask(task.id, { title: draft.trim() || task.title }); setEditing("none"); }}>{t.task.save}</Button>
@@ -69,7 +69,7 @@ function TaskDrawer({ id }: { id: Id }) {
         </div>
       ) : (
         <button type="button" onClick={() => { setDraft(task.title); setEditing("title"); }} className="row-item hover:bg-accent/40 flex items-center gap-2 px-5 py-2 text-left">
-          <Pencil className="text-muted-foreground/70 size-3.5 shrink-0" aria-hidden="true" />
+          <Pencil className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
           <span className="text-muted-foreground text-xs">{t.task.editTitle}</span>
         </button>
       )}
@@ -102,7 +102,7 @@ function TaskDrawer({ id }: { id: Id }) {
       </Line>
 
       <Line label={t.task.due}>
-        <Due days={task.dueInDays} done={task.status === "done"} className="text-[0.8125rem]" />
+        <Due days={task.dueInDays} done={task.status === "done"} className="text-[0.875rem]" />
         <span className="ml-auto flex items-center gap-1">
           {([["dueToday", 0], ["due1d", 1], ["due1w", 7]] as const).map(([key, days]) => (
             <button key={key} type="button" onClick={() => setTaskDue(task.id, days)} className={cn("h-7 rounded-full border px-2.5 text-xs transition-colors", task.dueInDays === days ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground hover:border-border")}>
@@ -151,7 +151,7 @@ function TaskDrawer({ id }: { id: Id }) {
               onChange={(event) => setDraft(event.target.value)}
               rows={4}
               placeholder={t.task.editDescription}
-              className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.8125rem] leading-relaxed outline-none"
+              className="placeholder:text-muted-foreground/80 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.875rem] leading-relaxed outline-none"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="xs" onClick={() => setEditing("none")}>{t.task.cancel}</Button>
@@ -160,7 +160,7 @@ function TaskDrawer({ id }: { id: Id }) {
           </div>
         ) : (
           <button type="button" onClick={() => { setDraft(task.description); setEditing("description"); }} className="hover:bg-accent/40 -mx-1.5 block w-[calc(100%+0.75rem)] rounded-lg px-1.5 py-1 text-left">
-            <p className={cn("text-[0.8125rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.editDescription}</p>
+            <p className={cn("text-[0.875rem] leading-relaxed", !task.description && "text-muted-foreground")}>{task.description || t.task.editDescription}</p>
           </button>
         )}
       </div>
@@ -168,7 +168,7 @@ function TaskDrawer({ id }: { id: Id }) {
       <div className="flex flex-col gap-2 px-5 py-3">
         <div className="flex items-center gap-2">
           <span className="col-head">{t.comment.title}</span>
-          {replies.length > 0 ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.comment.count, { count: replies.length })}</span> : null}
+          {replies.length > 0 ? <span className="num text-muted-foreground text-[0.75rem]">{fill(t.comment.count, { count: replies.length })}</span> : null}
           {thread ? (
             <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" asChild>
               <Link href={`/app/chat?channel=${thread.id}`} onClick={close}>
@@ -178,7 +178,7 @@ function TaskDrawer({ id }: { id: Id }) {
             </Button>
           ) : null}
         </div>
-        {replies.length === 0 ? <p className="text-muted-foreground/70 text-xs">{t.comment.none}</p> : null}
+        {replies.length === 0 ? <p className="text-muted-foreground text-xs">{t.comment.none}</p> : null}
         <ul className="flex flex-col gap-2.5">
           {replies.slice(-4).map((message) => (
             <li key={message.id} className="flex gap-2.5">
@@ -186,9 +186,9 @@ function TaskDrawer({ id }: { id: Id }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className="text-xs font-semibold">{season.members.find((member) => member.id === message.authorId)?.name}</span>
-                  <span className="num text-muted-foreground text-[0.625rem]">{message.when}</span>
+                  <span className="num text-muted-foreground text-[0.6875rem]">{message.when}</span>
                 </div>
-                <p className="text-[0.8125rem] leading-relaxed">{message.body}</p>
+                <p className="text-[0.875rem] leading-relaxed">{message.body}</p>
               </div>
             </li>
           ))}
@@ -206,7 +206,7 @@ function TaskDrawer({ id }: { id: Id }) {
             onChange={(event) => setReply(event.target.value)}
             placeholder={fill(t.comment.placeholder, { key: task.key })}
             aria-label={fill(t.comment.placeholder, { key: task.key })}
-            className="placeholder:text-muted-foreground/70 h-8 flex-1 bg-transparent text-[0.8125rem] outline-none"
+            className="placeholder:text-muted-foreground/80 h-8 flex-1 bg-transparent text-[0.875rem] outline-none"
           />
           <Button type="submit" size="xs" disabled={!reply.trim()}>
             {t.comment.send}
@@ -310,7 +310,7 @@ function SponsorDrawer({ id }: { id: Id }) {
       </div>
       <div className="border-t">
         {sponsor.obligations.map((obligation, index) => (
-          <label key={obligation.label} className="row-item hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[0.8125rem]">
+          <label key={obligation.label} className="row-item hover:bg-accent/40 flex min-h-10 cursor-pointer items-center gap-3 px-5 text-[0.875rem]">
             <Checkbox checked={obligation.done} onCheckedChange={() => toggle(sponsor.id, index)} className="size-4 rounded-[3px]" />
             <span className={cn(obligation.done && "text-muted-foreground line-through")}>{obligation.label}</span>
           </label>
@@ -375,7 +375,7 @@ function CheckinDrawer() {
             <label htmlFor={`checkin-${field.key}`} className="col-head">
               {field.label}
             </label>
-            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[0.8125rem] outline-none" />
+            <textarea id={`checkin-${field.key}`} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} rows={2} className="placeholder:text-muted-foreground/80 focus-visible:border-brand w-full resize-none rounded-sm border bg-transparent px-2.5 py-2 text-[0.875rem] outline-none" />
           </div>
         ))}
         {logged.length > 0 ? <p className="text-muted-foreground px-5 pt-1 text-xs">{t.checkin.fromLog}</p> : null}
@@ -417,11 +417,11 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
           <label htmlFor="new-task-title" className="col-head mb-1.5 block">
             {t.newTask.name}
           </label>
-          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[0.8125rem] outline-none" />
+          <input id="new-task-title" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.newTask.namePlaceholder} className="placeholder:text-muted-foreground/80 focus-visible:border-brand h-9 w-full rounded-sm border bg-transparent px-2.5 text-[0.875rem] outline-none" />
         </div>
         {season.milestones.length > 0 ? (
           <Line label={t.task.milestone}>
-            <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
+            <select value={milestone} onChange={(event) => setMilestone(event.target.value)} className="focus-visible:border-brand h-8 max-w-full rounded-sm border bg-transparent px-2 text-[0.875rem] outline-none">
               {season.milestones.map((entry) => (
                 <option key={entry.id} value={entry.id} className="bg-popover">
                   {entry.title}
@@ -431,7 +431,7 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
           </Line>
         ) : null}
         <Line label={t.task.assignee}>
-          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none">
+          <select value={assignee ?? ""} onChange={(event) => setAssignee(event.target.value || null)} className="focus-visible:border-brand h-8 rounded-sm border bg-transparent px-2 text-[0.875rem] outline-none">
             <option value="" className="bg-popover">
               {t.unassigned}
             </option>
@@ -445,7 +445,7 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
           </select>
         </Line>
         <Line label={t.task.estimate}>
-          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[0.8125rem] outline-none" />
+          <input type="number" min={5} step={5} value={estimate} onChange={(event) => setEstimate(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[0.875rem] outline-none" />
           <span className="text-muted-foreground text-xs">min</span>
         </Line>
         <Line label={t.task.due}>
@@ -460,7 +460,7 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
                 const picked = new Date(`${event.target.value}T00:00:00Z`);
                 if (!Number.isNaN(picked.getTime())) setDue(Math.max(0, daysBetween(today, picked)));
               }}
-              className="num focus-visible:border-brand h-8 w-40 rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none"
+              className="num focus-visible:border-brand h-8 w-40 rounded-sm border bg-transparent px-2 text-[0.875rem] outline-none"
             />
             <span id="new-task-due-hint" className="text-muted-foreground text-xs">
               {due === 0 ? t.newTask.fromNow.today : due === 1 ? t.newTask.fromNow.tomorrow : fill(t.newTask.fromNow.days, { count: due })}
@@ -553,7 +553,7 @@ function AssignDrawer({ memberId }: { memberId?: Id }) {
                 >
                   <Who name={member.name} className="size-5 text-[0.5625rem]" />
                   <span className="font-medium">{member.name}</span>
-                  <span className="num text-muted-foreground/80">{fill(t.assign.load, { hours: Math.round(hours * 10) / 10 })}</span>
+                  <span className="num text-muted-foreground">{fill(t.assign.load, { hours: Math.round(hours * 10) / 10 })}</span>
                 </button>
               );
             })}
@@ -596,7 +596,7 @@ function AssignDrawer({ memberId }: { memberId?: Id }) {
               ) : current ? (
                 <Who name={current.name} />
               ) : (
-                <span className="text-muted-foreground/70 text-xs">{t.assign.pick}</span>
+                <span className="text-muted-foreground text-xs">{t.assign.pick}</span>
               )}
             </div>
           );
@@ -659,7 +659,7 @@ function IdentityDrawer() {
           value={name}
           onChange={(event) => identity.setName(event.target.value)}
           placeholder={t.identity.namePlaceholder}
-          className="placeholder:text-muted-foreground/70 focus-visible:border-brand h-9 w-full rounded-lg border bg-transparent px-2.5 text-[0.8125rem] outline-none"
+          className="placeholder:text-muted-foreground/80 focus-visible:border-brand h-9 w-full rounded-lg border bg-transparent px-2.5 text-[0.875rem] outline-none"
         />
       </div>
 

@@ -50,7 +50,7 @@ export function SyncStatus({ className }: { className?: string }) {
   const label = status === "saving" ? s.saving : status === "offline" ? s.offlineShort : status === "readonly" ? s.readonlyShort : s.saved;
   const title = status === "offline" ? s.offline : status === "readonly" ? s.readonly : undefined;
   return (
-    <span className={cn("sync-status flex items-center gap-1.5 text-[11px]", status === "offline" ? "text-warn" : "text-muted-foreground", className)} title={title} role="status" aria-live="polite">
+    <span className={cn("sync-status flex items-center gap-1.5 text-xs", status === "offline" ? "text-warn" : "text-muted-foreground", className)} title={title} role="status" aria-live="polite">
       {status === "offline" ? <CloudOff className="size-3.5" aria-hidden="true" /> : status === "readonly" ? <Eye className="size-3.5" aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", status === "saving" ? "bg-muted-foreground/60" : "bg-ok")} aria-hidden="true" />}
       {label}
     </span>

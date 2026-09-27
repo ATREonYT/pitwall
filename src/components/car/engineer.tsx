@@ -112,7 +112,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
       <Section
         label={t.checkTitle}
         action={
-          <span className={cn("num text-[0.6875rem]", findings.length === 0 ? "text-ok" : "text-danger")}>
+          <span className={cn("num text-[0.75rem]", findings.length === 0 ? "text-ok" : "text-danger")}>
             {findings.length === 0 ? "" : unpriced > 0 ? fill(t.failingSome, { count: findings.length, points, unpriced }) : fill(findings.length === 1 ? t.failingOne : t.failing, { count: findings.length, points })}
           </span>
         }
@@ -128,7 +128,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               <li key={finding.key} className="row-item border-hairline flex flex-col gap-0.5 border-b px-2 py-2.5 last:border-b-0">
                 <div className="flex items-center gap-2">
                   <span className="row-title">{finding.problem}</span>
-                  <span className={cn("num ml-auto shrink-0 text-[0.6875rem]", finding.priced ? "text-danger" : "text-warn")}>
+                  <span className={cn("num ml-auto shrink-0 text-[0.75rem]", finding.priced ? "text-danger" : "text-warn")}>
                     {finding.priced ? fill(finding.clause ? t.pointsUnder : t.pointsNoClause, { points: finding.points, clause: finding.clause }) : finding.clause ? fill(t.unpriced, { clause: finding.clause }) : t.unpricedNoClause}
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export function Engineer({ ruleset, values, evaluation, versionName }: { ruleset
               void ask();
             }}
           >
-            <input ref={box} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} aria-label={t.askTitle} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/60" />
+            <input ref={box} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} aria-label={t.askTitle} maxLength={500} className="border-border/60 focus-visible:border-brand h-9 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/80" />
             <Button type="submit" size="sm" disabled={busy || question.trim().length < 3}>
               <Send />
               {busy ? t.asking : t.ask}
@@ -243,7 +243,7 @@ function Answer({ reply, onRecord, members, me }: { reply: Extract<Reply, { kind
 
       {/* The log row exists already; this is the person finishing it, which is theirs to do. */}
       <div className="border-hairline flex flex-col gap-2 border-t pt-3">
-        <span className="section-title flex items-center gap-1.5 text-[0.8125rem]">
+        <span className="section-title flex items-center gap-1.5 text-[0.875rem]">
           <ClipboardCheck className="size-3.5" aria-hidden="true" />
           {t.howUsed.title}
         </span>
@@ -254,11 +254,11 @@ function Answer({ reply, onRecord, members, me }: { reply: Extract<Reply, { kind
             </button>
           ))}
         </div>
-        <label className="flex flex-col gap-1 text-[0.6875rem]">
+        <label className="flex flex-col gap-1 text-[0.75rem]">
           <span className="col-head">{t.howUsed.verified}</span>
-          <input value={verified} onChange={(event) => setVerified(event.target.value)} placeholder={t.howUsed.verifiedPlaceholder} className="border-border/60 focus-visible:border-brand h-8 rounded-lg border bg-transparent px-2.5 text-xs outline-none placeholder:text-muted-foreground/60" />
+          <input value={verified} onChange={(event) => setVerified(event.target.value)} placeholder={t.howUsed.verifiedPlaceholder} className="border-border/60 focus-visible:border-brand h-8 rounded-lg border bg-transparent px-2.5 text-xs outline-none placeholder:text-muted-foreground/80" />
         </label>
-        <label className="flex items-center gap-2 text-[0.6875rem]">
+        <label className="flex items-center gap-2 text-[0.75rem]">
           <span className="col-head shrink-0">{t.howUsed.checkedBy}</span>
           <select value={memberId ?? ""} onChange={(event) => setMemberId(event.target.value || null)} className="border-border/60 bg-panel h-8 flex-1 rounded-lg border px-2 text-xs outline-none focus-visible:border-brand">
             {members.map((member) => (

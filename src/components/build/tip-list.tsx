@@ -16,9 +16,9 @@ export function TipList({ tips, className }: { tips: Tip[]; className?: string }
         if (!copy) return null;
         return (
           <li key={tip.id} className="border-foreground/15 flex flex-col gap-1 border-l-2 pl-3">
-            <span className="text-muted-foreground text-[0.6875rem]">{t.areas[tip.area]}</span>
-            <span className="text-[0.8125rem] font-medium text-pretty">{copy.title}</span>
-            <span className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">{copy.body}</span>
+            <span className="text-muted-foreground text-[0.75rem]">{t.areas[tip.area]}</span>
+            <span className="text-[0.875rem] font-medium text-pretty">{copy.title}</span>
+            <span className="text-muted-foreground text-[0.875rem] leading-relaxed text-pretty">{copy.body}</span>
             {tip.source ? (
               <a href={tip.source} target="_blank" rel="noreferrer" className="text-foreground/80 hover:text-foreground inline-flex w-fit items-center gap-1 text-xs underline-offset-4 hover:underline">
                 {fill(t.source, { site: sourceName(tip.source) })}

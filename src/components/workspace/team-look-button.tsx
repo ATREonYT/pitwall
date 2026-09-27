@@ -19,7 +19,7 @@ export function TeamLookButton() {
   const name = useIdentity((state) => state.name);
   return (
     <button type="button" onClick={() => open({ kind: "identity" })} className="row-item hover:bg-accent/50 flex w-full items-center gap-3 px-3 py-2.5 text-left">
-      <TeamMark prefix={season.team.prefix} className="size-9 text-[0.6875rem]" />
+      <TeamMark prefix={season.team.prefix} className="size-9 text-[0.75rem]" />
       <span className="min-w-0 flex-1">
         <span className="row-title block truncate">{name ?? season.team.name}</span>
         <span className="row-meta block truncate">{w.identity.description}</span>

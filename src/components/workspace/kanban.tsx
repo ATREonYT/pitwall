@@ -17,8 +17,8 @@ export function KanbanColumn({ column, label, count, meta, tone = "muted", over 
       <header className={cn("section-title flex h-7 shrink-0 items-center gap-2 px-1 transition-colors", over && "text-brand-foreground")}>
         {icon ?? <span className={cn("size-1.5 rounded-full", dots[tone])} aria-hidden="true" />}
         {label}
-        <span className="num text-muted-foreground/70 text-xs">{count}</span>
-        {meta ? <span className="num text-muted-foreground/70 ml-auto text-xs">{meta}</span> : null}
+        <span className="num text-muted-foreground text-xs">{count}</span>
+        {meta ? <span className="num text-muted-foreground ml-auto text-xs">{meta}</span> : null}
       </header>
       <div className={cn("flex min-h-24 flex-1 flex-col gap-2 rounded-xl transition-colors", over && "bg-brand/5 outline-brand/40 -outline-offset-2 outline-1 outline-dashed")}>{children}</div>
     </section>

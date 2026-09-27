@@ -191,7 +191,7 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
           ) : null}
           <div className="border-danger/25 bg-danger-dim/40 m-1 flex items-center gap-3 rounded-lg border px-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <div className="text-danger text-[0.8125rem] font-medium">{t.danger}</div>
+              <div className="text-danger text-[0.875rem] font-medium">{t.danger}</div>
               <div className="text-muted-foreground text-xs">{t.dangerNote}</div>
             </div>
             <Dialog>
@@ -268,7 +268,7 @@ function DigestPreview() {
         {digest ? (
           <div className="border-border/60 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm">
             <p className="font-medium">{digest.subject}</p>
-            <pre className="text-foreground/85 font-sans text-[0.8125rem] leading-relaxed whitespace-pre-wrap">{digestText(digest)}</pre>
+            <pre className="text-foreground/85 font-sans text-[0.875rem] leading-relaxed whitespace-pre-wrap">{digestText(digest)}</pre>
           </div>
         ) : null}
         <DialogFooter>

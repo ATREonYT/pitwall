@@ -150,7 +150,7 @@ export function ImportRuns() {
                 rows={6}
                 spellCheck={false}
                 placeholder={"time,reaction,lane\n1.203,0.171,1"}
-                className="num border-border/60 focus-visible:border-brand placeholder:text-muted-foreground/60 min-h-32 rounded-lg border bg-transparent px-2.5 py-2 text-sm outline-none"
+                className="num border-border/60 focus-visible:border-brand placeholder:text-muted-foreground/80 min-h-32 rounded-lg border bg-transparent px-2.5 py-2 text-sm outline-none"
               />
             </label>
             <label className="flex flex-col gap-1 text-xs">

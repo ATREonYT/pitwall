@@ -76,7 +76,7 @@ export function NextMove() {
               <div className="flex flex-col gap-1.5">
                 <h3 className="next-move-title">{focus.title}</h3>
                 <p className="next-move-meta">
-                  <Due days={focus.dueInDays} className="text-[0.8125rem]" />
+                  <Due days={focus.dueInDays} className="text-[0.875rem]" />
                   <span aria-hidden="true">·</span>
                   <span>{estimate(focus)}</span>
                   {milestone ? (

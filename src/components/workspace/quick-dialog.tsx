@@ -93,7 +93,7 @@ export function QuickDialog({
                     placeholder={field.placeholder}
                     autoFocus={field === fields[0]}
                     onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
-                    className="border-border/60 focus-visible:border-brand h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/60"
+                    className="border-border/60 focus-visible:border-brand h-9 rounded-lg border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/80"
                   />
                 )}
               </label>

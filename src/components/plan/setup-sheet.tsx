@@ -213,7 +213,7 @@ export function SetupSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                           const locked = planned.has(play.id);
                           const id = `setup-${play.id}`;
                           return (
-                            <label key={play.id} htmlFor={id} className={cn("flex min-h-9 items-center gap-2.5 rounded-lg px-1.5 text-[0.8125rem]", locked ? "text-muted-foreground" : "hover:bg-accent/50 cursor-pointer")}>
+                            <label key={play.id} htmlFor={id} className={cn("flex min-h-9 items-center gap-2.5 rounded-lg px-1.5 text-[0.875rem]", locked ? "text-muted-foreground" : "hover:bg-accent/50 cursor-pointer")}>
                               <Checkbox
                                 id={id}
                                 disabled={locked}

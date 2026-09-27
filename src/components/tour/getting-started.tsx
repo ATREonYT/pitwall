@@ -74,7 +74,7 @@ export function GettingStarted() {
         <h2 id="getting-started-title" className="section-title">
           {complete ? s.doneTitle : s.title}
         </h2>
-        <span className="num text-muted-foreground text-[0.6875rem]">{fill(s.progress, { done: count, total: keys.length })}</span>
+        <span className="num text-muted-foreground text-[0.75rem]">{fill(s.progress, { done: count, total: keys.length })}</span>
         <button type="button" onClick={hide} className="text-muted-foreground hover:text-foreground ml-auto rounded-md px-1.5 text-xs transition-colors">
           {s.hide}
         </button>
@@ -82,7 +82,7 @@ export function GettingStarted() {
       <div className="section-body flex flex-col gap-2 pt-2.5">
         <Segmented done={count} total={keys.length} label={s.title} className="mx-2 w-auto" />
         {complete ? (
-          <p className="text-muted-foreground px-2 pb-1 text-[0.8125rem] leading-relaxed">{s.doneBody}</p>
+          <p className="text-muted-foreground px-2 pb-1 text-[0.875rem] leading-relaxed">{s.doneBody}</p>
         ) : (
           <ul className="flex flex-col">
             {keys.map((key) => {
@@ -100,10 +100,10 @@ export function GettingStarted() {
                     </AnimatePresence>
                   </span>
                   <span className={cn("min-w-0 flex-1 truncate", finished ? "text-muted-foreground" : "text-foreground")}>{s.steps[key]}</span>
-                  {finished ? null : <ChevronRight className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />}
+                  {finished ? null : <ChevronRight className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />}
                 </>
               );
-              const classes = "row-item hover:bg-accent/60 flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[0.8125rem] transition-colors";
+              const classes = "row-item hover:bg-accent/60 flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[0.875rem] transition-colors";
               return (
                 <li key={key}>
                   {finished ? (

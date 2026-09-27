@@ -375,7 +375,7 @@ function MeasurementsSection({ version, ruleset }: { version: Version; ruleset: 
               <span className="row-title truncate">{entry.label}</span>
             </span>
             <span className="num text-muted-foreground hidden text-right text-xs md:block">{entry.nominal !== null ? `${entry.nominal} ${entry.unit}` : "–"}</span>
-            <span className="num text-right text-[0.8125rem] font-semibold">
+            <span className="num text-right text-[0.875rem] font-semibold">
               {entry.measured} {entry.unit}
             </span>
             <span className={cn("num text-right text-xs", off !== null && Math.abs(off) >= 0.5 ? "text-warn" : "text-muted-foreground")}>{off === null ? "–" : `${off > 0 ? "+" : off < 0 ? "−" : ""}${Math.abs(off).toFixed(2)}`}</span>

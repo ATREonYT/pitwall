@@ -165,7 +165,7 @@ function PlanColumn({ title, price, sub, items, highlight = false }: { title: st
       </div>
       <ul className="flex flex-col gap-1.5">
         {items.map((item) => (
-          <li key={item} className="flex gap-2 text-[0.8125rem] leading-snug">
+          <li key={item} className="flex gap-2 text-[0.875rem] leading-snug">
             <Check className={cn("mt-0.5 size-3.5 shrink-0", highlight ? "text-background/80" : "text-muted-foreground")} aria-hidden="true" />
             <span>{item}</span>
           </li>

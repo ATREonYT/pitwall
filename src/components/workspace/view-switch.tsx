@@ -20,7 +20,7 @@ export function ViewSwitch<T extends string>({ label, value, options, onChange, 
             type="button"
             aria-pressed={on}
             onClick={() => onChange(option.value)}
-            className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors", on ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
+            className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[0.875rem] font-medium whitespace-nowrap transition-colors", on ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
           >
             {/* On a narrow phone the words alone fit where the marks would push the last one off. */}
             {Icon ? <Icon className="xs:block hidden size-3.5" aria-hidden="true" /> : null}

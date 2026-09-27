@@ -30,7 +30,7 @@ export function VersionDetail({ id }: { id: string }) {
   const thread = version.threadId ? season.channels.find((channel) => channel.id === version.threadId) : undefined;
   const threadMessages = thread ? season.messages.filter((message) => message.channelId === thread.id) : [];
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col" data-area="engineering">
       <PageHeader
         title={`${version.id} · ${version.name}`}
         tabs={<AreaRow area="engineering" />}
@@ -67,7 +67,7 @@ export function VersionDetail({ id }: { id: string }) {
       <Section label={t.detail.decision}>
         <div className="px-3 py-3">
           <p className="row-title">{version.decision}</p>
-          <p className="text-muted-foreground mt-1 text-[0.8125rem]">
+          <p className="text-muted-foreground mt-1 text-[0.875rem]">
             <span className="label-mono mr-2">{t.detail.why}</span>
             {version.why}
           </p>

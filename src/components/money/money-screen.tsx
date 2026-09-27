@@ -52,19 +52,19 @@ export function MoneyScreen() {
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "sponsor", id: sponsor.id })) : undefined)}
         className={cn("group bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === sponsor.id && !ghost && "opacity-30")}
       >
-        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
+        <span data-grip className="text-muted-foreground mt-0.5 shrink-0 touch-none opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="row-title truncate">{sponsor.name}</div>
-          <div className="text-muted-foreground text-[0.6875rem] text-pretty">
+          <div className="text-muted-foreground text-[0.75rem] text-pretty">
             {sponsor.amount ? <span className="num">{money(sponsor.amount)}</span> : null}
             {sponsor.amount && sponsor.inKind ? " · " : null}
             {sponsor.inKind ? (sponsor.inKindValue ? fill(t.sponsors.inKindWorth, { what: sponsor.inKind, amount: money(sponsor.inKindValue) }) : `${t.sponsors.inKind}: ${sponsor.inKind}`) : null}
           </div>
           <div className="mt-1.5 flex items-center gap-2">
             <Segmented done={done} total={sponsor.obligations.length} tone="ok" className="w-16" label={t.sponsors.obligations} />
-            <span className="num text-muted-foreground text-[0.625rem]">
+            <span className="num text-muted-foreground text-[0.6875rem]">
               {done}/{sponsor.obligations.length}
             </span>
           </div>
@@ -125,7 +125,7 @@ export function MoneyScreen() {
         </div>
         <div className="flex h-6 items-center gap-2 px-1">
           <span className="section-title">{t.sponsors.pipeline}</span>
-          <span className="label-mono text-muted-foreground/50 ml-auto hidden md:inline">{t.sponsors.drag}</span>
+          <span className="label-mono text-muted-foreground ml-auto hidden md:inline">{t.sponsors.drag}</span>
         </div>
         <Kanban>
           {STAGES.map((stage) => {
@@ -133,7 +133,7 @@ export function MoneyScreen() {
             const sum = sponsors.reduce((total, sponsor) => total + sponsor.amount, 0);
             return (
               <KanbanColumn key={stage} column={stage} label={t.sponsors.stages[stage]} count={sponsors.length} meta={sum ? money(sum) : undefined} tone={stage === "received" ? "ok" : stage === "pledged" ? "brand" : "muted"} over={drag?.over === stage && drag.from !== stage}>
-                {sponsors.length === 0 ? <p className="text-muted-foreground/60 px-1 py-2 text-xs">{messages.workspace.none}</p> : null}
+                {sponsors.length === 0 ? <p className="text-muted-foreground px-1 py-2 text-xs">{messages.workspace.none}</p> : null}
                 {sponsors.map((sponsor) => (
                   <Card key={sponsor.id} sponsor={sponsor} />
                 ))}

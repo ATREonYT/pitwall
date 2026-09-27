@@ -49,14 +49,16 @@ const frame = page.frames().find((candidate) => /car-viewer/.test(candidate.url(
 const seen = frame
   ? await frame.evaluate(() => {
       const text = document.body.innerText;
+      const still = document.querySelector('img[src$="car-v4.webp"]');
       return {
         canvas: !!document.querySelector("canvas"),
         parts: Number((/Parts\s+(\d+)/.exec(text) ?? [])[1] ?? 0),
         triangles: (/([\d,]+)\s+triangles/.exec(text) ?? [])[1] ?? "",
         failed: /Could not read that file/.test(text),
+        still: !!still && still.complete && still.naturalWidth > 0,
       };
     })
-  : { canvas: false, parts: 0, triangles: "", failed: true };
+  : { canvas: false, parts: 0, triangles: "", failed: true, still: false };
 
 // The borrowed car is the one thing carried beside the page rather than inside it, so it is the
 // one thing a policy can still refuse. Check it the same way, by opening it.
@@ -167,20 +169,29 @@ if (front.live) {
   front.paint.push(await paintOf(await landing.screenshot({ clip: await landing.locator(".stage-car").boundingBox() })));
   await landing.evaluate(() => window.scrollTo(0, 0));
 }
-await landing.locator("#eng-view-side").scrollIntoViewIfNeeded();
+await landing.locator("#outcomes").scrollIntoViewIfNeeded();
 await landing.waitForTimeout(1500);
-front.drawing = await loaded("#eng-view-side img");
-await landing.locator("#eng-tab-top").click();
-await landing.waitForTimeout(1500);
-front.topDrawing = await loaded("#eng-view-top img");
+front.levers = await landing.evaluate(() => document.querySelectorAll("#outcomes .race-levers li").length);
+front.faqLink = await landing.evaluate(() => [...document.querySelectorAll("a")].some((a) => /faq\.html$/.test(a.getAttribute("href") ?? "")));
 await landing.close();
+
+// The questions moved off the front page to one of their own.
+const questions = await context.newPage();
+const questionErrors = [];
+questions.on("pageerror", (error) => questionErrors.push(String(error).slice(0, 160)));
+await questions.goto(`http://localhost:${PORT}/faq.html`, { waitUntil: "load" });
+await questions.waitForTimeout(2000);
+const faqPage = await questions.evaluate(() => ({ headline: !!document.querySelector("h1") && document.querySelector("h1").getBoundingClientRect().height > 0, items: document.querySelectorAll(".site-faq dt").length }));
+await questions.close();
 
 // The offline copy is opened straight off a disk, where a page may not fetch the files beside it:
 // its cars come in as scripts instead. The live car must still take over, painted, and the 3D
 // viewer must still get its car.
 const disk = await context.newPage();
 const diskErrors = [];
+const diskRefused = [];
 disk.on("pageerror", (error) => diskErrors.push(String(error).slice(0, 160)));
+disk.on("requestfailed", (request) => diskRefused.push(request.url().split("/").pop()));
 await disk.goto(`file://${path.resolve(dir)}/landing.html`, { waitUntil: "load" });
 const offline = { live: await disk.waitForSelector(".stage[data-live=true]", { timeout: 30000 }).then(() => true, () => false), paint: null, parts: 0 };
 if (offline.live) {
@@ -233,8 +244,12 @@ if (!front.secondPicture) faults.push("the landing's picture did not load after 
 if (!front.render) faults.push("the car's poster on the landing did not load");
 if (!front.live) faults.push("the live car on the landing never took over from its poster");
 for (const [index, share] of front.paint.entries()) if (!painted(share)) faults.push(`the live car on the landing is drawn without its livery ${index === 0 ? "at rest" : "after a move and a scroll"} (${share.blue} blue, ${share.white} white)`);
-if (!front.drawing) faults.push("the side drawing did not load");
-if (!front.topDrawing) faults.push("the top drawing did not load after switching to it");
+if (front.levers < 2) faults.push(`the landing's race figure lists ${front.levers} changes`);
+if (!front.faqLink) faults.push("the landing does not link to the questions' page");
+for (const error of [...new Set(questionErrors)].slice(0, 3)) faults.push(`the questions' page threw: ${error}`);
+if (!faqPage.headline || faqPage.items < 6) faults.push(`the questions' page shows ${faqPage.items} questions`);
+if (!seen.still) faults.push("the 3D viewer's still of the car did not load");
+for (const name of [...new Set(diskRefused)].slice(0, 5)) faults.push(`opened from a disk, a page asked for ${name} and was refused`);
 for (const error of [...new Set(diskErrors)].slice(0, 3)) faults.push(`opened from a disk, a page threw: ${error}`);
 if (!offline.live) faults.push("opened from a disk, the live car on the landing never took over from its poster");
 if (offline.paint && !painted(offline.paint)) faults.push(`opened from a disk, the live car is drawn without its livery (${offline.paint.blue} blue, ${offline.paint.white} white)`);
@@ -254,6 +269,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · from a disk the car is ${offline.live && offline.paint && painted(offline.paint) ? "live and painted" : "not live and painted"} and the viewer has ${offline.parts} parts · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.levers >= 2 && front.faqLink && landingErrors.length === 0 ? "shows" : "faulty"} · questions ${faqPage.items} · viewer still ${seen.still ? "shown" : "missing"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · from a disk the car is ${offline.live && offline.paint && painted(offline.paint) ? "live and painted" : "not live and painted"} and the viewer has ${offline.parts} parts · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

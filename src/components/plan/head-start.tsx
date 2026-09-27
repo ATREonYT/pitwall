@@ -91,7 +91,7 @@ export function HeadStart({ className, folded = false }: { className?: string; /
                   <span className={cn("row-title", item.status === "done" && "text-foreground/70")}>{copy?.title ?? item.play.id}</span>
                   <span className="text-muted-foreground text-xs text-pretty">{h.why[item.play.id as keyof typeof h.why]}</span>
                 </span>
-                <span className={cn("num shrink-0 text-right text-[0.6875rem]", item.status === "missing" ? "text-muted-foreground" : "text-foreground/80")}>{status}</span>
+                <span className={cn("num shrink-0 text-right text-[0.75rem]", item.status === "missing" ? "text-muted-foreground" : "text-foreground/80")}>{status}</span>
               </>
             );
             return (

@@ -74,7 +74,7 @@ export function TalkView() {
             meta={[p.areas[part.area], part.speakerId ? name(part.speakerId) : t.noSpeaker, part.notes].filter(Boolean).join(" · ")}
             trailing={
               <>
-                <span className="num text-[0.8125rem] font-medium">{clock(part.seconds)}</span>
+                <span className="num text-[0.875rem] font-medium">{clock(part.seconds)}</span>
                 <MoveButtons part={part} first={index === 0} last={index === parts.length - 1} />
                 <PartDialog part={part} />
               </>

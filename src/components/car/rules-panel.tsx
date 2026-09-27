@@ -322,7 +322,7 @@ function RulesDialog({ ruleset, editable }: { ruleset: Ruleset; editable: boolea
 function Figure({ id, label, value, onChange, disabled, text = false }: { id: string; label: string; value: string; onChange: (value: string) => void; disabled: boolean; text?: boolean }) {
   return (
     <label htmlFor={id} className="flex min-w-0 flex-col gap-1">
-      <span className="text-muted-foreground text-[0.6875rem]">{label}</span>
+      <span className="text-muted-foreground text-[0.75rem]">{label}</span>
       <input
         id={id}
         value={value}

@@ -18,7 +18,7 @@ const RESOURCES: { key: keyof typeof t.nav.resourcesMenu.items; href: string; ic
   { key: "guide", href: "/guide", icon: BookOpen },
   { key: "judging", href: "/guide#judging", icon: Scale },
   { key: "tutorial", href: "/preview/today?tour=1", icon: Compass, tour: true },
-  { key: "faq", href: "/#faq", icon: CircleHelp },
+  { key: "faq", href: "/faq", icon: CircleHelp },
 ];
 
 /**
@@ -148,6 +148,7 @@ export function SiteFooter() {
         <span className="site-copyright">© {new Date().getFullYear()} {messages.app.name}</span>
         <Link href="/guide">{t.nav.resourcesMenu.items.guide.title}</Link>
         <Link href="/pricing">{t.footer.pricing}</Link>
+        <Link href="/faq">{t.footer.faq}</Link>
         <Link href="/privacy">{t.footer.privacy}</Link>
         <Link href="/terms">{t.footer.terms}</Link>
         <a href="#top">{t.footer.top}</a>

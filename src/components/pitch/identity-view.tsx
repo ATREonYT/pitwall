@@ -59,7 +59,7 @@ export function IdentityView() {
           <DetailsSection />
         </div>
 
-        <Section info={{ id: "identity-follows", body: id.followsNote }} label={id.follows} action={<span className="num text-muted-foreground text-[0.6875rem]">{fill(id.coverage, { done, total: IDENTITY_KEYS.length })}</span>}>
+        <Section info={{ id: "identity-follows", body: id.followsNote }} label={id.follows} action={<span className="num text-muted-foreground text-[0.75rem]">{fill(id.coverage, { done, total: IDENTITY_KEYS.length })}</span>}>
           <Meter value={done} max={IDENTITY_KEYS.length} tone={done === IDENTITY_KEYS.length ? "ok" : "brand"} className="mx-2 mb-1 h-1.5 w-auto" />
           {IDENTITY_KEYS.map((key) => (
             <Row

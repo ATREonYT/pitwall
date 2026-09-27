@@ -39,7 +39,7 @@ export function JobsSection() {
   );
 
   return (
-    <Section label={t.title} action={<span className="num text-muted-foreground text-[0.6875rem]">{fill(t.count, { held })}</span>}>
+    <Section label={t.title} action={<span className="num text-muted-foreground text-[0.75rem]">{fill(t.count, { held })}</span>}>
       <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{t.note}</p>
       <div className="text-muted-foreground hidden grid-cols-[minmax(0,1fr)_9rem_9rem] gap-3 px-3 py-1 sm:grid">
         <span className="col-head" />

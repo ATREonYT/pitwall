@@ -146,13 +146,13 @@ export function CarScreen() {
             <span className="hidden md:block">{version.byId ? <Who name={memberById(season, version.byId)?.name ?? "?"} /> : null}</span>
             <span className="num text-muted-foreground hidden text-xs md:block">{version.date}</span>
             <span className="hidden md:block"><Pill>{t.versions.sources[version.source]}</Pill></span>
-            <span className="num hidden text-right text-[0.8125rem] md:block">{version.massG.toFixed(1)}</span>
-            <span className="num hidden text-right text-[0.8125rem] md:block">{version.dragN.toFixed(3)}</span>
-            <span className={cn("num text-right text-[0.8125rem] font-semibold", version.id === fastest?.id && "text-cat-4", !(version.bestS > 0) && "text-muted-foreground font-normal")}>{bestText(version.bestS)}</span>
+            <span className="num hidden text-right text-[0.875rem] md:block">{version.massG.toFixed(1)}</span>
+            <span className="num hidden text-right text-[0.875rem] md:block">{version.dragN.toFixed(3)}</span>
+            <span className={cn("num text-right text-[0.875rem] font-semibold", version.id === fastest?.id && "text-cat-4", !(version.bestS > 0) && "text-muted-foreground font-normal")}>{bestText(version.bestS)}</span>
           </Link>
         ))}
         </Section>
-            <p className="label-mono text-muted-foreground/70 px-1">
+            <p className="label-mono text-muted-foreground px-1">
               {t.versions.charts.lower} · <span className="text-cat-4">{t.versions.best}</span>
             </p>
           </div>
@@ -171,7 +171,7 @@ export function CarScreen() {
               </div>
               <div className="flex flex-col gap-1">
                 <span className="col-head">{t.detail.decision}</span>
-                <span className="text-[0.8125rem]">{latest.decision}</span>
+                <span className="text-[0.875rem]">{latest.decision}</span>
               </div>
               <div className="flex flex-col gap-1">
                 <span className="col-head">{t.detail.why}</span>
@@ -221,7 +221,7 @@ export function CarScreen() {
               <Row
                 key={entry.id}
                 id={entry.id}
-                leading={<Box className={cn("size-4", model ? "text-brand-foreground" : "text-muted-foreground/50")} aria-hidden="true" />}
+                leading={<Box className={cn("size-4", model ? "text-brand-foreground" : "text-muted-foreground")} aria-hidden="true" />}
                 title={entry.name}
                 meta={`${entry.decision} · ${entry.date}`}
                 trailing={
@@ -253,7 +253,7 @@ export function CarScreen() {
           label={fill(t.workshop.week, { week: season.team.week })}
           action={
             <div className="flex items-center gap-3">
-              <span className="text-muted-foreground hidden items-center gap-3 text-[0.6875rem] sm:flex">
+              <span className="text-muted-foreground hidden items-center gap-3 text-[0.75rem] sm:flex">
                 {machines.map((machine) => (
                   <span key={machine} className="flex items-center gap-1.5">
                     <span className="inline-block size-2 rounded-[2px]" style={{ background: MACHINE_COLOURS[machine] ?? "var(--muted-foreground)" }} aria-hidden="true" />
@@ -274,13 +274,13 @@ export function CarScreen() {
                 return (
                   <div key={day} className={cn("flex flex-col items-center gap-0.5 rounded-t-lg py-2", isToday && "bg-brand/10")}>
                     <span className={cn("text-[0.75rem] font-medium", isToday ? "text-brand-foreground" : "text-foreground")}>{day}</span>
-                    <span className="num text-muted-foreground/70 text-[0.6875rem]">{shortDate(date)}</span>
+                    <span className="num text-muted-foreground text-[0.75rem]">{shortDate(date)}</span>
                   </div>
                 );
               })}
               <div className="pt-1">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="num text-muted-foreground/70 relative h-11 pr-2 text-right text-[0.6875rem]">
+                  <div key={hour} className="num text-muted-foreground relative h-11 pr-2 text-right text-[0.75rem]">
                     <span className="absolute -top-1.5 right-2">{hour}:00</span>
                   </div>
                 ))}
@@ -303,11 +303,11 @@ export function CarScreen() {
                             style={{ top: `${(booking.startHour - HOURS[0]!) * 2.75 + 0.25}rem`, height: `${booking.hours * 2.75 - 0.35}rem`, borderColor: colour, background: `color-mix(in oklab, ${colour} 16%, var(--panel))` }}
                           >
                             <span className="truncate text-[0.78125rem] font-medium">{booking.label}</span>
-                            <span className="text-muted-foreground truncate text-[0.6875rem]">
+                            <span className="text-muted-foreground truncate text-[0.75rem]">
                               {booking.machine}
                               {booking.memberId ? ` · ${memberById(season, booking.memberId)?.name}` : ""}
                             </span>
-                            <span className="num text-muted-foreground/70 mt-auto text-[0.625rem]">
+                            <span className="num text-muted-foreground mt-auto text-[0.6875rem]">
                               {booking.startHour}:00 to {booking.startHour + booking.hours}:00
                             </span>
                           </div>
@@ -378,7 +378,7 @@ function RailFigure({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="col-head">{label}</span>
-      <span className="num text-[0.8125rem] font-medium">{value}</span>
+      <span className="num text-[0.875rem] font-medium">{value}</span>
     </div>
   );
 }

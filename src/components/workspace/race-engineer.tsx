@@ -50,11 +50,11 @@ export function AskButton({ variant }: { variant: "sidebar" | "icon" }) {
     <button
       type="button"
       onClick={() => setPalette(true, true)}
-      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent flex h-8 w-full items-center gap-2 rounded-sm px-2 text-[0.8125rem] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+      className="text-muted-foreground hover:text-foreground hover:bg-sidebar-accent flex h-8 w-full items-center gap-2 rounded-sm px-2 text-[0.875rem] transition-colors group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
     >
       <Bot className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate group-data-[collapsible=icon]:hidden">{a.button}</span>
-      <span className="label-mono text-muted-foreground/70 ml-auto text-[0.625rem] group-data-[collapsible=icon]:hidden">{a.label}</span>
+      <span className="label-mono text-muted-foreground ml-auto text-[0.6875rem] group-data-[collapsible=icon]:hidden">{a.label}</span>
     </button>
   );
 }

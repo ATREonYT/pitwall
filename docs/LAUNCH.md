@@ -240,6 +240,15 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 
 ## 7. This round
 
+The review round, 27 September, from an outside review of the site and the source (details in DECISIONS.md):
+
+- **Five places**: Today, Plan, Engineering (Build to Race), Team (Money, Marketing, Presentation, Portfolio) and More (Chat, People, Settings). Addresses unchanged. Pitch is Presentation. Tab rows that scroll show it.
+- **Today is quieter**: one line for the season, the next move, at most three needs, setup until done. The race engineer is in Search and behind an Ask button.
+- **Explanations behind an information mark**, the main one opening once on first use.
+- **The 3D viewer shows the car at once**: a still, a bar for the file, then a fade into the live model. The offline zip asks for nothing it lacks (`pnpm snapshot:pack`).
+- **A front page of four parts**, about 5,900 pixels on a phone instead of 13,100, with the questions at `/faq`.
+- **Smaller**: darker muted text and no faded greys, 13 and 15 pixel workspace text, a date picker and no default owner on a new task, each country once (and only those accepted), no "Example data" on a team's own pages, more room in Engineering.
+
 The calendar round, 25 September:
 
 - **A calendar that can be read.**
@@ -264,7 +273,7 @@ The calm round before it, 25 September, from the research into comparable apps (
 
 Still to build from the research's first wave, in order:
 
-1. The navigation frame: a personal block in the sidebar (Today, Inbox, My tasks), a phone bar each person can rearrange, and one header layout everywhere.
+1. The navigation frame. The five places and one header layout are in (27 September); still to come are a personal block in the sidebar (Today, Inbox, My tasks) and a phone bar each person can rearrange.
 2. Quiet by default for students: school hours added to the quiet hours, push only after opting in, number badges only for what needs action, and a weekly digest for teachers.
 3. Chat a safeguarding lead can approve: no one-to-one adult and student threads, a log nobody can edit, a report button, and adult approval before anything leaves the team.
 4. Every adult way to pay: the school's purchase order number on the invoice, a PDF quote, a VAT receipt, and a link a sponsor can pay; then the Schools pack (DPIA, data processing agreement, sub-processors, retention, AI statement, safeguarding, security, accessibility statement).

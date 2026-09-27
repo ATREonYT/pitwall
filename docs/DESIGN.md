@@ -32,7 +32,7 @@ Eight accents (`src/lib/team/accents.ts`) each carry a `fill`, an `ink` for text
 --input        #D6D6D1   input borders
 --hairline     #ECECE9   row dividers, chart and calendar grids
 --foreground   #161616   primary text
---muted-fg     #66665F   secondary text, labels (5.8:1 on white)
+--muted-fg     #5A5A54   secondary text, labels (6.9:1 on white; never faded further for text)
 --primary      #171717   every primary button; hover #2E2E2E; ink on it #FFFFFF
 --brand        team accent fill, default graphite #1F1F1F (see src/lib/team/accents.ts)
 --brand-fg     the accent as text on white
@@ -61,10 +61,12 @@ Never use Tailwind's default palette names (`slate-500`, `blue-600`…) in compo
 | `metric-xl` | 2.5rem / 680, tabular | the number a screen is about (cash raised, criteria covered, a Today count) |
 | `metric` | 1.75rem / 650, tabular | a headline figure inside a panel |
 | `metric-sm` | 1.0625rem / 600, tabular | a figure in a card or a chart head, and a person's name |
-| `section-title` | 0.9375rem / 600 | the heading above a panel; a column heading on a board |
-| `row-title` | 0.875rem / 520 | the first line of a row or card |
-| `row-meta` | 0.75rem / 400, muted | the second line |
-| `col-head` | mono 0.6875rem / 600, uppercase, .06em | table column headings and figure labels |
+| `section-title` | 1rem / 600 | the heading above a panel; a column heading on a board |
+| `row-title` | 0.9375rem / 520 | the first line of a row or card |
+| `row-meta` | 0.8125rem / 400, muted | the second line |
+| `col-head` | mono 0.75rem / 600, uppercase, .06em | table column headings and figure labels |
+
+In the workspace, `text-xs` is 13px and `text-sm` 15px (set on the page that holds the shell, so drawers and dialogs follow); the site keeps Tailwind's 12 and 14. Nothing a person reads in the workspace is under 11px.
 
 Hierarchy is carried by **weight and colour before size**: a metric and its label differ by weight, not only by scale, and there are three text greys only (`foreground`, `foreground/70`, `muted-foreground`). A table runs one step smaller than body.
 

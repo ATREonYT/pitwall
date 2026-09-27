@@ -80,8 +80,8 @@ export function BurnUp({
     <div className={cn("flex w-full min-w-0 flex-col gap-2.5", className)}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-0.5">
         <span className="metric-sm">{labels.finished(now.done, total)}</span>
-        {owed > 0 ? <span className="num text-warn text-[0.6875rem] font-medium">{labels.owed.replace("{count}", String(owed))}</span> : null}
-        <span className="text-muted-foreground ml-auto flex items-center gap-3 text-[0.6875rem]">
+        {owed > 0 ? <span className="num text-warn text-[0.75rem] font-medium">{labels.owed.replace("{count}", String(owed))}</span> : null}
+        <span className="text-muted-foreground ml-auto flex items-center gap-3 text-[0.75rem]">
           <span className="flex items-center gap-1.5">
             <span className="bg-brand inline-block h-0.5 w-4 rounded-full" aria-hidden="true" />
             {labels.done}
@@ -108,7 +108,7 @@ export function BurnUp({
           {ticks.map((tick) => (
             <g key={tick}>
               <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-              <text x={pad.left - 7 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+              <text x={pad.left - 7 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
                 {tick}
               </text>
             </g>
@@ -119,7 +119,7 @@ export function BurnUp({
           {deadlineX !== null ? (
             <g>
               <line x1={deadlineX} x2={deadlineX} y1={pad.top} y2={height - pad.bottom} className="stroke-warn/60" strokeDasharray="3 3" />
-              <text x={deadlineX - 5 * scale} y={pad.top + 2 * scale} textAnchor="end" className="fill-warn font-mono text-[0.625rem] font-medium">
+              <text x={deadlineX - 5 * scale} y={pad.top + 2 * scale} textAnchor="end" className="fill-warn font-mono text-[0.6875rem] font-medium">
                 {labels.deadline}
               </text>
             </g>
@@ -129,7 +129,7 @@ export function BurnUp({
           <path d={donePath} fill="none" className="stroke-brand" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
 
           <line x1={todayX} x2={todayX} y1={pad.top - 4 * scale} y2={height - pad.bottom} className="stroke-danger" />
-          <text x={todayX + 5 * scale} y={pad.top + 2 * scale} className="fill-danger font-mono text-[0.625rem] font-medium">
+          <text x={todayX + 5 * scale} y={pad.top + 2 * scale} className="fill-danger font-mono text-[0.6875rem] font-medium">
             {labels.today}
           </text>
 
@@ -137,7 +137,7 @@ export function BurnUp({
           {hover !== null ? <line x1={xs[hover]} x2={xs[hover]} y1={pad.top - 4 * scale} y2={height - pad.bottom} className="stroke-muted-foreground/50" /> : null}
 
           {points.map((p, i) => (
-            <text key={p.week} x={xs[i]} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.625rem]", p.week === todayWeek || hover === i ? "fill-foreground" : "fill-muted-foreground/70")}>
+            <text key={p.week} x={xs[i]} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.6875rem]", p.week === todayWeek || hover === i ? "fill-foreground" : "fill-muted-foreground/70")}>
               {points.length > 10 && p.week % 2 === 0 && p.week !== todayWeek ? "" : p.week}
             </text>
           ))}

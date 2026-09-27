@@ -37,7 +37,7 @@ export function Drawing({ version }: { version: Version }) {
         <Dim x1={px(rearAxle)} x2={px(rearAxle + wheelbase)} y={py(0) + 54} label={`${dims.wheelbase} ${wheelbase}`} />
         <Dim x1={px(rearAxle - wheel / 2)} x2={px(rearAxle + wheel / 2)} y={py(0) + 78} label={`${dims.wheel} ${wheel}`} />
         <DimV x={px(length) + 26} y1={py(height)} y2={py(0)} label={`${dims.height} ${height.toFixed(0)}`} />
-        <text x={W - 8} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+        <text x={W - 8} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
           mm
         </text>
       </svg>
@@ -52,7 +52,7 @@ function DimV({ x, y1, y2, label }: { x: number; y1: number; y2: number; label: 
       <line x1={x - 22} x2={x + 4} y1={y2} y2={y2} strokeWidth={0.75} />
       <line x1={x} x2={x} y1={y1} y2={y2} strokeWidth={0.75} />
       <path d={`M${x} ${y1} l-3 6 h6 z M${x} ${y2} l-3 -6 h6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={x + 6} y={(y1 + y2) / 2} dy="0.35em" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
+      <text x={x + 6} y={(y1 + y2) / 2} dy="0.35em" className="fill-foreground font-mono text-[0.6875rem]" stroke="none">
         {label}
       </text>
     </g>
@@ -66,7 +66,7 @@ function Dim({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: s
       <line x1={x2} x2={x2} y1={y - 22} y2={y + 4} strokeWidth={0.75} />
       <line x1={x1} x2={x2} y1={y} y2={y} strokeWidth={0.75} />
       <path d={`M${x1} ${y} l6 -3 v6 z M${x2} ${y} l-6 -3 v6 z`} className="fill-muted-foreground" stroke="none" />
-      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem]" stroke="none">
+      <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.6875rem]" stroke="none">
         {label}
       </text>
     </g>

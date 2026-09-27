@@ -4,50 +4,50 @@
     "tagline": "The team workspace for school racing: find the time, plan the season.",
     "manifestDescription": "The team workspace for school racing: find the time, plan the season."
   },
-    "nav": {
-      "today": "Today",
-      "plan": "Plan",
-      "car": "Engineering",
+  "nav": {
+    "today": "Today",
+    "plan": "Plan",
+    "car": "Engineering",
+    "race": "Race",
+    "money": "Money",
+    "marketing": "Marketing",
+    "pitch": "Presentation",
+    "portfolio": "Portfolio",
+    "chat": "Chat",
+    "team": "People",
+    "settings": "Settings",
+    "more": "More",
+    "main": "Main",
+    "sections": {
+      "build": "Build",
+      "versions": "Versions",
+      "aero": "Aero",
+      "viewer": "3D viewer",
+      "spec": "Spec check",
+      "workshop": "Workshop",
       "race": "Race",
       "money": "Money",
       "marketing": "Marketing",
       "pitch": "Presentation",
-      "portfolio": "Portfolio",
-      "chat": "Chat",
-      "team": "People",
-      "settings": "Settings",
-      "more": "More",
-      "main": "Main",
-      "sections": {
-        "build": "Build",
-        "versions": "Versions",
-        "aero": "Aero",
-        "viewer": "3D viewer",
-        "spec": "Spec check",
-        "workshop": "Workshop",
-        "race": "Race",
-        "money": "Money",
-        "marketing": "Marketing",
-        "pitch": "Presentation",
-        "portfolio": "Portfolio"
-      },
-      "moreSheet": "More",
-      "closeMore": "Close",
-      "toggleSidebar": "Toggle sidebar",
-      "skipToContent": "Skip to content",
-      "breadcrumb": "Where you are",
-      "areas": {
-        "today": "Today",
-        "plan": "Plan",
-        "engineering": "Engineering",
-        "enterprise": "Team",
-        "more": "More"
-      },
-      "areaBlurbs": {
-        "engineering": "The car from the first sketch to the track",
-        "enterprise": "Everything the judges see besides the car"
-      }
+      "portfolio": "Portfolio"
     },
+    "moreSheet": "More",
+    "closeMore": "Close",
+    "toggleSidebar": "Toggle sidebar",
+    "skipToContent": "Skip to content",
+    "breadcrumb": "Where you are",
+    "areas": {
+      "today": "Today",
+      "plan": "Plan",
+      "engineering": "Engineering",
+      "enterprise": "Team",
+      "more": "More"
+    },
+    "areaBlurbs": {
+      "engineering": "The car from the first sketch to the track",
+      "enterprise": "Everything the judges see besides the car"
+    }
+  },
   "topbar": {
     "teamSwitcher": "Active team",
     "switch": "Switch team",
@@ -2997,144 +2997,30 @@
       },
       "guide": "Read the season guide"
     },
-    "race": {
-      "eyebrow": "Race time",
-      "title": "Where the next hundredth is.",
-      "lead": "Racing carries {points} of the {total} points. Log your runs and SubOne ranks what each change is worth.",
-      "levers": {
-        "title": "Ranked by what it is worth",
-        "body": "Fitted to your own runs, biggest first. Each change becomes a task with an owner.",
+    "product": {
+      "title": "Less chasing. More making.",
+      "eyebrow": "What changes",
+      "lead": "Three things that change when the whole team works from one plan.",
+      "worth": {
+        "title": "Know what each change is worth",
+        "body": "Log your runs and every change is ranked by the time it would take off, biggest first. Each one becomes a task with an owner.",
         "head": "{version} · best {best} s · target {target} s",
         "toFind": "{gap} s to find",
         "saving": "−{time} s",
         "label": "What each change would take off {version}: {items}."
       },
-      "lights": {
-        "title": "Lights out",
-        "body": "Reaction is timed on its own. Practise on the lights and the quickest reliable starter takes the trigger.",
-        "average": "{time} s",
-        "best": "{name} is the quickest reliable starter.",
-        "label": "Average reaction from lights out: {items}.",
-        "out": "0 is the moment they go out"
-      },
-      "note": "Sample data, worked out by the product's own model.",
-      "open": "Open Race with sample data"
-    },
-    "frame": {
-      "workspace": "Sample workspace",
-      "open": "Open",
-      "pause": "Pause the tour",
-      "resume": "Resume the tour",
-      "more": "Try it with sample data",
-      "views": {
-        "today": {
-          "tab": "Today",
-          "title": "Make room for the work.",
-          "rows": [
-            [
-              "01",
-              "Book the CNC slot",
-              "Tomorrow"
-            ],
-            [
-              "02",
-              "Review the front wing",
-              "Design"
-            ],
-            [
-              "03",
-              "Finish the sponsor deck",
-              "Marketing"
-            ]
-          ]
-        },
-        "plan": {
-          "tab": "Plan",
-          "title": "A shared path to race day.",
-          "rows": [
-            [
-              "06",
-              "CAD freeze",
-              "In progress"
-            ],
-            [
-              "08",
-              "Machining",
-              "Up next"
-            ],
-            [
-              "12",
-              "Portfolio draft",
-              "Planned"
-            ]
-          ]
-        },
-        "car": {
-          "tab": "Car",
-          "title": "Every iteration, together.",
-          "rows": [
-            [
-              "v4",
-              "Front wing",
-              "Latest version"
-            ],
-            [
-              "v3",
-              "Body development",
-              "Under review"
-            ],
-            [
-              "v2",
-              "Wheel assembly",
-              "Tested"
-            ]
-          ]
-        }
-      }
-    },
-    "product": {
-      "title": "Less chasing. More making.",
-      "eyebrow": "Day to day",
-      "lead": "One screen for each part of the season, all working from the same plan.",
-      "calendar": {
-        "title": "A calendar the whole team can read",
-        "body": "Milestones, workshop slots, exams and posts on one month, with an owner on each and a reminder the day before.",
-        "days": [
-          "Mon",
-          "Tue",
-          "Wed",
-          "Thu",
-          "Fri",
-          "Sat",
-          "Sun"
-        ],
-        "labels": {
-          "freeze": "CAD freeze",
-          "cnc": "CNC",
-          "regional": "Regional",
-          "post": "Post"
-        }
-      },
-      "versions": {
-        "title": "Every version, measured",
-        "body": "Mass, drag and best time for every version, so a decision is a number, not a feeling.",
-        "stats": [
-          [
-            "1.198 s",
-            "best time"
-          ],
-          [
-            "49.1 g",
-            "mass"
-          ],
-          [
-            "0.142 N",
-            "drag"
-          ]
-        ]
+      "session": {
+        "title": "No session starts from zero",
+        "body": "Say what you will finish by the end of the session. When you stop, park it with the next step, and the next person starts right there.",
+        "part": "Halo",
+        "minutes": "45 min",
+        "did": "Modelled and checked against the drawing",
+        "nextLabel": "Next",
+        "next": "Print a test halo and check it fits the recess",
+        "week": "This week on the car"
       },
       "rules": {
-        "title": "Your class's rules, checked as you go",
+        "title": "No surprises at scrutineering",
         "body": "Pick your class and season, type the measurements, and see which rules pass, which sit near a limit and what would cost points.",
         "rows": [
           [
@@ -3154,42 +3040,6 @@
           ]
         ],
         "pass": "Pass"
-      },
-      "money": {
-        "title": "Money and marketing in the same room",
-        "body": "Sponsors, what they were promised and what it cost, next to the car.",
-        "meters": [
-          [
-            "Raised",
-            "1,240 of 2,000",
-            62
-          ],
-          [
-            "Sponsor promises kept",
-            "5 of 7",
-            71
-          ],
-          [
-            "Posts this month",
-            "6 of 8",
-            75
-          ]
-        ]
-      },
-      "session": {
-        "title": "Sessions that pick up where the last one stopped",
-        "body": "Say what you will finish by the end of the session. When you stop, park it with the next step, and the next person starts right there.",
-        "part": "Halo",
-        "minutes": "45 min",
-        "did": "Modelled and checked against the drawing",
-        "nextLabel": "Next",
-        "next": "Print a test halo and check it fits the recess",
-        "week": "This week on the car"
-      },
-      "tips": {
-        "title": "The right tip at the right moment",
-        "body": "Short, practical advice for the part in front of you and the stage it is at.",
-        "tip": "makeCure"
       }
     },
     "beta": {
@@ -3199,42 +3049,33 @@
         "Start on the",
         "front row."
       ],
-      "lead": "A few teams are in the beta this season. Tell us about yours."
+      "lead": "A few teams are in the beta this season. Tell us about yours.",
+      "faq": "Questions first? Read what teams ask"
     },
     "footer": {
       "tagline": "Built for the next hundredth.",
       "privacy": "Privacy",
       "terms": "Terms",
       "top": "Back to top",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "faq": "Questions"
     },
     "showcase": {
-      "title": "Every part of the season, one screen each.",
+      "title": "The season, one screen at a time.",
       "eyebrow": "The product",
       "lead": "The real product with sample data, the way a team sees it.",
       "open": "Open {section} with sample data",
       "tabs": {
-        "race": {
-          "label": "Race",
-          "title": "The time still to find, and where it is",
-          "body": "Every run logged, every change ranked by the time it takes off.",
+        "today": {
+          "label": "Today",
+          "title": "One next move for each of you",
+          "body": "Open it and the most useful thing you can do now is at the top, with anything that needs you underneath.",
           "points": [
-            "Mass, drag and friction ranked by what they take off this car",
-            "Whether a new version is really quicker, or the cartridges were kinder",
-            "A reaction trainer that picks the quickest reliable starter"
+            "The next move, picked from the plan, the build and the race",
+            "Up to three things that need you, most pressing first",
+            "Where the season stands, in one line"
           ],
-          "alt": "The Race screen: the time still to find, and the changes that would take it off, ranked by what each is worth."
-        },
-        "build": {
-          "label": "Build",
-          "title": "Every part of the car, on its way to the track",
-          "body": "Each part moves from design to tested, with an owner, a next step and what it is waiting on.",
-          "points": [
-            "The whole car at a glance, part by part",
-            "What is stuck, waiting or has nobody on it",
-            "Tips for the part and the stage it is at"
-          ],
-          "alt": "The Build view: every part of the car at its stage, what needs a hand, and the team's work over the last two weeks."
+          "alt": "The Today screen: one next move at the top, a few things that need attention, and a line showing where the season stands."
         },
         "plan": {
           "label": "Plan",
@@ -3247,38 +3088,16 @@
           ],
           "alt": "The Plan screen: a month calendar with milestones, tasks and workshop slots, and the next two weeks listed beside it."
         },
-        "car": {
-          "label": "Car",
-          "title": "Every version, measured and checked",
-          "body": "Every version in 3D, measured and checked against the rules.",
+        "race": {
+          "label": "Race",
+          "title": "The time still to find, and where it is",
+          "body": "Every run logged, every change ranked by the time it takes off.",
           "points": [
-            "Mass, drag and best time per version, with the change since the last",
-            "Outside view first, then the internals, with a to-do per part",
-            "Your class's rules for the season, checked car by car, and an engineer to ask"
+            "Mass, drag and friction ranked by what they take off this car",
+            "Whether a new version is really quicker, or the cartridges were kinder",
+            "A reaction trainer that picks the quickest reliable starter"
           ],
-          "alt": "The Car screen: a 3D model of the car with view controls, and a list of parts with what needs doing on each."
-        },
-        "money": {
-          "label": "Money",
-          "title": "Sponsors in, costs out",
-          "body": "Sponsors, their promises and the budget, before it is spent.",
-          "points": [
-            "Drag a sponsor between stages as the conversation moves",
-            "Every promise to a sponsor tracked until it is kept",
-            "Raised against target, always on screen"
-          ],
-          "alt": "The Money screen: money raised against target, and sponsors on a pipeline from prospect to received."
-        },
-        "marketing": {
-          "label": "Marketing",
-          "title": "What the team has done to be known",
-          "body": "Goals, channels and a content calendar, with insights from your own numbers.",
-          "points": [
-            "Followers against target, drawn by hand from your figures",
-            "Posts land on the team calendar",
-            "What kind of post earns its reach"
-          ],
-          "alt": "The Marketing screen: objectives by phase with progress, headline figures, and the next steps suggested from the numbers."
+          "alt": "The Race screen: the time still to find, and the changes that would take it off, ranked by what each is worth."
         },
         "pitch": {
           "label": "Presentation",
@@ -3290,53 +3109,8 @@
             "The stand run like a second build, and one look on everything"
           ],
           "alt": "The Presentation screen: the talk's outline with a speaker and a time for each part, and every run-through against the time limit."
-        },
-        "portfolio": {
-          "label": "Portfolio",
-          "title": "Evidence as you go",
-          "body": "The evidence collects while you work, against what the judges read.",
-          "points": [
-            "Photos, notes and test results tagged to criteria",
-            "Gaps show before the deadline does",
-            "Exports that never include a chat"
-          ],
-          "alt": "The Portfolio screen: a feed of evidence from the season and a checklist showing which criteria are covered."
-        },
-        "chat": {
-          "label": "Chat",
-          "title": "Talk, and change the plan from the thread",
-          "body": "Channels, a thread per task, and commands that turn a message into work.",
-          "points": [
-            "A slash command turns a message into a task",
-            "Mentions come first when you catch up",
-            "Quiet hours you set yourself"
-          ],
-          "alt": "The Chat screen: channels and threads on the left, a conversation with a task created from a message."
         }
       }
-    },
-    "steps": {
-      "title": "The season, in four moves.",
-      "eyebrow": "How it works",
-      "items": [
-        [
-          "Set up",
-          "Pick your event date. The season plans itself backwards from it."
-        ],
-        [
-          "Build",
-          "Every version, part and run, with the rules checked as you go."
-        ],
-        [
-          "Fund and promote",
-          "Sponsors, budget and posts next to the car they pay for."
-        ],
-        [
-          "Race and show",
-          "Rehearse the talk against the clock, and let the portfolio build itself from the evidence you kept."
-        ]
-      ],
-      "open": "Open {section}"
     },
     "faq": {
       "title": "Questions teams ask.",
@@ -3374,47 +3148,12 @@
           "Where does our data live?",
           "In your team's own workspace. You can export it at any time and ask for it to be deleted."
         ]
-      ]
-    },
-    "engineering": {
-      "title": "The car, drawn to the millimetre",
-      "eyebrow": "The car",
-      "lead": "Measured the moment it is uploaded, so the drawings, the rules check and the renders all match.",
-      "viewsLabel": "Drawing view",
-      "views": {
-        "side": "Side",
-        "top": "Top"
-      },
-      "length": "Length",
-      "width": "Width",
-      "height": "Height",
-      "model": "Drawn from",
-      "modelValue": "v4, front wing",
-      "mm": "{value} mm",
-      "drawingAlt": {
-        "side": "Side view of the sample car, drawn from its 3D model, 210 mm long and 58 mm high.",
-        "top": "Top view of the sample car, drawn from its 3D model, 210 mm long and 65 mm wide."
-      },
-      "exploded": {
-        "title": "Every part, apart",
-        "body": "The assembly pulled apart, so a new member sees what the car is made of before touching it.",
-        "alt": "The sample car with its parts pulled apart."
-      },
-      "inside": {
-        "title": "What sits inside",
-        "body": "Axles, bearings and the cartridge housing, with the body turned to glass.",
-        "alt": "The sample car with its body made transparent to show the parts inside."
-      },
-      "note": "Pictures of the sample team's car, made by the workspace from the same file the team uploads."
-    },
-    "judged": {
-      "eyebrow": "How a season is judged",
-      "lines": [
-        "Built around the scorecard,",
-        "not just the car."
       ],
-      "lead": "A thousand points, and three quarters of them are won off the track.",
-      "link": "See where the points are"
+      "lead": "Who it is for, what it costs, what a teacher can see and where your data lives.",
+      "meta": {
+        "title": "Questions teams ask",
+        "description": "Who SubOne is for, how it works out what a change is worth, what it costs, what a teacher can see and where a team's data lives."
+      }
     }
   },
   "playbook": {

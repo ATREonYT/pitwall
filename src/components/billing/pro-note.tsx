@@ -13,7 +13,7 @@ const b = messages.billing;
 /** The small "Pro" mark on something a free team can see but not use yet. */
 export function ProBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex h-5 items-center gap-1 rounded-full bg-accent/80 px-2 font-mono text-[0.65625rem] font-medium tracking-wide text-muted-foreground uppercase", className)}>
+    <span className={cn("inline-flex h-5 items-center gap-1 rounded-full bg-accent/80 px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase", className)}>
       <Lock className="size-2.5" aria-hidden="true" />
       {b.locked}
     </span>

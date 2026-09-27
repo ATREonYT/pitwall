@@ -47,7 +47,7 @@ function Pipeline({ parts }: { parts: BuildPart[] }) {
       <ol className="bg-border grid grid-cols-4 gap-px overflow-hidden rounded-xl border sm:grid-cols-8">
         {columns.map((column) => (
           <li key={column.key} className="bg-panel flex min-w-0 flex-col gap-2 px-1.5 py-2.5 sm:px-2.5">
-            <span className="text-muted-foreground truncate text-[0.625rem] font-medium sm:text-[0.6875rem]">{column.label}</span>
+            <span className="text-muted-foreground truncate text-[0.6875rem] font-medium sm:text-[0.75rem]">{column.label}</span>
             <span className="flex min-h-5 flex-wrap gap-1">
               {column.parts.map((part) => (
                 <button
@@ -70,7 +70,7 @@ function Pipeline({ parts }: { parts: BuildPart[] }) {
                 />
               ))}
             </span>
-            <span className="num text-muted-foreground text-[0.6875rem]">{column.parts.length}</span>
+            <span className="num text-muted-foreground text-[0.75rem]">{column.parts.length}</span>
           </li>
         ))}
       </ol>
@@ -202,8 +202,8 @@ export function BuildView() {
                       </span>
                     </span>
                     <StageTrack part={part} className="order-3 col-span-2 md:order-none md:col-span-1" />
-                    <span className="order-4 col-span-2 min-w-0 text-[0.8125rem] md:order-none md:col-span-1">
-                      {part.waiting ? <span className="text-warn">{fill(b.waitingOn, { on: b.waits[part.waiting.on] })}</span> : <span className={cn("block truncate", part.next ? "text-foreground/80" : "text-muted-foreground/70")}>{part.done ? b.finished : part.next || b.noNext}</span>}
+                    <span className="order-4 col-span-2 min-w-0 text-[0.875rem] md:order-none md:col-span-1">
+                      {part.waiting ? <span className="text-warn">{fill(b.waitingOn, { on: b.waits[part.waiting.on] })}</span> : <span className={cn("block truncate", part.next ? "text-foreground/80" : "text-muted-foreground")}>{part.done ? b.finished : part.next || b.noNext}</span>}
                     </span>
                     <span className="flex items-center gap-2">
                       {part.ownerId ? <Who name={nameOf(part.ownerId)} /> : <span className="text-muted-foreground text-xs">{b.nobody}</span>}
@@ -236,8 +236,8 @@ export function BuildView() {
                   <li key={entry.id} className="flex items-start gap-2.5">
                     <Who name={nameOf(entry.memberId)} className="mt-0.5" />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-[0.8125rem] text-pretty">{entry.text}</span>
-                      <span className="text-muted-foreground text-[0.6875rem]">
+                      <span className="text-[0.875rem] text-pretty">{entry.text}</span>
+                      <span className="text-muted-foreground text-[0.75rem]">
                         {nameOf(entry.memberId)} · {part ? part.name : b.log.car} · {formatMinutes(entry.minutes)}
                       </span>
                     </span>

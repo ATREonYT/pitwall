@@ -152,7 +152,7 @@
   --secondary-hover: #e9e9e6;
   --secondary-foreground: #161616;
   --muted: #f3f3f1;
-  --muted-foreground: #66665f;
+  --muted-foreground: #5a5a54;
   --accent: #f0f0ed;
   --accent-foreground: #161616;
   --destructive: #cf3b31;
@@ -273,10 +273,10 @@
   text-wrap: balance;
 }
 
-/* Mono label: 11px uppercase, .08em tracking, tabular numbers */
+/* Mono label: 12px uppercase, .08em tracking, tabular numbers */
 @utility label-mono {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -335,6 +335,12 @@
   border-color: var(--foreground);
   box-shadow: none;
   outline: none;
+}
+/* A select does not centre its text the way an input does, so at this size it grows to fit its letters' tails. */
+.field-lines [data-slot="native-select"] {
+  height: auto;
+  min-height: 2.5rem;
+  line-height: 1.4;
 }
 /* A field that failed the check keeps its red line, focused or not, until it is edited. */
 .field-lines [aria-invalid="true"],
@@ -401,27 +407,27 @@
 }
 /* The heading over a block of rows. */
 @utility section-title {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.008em;
   line-height: 1.2;
 }
 /* The first line of a row: the thing itself. */
 @utility row-title {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.004em;
 }
 /* The second line of a row: who, when, where. */
 @utility row-meta {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--muted-foreground);
 }
 /* A column heading in a table. */
 @utility col-head {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -436,4 +442,14 @@
 /* Diagonal hatch for buffers and blackouts: 45 degrees only, tone on tone */
 @utility hatch {
   background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in oklab, var(--muted-foreground) 35%, transparent) 4px 5px);
+}
+
+/*
+ * The workspace reads at 13 and 15px where the site's small print is 12 and 14: people work in it
+ * for hours, often on a school laptop at arm's length. Dialogs and drawers open outside the shell,
+ * so the sizes are set on the page that holds it rather than on the shell itself.
+ */
+:root:has(.workspace-shell) {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
 }

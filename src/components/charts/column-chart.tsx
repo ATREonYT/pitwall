@@ -39,7 +39,7 @@ export function ColumnChart({ columns, limit, limitLabel, unit = "", format = (v
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-            <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+            <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
               {format(tick)}
             </text>
           </g>
@@ -54,7 +54,7 @@ export function ColumnChart({ columns, limit, limitLabel, unit = "", format = (v
             <g key={column.label} onPointerEnter={() => setHover(i)}>
               <rect x={pad.left + slot * i} y={pad.top} width={slot} height={height - pad.top - pad.bottom} fill="transparent" />
               {h > 0 ? <path d={d} style={{ fill: color }} className={cn(hover === i ? "opacity-100" : column.current ? "opacity-90" : "opacity-60")} /> : null}
-              <text x={x + thickness / 2} y={height - 6 * scale} textAnchor="middle" className={cn("font-mono text-[0.625rem]", column.current ? "fill-foreground" : "fill-muted-foreground")}>
+              <text x={x + thickness / 2} y={height - 6 * scale} textAnchor="middle" className={cn("font-mono text-[0.6875rem]", column.current ? "fill-foreground" : "fill-muted-foreground")}>
                 {column.label}
               </text>
             </g>
@@ -65,7 +65,7 @@ export function ColumnChart({ columns, limit, limitLabel, unit = "", format = (v
             <rect x={pad.left} y={pad.top} width={Math.max(0, width - pad.left - pad.right)} height={Math.max(0, y(limit) - pad.top)} className="fill-warn opacity-[0.07]" />
             <line x1={pad.left} x2={width - pad.right} y1={y(limit)} y2={y(limit)} className="stroke-warn" strokeWidth={1} strokeDasharray="4 3" />
             {limitLabel ? (
-              <text x={width - pad.right} y={y(limit) - 4} textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+              <text x={width - pad.right} y={y(limit) - 4} textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
                 {limitLabel}
               </text>
             ) : null}

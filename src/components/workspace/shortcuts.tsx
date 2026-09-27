@@ -57,7 +57,7 @@ export function Shortcuts() {
                       <div className="row-title">{messages.nav[item.key]}</div>
                       <p className="text-muted-foreground text-xs">{h.whatFor[item.key]}</p>
                     </div>
-                    <kbd className="num text-muted-foreground bg-accent/70 shrink-0 rounded px-1.5 py-0.5 text-[0.625rem]">g {item.shortcut}</kbd>
+                    <kbd className="num text-muted-foreground bg-accent/70 shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem]">g {item.shortcut}</kbd>
                   </li>
                 );
               })}
@@ -103,7 +103,7 @@ export function Shortcuts() {
                   </li>
                 ))}
               </ul>
-              <p className="text-muted-foreground/70 text-xs">{h.chatNote}</p>
+              <p className="text-muted-foreground text-xs">{h.chatNote}</p>
             </section>
           </div>
         </div>
@@ -115,7 +115,7 @@ export function Shortcuts() {
 function Key({ combo, label }: { combo: string; label: string }) {
   return (
     <li className="flex items-baseline gap-2.5">
-      <kbd className="num bg-accent/70 text-foreground/80 w-12 shrink-0 rounded px-1.5 py-0.5 text-center text-[0.625rem]">{combo}</kbd>
+      <kbd className="num bg-accent/70 text-foreground/80 w-12 shrink-0 rounded px-1.5 py-0.5 text-center text-[0.6875rem]">{combo}</kbd>
       <span className="text-muted-foreground text-xs">{label}</span>
     </li>
   );

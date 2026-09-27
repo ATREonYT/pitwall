@@ -104,7 +104,7 @@ export function TeamScreen() {
           <section className="flex flex-col gap-2">
             <div className="flex h-7 items-center gap-2.5 px-1">
               <h2 className="section-title">{t.roster}</h2>
-              <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{season.members.length}</span>
+              <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.75rem] font-medium">{season.members.length}</span>
               <span className="text-muted-foreground ml-auto hidden text-xs sm:inline">{t.rosterNote}</span>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
@@ -118,11 +118,11 @@ export function TeamScreen() {
                 return (
                   <article key={member.id} className="bg-panel border-border/50 hover:border-border/90 flex flex-col gap-4 rounded-xl border p-4 transition-colors">
                     <div className="flex items-start gap-3">
-                      <Who name={member.name} className="size-10 text-[0.8125rem]" />
+                      <Who name={member.name} className="size-10 text-[0.875rem]" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-2">
                           <span className="metric-sm truncate">{member.name}</span>
-                          {member.id === season.me ? <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.you}</span> : null}
+                          {member.id === season.me ? <span className="text-muted-foreground text-[0.75rem] font-medium">{t.you}</span> : null}
                         </div>
                         <div className="text-foreground/70 truncate text-xs font-medium">{jobsOf(season.cover, member.id).map((job) => t.jobs.names[job]).join(", ") || member.job}</div>
                         <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-foreground block truncate text-xs">{member.email}</a>
@@ -150,7 +150,7 @@ export function TeamScreen() {
                           <Due days={next.dueInDays} done={false} className="ml-auto shrink-0" />
                         </>
                       ) : (
-                        <span className="text-muted-foreground/60 text-xs">{t.nothingNext}</span>
+                        <span className="text-muted-foreground text-xs">{t.nothingNext}</span>
                       )}
                     </div>
                     <div className="grid grid-cols-3 items-end gap-3">

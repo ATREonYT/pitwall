@@ -199,7 +199,7 @@ export function CalendarTab() {
             {grid.map((row) => {
               const week = seasonWeek(row[3]!);
               return [
-                <div key={`w-${dayKey(row[0]!)}`} title={week ? fill(t.weekLabel, { week }) : undefined} className="border-hairline text-muted-foreground bg-background/40 flex justify-center border-r border-b pt-2.5 font-mono text-[0.625rem] sm:text-[0.6875rem]">
+                <div key={`w-${dayKey(row[0]!)}`} title={week ? fill(t.weekLabel, { week }) : undefined} className="border-hairline text-muted-foreground bg-background/40 flex justify-center border-r border-b pt-2.5 font-mono text-[0.6875rem] sm:text-[0.75rem]">
                   {week ? fill(t.week, { week }) : ""}
                 </div>,
                 ...row.map((date) => {
@@ -227,7 +227,7 @@ export function CalendarTab() {
                     >
                       <span className="flex items-center gap-1.5">
                         <span className={cn("num flex size-6 items-center justify-center rounded-full text-xs", isToday ? "bg-brand text-background font-semibold" : "text-foreground/80")}>{date.getUTCDate()}</span>
-                        {isToday ? <span className="text-brand-foreground hidden text-[0.6875rem] font-semibold md:inline">{t.todayMark}</span> : null}
+                        {isToday ? <span className="text-brand-foreground hidden text-[0.75rem] font-semibold md:inline">{t.todayMark}</span> : null}
                       </span>
                       {/* A phone has room for marks, not words: the picked day lists them in full. */}
                       <span className="flex flex-wrap gap-1 sm:hidden" aria-hidden="true">
@@ -250,7 +250,7 @@ export function CalendarTab() {
                             {entry.title}
                           </span>
                         ))}
-                        {items.length > IN_CELL ? <span className="text-muted-foreground pl-1 text-[0.6875rem]">{fill(t.more, { count: items.length - IN_CELL })}</span> : null}
+                        {items.length > IN_CELL ? <span className="text-muted-foreground pl-1 text-[0.75rem]">{fill(t.more, { count: items.length - IN_CELL })}</span> : null}
                       </span>
                     </button>
                   );
@@ -289,9 +289,9 @@ export function CalendarTab() {
                 {fortnight.map((day) => (
                   <li key={dayKey(day.date)} className="flex flex-col">
                     <div className="bg-background/40 border-hairline flex items-center gap-2 border-b px-2 py-1.5">
-                      <span className="row-title text-[0.8125rem]">{longDate(day.date)}</span>
-                      <span className={cn("num text-[0.6875rem]", daysBetween(today, day.date) <= 1 ? "text-danger" : "text-muted-foreground")}>{whenLabel(daysBetween(today, day.date))}</span>
-                      <span className="num text-muted-foreground/60 ml-auto text-[0.6875rem]">{day.items.length}</span>
+                      <span className="row-title text-[0.875rem]">{longDate(day.date)}</span>
+                      <span className={cn("num text-[0.75rem]", daysBetween(today, day.date) <= 1 ? "text-danger" : "text-muted-foreground")}>{whenLabel(daysBetween(today, day.date))}</span>
+                      <span className="num text-muted-foreground ml-auto text-[0.75rem]">{day.items.length}</span>
                     </div>
                     <ul className="flex flex-col">
                       {day.items.map((entry) => (
@@ -413,7 +413,7 @@ function EntryRow({ entry, today, onOpen }: { entry: CalendarEntry; today: Date;
       ) : entry.kind === "task" || entry.kind === "milestone" ? (
         <Pill tone="warn">{t.unassigned}</Pill>
       ) : null}
-      {!entry.done && days < 0 ? <span className="num text-danger shrink-0 text-[0.6875rem]">{whenLabel(days)}</span> : null}
+      {!entry.done && days < 0 ? <span className="num text-danger shrink-0 text-[0.75rem]">{whenLabel(days)}</span> : null}
     </li>
   );
 }
@@ -453,7 +453,7 @@ export function Reminder({ count, late, items, onOpen }: { count: number; late: 
           })}
         </ul>
       ) : null}
-      <p className="text-muted-foreground/70 text-xs">{t.reminder.note}</p>
+      <p className="text-muted-foreground text-xs">{t.reminder.note}</p>
     </div>
   );
 }

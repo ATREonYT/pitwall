@@ -54,7 +54,7 @@ export function FitColumns({ weeks, labels, height: base = 128, className }: { w
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-            <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+            <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
               {tick}
             </text>
           </g>
@@ -71,7 +71,7 @@ export function FitColumns({ weeks, labels, height: base = 128, className }: { w
               {existing > 0 ? <path d={column(x, yExisting, base0, thick, !addedTall)} style={{ fill: PLANNED_FILL }} /> : null}
               {addedTall ? <path d={column(x, yAll, existing > 0 ? yExisting - 2 : base0, thick, true)} className="fill-brand" /> : null}
               {i % every === 0 ? (
-                <text x={x + thick / 2} y={height - 6 * scale} textAnchor="middle" className="fill-muted-foreground font-mono text-[0.625rem]">
+                <text x={x + thick / 2} y={height - 6 * scale} textAnchor="middle" className="fill-muted-foreground font-mono text-[0.6875rem]">
                   {labels.week(week.week)}
                 </text>
               ) : null}
@@ -81,7 +81,7 @@ export function FitColumns({ weeks, labels, height: base = 128, className }: { w
         {capacity > 0 ? (
           <g className="pointer-events-none">
             <line x1={pad.left} x2={width - pad.right} y1={y(capacity)} y2={y(capacity)} className="stroke-foreground" strokeWidth={1} />
-            <text x={pad.left + 4 * scale} y={y(capacity) - 5 * scale} className="fill-foreground font-mono text-[0.625rem]">
+            <text x={pad.left + 4 * scale} y={y(capacity) - 5 * scale} className="fill-foreground font-mono text-[0.6875rem]">
               {`${labels.capacity} ${labels.hours(capacity)}`}
             </text>
           </g>

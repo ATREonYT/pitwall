@@ -56,7 +56,7 @@ export function AiLogSection({ children }: { children?: React.ReactNode }) {
           <ul className="flex flex-col">
             {entries.map((entry) => (
               <li key={entry.id} className="row-item border-hairline flex items-start gap-2 border-b px-2 py-2 last:border-b-0">
-                <span className="num text-muted-foreground w-20 shrink-0 text-[0.6875rem]">{entry.when.slice(0, 10)}</span>
+                <span className="num text-muted-foreground w-20 shrink-0 text-[0.75rem]">{entry.when.slice(0, 10)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="row-title block truncate">{entry.prompt}</span>
                   <span className="row-meta num block truncate">
@@ -70,7 +70,7 @@ export function AiLogSection({ children }: { children?: React.ReactNode }) {
             ))}
           </ul>
         )}
-        <p className={incomplete > 0 ? "text-warn px-2 pt-2 pb-1 text-xs" : "text-muted-foreground/70 px-2 pt-2 pb-1 text-xs"}>{incomplete > 0 ? fill(t.incomplete, { count: incomplete }) : t.rule}</p>
+        <p className={incomplete > 0 ? "text-warn px-2 pt-2 pb-1 text-xs" : "text-muted-foreground px-2 pt-2 pb-1 text-xs"}>{incomplete > 0 ? fill(t.incomplete, { count: incomplete }) : t.rule}</p>
       </Section>
     </>
   );

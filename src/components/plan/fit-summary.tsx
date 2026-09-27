@@ -22,7 +22,7 @@ export function FitSummary({ season, report }: { season: Season; report: FitRepo
   ];
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-1 text-[0.8125rem] leading-relaxed">
+      <ul className="flex flex-col gap-1 text-[0.875rem] leading-relaxed">
         {lines.map((line, index) => (
           <li key={line} className={cn(index === 0 ? "text-foreground" : "text-muted-foreground")}>
             {line}
@@ -41,7 +41,7 @@ export function FitSummary({ season, report }: { season: Season; report: FitRepo
           hours: (hours) => fill(f.hoursValue, { hours }),
         }}
       />
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem]">
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem]">
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-[3px]" style={{ background: PLANNED_FILL }} aria-hidden="true" />
           {f.existing}

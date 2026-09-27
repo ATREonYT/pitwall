@@ -36,7 +36,7 @@ function StatusMark({ entry }: { entry: PlayCoverage }) {
     ) : entry.status === "planned" ? (
       <CircleDot className={cn("size-4", entry.late ? "text-warn" : "text-foreground/70")} />
     ) : entry.status === "skipped" ? (
-      <CircleMinus className="text-muted-foreground/60 size-4" />
+      <CircleMinus className="text-muted-foreground size-4" />
     ) : (
       <CircleDashed className={cn("size-4", entry.late ? "text-warn" : "text-muted-foreground")} />
     );
@@ -73,7 +73,7 @@ function PlayRow({ entry, season, manager }: { entry: PlayCoverage; season: Seas
         <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="group flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left">
           <span className={cn("row-title truncate", entry.status === "skipped" && "text-muted-foreground line-through decoration-1", entry.status === "done" && "text-foreground/75")}>{copy?.title ?? entry.play.id}</span>
           {entry.play.tier !== "core" ? <Pill className="hidden shrink-0 sm:inline-flex">{book.tiers[entry.play.tier]}</Pill> : null}
-          <ChevronDown className={cn("text-muted-foreground/60 size-3.5 shrink-0 transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
+          <ChevronDown className={cn("text-muted-foreground size-3.5 shrink-0 transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
         </button>
         <span className="flex shrink-0 items-center gap-2">
           {entry.status === "planned" ? (
@@ -309,7 +309,7 @@ export function PlaybookTab() {
           </div>
           <div className="flex flex-col gap-1.5 px-1">
             <span className="col-head">{pb.insight}</span>
-            <p className="text-[0.8125rem] leading-relaxed text-pretty">{insight}</p>
+            <p className="text-[0.875rem] leading-relaxed text-pretty">{insight}</p>
           </div>
         </div>
       </div>

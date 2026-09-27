@@ -23,11 +23,11 @@ export function Section({ label, count, action, info, children, className, flush
         <div className="flex h-7 items-center gap-2.5 px-1">
           {label ? <h2 className="section-title">{label}</h2> : null}
           {label && info ? (
-            <InfoTip id={info.id} title={label} label={fill(messages.workspace.tip.about, { topic: label })} auto={info.auto} className="-ml-1.5 size-6">
+            <InfoTip id={info.id} title={label} label={fill(messages.workspace.tip.about, { topic: label })} auto={info.auto} heading={false} className="-ml-1.5 size-6">
               {typeof info.body === "string" ? <p>{info.body}</p> : info.body}
             </InfoTip>
           ) : null}
-          {typeof count === "number" ? <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span> : null}
+          {typeof count === "number" ? <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.75rem] font-medium">{count}</span> : null}
           {action ? <div className="ml-auto">{action}</div> : null}
         </div>
       ) : null}

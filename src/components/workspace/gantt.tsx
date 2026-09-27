@@ -89,7 +89,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
         {items.map((item) => (
           <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} onPointerEnter={() => setHover({ id: item.id, x: bar(item).x1, y: HEAD + items.indexOf(item) * ROW })} className={cn("row-item hover:bg-accent/50 flex w-full flex-col justify-center px-3 text-left md:px-4", hover?.id === item.id && "bg-accent/50")} style={{ height: ROW }}>
             <span className="row-title truncate">{item.title}</span>
-            <span className="text-muted-foreground truncate text-[0.6875rem]">{item.owner}</span>
+            <span className="text-muted-foreground truncate text-[0.75rem]">{item.owner}</span>
           </button>
         ))}
         {load ? (
@@ -109,7 +109,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
           {Array.from({ length: weeks }, (_, i) => i + 1).map((week) => (
             <g key={week}>
               <line x1={x(week)} x2={x(week)} y1={HEAD - 32} y2={height} className={cn("stroke-hairline/70", months.some((m) => m.x === x(week) && week > 1) && "stroke-hairline")} />
-              <text x={x(week) + 6} y={HEAD - 20} className={cn("font-mono text-[0.625rem]", Math.floor(todayAt) === week ? "fill-foreground" : "fill-muted-foreground")}>
+              <text x={x(week) + 6} y={HEAD - 20} className={cn("font-mono text-[0.6875rem]", Math.floor(todayAt) === week ? "fill-foreground" : "fill-muted-foreground")}>
                 {labels.week}
                 {week}
               </text>
@@ -119,7 +119,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
             </g>
           ))}
           {months.map((month) => (
-            <text key={month.label + month.x} x={month.x + 6} y={11} className="fill-muted-foreground font-mono text-[0.625rem] uppercase tracking-wider">
+            <text key={month.label + month.x} x={month.x + 6} y={11} className="fill-muted-foreground font-mono text-[0.6875rem] uppercase tracking-wider">
               {month.label}
             </text>
           ))}
@@ -158,7 +158,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
                     <rect x={x0} y={yc - 8} width={Math.max(0, w * Math.min(1, item.progress))} height={16} rx={2} className={item.risk ? "fill-danger/80" : "fill-brand/85"} />
                     {item.critical ? <rect x={x0 + 0.75} y={yc - 7.25} width={w - 1.5} height={14.5} rx={2} fill="none" className="stroke-brand-foreground" strokeWidth={1.5} /> : null}
                     {typeof item.tasksTotal === "number" && item.tasksTotal > 0 && w > 54 ? (
-                      <text x={x1 - 6} y={yc} dy="0.35em" textAnchor="end" className="fill-foreground font-mono text-[0.625rem]">
+                      <text x={x1 - 6} y={yc} dy="0.35em" textAnchor="end" className="fill-foreground font-mono text-[0.6875rem]">
                         {item.tasksDone}/{item.tasksTotal}
                       </text>
                     ) : null}
@@ -179,7 +179,7 @@ export function Gantt({ items, weeks, todayAt, weekDate, shortDate, labels, onSe
                   <g key={i}>
                     <rect x={cx - 9} y={top} width={18} height={h} rx={h > 4 ? 3 : 0} className={cn(i + 1 === Math.floor(todayAt) ? "fill-brand" : "fill-brand/55")} />
                     {hours > 0 && hours === Math.max(...load) && load.indexOf(hours) === i ? (
-                      <text x={cx} y={top - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.625rem]">
+                      <text x={cx} y={top - 4} textAnchor="middle" className="fill-foreground font-mono text-[0.6875rem]">
                         {Math.round(hours * 10) / 10}
                       </text>
                     ) : null}

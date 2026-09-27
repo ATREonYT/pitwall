@@ -76,7 +76,7 @@ export function MomentumChart({ days, today, className }: { days: Day[]; today: 
           <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className={tick === 0 ? "stroke-border" : "stroke-hairline"} />
             {tick > 0 ? (
-              <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+              <text x={pad.left - 6 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
                 {tick}
               </text>
             ) : null}

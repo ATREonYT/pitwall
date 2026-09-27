@@ -6,7 +6,7 @@ import { useUi } from "@/lib/season/ui-store";
 /** Label/value line inside a drawer. */
 export function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[0.8125rem]">
+    <div className="row-item flex min-h-10 items-center gap-4 px-5 py-2 text-[0.875rem]">
       <span className="text-muted-foreground w-24 shrink-0">{label}</span>
       <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
     </div>

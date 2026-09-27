@@ -124,12 +124,12 @@ export function PlanScreen() {
         onKeyDown={ghost ? undefined : (event) => (event.key === "Enter" || event.key === " " ? (event.preventDefault(), open({ kind: "task", id: task.id })) : undefined)}
         className={cn("group bg-panel border-border/50 hover:border-border/90 hover:bg-panel-raised flex cursor-grab items-start gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing", ghost && "bg-panel-raised shadow-lg", drag?.id === task.id && !ghost && "opacity-30")}
       >
-        <span data-grip className="text-muted-foreground/50 mt-0.5 shrink-0 touch-none opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
+        <span data-grip className="text-muted-foreground mt-0.5 shrink-0 touch-none opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
           <GripVertical className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="row-title truncate">{task.title}</div>
-          <div className="num text-muted-foreground truncate text-[0.6875rem]">
+          <div className="num text-muted-foreground truncate text-[0.75rem]">
             {task.key} · {milestoneById(season, task.milestoneId)?.title}
             {threadCount ? ` · ${fill(t.board.threads, { count: threadCount })}` : ""}
           </div>
@@ -209,7 +209,7 @@ export function PlanScreen() {
             <div className="mt-auto flex flex-col gap-1.5 pt-4">
               <div className="flex items-baseline gap-2">
                 <span className="col-head">{t.timeline.health.thisWeek}</span>
-                <span className="num text-foreground/80 ml-auto text-[0.6875rem] font-medium">
+                <span className="num text-foreground/80 ml-auto text-[0.75rem] font-medium">
                   {Math.round(thisWeekHours * 10) / 10} {fill(t.timeline.health.ofCapacity, { hours: capacity })}
                 </span>
               </div>
@@ -217,7 +217,7 @@ export function PlanScreen() {
             </div>
           </div>
         </div>
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[0.6875rem]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[0.75rem]">
           <span className="flex items-center gap-1.5"><span className="border-brand-foreground inline-block h-2.5 w-4 rounded-[2px] border" /> {t.timeline.legend.critical}</span>
           <span className="flex items-center gap-1.5"><span className="bg-brand/85 inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.progress}</span>
           <span className="flex items-center gap-1.5"><span className="hatch inline-block h-2.5 w-4 rounded-[2px]" /> {t.timeline.legend.buffer}</span>
@@ -271,14 +271,14 @@ export function PlanScreen() {
               </option>
             ))}
           </select>
-          <span className="label-mono text-muted-foreground/70 ml-auto hidden md:inline">{t.board.drag}</span>
+          <span className="label-mono text-muted-foreground ml-auto hidden md:inline">{t.board.drag}</span>
         </div>
         <Kanban>
           {STATUSES.map((status) => {
             const column = tasks.filter((task) => task.status === status);
             return (
               <KanbanColumn key={status} column={status} label={t.board.columns[status]} count={column.length} meta={fill(t.board.hours, { hours: hours(column) })} icon={<StatusIcon status={status} label={w.status[status]} className="size-3.5" />} over={drag?.over === status && drag.from !== status}>
-                {column.length === 0 ? <p className="text-muted-foreground/60 px-1 py-2 text-xs">{w.none}</p> : null}
+                {column.length === 0 ? <p className="text-muted-foreground px-1 py-2 text-xs">{w.none}</p> : null}
                 {column.map((task) => (
                   <Card key={task.id} task={task} status={status} />
                 ))}
@@ -343,7 +343,7 @@ export function PlanScreen() {
           {season.risks.map((risk, index) => {
             const score = risk.impact * risk.probability;
             return (
-              <div key={risk.id} className="row-item hover:bg-accent/40 grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-3 py-2.5 text-[0.8125rem] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem]">
+              <div key={risk.id} className="row-item hover:bg-accent/40 grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-3 py-2.5 text-[0.875rem] md:grid-cols-[2.5rem_1fr_4rem_4rem_4rem_6rem_4rem_5rem]">
                 <span className="num text-muted-foreground text-xs">{fill(t.risks.key, { n: index + 1 })}</span>
                 <span className="truncate font-medium">{risk.title}</span>
                 <span className="num hidden text-right md:block">{risk.impact}</span>

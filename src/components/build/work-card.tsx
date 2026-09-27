@@ -121,7 +121,7 @@ export function WorkCard({ className, compact = false }: { className?: string; c
             <label className="flex flex-col gap-1.5 text-xs">
               <span className="text-muted-foreground">{s.goal}</span>
               <span className="flex gap-2">
-                <input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder={part.next || s.goalPlaceholder} className="focus-visible:border-foreground/40 h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/60" />
+                <input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder={part.next || s.goalPlaceholder} className="focus-visible:border-foreground/40 h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/80" />
                 <Button type="submit" size="sm" className="h-9">
                   {s.start}
                 </Button>
@@ -166,9 +166,9 @@ export function WorkingNow() {
         const minutes = now !== null ? Math.max(0, Math.round((now - session.startedAt) / 60_000)) : null;
         return (
           <li key={session.memberId} className="flex flex-col gap-0.5">
-            <span className="flex items-baseline gap-2 text-[0.8125rem] font-medium">
+            <span className="flex items-baseline gap-2 text-[0.875rem] font-medium">
               {part ? fill(s.on, { name: nameOf(session.memberId), part: part.name }) : fill(s.onCar, { name: nameOf(session.memberId) })}
-              {minutes !== null ? <span className="num text-muted-foreground ml-auto text-[0.6875rem] font-normal">{fill(s.since, { minutes })}</span> : null}
+              {minutes !== null ? <span className="num text-muted-foreground ml-auto text-[0.75rem] font-normal">{fill(s.since, { minutes })}</span> : null}
             </span>
             {session.goal ? <span className="text-muted-foreground text-xs text-pretty">{fill(s.by, { goal: session.goal })}</span> : null}
           </li>

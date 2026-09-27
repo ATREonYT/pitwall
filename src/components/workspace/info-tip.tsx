@@ -38,10 +38,12 @@ function markRead(id: string) {
  * The rest wait to be asked, and every icon brings its note back whenever it is wanted. Never
  * during the tour, and never two at once.
  */
-export function InfoTip({ id, title, label, auto = false, children, align = "start", className }: { id: string; title: string; /** The icon's name for a screen reader, when the title alone would not say what it is about. */ label?: string; auto?: boolean; children: ReactNode; align?: "start" | "center" | "end"; className?: string }) {
+export function InfoTip({ id, title, label, auto = false, heading = true, children, align = "start", className }: { id: string; title: string; /** The icon's name for a screen reader, when the title alone would not say what it is about. */ label?: string; auto?: boolean; /** Off when the title already sits beside the mark, as a section's does. */ heading?: boolean; children: ReactNode; align?: "start" | "center" | "end"; className?: string }) {
   const [open, setOpen] = useState(false);
   const touring = useTour((state) => state.active);
   const mark = useRef<HTMLButtonElement>(null);
+  // Opened by itself rather than by a press: then it must not take the focus from wherever it is.
+  const unasked = useRef(false);
 
   useEffect(() => {
     if (!auto || touring || readTips().includes(id)) return;
@@ -51,6 +53,7 @@ export function InfoTip({ id, title, label, auto = false, children, align = "sta
       const place = mark.current?.getBoundingClientRect();
       if (showing || !place || place.top < 0 || place.bottom > window.innerHeight) return;
       showing = id;
+      unasked.current = true;
       setOpen(true);
     }, 700);
     return () => {
@@ -62,6 +65,7 @@ export function InfoTip({ id, title, label, auto = false, children, align = "sta
   const close = () => {
     markRead(id);
     if (showing === id) showing = null;
+    unasked.current = false;
     setOpen(false);
   };
 
@@ -72,8 +76,15 @@ export function InfoTip({ id, title, label, auto = false, children, align = "sta
           <Info className="size-4" aria-hidden="true" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 text-sm">
-        <p className="font-semibold">{title}</p>
+      <PopoverContent
+        align={align}
+        aria-label={title}
+        onOpenAutoFocus={(event) => {
+          if (unasked.current) event.preventDefault();
+        }}
+        className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 text-sm"
+      >
+        {heading ? <p className="font-semibold">{title}</p> : null}
         <div className="text-muted-foreground flex flex-col gap-2 leading-relaxed text-pretty">{children}</div>
         <Button size="xs" variant="outline" className="mt-1 self-start" onClick={close}>
           {messages.workspace.tip.gotIt}

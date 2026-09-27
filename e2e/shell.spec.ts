@@ -18,7 +18,9 @@ test("the landing page renders its sections without console errors", async ({ pa
   for (const id of ["product", "beta"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
-  await expect(page.getByRole("tablist", { name: "Sample workspace" })).toBeVisible();
+  const screens = page.getByRole("tablist", { name: "The season, one screen at a time." });
+  await expect(screens).toBeVisible();
+  await expect(screens.getByRole("tab")).toHaveText(["Today", "Plan", "Race", "Presentation"]);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -76,11 +78,15 @@ test.describe("signed in with a team (needs pnpm supabase:start)", () => {
       await expect(page.getByTestId("active-team-mobile")).toHaveText(/shell team/i);
       await expect(bar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
 
-      await bar.getByRole("button", { name: "More" }).click();
-      const sheet = page.getByRole("dialog", { name: "More sections" });
-      await expect(sheet).toBeVisible();
-      await sheet.getByRole("link", { name: "Money" }).click();
+      await bar.getByRole("link", { name: "Team" }).click();
       await expect(page).toHaveURL(/\/app\/money$/);
+      await expect(bar.getByRole("link", { name: "Team" })).toHaveAttribute("aria-current", "page");
+
+      await bar.getByRole("button", { name: "More" }).click();
+      const sheet = page.getByRole("dialog", { name: "More" });
+      await expect(sheet).toBeVisible();
+      await sheet.getByRole("link", { name: "People" }).click();
+      await expect(page).toHaveURL(/\/app\/team$/);
       await expect(sheet).toBeHidden();
     } else {
       await expect(sidebar).toBeVisible();
@@ -88,9 +94,10 @@ test.describe("signed in with a team (needs pnpm supabase:start)", () => {
       await expect(page.getByTestId("active-team")).toHaveText(/shell team/i);
       await expect(sidebar.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
 
-      await sidebar.getByRole("link", { name: "Car" }).click();
+      // Engineering opens on the build and lists its sections under it, the one you are on marked.
+      await sidebar.getByRole("link", { name: "Engineering" }).click();
       await expect(page).toHaveURL(/\/app\/car$/);
-      await expect(sidebar.getByRole("link", { name: "Car" })).toHaveAttribute("aria-current", "page");
+      await expect(sidebar.getByRole("link", { name: "Build" })).toHaveAttribute("aria-current", "page");
     }
 
     expect(errors, errors.join("\n")).toEqual([]);

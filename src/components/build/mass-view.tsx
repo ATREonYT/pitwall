@@ -93,7 +93,7 @@ export function MassSection() {
           meta={weighingText(part)}
           trailing={
             <>
-              <span className={cn("num text-[0.8125rem]", part.massG === null ? "text-muted-foreground" : "font-semibold")}>{part.massG === null ? "–" : `${part.massG.toFixed(2)} g`}</span>
+              <span className={cn("num text-[0.875rem]", part.massG === null ? "text-muted-foreground" : "font-semibold")}>{part.massG === null ? "–" : `${part.massG.toFixed(2)} g`}</span>
               <WeighButton part={part} />
             </>
           }

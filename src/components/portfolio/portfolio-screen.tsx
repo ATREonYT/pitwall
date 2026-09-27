@@ -120,8 +120,8 @@ export function PortfolioScreen() {
             ))}
             <span />
             <div className="flex justify-between">
-              <span className="num text-muted-foreground text-[0.625rem]">W1</span>
-              <span className="num text-muted-foreground text-[0.625rem]">W{season.team.totalWeeks}</span>
+              <span className="num text-muted-foreground text-[0.6875rem]">W1</span>
+              <span className="num text-muted-foreground text-[0.6875rem]">W{season.team.totalWeeks}</span>
             </div>
           </div>
           {hover ? <ChartTip x={hover.px} y={hover.py} width={900} title={`W${hover.week} · ${t.evidence.sections[hover.section as keyof typeof t.evidence.sections]}`} rows={[{ label: "", value: (byWeek[hover.section]?.[hover.week - 1] ?? 0) === 1 ? t.evidence.item : fill(t.evidence.items, { count: byWeek[hover.section]?.[hover.week - 1] ?? 0 }) }]} className="-translate-y-full" /> : null}
@@ -203,8 +203,8 @@ export function PortfolioScreen() {
                   <div key={criterion.tag} className="row-item hover:bg-accent/40 grid grid-cols-[4rem_1fr_auto] items-center gap-3 px-3 py-2 md:grid-cols-[4rem_1fr_10rem_auto]">
                     <Pill tone={status === "solid" ? "ok" : status === "thin" ? "muted" : "warn"} className="justify-self-start">{t.checklist.status[status]}</Pill>
                     <div className="min-w-0">
-                      <div className={cn("truncate text-[0.8125rem]", status === "none" ? "text-muted-foreground" : "row-title")}>{criterion.title}</div>
-                      <div className="num text-muted-foreground truncate text-[0.6875rem]">
+                      <div className={cn("truncate text-[0.875rem]", status === "none" ? "text-muted-foreground" : "row-title")}>{criterion.title}</div>
+                      <div className="num text-muted-foreground truncate text-[0.75rem]">
                         {criterion.tag}
                         {latest ? ` · ${t.checklist.latest}: ${latest.title} · ${latest.when}` : ""}
                       </div>

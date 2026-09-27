@@ -469,7 +469,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
           </div>
         ) : null}
 
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[0.6875rem]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[0.75rem]">
           <span>{t.hint}</span>
           {status === "ready" && record ? (
             <>
@@ -657,7 +657,7 @@ function Toolbar({
         <Camera className="size-3.5" aria-hidden="true" />
         <span className="hidden lg:inline">{t.saveImage}</span>
       </button>
-      <span className="label-mono text-muted-foreground/70 hidden sm:inline">{versionId}</span>
+      <span className="label-mono text-muted-foreground hidden sm:inline">{versionId}</span>
     </div>
   );
 }
@@ -665,7 +665,7 @@ function Toolbar({
 function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (files: File[]) => void }) {
   return (
     <div className={cn("absolute inset-4 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-xl border border-dashed py-4 text-center transition-colors", dragging ? "border-brand/70 bg-brand/5" : "border-border/60")}>
-      <Box className="text-muted-foreground/60 size-7" aria-hidden="true" />
+      <Box className="text-muted-foreground size-7" aria-hidden="true" />
       <div className="flex flex-col gap-1 px-6">
         <span className="row-title">{dragging ? t.dropping : t.drop}</span>
         <p className="text-muted-foreground max-w-sm text-xs leading-relaxed">{t.emptyNote}</p>
@@ -681,7 +681,7 @@ function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (files: Fil
           onChange={(event) => onFile([...(event.target.files ?? [])])}
         />
       </label>
-      <span className="label-mono text-muted-foreground/60">{t.formats}</span>
+      <span className="label-mono text-muted-foreground">{t.formats}</span>
       <ExportHelp />
     </div>
   );
@@ -707,7 +707,7 @@ function ExportHelp() {
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.howTo.step}</p>
+          <p className="text-muted-foreground text-xs leading-relaxed">{t.howTo.step}</p>
         </div>
       ) : null}
     </div>
@@ -752,7 +752,7 @@ function ModelCard({
 
       {/* Somebody else made this one, so the credit travels with it wherever it is shown. */}
       {credit ? (
-        <div className="border-hairline text-muted-foreground flex flex-col gap-0.5 border-t pt-2.5 text-[0.6875rem] leading-relaxed">
+        <div className="border-hairline text-muted-foreground flex flex-col gap-0.5 border-t pt-2.5 text-[0.75rem] leading-relaxed">
           <span>{fill(t.showcase.credit, { title: credit.title, artist: credit.artist, owner: credit.owner, year: credit.year })}</span>
           <span>
             <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground underline underline-offset-2">
@@ -770,7 +770,7 @@ function ModelCard({
         <span className="col-head shrink-0">{t.units.label}</span>
         <div className="flex flex-wrap gap-1">
           {UNITS.map((option) => (
-            <button key={option} type="button" onClick={() => onUnit(option)} aria-pressed={unit === option} className={cn("num h-6 rounded-full border px-2 text-[0.6875rem] transition-colors", unit === option ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
+            <button key={option} type="button" onClick={() => onUnit(option)} aria-pressed={unit === option} className={cn("num h-6 rounded-full border px-2 text-[0.75rem] transition-colors", unit === option ? "border-brand/70 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
               {option}
             </button>
           ))}
@@ -803,7 +803,7 @@ function ModelCard({
             <Sparkles />
             {t.showcase.open}
           </Button>
-          <p className="text-muted-foreground/70 text-[0.6875rem] leading-relaxed">{t.showcase.note}</p>
+          <p className="text-muted-foreground text-[0.75rem] leading-relaxed">{t.showcase.note}</p>
         </div>
       ) : null}
     </div>
@@ -835,7 +835,7 @@ function PartsPanel({
     <div className="bg-panel border-border/50 flex flex-col rounded-2xl border">
       <div className="flex h-9 items-center gap-2 px-3.5">
         <h3 className="section-title">{t.parts.title}</h3>
-        {loading ? null : <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span>}
+        {loading ? null : <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.75rem] font-medium">{count}</span>}
         {hidden.length > 0 ? (
           <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" onClick={onShowAll}>
             {t.parts.showAll}
@@ -850,7 +850,7 @@ function PartsPanel({
             {items.map(({ part, info }) => (
               <div key={part.node} className={cn("row-item group flex items-center gap-2 px-2.5 py-1", selected === part.node ? "bg-accent/70" : "hover:bg-accent/40")}>
                 <button type="button" onClick={() => onSelect(selected === part.node ? null : part.node)} className="min-w-0 flex-1 text-left">
-                  <span className={cn("block truncate text-[0.8125rem]", hidden.includes(part.node) && "text-muted-foreground/60 line-through")}>{info.name}</span>
+                  <span className={cn("block truncate text-[0.875rem]", hidden.includes(part.node) && "text-muted-foreground line-through")}>{info.name}</span>
                 </button>
                 <button type="button" onClick={() => onFocus(part.node)} aria-label={t.parts.focus} title={t.parts.focus} className="text-muted-foreground/0 group-hover:text-muted-foreground hover:!text-foreground shrink-0 transition-colors">
                   <Focus className="size-3.5" />
@@ -914,7 +914,7 @@ function PartDetail({
           <>
             <div className="flex items-center gap-2.5">
               <StageTrack part={build} />
-              <span className="text-[0.8125rem] font-medium">{build.done ? messages.build.finished : messages.build.stages[build.stage].name}</span>
+              <span className="text-[0.875rem] font-medium">{build.done ? messages.build.finished : messages.build.stages[build.stage].name}</span>
               <span className="ml-auto">{build.ownerId ? <Who name={members.find((member) => member.id === build.ownerId)?.name ?? ""} /> : <span className="text-muted-foreground text-xs">{messages.build.nobody}</span>}</span>
             </div>
             <p className="text-muted-foreground text-xs text-pretty">{build.next || messages.build.noNext}</p>
@@ -937,16 +937,16 @@ function PartDetail({
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
           <span className="col-head">{t.parts.size}</span>
-          <span className="num text-[0.8125rem]" title={t.parts.lwhNote}>
+          <span className="num text-[0.875rem]" title={t.parts.lwhNote}>
             {sizeText(part.size, whole, (value) => String(Math.round(toMm(value, unit))))}
           </span>
         </div>
         <div className="flex flex-col gap-1">
           <span className="col-head">{t.parts.shareLabel}</span>
-          <span className="num text-[0.8125rem]">{fill(t.parts.share, { percent: (part.share * 100).toFixed(1) })}</span>
+          <span className="num text-[0.875rem]">{fill(t.parts.share, { percent: (part.share * 100).toFixed(1) })}</span>
         </div>
       </div>
-      <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.parts.triangles, { count: formatCount(part.triangles) })}</span>
+      <span className="num text-muted-foreground text-[0.75rem]">{fill(t.parts.triangles, { count: formatCount(part.triangles) })}</span>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`note-${part.node}`} className="col-head">
@@ -958,7 +958,7 @@ function PartDetail({
           onChange={(event) => onNote(event.target.value)}
           rows={3}
           placeholder={t.parts.notePlaceholder}
-          className="placeholder:text-muted-foreground/70 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.8125rem] leading-relaxed outline-none"
+          className="placeholder:text-muted-foreground/80 focus-visible:border-brand w-full resize-none rounded-lg border bg-transparent px-2.5 py-2 text-[0.875rem] leading-relaxed outline-none"
         />
         <Button size="xs" className="self-end" onClick={onSaveNote}>
           {t.parts.saveNote}
@@ -991,7 +991,7 @@ function ChangesPanel({
     <div className="bg-panel border-border/50 flex flex-col rounded-2xl border">
       <div className="flex h-9 items-center gap-2 px-3.5">
         <h3 className="section-title">{t.changes.title}</h3>
-        {previous ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(t.changes.against, { version: previous })}</span> : null}
+        {previous ? <span className="num text-muted-foreground text-[0.75rem]">{fill(t.changes.against, { version: previous })}</span> : null}
       </div>
       {!hasPrevious ? (
         <p className="text-muted-foreground px-3.5 pb-3 text-xs leading-relaxed">{t.changes.noPrevious}</p>
@@ -1007,9 +1007,9 @@ function ChangesPanel({
                 {row.nodes.map((node) => (
                   <button key={node} type="button" onClick={() => onSelect(node)} disabled={!parts.some((part) => part.node === node)} className="row-item hover:bg-accent/40 flex w-full items-center gap-2 px-2.5 py-1 text-left disabled:opacity-50">
                     <span className={cn("size-1.5 shrink-0 rounded-full", row.tone === "ok" ? "bg-ok" : row.tone === "brand" ? "bg-brand" : "bg-danger")} aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate text-[0.8125rem]">{describePart(node).name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.875rem]">{describePart(node).name}</span>
                     {summary.by[node] ? (
-                      <span className="num text-muted-foreground shrink-0 text-[0.6875rem]">{fill(t.changes.by, { percent: `${summary.by[node]! > 0 ? "+" : ""}${Math.round(summary.by[node]! * 100)}` })}</span>
+                      <span className="num text-muted-foreground shrink-0 text-[0.75rem]">{fill(t.changes.by, { percent: `${summary.by[node]! > 0 ? "+" : ""}${Math.round(summary.by[node]! * 100)}` })}</span>
                     ) : null}
                   </button>
                 ))}
@@ -1050,7 +1050,7 @@ function SponsorPanel({
     <div className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
         <h3 className="section-title">{t.sponsors.title}</h3>
-        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.sponsors.placed, { count: decals.length })}</span>
+        <span className="num text-muted-foreground ml-auto text-[0.75rem]">{fill(t.sponsors.placed, { count: decals.length })}</span>
       </div>
       <p className="text-muted-foreground text-xs">{t.sponsors.pick}</p>
       <div className="flex flex-wrap gap-1.5">
@@ -1078,7 +1078,7 @@ function SponsorPanel({
               type="button"
               disabled={!picked}
               onClick={() => onSpot(spot)}
-              className="border-border/60 hover:border-border hover:bg-accent/50 h-7 rounded-lg border px-2 text-[0.6875rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="border-border/60 hover:border-border hover:bg-accent/50 h-7 rounded-lg border px-2 text-[0.75rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t.sponsors.spots[spot]}
             </button>
@@ -1087,7 +1087,7 @@ function SponsorPanel({
       </div>
 
       {decals.length === 0 ? (
-        <p className="text-muted-foreground/70 text-xs">{t.sponsors.none}</p>
+        <p className="text-muted-foreground text-xs">{t.sponsors.none}</p>
       ) : (
         <ul className="border-hairline flex flex-col border-t pt-1">
           {decals.map((decal) => {
@@ -1102,7 +1102,7 @@ function SponsorPanel({
                   className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60", on ? "bg-brand/10" : "hover:bg-accent/40")}
                 >
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: decal.colour }} aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate text-[0.8125rem]">
+                  <span className="min-w-0 flex-1 truncate text-[0.875rem]">
                     {decal.label}
                     {decal.where ? <span className="text-muted-foreground"> · {decal.where}</span> : null}
                   </span>
@@ -1110,11 +1110,11 @@ function SponsorPanel({
                 </div>
                 {on ? (
                   <div className="flex flex-col gap-1.5 px-1.5 pb-2.5">
-                    <label className="flex items-center gap-2 text-[0.6875rem]">
+                    <label className="flex items-center gap-2 text-[0.75rem]">
                       <span className="col-head w-10 shrink-0">{t.sponsors.size}</span>
                       <input type="range" min={0.12} max={0.8} step={0.01} value={decal.width} onChange={(event) => edit(decal.id, { width: Number(event.target.value) })} className="accent-brand h-1 flex-1" />
                     </label>
-                    <label className="flex items-center gap-2 text-[0.6875rem]">
+                    <label className="flex items-center gap-2 text-[0.75rem]">
                       <span className="col-head w-10 shrink-0">{t.sponsors.angle}</span>
                       <input type="range" min={-180} max={180} step={1} value={decal.rotation} onChange={(event) => edit(decal.id, { rotation: Number(event.target.value) })} className="accent-brand h-1 flex-1" />
                     </label>
@@ -1135,7 +1135,7 @@ function SponsorPanel({
         </ul>
       )}
 
-      <p className="text-muted-foreground/70 text-xs leading-relaxed">{decals.length > 0 ? t.sponsors.selectHint : t.sponsors.hint}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{decals.length > 0 ? t.sponsors.selectHint : t.sponsors.hint}</p>
     </div>
   );
 }
@@ -1198,7 +1198,7 @@ function BuildPanel({
     <div className="bg-panel border-border/50 flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
       <div className="flex items-center gap-2">
         <h3 className="section-title">{t.todo.title}</h3>
-        <span className="num text-muted-foreground ml-auto text-[0.6875rem]">{fill(t.todo.progress, { done, total: build.length })}</span>
+        <span className="num text-muted-foreground ml-auto text-[0.75rem]">{fill(t.todo.progress, { done, total: build.length })}</span>
       </div>
       <ul className="flex max-h-72 flex-col overflow-y-auto">
         {build.map((part) => {
@@ -1207,8 +1207,8 @@ function BuildPanel({
             <li key={part.id}>
               <button type="button" disabled={!node} onClick={() => node && onSelect(node)} aria-pressed={selectedBuild === part.id} className={cn("row-item flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors disabled:cursor-default", selectedBuild === part.id ? "bg-brand/10" : node ? "hover:bg-accent/40" : "")}>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[0.8125rem]">{part.name}</span>
-                  <span className="text-muted-foreground block truncate text-[0.6875rem]">{part.done ? messages.build.finished : messages.build.stages[part.stage].name}</span>
+                  <span className="block truncate text-[0.875rem]">{part.name}</span>
+                  <span className="text-muted-foreground block truncate text-[0.75rem]">{part.done ? messages.build.finished : messages.build.stages[part.stage].name}</span>
                 </span>
                 <StageTrack part={part} />
                 {part.ownerId ? <Who name={nameOf(part.ownerId)} /> : null}
@@ -1220,7 +1220,7 @@ function BuildPanel({
       <button type="button" onClick={() => replaceQuery({ tab: null })} className="text-foreground/80 hover:text-foreground w-fit text-xs underline-offset-4 hover:underline">
         {t.todo.openBuild}
       </button>
-      <p className="text-muted-foreground/70 text-xs leading-relaxed">{t.todo.note}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{t.todo.note}</p>
     </div>
   );
 }

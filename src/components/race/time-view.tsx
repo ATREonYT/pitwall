@@ -197,7 +197,7 @@ export function TimeView() {
                     <PlanIt title={row.task} role={ROLES[row.key]} />
                   </div>
                   <div className="flex flex-col gap-2.5 pl-7">
-                    <p className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">{row.body}</p>
+                    <p className="text-muted-foreground text-[0.875rem] leading-relaxed text-pretty">{row.body}</p>
                     <SavingBar savingS={row.savingS} scaleS={scaleS} track={gap > 0} />
                   </div>
                 </li>
@@ -214,7 +214,7 @@ export function TimeView() {
               <ChevronRight className="size-3.5 transition-transform duration-150 group-open:rotate-90" aria-hidden="true" />
               {t.how.title}
             </summary>
-            <div className="text-muted-foreground mt-2 flex max-w-2xl flex-col gap-2 pl-5 text-[0.8125rem] leading-relaxed text-pretty">
+            <div className="text-muted-foreground mt-2 flex max-w-2xl flex-col gap-2 pl-5 text-[0.875rem] leading-relaxed text-pretty">
               <p>{t.how.body}</p>
               <p>{summary.calibration.points > 0 ? fill(t.how.fit, { points: summary.calibration.points, error: secs(summary.calibration.rmsS) }) : t.how.fallback}</p>
             </div>
@@ -231,7 +231,7 @@ export function TimeView() {
                   <Who name={starterSwap.best.name} />
                   <span className="row-title min-w-0 flex-1 text-pretty">{fill(t.levers.starter.title, { name: starterSwap.best.name })}</span>
                 </div>
-                <p className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">
+                <p className="text-muted-foreground text-[0.875rem] leading-relaxed text-pretty">
                   {fill(t.levers.starter.body, {
                     name: starterSwap.best.name,
                     their: secs(starterSwap.theirs),

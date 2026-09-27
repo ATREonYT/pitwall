@@ -74,7 +74,7 @@ export function ViewTabs({ title, subtitle, actions, tabs, defaultValue, area, c
   const panels = Children.toArray(children).filter((child): child is ReactElement<{ value: string }> => isValidElement(child));
   const panel = panels.find((child) => child.props.value === value) ?? panels[0];
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col" data-area={area}>
       <PageHeader title={area ? messages.nav.areas[area] : title} subtitle={subtitle} tabs={row} actions={actions} />
       {area && ownViews && tabs.length > 1 ? (
         <div className="gutter flex items-center px-4 pt-4 md:px-6">

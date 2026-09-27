@@ -17,7 +17,7 @@ import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
 
 const w = messages.workspace;
-const hintClass = "after:text-muted-foreground/50 after:ml-auto after:font-mono after:text-[0.625rem] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100";
+const hintClass = "after:text-muted-foreground/80 after:ml-auto after:font-mono after:text-[0.6875rem] after:opacity-0 after:transition-opacity after:content-[attr(data-hint)] group-data-[collapsible=icon]:after:hidden hover:after:opacity-100";
 /** The "g" letter for a page, shown on hover. */
 const hint = (href: string) => {
   const item = RAIL_ITEMS.find((entry) => entry.href === href);
@@ -118,16 +118,16 @@ export function AppSidebar({ team, teams, user, ...props }: AppSidebarProps) {
       <SidebarFooter className="gap-1">
         <SidebarMenu className="gap-0.5">
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => open({ kind: "identity" })} tooltip={w.identity.button} className="h-8 rounded-lg text-[0.8125rem]">
+            <SidebarMenuButton onClick={() => open({ kind: "identity" })} tooltip={w.identity.button} className="h-8 rounded-lg text-[0.875rem]">
               <Palette />
               <span>{w.identity.button}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => setHelp(true)} tooltip={w.help.button} className="h-8 rounded-lg text-[0.8125rem]" data-tour="help">
+            <SidebarMenuButton onClick={() => setHelp(true)} tooltip={w.help.button} className="h-8 rounded-lg text-[0.875rem]" data-tour="help">
               <CircleQuestionMark />
               <span>{w.help.button}</span>
-              <kbd className="label-mono text-muted-foreground/60 ml-auto text-[0.625rem] group-data-[collapsible=icon]:hidden">?</kbd>
+              <kbd className="label-mono text-muted-foreground ml-auto text-[0.6875rem] group-data-[collapsible=icon]:hidden">?</kbd>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

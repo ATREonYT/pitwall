@@ -4,5 +4,5 @@ const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ?? "http://lo
 
 /** The site's public pages. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/pricing", "/guide", "/preview/today", "/privacy", "/terms"].map((path) => ({ url: `${site}${path}`, changeFrequency: path === "" ? "weekly" : "monthly", priority: path === "" ? 1 : 0.6 }));
+  return ["", "/pricing", "/guide", "/faq", "/preview/today", "/privacy", "/terms"].map((path) => ({ url: `${site}${path}`, changeFrequency: path === "" ? "weekly" : "monthly", priority: path === "" ? 1 : 0.6 }));
 }

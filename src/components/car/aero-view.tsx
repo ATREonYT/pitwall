@@ -108,7 +108,7 @@ export function AeroView() {
                     </span>
                   ) : null}
                 </span>
-                <span className="num text-right text-[0.8125rem] font-semibold">{aero ? `${aero.dragN.toFixed(3)} N` : "–"}</span>
+                <span className="num text-right text-[0.875rem] font-semibold">{aero ? `${aero.dragN.toFixed(3)} N` : "–"}</span>
                 <span className="num text-muted-foreground hidden text-right text-xs md:block">{aero && aero.count > 1 ? `±${aero.spreadN.toFixed(3)}` : "–"}</span>
                 <span className="num text-muted-foreground hidden text-right text-xs md:block">{aero?.count ?? 0}</span>
                 <span className={cn("num hidden text-right text-xs md:block", deltaN === null ? "text-muted-foreground" : deltaN < 0 ? "text-ok" : "text-danger")}>

@@ -43,7 +43,7 @@ export function PointsBars({ rows, labels, selected, onSelect, className }: { ro
 
   return (
     <div ref={ref} className={cn("relative flex w-full min-w-0 flex-col gap-1", className)}>
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-1 text-[0.6875rem]">
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-1 text-[0.75rem]">
         <span className="flex items-center gap-1.5">
           <span className="bg-brand inline-block size-2.5 rounded-[3px]" aria-hidden="true" />
           {labels.done}
@@ -83,7 +83,7 @@ export function PointsBars({ rows, labels, selected, onSelect, className }: { ro
                   x += entry.width;
                   return <path key={entry.key} d={d} style={{ fill: entry.fill }} />;
                 })}
-                <text x={length + 8} y={BAR / 2} dy="0.35em" className="fill-foreground font-mono text-[0.6875rem] font-medium">
+                <text x={length + 8} y={BAR / 2} dy="0.35em" className="fill-foreground font-mono text-[0.75rem] font-medium">
                   {labels.points(row.points)}
                 </text>
               </svg>

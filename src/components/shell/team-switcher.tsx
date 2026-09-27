@@ -62,7 +62,7 @@ export function TeamSwitcher({ team, teams }: TeamSwitcherProps) {
               aria-label={t.switch}
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <TeamMark prefix={prefix} className="size-8 text-[0.6875rem]" />
+              <TeamMark prefix={prefix} className="size-8 text-[0.75rem]" />
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span data-testid="active-team" className="truncate font-medium">
                   {name ?? team.name}

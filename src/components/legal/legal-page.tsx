@@ -16,7 +16,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
         <header className="flex flex-col gap-2">
           <h1 className="page-title">{page.title}</h1>
           <p className="text-muted-foreground text-sm">{page.intro}</p>
-          <p className="num text-muted-foreground/70 text-xs">{fill(t.updated, { date: updated })}</p>
+          <p className="num text-muted-foreground text-xs">{fill(t.updated, { date: updated })}</p>
         </header>
         <Callout tone="warn">{t.draft}</Callout>
         {page.sections.map((section) => (

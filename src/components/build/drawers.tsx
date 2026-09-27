@@ -63,8 +63,8 @@ export function PartDrawer({ id }: { id: Id }) {
       {part.stuck ? (
         <div className="bg-warn-dim/70 flex items-start gap-3 border-b px-5 py-3">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-warn text-[0.6875rem] font-medium">{b.part.stuck}</span>
-            <span className="text-[0.8125rem] text-pretty">{part.stuck}</span>
+            <span className="text-warn text-[0.75rem] font-medium">{b.part.stuck}</span>
+            <span className="text-[0.875rem] text-pretty">{part.stuck}</span>
           </span>
           <Button size="xs" variant="outline" onClick={() => updatePart(part.id, { stuck: "" })}>
             {b.part.clearStuck}
@@ -121,7 +121,7 @@ export function PartDrawer({ id }: { id: Id }) {
           onKeyDown={(event) => event.key === "Enter" && (event.currentTarget as HTMLInputElement).blur()}
           placeholder={b.part.nextPlaceholder}
           aria-label={b.part.next}
-          className="focus-visible:border-foreground/40 h-8 w-full rounded-md border bg-transparent px-2 text-[0.8125rem] outline-none placeholder:text-muted-foreground/60"
+          className="focus-visible:border-foreground/40 h-8 w-full rounded-md border bg-transparent px-2 text-[0.875rem] outline-none placeholder:text-muted-foreground/80"
         />
       </Line>
 
@@ -130,7 +130,7 @@ export function PartDrawer({ id }: { id: Id }) {
           value={part.waiting?.on ?? ""}
           onChange={(event) => updatePart(part.id, { waiting: event.target.value ? { on: event.target.value as WaitKey, days: 0 } : null })}
           aria-label={b.part.waiting}
-          className="focus-visible:border-foreground/40 h-8 w-full rounded-md border bg-transparent px-2 text-[0.8125rem] outline-none"
+          className="focus-visible:border-foreground/40 h-8 w-full rounded-md border bg-transparent px-2 text-[0.875rem] outline-none"
         >
           <option value="">{b.part.notWaiting}</option>
           {WAITS.map((key) => (
@@ -150,7 +150,7 @@ export function PartDrawer({ id }: { id: Id }) {
           onKeyDown={(event) => event.key === "Enter" && (event.currentTarget as HTMLInputElement).blur()}
           placeholder={b.part.massPlaceholder}
           aria-label={b.part.mass}
-          className="num focus-visible:border-foreground/40 h-8 w-24 rounded-md border bg-transparent px-2 text-[0.8125rem] outline-none placeholder:text-muted-foreground/60"
+          className="num focus-visible:border-foreground/40 h-8 w-24 rounded-md border bg-transparent px-2 text-[0.875rem] outline-none placeholder:text-muted-foreground/80"
         />
         {part.massG !== null ? <span className="text-muted-foreground text-xs">g</span> : null}
       </Line>
@@ -179,8 +179,8 @@ export function PartDrawer({ id }: { id: Id }) {
             <li key={entry.id} className="flex items-start gap-2.5">
               <Who name={nameOf(entry.memberId)} className="mt-0.5" />
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[0.8125rem] text-pretty">{entry.text}</span>
-                <span className="text-muted-foreground text-[0.6875rem]">
+                <span className="text-[0.875rem] text-pretty">{entry.text}</span>
+                <span className="text-muted-foreground text-[0.75rem]">
                   {nameOf(entry.memberId)} · {whenLabel(entry.daysAgo)} · {formatMinutes(entry.minutes)}
                   {entry.moved ? ` · ${fill(b.moveOn, { stage: b.stages[entry.moved].name })}` : ""}
                 </span>
@@ -262,7 +262,7 @@ export function LogDrawer({ partId, park = false }: { partId?: Id; park?: boolea
           </label>
           <label className="flex flex-col gap-1.5 text-xs">
             <span className="col-head">{b.log.what}</span>
-            <input autoFocus value={text} onChange={(event) => { setText(event.target.value); setProblem(null); }} placeholder={b.log.whatPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/60" />
+            <input autoFocus value={text} onChange={(event) => { setText(event.target.value); setProblem(null); }} placeholder={b.log.whatPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/80" />
           </label>
           <fieldset className="flex flex-col gap-1.5 text-xs">
             <legend className="col-head mb-1.5">{b.log.time}</legend>
@@ -278,11 +278,11 @@ export function LogDrawer({ partId, park = false }: { partId?: Id; park?: boolea
             <>
               <label className="flex flex-col gap-1.5 text-xs">
                 <span className="col-head">{b.log.next}</span>
-                <input value={next} onChange={(event) => setNext(event.target.value)} placeholder={b.log.nextPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/60" />
+                <input value={next} onChange={(event) => setNext(event.target.value)} placeholder={b.log.nextPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/80" />
               </label>
               <label className="flex flex-col gap-1.5 text-xs">
                 <span className="col-head">{b.log.stuck}</span>
-                <input value={stuck} onChange={(event) => setStuck(event.target.value)} placeholder={b.log.stuckPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/60" />
+                <input value={stuck} onChange={(event) => setStuck(event.target.value)} placeholder={b.log.stuckPlaceholder} className="focus-visible:border-foreground/40 h-9 rounded-md border bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground/80" />
               </label>
             </>
           ) : null}

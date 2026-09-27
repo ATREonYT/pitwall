@@ -125,7 +125,7 @@ export function StartLights({ onGo, who }: { onGo: (ms: number | null) => void; 
           {said}
         </span>
       </div>
-      <p className="text-muted-foreground/80 hidden text-center text-xs [@media(hover:hover)]:block">{t.keyHint}</p>
+      <p className="text-muted-foreground hidden text-center text-xs [@media(hover:hover)]:block">{t.keyHint}</p>
     </div>
   );
 }

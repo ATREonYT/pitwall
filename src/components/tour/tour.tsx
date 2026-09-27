@@ -193,7 +193,7 @@ export function Tour() {
           <h2 id="tour-title" ref={title} tabIndex={-1} className="text-[0.9375rem] font-semibold tracking-[-0.012em] outline-none">
             {copy.title}
           </h2>
-          <p id="tour-body" className="text-muted-foreground text-[0.8125rem] leading-relaxed text-pretty">
+          <p id="tour-body" className="text-muted-foreground text-[0.875rem] leading-relaxed text-pretty">
             {copy.body}
           </p>
           <div className="flex items-center gap-1.5 pt-1">

@@ -54,7 +54,7 @@ export function HandbookSection() {
             <BookOpen className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="row-title text-pretty">{page.title}</span>
-              <span className="text-foreground/80 text-[0.8125rem] text-pretty">{page.body}</span>
+              <span className="text-foreground/80 text-[0.875rem] text-pretty">{page.body}</span>
               <span className="row-meta flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <span>
                   {memberById(season, page.byId)?.name ?? ""} · <When at={page.at} />

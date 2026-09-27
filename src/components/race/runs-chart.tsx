@@ -124,7 +124,7 @@ export function RunsChart({ versions, targetS, labels, className }: { versions: 
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-hairline" />
-            <text x={pad.left - 8 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.625rem]">
+            <text x={pad.left - 8 * scale} y={y(tick)} dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono text-[0.6875rem]">
               {tick.toFixed(2)}
             </text>
           </g>
@@ -132,7 +132,7 @@ export function RunsChart({ versions, targetS, labels, className }: { versions: 
 
         <g>
           <line x1={pad.left} x2={width - pad.right} y1={y(targetS)} y2={y(targetS)} className="stroke-muted-foreground" strokeWidth={1.25} strokeDasharray="5 4" />
-          <text x={pad.left + 6 * scale} y={y(targetS) - 6 * scale} style={HALO} className="fill-muted-foreground font-mono text-[0.625rem]">
+          <text x={pad.left + 6 * scale} y={y(targetS) - 6 * scale} style={HALO} className="fill-muted-foreground font-mono text-[0.6875rem]">
             {labels.target(secs(targetS))}
           </text>
         </g>
@@ -148,11 +148,11 @@ export function RunsChart({ versions, targetS, labels, className }: { versions: 
               ))}
               {best ? (
                 // Under the fastest dot, which is always the lowest in its column, so it never meets a neighbour.
-                <text x={best.x} y={best.y + r + 11 * scale} textAnchor="middle" style={HALO} className={cn("font-mono text-[0.625rem] font-medium", current ? "fill-foreground" : "fill-muted-foreground")}>
+                <text x={best.x} y={best.y + r + 11 * scale} textAnchor="middle" style={HALO} className={cn("font-mono text-[0.6875rem] font-medium", current ? "fill-foreground" : "fill-muted-foreground")}>
                   {secs(best.run.timeS)}
                 </text>
               ) : null}
-              <text x={centre} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.6875rem]", current ? "fill-foreground font-medium" : "fill-muted-foreground")}>
+              <text x={centre} y={height - 8 * scale} textAnchor="middle" className={cn("font-mono text-[0.75rem]", current ? "fill-foreground font-medium" : "fill-muted-foreground")}>
                 {label(column.version.name)}
               </text>
             </g>

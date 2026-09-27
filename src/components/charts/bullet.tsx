@@ -48,7 +48,7 @@ export function Bullet({
       <div className={cn(cols, "text-muted-foreground px-3 pt-2 pb-1.5")}>
         <span className="col-head">{c.category}</span>
         <span className="col-head hidden md:block">
-          <span className="text-foreground/70">▮</span> {actualLabel} <span className="text-muted-foreground/60">· ▏{planLabel}</span>
+          <span className="text-foreground/70">▮</span> {actualLabel} <span className="text-muted-foreground">· ▏{planLabel}</span>
         </span>
         <span className="col-head text-right">{actualLabel}</span>
         <span className="col-head hidden text-right md:block">{planLabel}</span>
@@ -75,9 +75,9 @@ export function Bullet({
                 />
               </div>
             </div>
-            <span className="num hidden text-right text-[0.8125rem] font-medium md:block">{format(row.actual)}</span>
-            <span className="num text-muted-foreground hidden text-right text-[0.8125rem] md:block">{format(row.plan)}</span>
-            <span className={cn("num text-right text-[0.8125rem] font-medium", over ? "text-danger" : "text-muted-foreground")}>{over ? `−${format(row.actual - row.plan)}` : format(row.plan - row.actual)}</span>
+            <span className="num hidden text-right text-[0.875rem] font-medium md:block">{format(row.actual)}</span>
+            <span className="num text-muted-foreground hidden text-right text-[0.875rem] md:block">{format(row.plan)}</span>
+            <span className={cn("num text-right text-[0.875rem] font-medium", over ? "text-danger" : "text-muted-foreground")}>{over ? `−${format(row.actual - row.plan)}` : format(row.plan - row.actual)}</span>
           </div>
         );
       })}
@@ -85,9 +85,9 @@ export function Bullet({
       <div className={cn(cols, "border-hairline mt-1 border-t px-3 pt-2.5 pb-2")}>
         <span className="row-title">{totalLabel}</span>
         <span className="hidden md:block" />
-        <span className="num hidden text-right text-[0.8125rem] font-semibold md:block">{format(actual)}</span>
-        <span className="num text-muted-foreground hidden text-right text-[0.8125rem] md:block">{format(plan)}</span>
-        <span className={cn("num text-right text-[0.8125rem] font-semibold", actual > plan ? "text-danger" : "text-ok")}>{actual > plan ? `−${format(actual - plan)}` : format(plan - actual)}</span>
+        <span className="num hidden text-right text-[0.875rem] font-semibold md:block">{format(actual)}</span>
+        <span className="num text-muted-foreground hidden text-right text-[0.875rem] md:block">{format(plan)}</span>
+        <span className={cn("num text-right text-[0.875rem] font-semibold", actual > plan ? "text-danger" : "text-ok")}>{actual > plan ? `−${format(actual - plan)}` : format(plan - actual)}</span>
       </div>
     </div>
   );
