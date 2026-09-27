@@ -14,7 +14,7 @@ import { describePart } from "@/lib/car/parts";
 import { buildRaceCar, type RaceCarVersion } from "@/lib/car/race-car";
 import { CarStudio, type StudioPose } from "@/lib/car/studio";
 
-const MODELS: Record<string, string> = { v4: "/demo/car-v4.glb", v3: "/demo/car-v3.glb" };
+const MODELS: Record<string, string> = { v4: "/demo/car-v4.glb", v3: "/demo/car-v3.glb", showcase: "/demo/showcase-car.glb" };
 /** The sample car built from its source rather than loaded, for the studio pictures and the export. */
 const RACE: Record<string, RaceCarVersion> = { race: "v4", "race-v3": "v3" };
 /** Camera directions for the stills, in the scene's axes: the nose points down negative x. */
@@ -30,10 +30,11 @@ const DIRECTIONS: Record<string, [number, number, number]> = {
  * direction for the first three and side or top for the drawing. It sets data-ready on the body once
  * the frame is final, and data-info with the model's measured box for the drawing's dimensions.
  *
- * Two more looks: `hero` photographs a sample file in the studio (mood dark or light, yaw, pitch
+ * Three more looks: `hero` photographs a sample file in the studio (mood dark or light, yaw, pitch
  * and zoom in the query, and `window.pose` to move it without a reload), which is how the front
- * page's poster is made; and `export` builds the car from its source and writes it as a binary
- * glTF, base64 on `window.glb`, which is how the v3 sample file is made.
+ * page's poster is made; `viewer` is the 3D viewer's own first frame of a sample file, grid and
+ * all, which it shows while that file loads; and `export` builds the car from its source and
+ * writes it as a binary glTF, base64 on `window.glb`, which is how the v3 sample file is made.
  */
 export function CarStill() {
   const params = useSearchParams();
@@ -68,6 +69,14 @@ export function CarStill() {
       studio(host, model, mood, JSON.parse(poseKey) as StudioPose, glow).then(({ dispose: stop }) => {
         dispose = stop;
         done({});
+      });
+    } else if (look === "viewer") {
+      const scene = new CarScene(host);
+      dispose = () => scene.dispose();
+      scene.load(model, "glb").then(() => {
+        if (cancelled) return;
+        window.still = (type, quality) => scene.snapshot(type, quality);
+        window.setTimeout(() => done({}), 400);
       });
     } else if (look === "export") {
       exportCar(race).then((info) => done(info));

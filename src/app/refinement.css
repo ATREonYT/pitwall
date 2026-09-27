@@ -33,7 +33,6 @@ html{scroll-behavior:smooth}
 .row-open{font-family:var(--font-geist-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);border:1px solid var(--border);border-radius:6px;padding:2px 6px;opacity:0;transition:opacity .15s var(--ease-out);flex-shrink:0}
 @media(hover:hover) and (pointer:fine){.row-item:hover .row-open{opacity:1}}
 [data-slot=dialog-content]{border-radius:16px}[data-slot=sheet-content]{border-radius:16px 0 0 16px}[data-slot=sheet-content][class*=inset-x-0]{border-radius:16px 16px 0 0}
-.workspace-shell:has(.preview-notice) .workspace-example{display:none}
 @media(min-width:1280px){.today-screen>.gutter{column-gap:34px;padding-inline:30px}.workspace-page-header>.gutter{padding-inline:30px}}
 @media(max-width:767px){.workspace-shell{padding:0}.workspace-shell [data-slot=sidebar-inset]{border:0;border-radius:0;box-shadow:none}.workspace-bar{padding:0 12px 0 14px;min-height:36px}.preview-detail{display:none}.preview-notice>span:first-child{display:none}.workspace-page-header .page-title{font-size:1.5rem}}
 @media(max-width:767px){.today-screen .row-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}.today-screen li.row-item{gap:10px}.today-screen li.row-item>.num{width:34px;font-size:10px}.today-screen li.row-item button:not([data-slot=checkbox]){min-height:46px}.workspace-page-header .page-title{overflow-wrap:anywhere}}
@@ -372,3 +371,7 @@ html{scroll-behavior:smooth}
 .pricing-card-pro .site-button-ink{background:var(--background);color:var(--foreground)}
 .pricing-small{max-width:880px;margin:18px 0 0;font-size:13px;color:var(--muted-foreground)}
 @media (max-width:767px){.pricing-grid{grid-template-columns:1fr}.pricing-card{padding:22px}}
+/* The 3D viewer's wait: a short bar sweeping while there is nothing yet to count. */
+.viewer-wait{animation:viewer-wait 1.1s ease-in-out infinite}
+@keyframes viewer-wait{from{left:-33%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){.viewer-wait{animation:none;left:0;width:100%;opacity:.45}}

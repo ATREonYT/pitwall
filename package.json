@@ -25,6 +25,7 @@
     "car:imports": "node scripts/check-imports.mjs .fixtures",
     "snapshot": "node scripts/make-snapshot.mjs .snapshot",
     "snapshot:check": "node scripts/check-snapshot.mjs .snapshot",
+    "snapshot:pack": "node scripts/pack-site.mjs .snapshot pitwall-site.zip",
     "car:showcase": "node scripts/fetch-showcase-car.mjs",
     "site:shots": "node scripts/site-shots.mjs",
     "site:graphics": "node scripts/site-graphics.mjs",

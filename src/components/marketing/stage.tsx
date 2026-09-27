@@ -16,8 +16,8 @@ const t = messages.site;
 export const STAGE_POSE: StudioPose = { yaw: 38, pitch: 14, zoom: 1 };
 /** Where a full scroll through the stage leaves it: past the side, looking at the back, and closer. */
 const END_POSE: StudioPose = { yaw: -148, pitch: 9, zoom: 0.84 };
-/** On a phone the car is nearly as wide as the screen, so it comes only a little closer. */
-const END_POSE_NARROW: StudioPose = { ...END_POSE, zoom: 0.9 };
+/** On a phone the words have gone by the end of the turn and the car has the screen to itself, so it comes closer still. */
+const END_POSE_NARROW: StudioPose = { ...END_POSE, zoom: 0.78 };
 /** How far the car drives, in millimetres, while a scroll turns it all the way round: about three and a half of its lengths. */
 const TRAVEL = 720;
 
@@ -211,6 +211,8 @@ export function Stage({ children }: { children: React.ReactNode }) {
           car.resize(stage.clientWidth, stage.clientHeight);
           car.draw(view());
           sized.observe(stage);
+          // On a phone the car's box is sized by the space under the words, which can change on its own.
+          sized.observe(box);
           requestAnimationFrame(() => {
             if (cancelled) return;
             setLive(true);

@@ -51,8 +51,7 @@ export function StandView() {
 
       <FrameSection />
 
-      <Section label={st.items} count={season.standItems.length} action={<ItemDialog />}>
-        <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{st.itemsNote}</p>
+      <Section info={{ id: "stand-items", body: st.itemsNote, auto: true }} label={st.items} count={season.standItems.length} action={<ItemDialog />}>
         {summary.total > 0 ? <Meter value={summary.ready} max={summary.total} tone={summary.ready === summary.total ? "ok" : "brand"} className="mx-2 mb-1 h-1.5 w-auto" /> : null}
         {season.standItems.length === 0 ? <EmptyRow>{st.none}</EmptyRow> : null}
         {season.standItems.map((item) => (
@@ -77,6 +76,7 @@ export function StandView() {
 
       <Section
         label={st.packing}
+        info={{ id: "stand-packing", body: st.packingNote }}
         count={season.packing.length}
         action={
           <span className="flex items-center gap-1">
@@ -89,7 +89,6 @@ export function StandView() {
           </span>
         }
       >
-        <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{st.packingNote}</p>
         {season.packing.length === 0 ? <EmptyRow>{st.packingNone}</EmptyRow> : <p className="text-muted-foreground px-2 text-xs">{fill(st.packed, { done: packed, total: season.packing.length })}</p>}
         {season.packing.map((item) => (
           <Row
@@ -131,7 +130,7 @@ function FrameSection() {
   };
   const set = frame.width || frame.depth || frame.height;
   return (
-    <Section label={st.frame} action={set ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(st.frameLine, { width: frame.width ?? "–", depth: frame.depth ?? "–", height: frame.height ?? "–" })}</span> : undefined}>
+    <Section info={{ id: "stand-frame", body: st.frameNote }} label={st.frame} action={set ? <span className="num text-muted-foreground text-[0.6875rem]">{fill(st.frameLine, { width: frame.width ?? "–", depth: frame.depth ?? "–", height: frame.height ?? "–" })}</span> : undefined}>
       <form
         className="flex flex-col gap-3 px-2 pt-1 pb-2"
         onSubmit={(event) => {
@@ -140,7 +139,6 @@ function FrameSection() {
           toast.success(st.frameSaved);
         }}
       >
-        <p className="text-muted-foreground text-xs text-pretty">{st.frameNote}</p>
         <div className="grid grid-cols-3 gap-2 sm:max-w-md">
           {(["width", "depth", "height"] as const).map((key) => (
             <label key={key} className="flex min-w-0 flex-col gap-1 text-xs">

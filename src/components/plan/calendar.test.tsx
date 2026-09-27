@@ -36,19 +36,28 @@ describe("the calendar", () => {
     expect(screen.queryByText("Get ahead")).not.toBeInTheDocument();
   });
 
-  it("explains itself once, until someone says they have read it, and opens again from the month", () => {
-    const { unmount } = render(<CalendarTab />);
-    expect(screen.getByText("How the calendar works")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
-    expect(screen.queryByText("How the calendar works")).not.toBeInTheDocument();
-    unmount();
-    render(<CalendarTab />);
-    expect(screen.queryByText("How the calendar works")).not.toBeInTheDocument();
-    const how = screen.getByRole("button", { name: "How it works" });
-    expect(how).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(how);
-    expect(screen.getByText("How the calendar works")).toBeInTheDocument();
-    expect(how).toHaveAttribute("aria-expanded", "true");
+  it("explains itself behind the month's information mark, which opens by itself once and then waits to be asked", async () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(<CalendarTab />);
+      expect(screen.queryByText(/Anything with a date lands here by itself/)).not.toBeInTheDocument();
+      await act(async () => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.getByText(/Anything with a date lands here by itself/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+      expect(screen.queryByText(/Anything with a date lands here by itself/)).not.toBeInTheDocument();
+      unmount();
+      render(<CalendarTab />);
+      await act(async () => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.queryByText(/Anything with a date lands here by itself/)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "How the calendar works" }));
+      expect(screen.getByText(/Anything with a date lands here by itself/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("adds to the day that is picked: a task opens due that day", () => {

@@ -112,6 +112,7 @@ export function CarsSection() {
   return (
     <Section
       label={c.title}
+      info={{ id: "cars", body: c.note }}
       count={season.cars.length}
       action={
         <QuickDialog
@@ -138,7 +139,6 @@ export function CarsSection() {
         />
       }
     >
-      <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{c.note}</p>
       {season.cars.length === 0 ? <EmptyRow>{c.none}</EmptyRow> : null}
       {season.cars.map((car) => (
         <Row

@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link, { useSearchParams } from "@/lib/workspace-navigation";
 import { messages } from "@/lib/messages";
-import { activeKey, RAIL_ITEMS } from "@/lib/nav";
+import { AREAS, activeKey, activeSection, areaOf, RAIL_ITEMS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { SyncStatus } from "@/components/shell/workspace-gate";
 
@@ -15,28 +15,36 @@ import { SyncStatus } from "@/components/shell/workspace-gate";
 export function WorkspaceBar({ teamName, pathname, preview, className }: { teamName: string; pathname: string; preview: boolean; className?: string }) {
   const params = useSearchParams();
   const key = activeKey(pathname);
-  const item = RAIL_ITEMS.find((entry) => entry.key === key);
-  const screen = key ? (messages.screens as Record<string, { title?: string; tabs?: Record<string, string> }>)[key] : undefined;
-  // No ?tab= means the first view, which is what every screen opens on.
-  const tab = params?.get("tab") ?? (screen?.tabs ? Object.keys(screen.tabs)[0] : null);
-  const tabLabel = tab && screen?.tabs ? screen.tabs[tab] : undefined;
+  const area = key ? areaOf(key) : null;
+  const tab = params?.get("tab") ?? null;
+  // Where you are, in the words of the navigation: the area and its place, or the page and its view.
+  const crumbs: { label: string; href?: string }[] = [];
+  if (area === "engineering" || area === "enterprise") {
+    const section = activeSection(area, pathname, tab);
+    crumbs.push({ label: messages.nav.areas[area], href: AREAS.find((entry) => entry.key === area)!.href! });
+    if (section) crumbs.push({ label: messages.nav.sections[section.key], href: section.href });
+  } else if (key) {
+    const item = RAIL_ITEMS.find((entry) => entry.key === key)!;
+    crumbs.push({ label: messages.nav[key], href: item.href });
+    const screen = (messages.screens as Record<string, { tabs?: Record<string, string> }>)[key];
+    // No ?tab= means the first view, which is what every screen opens on.
+    const view = tab ?? (screen?.tabs ? Object.keys(screen.tabs)[0] : null);
+    if (view && screen?.tabs?.[view]) crumbs.push({ label: screen.tabs[view] });
+  }
   return (
     <div className={cn("workspace-bar", className)} data-testid="workspace-bar">
       <nav aria-label={messages.nav.breadcrumb}>
         <ol>
           <li>{teamName}</li>
-          {item ? (
-            <li>
-              <ChevronRight aria-hidden="true" />
-              <Link href={item.href}>{messages.nav[item.key]}</Link>
-            </li>
-          ) : null}
-          {tabLabel ? (
-            <li aria-current="page">
-              <ChevronRight aria-hidden="true" />
-              <span>{tabLabel}</span>
-            </li>
-          ) : null}
+          {crumbs.map((crumb, index) => {
+            const last = index === crumbs.length - 1;
+            return (
+              <li key={crumb.label} aria-current={last ? "page" : undefined}>
+                <ChevronRight aria-hidden="true" />
+                {crumb.href && !last ? <Link href={crumb.href}>{crumb.label}</Link> : <span>{crumb.label}</span>}
+              </li>
+            );
+          })}
         </ol>
       </nav>
       {preview ? null : <SyncStatus className="ml-auto" />}

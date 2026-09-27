@@ -22,6 +22,7 @@ import { MemberMenu, RotateCodeButton, TeacherInviteButton } from "@/components/
 import { AiLogSection } from "@/components/team/ai-log";
 import { PlanSection } from "@/components/billing/plan-section";
 import { cn } from "@/lib/utils";
+import { TeamFeed } from "@/components/today/catch-up";
 
 const t = messages.screens.team;
 const w = messages.workspace;
@@ -50,7 +51,6 @@ export function TeamScreen() {
       <PageHeader
         title={t.title}
         subtitle={t.blurb}
-        example
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => open({ kind: "identity" })} aria-label={w.identity.button}>
@@ -243,6 +243,8 @@ export function TeamScreen() {
 
             <HandbookSection />
             <AiLogSection />
+            {/* The team's latest changes: moved here from Today, which keeps to the day's own work. */}
+            <TeamFeed />
           </>
         }
       />

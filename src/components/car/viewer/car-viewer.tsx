@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, Loader2, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/li
 import { useSeason } from "@/lib/season/store";
 import type { BuildPart, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
+import { LoadingBar } from "@/components/car/viewer/loading-bar";
 import { ProNote } from "@/components/billing/pro-note";
 import { cn } from "@/lib/utils";
 
@@ -57,11 +58,15 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const openDrawer = useUi((state) => state.open);
   const showShowcase = useModels((state) => state.showShowcase);
   const modelFor = useModels((state) => state.modelFor);
+  const posters = useModels((state) => state.posters);
+  const setPoster = useModels((state) => state.setPoster);
 
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<CarScene | null>(null);
   const [parts, setParts] = useState<LoadedPart[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle");
+  /** How much of the file has arrived, 0 to 1, or null before the first bytes. */
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -147,10 +152,31 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
 
     setStatus("loading");
     setError(null);
+    setProgress(null);
+    let heard = -1;
     instance
-      .load(record.url, record.format, record.sidecars)
+      .load(record.url, record.format, record.sidecars, (loaded, total) => {
+        if (!live) return;
+        // The server's length when it says, else the size the file had when it was shipped or dropped.
+        const whole = total || record.sizeBytes;
+        if (!whole) return;
+        const share = Math.min(1, loaded / whole);
+        // Whole percents: a render for every chunk off the network would be wasted on a bar.
+        const percent = Math.floor(share * 100);
+        if (percent === heard) return;
+        heard = percent;
+        setProgress(share);
+      })
       .then((result) => {
         if (!live) return;
+        // A dropped file gets a still of its first frame, so the next time it loads there is a car to look at.
+        if (!record.example && !useModels.getState().posters[version.id]) {
+          try {
+            setPoster(version.id, instance.snapshot("image/webp", 0.8));
+          } catch {
+            // No still, only a plainer wait next time.
+          }
+        }
         setParts(result.parts);
         setLoaded(version.id, result);
         setStatus("ready");
@@ -371,6 +397,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const selectedPart = parts.find((part) => part.node === selected);
   const selectedInfo = selected ? describePart(selected) : null;
   const render = renders[version.id];
+  const poster = record ? (record.poster ?? posters[version.id]) : undefined;
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,21rem)] [&>*]:min-w-0">
@@ -403,7 +430,13 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
         />
 
         <div className="relative flex-1">
-          {webgl ? <div ref={host} className="absolute inset-0" /> : null}
+          {/* The still sits under the canvas until the model is drawn, then the two cross over. */}
+          {webgl && poster && status !== "failed" ? (
+            // A still we made or took ourselves; next/image would only add a proxy hop.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={poster} alt="" aria-hidden="true" className={cn("pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-500 motion-reduce:transition-none", status === "ready" ? "opacity-0" : "opacity-100")} />
+          ) : null}
+          {webgl ? <div ref={host} className={cn("absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none", record && status !== "ready" ? "opacity-0" : "opacity-100")} /> : null}
           {!webgl ? (
             <div className="absolute inset-0 flex flex-col">
               <p className="text-muted-foreground px-3 py-2 text-xs">{t.noWebgl}</p>
@@ -411,12 +444,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
             </div>
           ) : null}
           {!record ? <DropZone dragging={dragging} onFile={accept} /> : null}
-          {status === "loading" && record ? (
-            <div className="text-muted-foreground absolute inset-0 flex items-center justify-center gap-2 text-sm">
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              {fill(t.loading, { name: record.fileName })}
-            </div>
-          ) : null}
+          {(status === "loading" || status === "idle") && record && webgl ? <LoadingBar label={fill(t.loading, { name: record.fileName })} bytes={record.sizeBytes} progress={progress} /> : null}
           {status === "failed" ? <div className="text-danger absolute inset-0 flex items-center justify-center text-sm">{error ?? t.failed}</div> : null}
           {dragging && record ? (
             <div className="bg-background/80 border-brand/60 pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border border-dashed text-sm">
@@ -511,6 +539,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
         ) : (
           <PartsPanel
             grouped={grouped}
+            loading={Boolean(record) && status !== "ready" && status !== "failed"}
             selected={selected}
             hidden={hidden}
             onSelect={setSelected}
@@ -783,6 +812,7 @@ function ModelCard({
 
 function PartsPanel({
   grouped,
+  loading,
   selected,
   hidden,
   onSelect,
@@ -791,6 +821,8 @@ function PartsPanel({
   onShowAll,
 }: {
   grouped: { group: PartGroup; items: { part: LoadedPart; info: ReturnType<typeof describePart> }[] }[];
+  /** The model is still arriving, so no parts yet is not the same as none. */
+  loading: boolean;
   selected: string | null;
   hidden: string[];
   onSelect: (node: string | null) => void;
@@ -803,14 +835,14 @@ function PartsPanel({
     <div className="bg-panel border-border/50 flex flex-col rounded-2xl border">
       <div className="flex h-9 items-center gap-2 px-3.5">
         <h3 className="section-title">{t.parts.title}</h3>
-        <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span>
+        {loading ? null : <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span>}
         {hidden.length > 0 ? (
           <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" onClick={onShowAll}>
             {t.parts.showAll}
           </Button>
         ) : null}
       </div>
-      {count === 0 ? <p className="text-muted-foreground px-3.5 pb-3 text-xs leading-relaxed">{t.parts.none}</p> : null}
+      {count === 0 ? <p className="text-muted-foreground px-3.5 pb-3 text-xs leading-relaxed">{loading ? t.parts.reading : t.parts.none}</p> : null}
       <div className="max-h-72 overflow-y-auto px-1 pb-1">
         {grouped.map(({ group, items }) => (
           <div key={group} className="flex flex-col">

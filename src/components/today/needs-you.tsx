@@ -13,8 +13,8 @@ import { warningText } from "@/lib/season/warning-text";
 import { cn } from "@/lib/utils";
 
 const n = messages.screens.today.needsYou;
-/** Rows before "show more": enough to act on, few enough to take in at a glance. */
-const SHOWN = 4;
+/** Rows before "show more": the three most pressing, enough to act on and few enough to take in at a glance. */
+const SHOWN = 3;
 
 /** Red for what is late or holding someone up, amber for what is at risk, grey for the routine. */
 function tone(need: Need): "danger" | "warn" | "muted" {

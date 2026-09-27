@@ -15,6 +15,7 @@ import type { SpecRecord, Version } from "@/lib/season/types";
 import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
 import { ruleLabel } from "@/lib/spec/rulesets";
+import { AreaRow } from "@/components/workspace/view-tabs";
 
 const t = messages.screens.car;
 
@@ -32,11 +33,11 @@ export function VersionDetail({ id }: { id: string }) {
     <div className="flex flex-col">
       <PageHeader
         title={`${version.id} · ${version.name}`}
-        example
+        tabs={<AreaRow area="engineering" />}
         actions={
           <>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/app/car">
+              <Link href="/app/car?tab=versions">
                 <ArrowLeft />
                 {t.detail.back}
               </Link>

@@ -4,32 +4,50 @@
     "tagline": "The team workspace for school racing: find the time, plan the season.",
     "manifestDescription": "The team workspace for school racing: find the time, plan the season."
   },
-  "nav": {
-    "today": "Today",
-    "plan": "Plan",
-    "car": "Car",
-    "race": "Race",
-    "money": "Money",
-    "marketing": "Marketing",
-    "pitch": "Pitch",
-    "portfolio": "Portfolio",
-    "chat": "Chat",
-    "team": "Team",
-    "settings": "Settings",
-    "more": "More",
-    "main": "Main",
-    "sections": "Sections",
-    "moreSheet": "More sections",
-    "closeMore": "Close",
-    "toggleSidebar": "Toggle sidebar",
-    "skipToContent": "Skip to content",
-    "groups": {
-      "build": "Build",
-      "enterprise": "Enterprise",
-      "people": "People"
+    "nav": {
+      "today": "Today",
+      "plan": "Plan",
+      "car": "Engineering",
+      "race": "Race",
+      "money": "Money",
+      "marketing": "Marketing",
+      "pitch": "Presentation",
+      "portfolio": "Portfolio",
+      "chat": "Chat",
+      "team": "People",
+      "settings": "Settings",
+      "more": "More",
+      "main": "Main",
+      "sections": {
+        "build": "Build",
+        "versions": "Versions",
+        "aero": "Aero",
+        "viewer": "3D viewer",
+        "spec": "Spec check",
+        "workshop": "Workshop",
+        "race": "Race",
+        "money": "Money",
+        "marketing": "Marketing",
+        "pitch": "Presentation",
+        "portfolio": "Portfolio"
+      },
+      "moreSheet": "More",
+      "closeMore": "Close",
+      "toggleSidebar": "Toggle sidebar",
+      "skipToContent": "Skip to content",
+      "breadcrumb": "Where you are",
+      "areas": {
+        "today": "Today",
+        "plan": "Plan",
+        "engineering": "Engineering",
+        "enterprise": "Team",
+        "more": "More"
+      },
+      "areaBlurbs": {
+        "engineering": "The car from the first sketch to the track",
+        "enterprise": "Everything the judges see besides the car"
+      }
     },
-    "breadcrumb": "Where you are"
-  },
   "topbar": {
     "teamSwitcher": "Active team",
     "switch": "Switch team",
@@ -214,7 +232,7 @@
         "mine": "Your next question: {question}",
         "team": "Next question to practise: {question}",
         "empty": "Nobody has planned the talk yet. It is judged, and worth more than any portfolio.",
-        "open": "Open Pitch"
+        "open": "Open Presentation"
       },
       "needsYou": {
         "title": "Needs you",
@@ -243,7 +261,9 @@
         "none": "Nothing is scheduled for this week.",
         "timeline": "Open the timeline",
         "progress": "{done} of {total} done",
-        "deadline": "Deadline"
+        "deadline": "Deadline",
+        "toDeadline": "{days} days to the portfolio deadline",
+        "toEvent": "{days} days to the {event}"
       },
       "feed": {
         "recent": "Latest from the team",
@@ -261,7 +281,10 @@
         "note": "Answers come from your class's rules and your car's own measurements, and every question is logged for the team.",
         "legal": "Is {version} legal under our class's rules?",
         "ballast": "How much ballast would {version} need?",
-        "closest": "Which of {version}'s measurements sit closest to a limit?"
+        "closest": "Which of {version}'s measurements sit closest to a limit?",
+        "askThis": "Ask the race engineer: {question}",
+        "button": "Ask the race engineer",
+        "short": "Ask"
       }
     },
     "plan": {
@@ -457,9 +480,7 @@
         ],
         "how": {
           "title": "How the calendar works",
-          "body": "Anything with a date lands here by itself: tasks on the day they are due, milestones at the end of their week, workshop sessions, exam weeks and the event. W1, W2 and so on are the weeks of your season. Pick a day to see everything on it and to add to it.",
-          "hide": "Got it",
-          "open": "How it works"
+          "body": "Anything with a date lands here by itself: tasks on the day they are due, milestones at the end of their week, workshop sessions, exam weeks and the event. W1, W2 and so on are the weeks of your season. Pick a day to see everything on it and to add to it."
         },
         "show": "Show",
         "week": "W{week}",
@@ -714,7 +735,10 @@
         "drop": "Drop a model here",
         "dropping": "Let go to load it",
         "browse": "Choose a file",
-        "loading": "Reading {name}",
+        "loading": "Loading {name}",
+        "loadedOf": "{done} of {total}",
+        "preparing": "Setting up the model",
+        "opening": "Opening the 3D viewer",
         "failed": "Could not read that file",
         "unsupported": "{ext} files need converting first. Export as GLB, OBJ or STL and try again.",
         "tooBig": "That file is {size}. The viewer takes up to 60 MB.",
@@ -757,6 +781,7 @@
           "title": "Parts",
           "count": "{count} parts",
           "none": "This model is one solid mesh, so there is nothing to click into. Export with the bodies kept separate to get parts.",
+          "reading": "The parts are listed as soon as the model is in.",
           "select": "Select a part to see what it does",
           "triangles": "{count} triangles",
           "size": "Size",
@@ -1807,7 +1832,7 @@
       }
     },
     "team": {
-      "title": "Team",
+      "title": "People",
       "empty": "No members yet.",
       "members": "Members",
       "invite": "Invite code",
@@ -2130,7 +2155,7 @@
       }
     },
     "pitch": {
-      "title": "Pitch",
+      "title": "Presentation",
       "blurb": "The talk, the judges' questions, the stand and the team's look: the judged work that is not the car.",
       "tabs": {
         "talk": "Talk",
@@ -2421,11 +2446,16 @@
     }
   },
   "workspace": {
+    "tip": {
+      "gotIt": "Got it",
+      "about": "About {topic}"
+    },
     "example": "Example data",
     "command": {
       "title": "Command menu",
       "description": "Jump to a section or run an action.",
       "placeholder": "Type a section or an action",
+      "placeholderAsk": "Type a section, an action, or a question for the race engineer",
       "button": "Search",
       "empty": "Nothing matches.",
       "goTo": "Go to",
@@ -2503,7 +2533,12 @@
       "namePlaceholder": "Book the wind tunnel",
       "create": "Create task",
       "hint": "Press C anywhere to open this.",
-      "dueUnit": "days from now"
+      "you": "{name} (you)",
+      "fromNow": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "days": "{count} days from now"
+      }
     },
     "milestone": {
       "title": "Milestone",
@@ -2576,14 +2611,14 @@
       "whatFor": {
         "today": "What needs you right now, and the one check-in a week.",
         "plan": "The whole season: the timeline, the board you drag work across, who is loaded and what could go wrong.",
-        "car": "The car part by part: what stage each part is at, who has it, what it waits on, and tips for it. Versions, 3D, the rules check and the workshop are here too.",
+        "car": "The car and the track: every part and who has it, the versions, the aero, the 3D model, the rules check, the workshop and the race.",
         "race": "Race time and reaction time: where the next hundredth is, every run off the timing gate, and the start lights to practise on.",
         "money": "Sponsors you are chasing and what the season is costing.",
         "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
-        "pitch": "The judged talk timed part by part, the judges' questions, the stand and the team's look.",
+        "pitch": "The presentation timed part by part, the judges' questions, the stand and the team's look.",
         "portfolio": "The evidence you are collecting and the gaps still open.",
         "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
-        "team": "Who is on the team, what they carry, and the code that lets someone in.",
+        "team": "The people on the team, what they carry, and the code that lets someone in.",
         "settings": "Your name, when you cannot work, and when we may interrupt you."
       },
       "tour": "Take the tour",
@@ -2872,8 +2907,8 @@
             "body": "The season end to end: calendar, timeline, board and the playbook."
           },
           "car": {
-            "title": "Car",
-            "body": "Every part on its way to the track, and every version in 3D."
+            "title": "Engineering",
+            "body": "Every part on its way to the track, every version in 3D, and the race."
           },
           "race": {
             "title": "Race",
@@ -2888,7 +2923,7 @@
             "body": "Objectives, channels and a content calendar from your own figures."
           },
           "pitch": {
-            "title": "Pitch",
+            "title": "Presentation",
             "body": "The talk timed part by part, the judges' questions and the stand."
           },
           "portfolio": {
@@ -2932,8 +2967,10 @@
     },
     "hero": {
       "lines": [
-        "Find the next hundredth.",
-        "Whole team. One plan."
+        "Find the next",
+        "hundredth.",
+        "Whole team.",
+        "One plan."
       ],
       "lead": "See what each change is worth to your car, and get the whole team working on it.",
       "primary": "Explore the workspace",
@@ -3244,7 +3281,7 @@
           "alt": "The Marketing screen: objectives by phase with progress, headline figures, and the next steps suggested from the numbers."
         },
         "pitch": {
-          "label": "Pitch",
+          "label": "Presentation",
           "title": "The talk, the questions and the stand",
           "body": "The judged work that is not the car, planned and practised the way the car is.",
           "points": [
@@ -3252,7 +3289,7 @@
             "The judges' questions, who answers each, and which to practise next",
             "The stand run like a second build, and one look on everything"
           ],
-          "alt": "The Pitch screen: the talk's outline with a speaker and a time for each part, and every run-through against the time limit."
+          "alt": "The Presentation screen: the talk's outline with a speaker and a time for each part, and every run-through against the time limit."
         },
         "portfolio": {
           "label": "Portfolio",

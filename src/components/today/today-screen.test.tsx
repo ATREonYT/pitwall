@@ -35,21 +35,23 @@ describe("TodayScreen", () => {
     expect(within(after).getByText("FR-14")).toBeInTheDocument();
   });
 
-  it("keeps to five modules: next move, needs you, the season, the team and the race engineer", () => {
+  it("keeps to the next move, what needs you, a line for the season, and the setup list while it has steps left", () => {
     render(<TodayScreen />);
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-    expect(titles).toEqual(["Your next move", "Needs you", "Your part", "Season", "Getting started", "Ask the race engineer"]);
+    expect(titles).toEqual(["Your next move", "Needs you", "Getting started"]);
+    // The season is one line that opens the timeline, not a card.
+    expect(screen.getByRole("link", { name: /Week 6 of 14.*days to the portfolio deadline/ })).toHaveAttribute("href", "/app/plan?tab=timeline");
     // The things that used to repeat themselves are gone.
     expect(screen.queryByText("What the team changed")).not.toBeInTheDocument();
     expect(screen.queryByText("A tip for today")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Take the tour" })).not.toBeInTheDocument();
   });
 
-  it("puts the team feed where the setup list was, once the list is hidden", () => {
+  it("leaves nothing in the setup list's place once it is hidden: the team's news lives with the people", () => {
     render(<TodayScreen />);
     act(() => useOnboarding.getState().hide());
     expect(screen.queryByText("Getting started")).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: /Latest from the team|Since you were last here/ })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /Latest from the team|Since you were last here/ })).not.toBeInTheDocument();
   });
 
   it("finishing the next move brings the one after it up in its place", () => {
@@ -68,21 +70,20 @@ describe("TodayScreen", () => {
     expect(within(within(next).getByRole("list", { name: "After that" })).getByText("FR-12")).toBeInTheDocument();
   });
 
-  it("says who is waiting on you first, and shows the rest of what needs you on request", () => {
+  it("says who is waiting on you first, shows three, and the rest on request", () => {
     render(<TodayScreen />);
-    expect(screen.getByText("Noa is waiting on your FR-12")).toBeInTheDocument();
-    expect(screen.getByText("Maya is stuck on Wheels")).toBeInTheDocument();
+    const needs = screen.getByRole("heading", { name: "Needs you" }).closest("section")!;
+    expect(within(needs).getByText("Noa is waiting on your FR-12")).toBeInTheDocument();
+    expect(within(needs).getByText("Maya is stuck on Wheels")).toBeInTheDocument();
+    expect(within(needs).getAllByRole("button", { name: /^(Open|Help|Start|Hand out|Show)$/ }).length).toBe(3);
     expect(screen.queryByText(/CNC slot is in week 12/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Show \d+ more$/ }));
     expect(screen.getByText(/CNC slot is in week 12/)).toBeInTheDocument();
   });
 
-  it("asks the race engineer on the rules check, with the question waiting rather than sent", () => {
+  it("does not hold the race engineer: that is a press away on every screen", () => {
     render(<TodayScreen />);
-    const ask = screen.getByRole("region", { name: "Ask the race engineer" });
-    fireEvent.click(within(ask).getByRole("button", { name: /legal under our class's rules/ }));
-    fireEvent.click(within(ask).getByRole("button", { name: "Ask" }));
-    expect(push.mock.calls[0]?.[0]).toMatch(/^\/app\/car\?tab=spec&ask=Is%20v4-front-wing%20legal/);
+    expect(screen.queryByRole("region", { name: "Ask the race engineer" })).not.toBeInTheDocument();
   });
 
   it("gives a teacher the team's week and warnings, with nothing to do or ask", () => {

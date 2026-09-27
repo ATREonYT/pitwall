@@ -62,8 +62,7 @@ export function RunsView() {
   return (
     <Screen>
       <TrackDaysSection />
-      <Section label={t.chartTitle} count={season.trackRuns.length}>
-        <p className="text-muted-foreground px-2 pt-1 pb-3 text-xs text-pretty">{t.chartNote}</p>
+      <Section info={{ id: "race-runs-chart", body: t.chartNote }} label={t.chartTitle} count={season.trackRuns.length}>
         <div className="px-1 pb-2">
           <RunsChart
             versions={withRuns}
@@ -83,8 +82,7 @@ export function RunsView() {
         </div>
       </Section>
 
-      <Section label={t.byVersion} count={withRuns.length} flush>
-        <p className="text-muted-foreground px-3 pt-1 pb-2 text-xs text-pretty">{t.byVersionNote}</p>
+      <Section info={{ id: "race-runs-versions", body: t.byVersionNote, auto: true }} label={t.byVersion} count={withRuns.length} flush>
         <Table className="table-fixed">
           <TableHeader>
             <TableRow className="hover:bg-transparent">

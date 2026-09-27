@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/ui/wordmark";
 import { CommandKeys, SearchButton } from "@/components/workspace/command-palette";
+import { AskButton } from "@/components/workspace/race-engineer";
 import { Drawers } from "@/components/workspace/drawers";
 import { HelpButton, Shortcuts } from "@/components/workspace/shortcuts";
 import { Tour } from "@/components/tour/tour";
@@ -48,6 +49,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
               {team.name}
             </Badge>
             <HelpButton />
+            <AskButton variant="icon" />
             <SearchButton variant="icon" />
           </div>
         </header>

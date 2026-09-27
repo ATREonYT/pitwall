@@ -44,7 +44,7 @@ for (const shot of SHOTS.filter((entry) => !only || only.has(entry.name))) {
   const page = await context.newPage();
   await page.goto(BASE + shot.route, { waitUntil: "networkidle" });
   // The page header is drawn solid, so what scrolled under it does not show through its blur.
-  await page.addStyleTag({ content: ".preview-notice{display:none!important}.workspace-example{display:none!important}.workspace-page-header{background:var(--background)!important;backdrop-filter:none!important}" });
+  await page.addStyleTag({ content: ".preview-notice{display:none!important}.workspace-page-header{background:var(--background)!important;backdrop-filter:none!important}" });
   await page.waitForTimeout(shot.wait);
   if (shot.month) {
     await page.evaluate(() => {

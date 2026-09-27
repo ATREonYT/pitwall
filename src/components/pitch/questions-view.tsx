@@ -47,10 +47,9 @@ export function QuestionsView() {
         </Stat>
         <Stat label={q.thisWeek} value={String(thisWeek)} unit={`/ ${questions.length}`} />
       </StatStrip>
-      <p className="text-muted-foreground px-1 text-xs text-pretty">{q.note}</p>
 
       {questions.length === 0 ? (
-        <Section label={q.title}>
+        <Section label={q.title} info={{ id: "questions", body: q.note, auto: true }}>
           <div className="flex flex-col items-start gap-2 px-2 py-3">
             <p className="text-muted-foreground text-sm text-pretty">{q.none}</p>
             <div className="flex flex-wrap gap-2">
@@ -63,8 +62,20 @@ export function QuestionsView() {
         </Section>
       ) : (
         <>
-          <Section label={q.next} count={next.length}>
-            <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs">{q.nextNote}</p>
+          <Section
+            label={q.next}
+            count={next.length}
+            info={{
+              id: "questions",
+              auto: true,
+              body: (
+                <>
+                  <p>{q.note}</p>
+                  <p>{q.nextNote}</p>
+                </>
+              ),
+            }}
+          >
             {next.length === 0 ? <EmptyRow>{q.nextNone}</EmptyRow> : next.map((question) => <QuestionRow key={question.id} question={question} />)}
           </Section>
           {INTERVIEWS.map((interview) => {

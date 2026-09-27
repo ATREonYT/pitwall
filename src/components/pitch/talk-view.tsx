@@ -55,6 +55,7 @@ export function TalkView() {
 
       <Section
         label={t.outline}
+        info={{ id: "talk-outline", body: t.outlineNote, auto: true }}
         count={parts.length}
         action={
           <span className="flex items-center gap-1">
@@ -63,7 +64,6 @@ export function TalkView() {
           </span>
         }
       >
-        <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{t.outlineNote}</p>
         {parts.length === 0 ? <EmptyOutline /> : null}
         {parts.map((part, index) => (
           <Row
@@ -348,8 +348,7 @@ function History({ limitS }: { limitS: number }) {
   const rehearsals = season.rehearsals;
   const points = [...rehearsals].reverse().map((rehearsal) => ({ label: whenText(rehearsal.at), value: rehearsal.totalS, note: rehearsal.audience }));
   return (
-    <Section label={h.title} count={rehearsals.length}>
-      <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{h.note}</p>
+    <Section info={{ id: "talk-history", body: h.note }} label={h.title} count={rehearsals.length}>
       {rehearsals.length === 0 ? <EmptyRow>{h.none}</EmptyRow> : null}
       {rehearsals.length >= 2 ? (
         <div className="px-1 pb-2">

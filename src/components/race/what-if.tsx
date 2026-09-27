@@ -44,6 +44,7 @@ export function WhatIf({ summary }: { summary: RaceSummary }) {
   return (
     <Section
       label={t.title}
+      info={{ id: "race-what-if", body: t.note }}
       action={
         changed ? (
           <Button variant="ghost" size="xs" onClick={() => setChange(null)}>
@@ -53,7 +54,6 @@ export function WhatIf({ summary }: { summary: RaceSummary }) {
       }
     >
       <div className="flex flex-col gap-4 px-2 pt-1 pb-3">
-        <p className="text-muted-foreground text-xs text-pretty">{t.note}</p>
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3">
             <Control label={t.mass} unit="g" value={now.massG} range={ranges.massG} digits={1} onChange={set("massG")} />

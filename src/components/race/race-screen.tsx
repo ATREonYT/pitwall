@@ -21,7 +21,7 @@ export function RaceScreen() {
     { value: "starts", label: t.tabs.starts },
   ];
   return (
-    <ViewTabs title={t.title} subtitle={t.blurb} tabs={tabs} defaultValue="time" actions={<LogRun />}>
+    <ViewTabs area="engineering" title={t.title} subtitle={t.blurb} tabs={tabs} defaultValue="time" actions={<LogRun />}>
       <ViewTab value="time">
         <TimeView />
       </ViewTab>

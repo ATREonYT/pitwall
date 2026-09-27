@@ -40,6 +40,13 @@ export interface ModelRecord {
   declaredUnit?: Unit;
   /** Set when somebody else made it, in which case it travels with the model. */
   credit?: Credit;
+  /** A still of the model as the viewer first frames it, shown while the file loads. */
+  poster?: string;
+}
+
+/** Where a shipped model's still lives: beside the file, as WebP (`pnpm site:graphics` makes them). */
+function posterOf(file: string): string {
+  return file.replace(/\.[a-z0-9]+$/i, ".webp");
 }
 
 export const SHOWCASE_ID = "showcase";
@@ -76,6 +83,8 @@ function read(): Stored {
 
 interface ModelState extends Stored {
   models: Record<string, ModelRecord>;
+  /** Stills of dropped files, taken the first time each was drawn, for as long as the file is kept. */
+  posters: Record<string, string>;
   ready: boolean;
   hydrate: () => void;
   /** The example model for a version, if it has one and nothing else is loaded. */
@@ -88,6 +97,9 @@ interface ModelState extends Stored {
   setNote: (versionId: string, node: string, note: string) => void;
   setRender: (versionId: string, dataUri: string | null) => void;
   setDecals: (versionId: string, decals: DecalSpec[]) => void;
+  setPoster: (versionId: string, dataUri: string) => void;
+  /** The still to show while a version's model loads, if there is one. */
+  posterFor: (versionId: string) => string | undefined;
 }
 
 /**
@@ -108,6 +120,7 @@ export const useModels = create<ModelState>((set, get) => {
   return {
     ...EMPTY,
     models: {},
+    posters: {},
     ready: false,
 
     hydrate: () => set({ ...read(), ready: true }),
@@ -129,6 +142,7 @@ export const useModels = create<ModelState>((set, get) => {
         size: [0, 0, 0],
         when: "",
         example: true,
+        poster: posterOf(example.file),
       };
     },
 
@@ -138,7 +152,10 @@ export const useModels = create<ModelState>((set, get) => {
         // metres ends up measured in millimetres, which is wrong by a factor of a thousand.
         const units = { ...state.units };
         delete units[record.versionId];
-        return { models: { ...state.models, [record.versionId]: record }, units };
+        // The last file's still is not a picture of this one.
+        const posters = { ...state.posters };
+        delete posters[record.versionId];
+        return { models: { ...state.models, [record.versionId]: record }, units, posters };
       }),
 
     clearModel: (versionId) =>
@@ -147,7 +164,9 @@ export const useModels = create<ModelState>((set, get) => {
         const existing = models[versionId];
         if (existing && !existing.example && existing.url.startsWith("blob:")) URL.revokeObjectURL(existing.url);
         delete models[versionId];
-        return { models };
+        const posters = { ...state.posters };
+        delete posters[versionId];
+        return { models, posters };
       }),
 
     setLoaded: (versionId, loaded) =>
@@ -181,6 +200,7 @@ export const useModels = create<ModelState>((set, get) => {
           size: [0, 0, 0],
           when: "",
           example: true,
+          poster: posterOf(showcase.file),
           credit: {
             title: showcase.title,
             artist: showcase.artist,
@@ -221,6 +241,13 @@ export const useModels = create<ModelState>((set, get) => {
     setDecals: (versionId, decals) => {
       set((state) => ({ decals: { ...state.decals, [versionId]: decals } }));
       persist();
+    },
+
+    setPoster: (versionId, dataUri) => set((state) => ({ posters: { ...state.posters, [versionId]: dataUri } })),
+
+    posterFor: (versionId) => {
+      const record = get().modelFor(versionId);
+      return record?.poster ?? get().posters[versionId];
     },
   };
 });

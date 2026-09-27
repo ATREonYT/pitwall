@@ -3,20 +3,23 @@
 import { MoreHorizontal } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { useState } from "react";
-import { NAV_ICONS } from "@/components/shell/nav-icons";
+import { AREA_ICONS, NAV_ICONS } from "@/components/shell/nav-icons";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { messages } from "@/lib/messages";
-import { BAR_ITEMS, MORE_ITEMS, MORE_KEYS, activeKey, isActive, type NavItem, type NavKey } from "@/lib/nav";
+import { AREAS, BAR_AREAS, MORE_ITEMS, activeArea, isActive } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 const itemClasses = "relative flex h-full w-full flex-col items-center justify-center gap-1 transition-colors duration-150 text-muted-foreground";
 
-/** Phone navigation: Today · Plan · Car · Chat · More, 56px plus the safe area (SPEC §3). More opens a sheet. */
+/**
+ * Phone navigation: Today · Plan · Engineering · Team · More, 56px plus the safe area (SPEC §3).
+ * The same five places as the desktop rail; More opens a sheet with the chat, the people and the
+ * settings.
+ */
 export function BottomBar({ pathname, className }: { pathname: string; className?: string }) {
   const t = messages.nav;
   const [moreOpen, setMoreOpen] = useState(false);
-  const current = activeKey(pathname);
-  const moreHoldsCurrent = current !== null && (MORE_KEYS as readonly NavKey[]).includes(current);
+  const area = activeArea(pathname);
 
   return (
     <>
@@ -47,46 +50,29 @@ export function BottomBar({ pathname, className }: { pathname: string; className
           </ul>
         </SheetContent>
       </Sheet>
-      <nav
-        aria-label={t.main}
-        data-testid="bottom-bar"
-        className={cn("pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 backdrop-blur-[2px]", className)}
-      >
+      <nav aria-label={t.main} data-testid="bottom-bar" className={cn("pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 backdrop-blur-[2px]", className)}>
         <ul className="grid h-14 grid-cols-5">
-          {BAR_ITEMS.map((item) => (
-            <li key={item.key}>
-              <BarLink item={item} active={isActive(pathname, item.href)} />
-            </li>
-          ))}
+          {BAR_AREAS.map((key) => {
+            const Icon = AREA_ICONS[key];
+            const active = area === key;
+            return (
+              <li key={key}>
+                <Link href={AREAS.find((entry) => entry.key === key)!.href!} aria-current={active ? "page" : undefined} className={cn(itemClasses, active && "text-brand-foreground")}>
+                  {active ? <span className="bg-brand/15 absolute inset-x-1.5 inset-y-1 rounded-lg" aria-hidden="true" /> : null}
+                  <Icon className="relative size-5" />
+                  <span className="relative max-w-full truncate px-0.5 text-[0.6875rem] font-medium">{t.areas[key]}</span>
+                </Link>
+              </li>
+            );
+          })}
           <li>
-            <button
-              type="button"
-              onClick={() => setMoreOpen(true)}
-              aria-expanded={moreOpen}
-              aria-haspopup="dialog"
-              className={cn(itemClasses, (moreOpen || moreHoldsCurrent) && "text-brand-foreground")}
-            >
+            <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-haspopup="dialog" className={cn(itemClasses, (moreOpen || area === "more") && "text-brand-foreground")}>
               <MoreHorizontal className="size-5" />
-              <span className="label-mono">{t.more}</span>
+              <span className="text-[0.6875rem] font-medium">{t.more}</span>
             </button>
           </li>
         </ul>
       </nav>
     </>
-  );
-}
-
-function BarLink({ item, active }: { item: NavItem; active: boolean }) {
-  const Icon = NAV_ICONS[item.key];
-  return (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      className={cn(itemClasses, active && "text-brand-foreground")}
-    >
-      {active ? <span className="bg-brand/15 absolute inset-x-2 inset-y-1 rounded-lg" aria-hidden="true" /> : null}
-      <Icon className="relative size-5" />
-      <span className="label-mono relative">{messages.nav[item.key]}</span>
-    </Link>
   );
 }

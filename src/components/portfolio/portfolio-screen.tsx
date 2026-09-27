@@ -67,6 +67,7 @@ export function PortfolioScreen() {
 
   return (
     <ViewTabs
+      area="enterprise"
       title={t.title}
       subtitle={t.blurb}
       tabs={tabs}

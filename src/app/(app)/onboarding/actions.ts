@@ -7,6 +7,7 @@ import { PG_NO_DATA_FOUND, pgErrorCode } from "@/lib/db/errors";
 import { createTeam, joinTeam } from "@/lib/db/queries/teams";
 import { isValidInviteCode, normalizeInviteCode } from "@/lib/invite-code";
 import { messages } from "@/lib/messages";
+import { isCountryCode } from "@/lib/regions";
 import { getUser } from "@/lib/supabase/server";
 import { setActiveTeamCookie } from "@/lib/team";
 
@@ -51,7 +52,7 @@ export async function joinTeamAction(_previous: FormState, formData: FormData): 
 
 const createTeamSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  country: z.string().regex(/^[A-Z]{2}$/),
+  country: z.string().regex(/^[A-Z]{2}$/).refine(isCountryCode),
   class: z.enum(["entry", "development", "professional"]),
   seasonLabel: z.string().trim().min(1).max(20),
   timezone: z.string().trim().min(1).max(64),

@@ -306,6 +306,7 @@ function MeasurementsSection({ version, ruleset }: { version: Version; ruleset: 
   return (
     <Section
       label={me.title}
+      info={{ id: "spec-measure", body: me.note, auto: true }}
       count={rows.length}
       action={
         pickable.length > 0 ? (
@@ -350,7 +351,6 @@ function MeasurementsSection({ version, ruleset }: { version: Version; ruleset: 
         ) : undefined
       }
     >
-      <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{me.note}</p>
       {cars.length === 0 ? <EmptyRow>{messages.car.cars.none}</EmptyRow> : null}
       {cars
         .filter((car) => !rows.some((row) => row.car.id === car.id))
@@ -407,6 +407,7 @@ function DeliverablesSection({ version }: { version: Version }) {
   return (
     <Section
       label={d.title}
+      info={{ id: "spec-deliverables", body: d.note }}
       count={season.deliverables.length}
       action={
         <QuickDialog
@@ -432,7 +433,6 @@ function DeliverablesSection({ version }: { version: Version }) {
         />
       }
     >
-      <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{d.note}</p>
       {season.deliverables.length === 0 ? <EmptyRow>{d.none}</EmptyRow> : null}
       {season.deliverables.map((item) => (
         <Row

@@ -10,20 +10,23 @@ interface UiState {
   drawer: Drawer;
   /** The command menu. One instance, mounted by the shell; buttons anywhere open it. */
   palette: boolean;
+  /** The menu was opened to ask the race engineer rather than to go somewhere. */
+  ask: boolean;
   /** The "what is where and which key does it" sheet, on ? and the help button. */
   help: boolean;
   open: (drawer: Exclude<Drawer, null>) => void;
   close: () => void;
-  setPalette: (open: boolean) => void;
+  setPalette: (open: boolean, ask?: boolean) => void;
   setHelp: (open: boolean) => void;
 }
 
 export const useUi = create<UiState>((set) => ({
   drawer: null,
   palette: false,
+  ask: false,
   help: false,
-  open: (drawer) => set({ drawer, palette: false, help: false }),
+  open: (drawer) => set({ drawer, palette: false, ask: false, help: false }),
   close: () => set({ drawer: null }),
-  setPalette: (palette) => set({ palette }),
+  setPalette: (palette, ask = false) => set({ palette, ask: palette && ask }),
   setHelp: (help) => set({ help }),
 }));

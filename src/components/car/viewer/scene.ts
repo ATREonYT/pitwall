@@ -161,8 +161,9 @@ export class CarScene {
 
   // ------------------------------------------------------------ loading
 
-  async load(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<LoadResult> {
-    const object = await loadObject(url, format, sidecars);
+  /** Reads a file into the scene. `onProgress` hears the bytes as they arrive; `total` is 0 when the server did not say. */
+  async load(url: string, format: ModelFormat, sidecars?: Sidecars, onProgress?: Progress): Promise<LoadResult> {
+    const object = await loadObject(url, format, sidecars, onProgress);
     this.clearModel();
 
     object.traverse((child) => {
@@ -216,7 +217,21 @@ export class CarScene {
 
     this.addGround();
     this.setView("iso", false);
+    await this.warm();
     return { parts, triangles, size: [size.x, size.y, size.z] };
+  }
+
+  /**
+   * Compiles every material before the first frame and draws it, so the car can fade in whole
+   * instead of stalling on its first frame while the shaders build.
+   */
+  private async warm() {
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } catch {
+      // Without it the first frame compiles them instead, which is only slower.
+    }
+    if (!this.disposed) this.renderer.render(this.scene, this.camera);
   }
 
   private clearModel() {
@@ -651,10 +666,10 @@ export class CarScene {
     this.renderer.render(this.scene, this.camera);
   };
 
-  /** A still of whatever is on screen, for the portfolio and the version card. */
-  snapshot(): string {
+  /** A still of whatever is on screen, for the portfolio and the version card, and the one shown while it loads again. */
+  snapshot(type = "image/png", quality?: number): string {
     this.renderer.render(this.scene, this.camera);
-    return this.renderer.domElement.toDataURL("image/png");
+    return this.renderer.domElement.toDataURL(type, quality);
   }
 
   dispose() {
@@ -755,10 +770,13 @@ function managerFor(sidecars?: Sidecars): THREE.LoadingManager {
   return manager;
 }
 
-async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars): Promise<THREE.Object3D> {
+type Progress = (loaded: number, total: number) => void;
+
+async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars, onProgress?: Progress): Promise<THREE.Object3D> {
   const manager = managerFor(sidecars);
+  const heard = onProgress ? (event: ProgressEvent) => onProgress(event.loaded, event.lengthComputable ? event.total : 0) : undefined;
   if (format === "glb" || format === "gltf") {
-    const gltf = await carLoader(manager).loadAsync(url);
+    const gltf = await carLoader(manager).loadAsync(url, heard);
     return gltf.scene;
   }
   if (format === "obj") {
@@ -773,9 +791,9 @@ async function loadObject(url: string, format: ModelFormat, sidecars?: Sidecars)
         // A missing or broken .mtl is not a reason to refuse the geometry.
       }
     }
-    return loader.loadAsync(url);
+    return loader.loadAsync(url, heard);
   }
-  const geometry = await new STLLoader(manager).loadAsync(url);
+  const geometry = await new STLLoader(manager).loadAsync(url, heard);
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x9aa7bd, metalness: 0.15, roughness: 0.55 }));
   mesh.name = "model";

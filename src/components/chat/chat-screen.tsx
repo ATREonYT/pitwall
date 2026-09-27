@@ -79,7 +79,6 @@ export function ChatScreen() {
       <PageHeader
         title={c.title}
         subtitle={c.blurb}
-        example
         actions={
           <Dialog>
             <DialogTrigger asChild>

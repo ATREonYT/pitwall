@@ -33,8 +33,7 @@ export function IdentityView() {
     <Screen>
       <div className="grid gap-(--screen-gap) xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <div className="flex flex-col gap-(--screen-gap)">
-          <Section label={id.colours} count={identity.colours.length} action={<ColourDialog />}>
-            <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{id.coloursNote}</p>
+          <Section info={{ id: "identity-colours", body: id.coloursNote, auto: true }} label={id.colours} count={identity.colours.length} action={<ColourDialog />}>
             {identity.colours.length === 0 ? <EmptyRow>{id.noColours}</EmptyRow> : null}
             {identity.colours.map((colour) => (
               <Row
@@ -60,8 +59,7 @@ export function IdentityView() {
           <DetailsSection />
         </div>
 
-        <Section label={id.follows} action={<span className="num text-muted-foreground text-[0.6875rem]">{fill(id.coverage, { done, total: IDENTITY_KEYS.length })}</span>}>
-          <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs text-pretty">{id.followsNote}</p>
+        <Section info={{ id: "identity-follows", body: id.followsNote }} label={id.follows} action={<span className="num text-muted-foreground text-[0.6875rem]">{fill(id.coverage, { done, total: IDENTITY_KEYS.length })}</span>}>
           <Meter value={done} max={IDENTITY_KEYS.length} tone={done === IDENTITY_KEYS.length ? "ok" : "brand"} className="mx-2 mb-1 h-1.5 w-auto" />
           {IDENTITY_KEYS.map((key) => (
             <Row

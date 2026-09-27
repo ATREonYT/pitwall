@@ -73,6 +73,7 @@ export function CarScreen() {
   ];
   return (
     <ViewTabs
+      area="engineering"
       title={t.title}
       subtitle={t.blurb}
       tabs={tabs}

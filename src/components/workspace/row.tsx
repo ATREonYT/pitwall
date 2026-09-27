@@ -1,18 +1,32 @@
 import Link from "@/lib/workspace-navigation";
 import type { ReactNode } from "react";
-import { messages } from "@/lib/messages";
+import { InfoTip } from "@/components/workspace/info-tip";
+import { fill, messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
+
+/** What a section is for, kept behind an information mark by its title; `auto` shows it once, on first use. */
+export interface SectionInfo {
+  id: string;
+  body: ReactNode;
+  auto?: boolean;
+}
 
 /**
  * A titled block of content. The panel and the whitespace around it do the separating, so nothing
- * inside needs a dividing line.
+ * inside needs a dividing line. What the section is for sits behind the mark by its title, not
+ * over its work.
  */
-export function Section({ label, count, action, children, className, flush = false }: { label?: string; count?: number; action?: ReactNode; children: ReactNode; className?: string; /** Content that draws its own surface, like a calendar or a chart. */ flush?: boolean }) {
+export function Section({ label, count, action, info, children, className, flush = false }: { label?: string; count?: number; action?: ReactNode; info?: SectionInfo; children: ReactNode; className?: string; /** Content that draws its own surface, like a calendar or a chart. */ flush?: boolean }) {
   return (
     <section className={cn("work-section flex flex-col gap-2", className)}>
       {label || action ? (
         <div className="flex h-7 items-center gap-2.5 px-1">
           {label ? <h2 className="section-title">{label}</h2> : null}
+          {label && info ? (
+            <InfoTip id={info.id} title={label} label={fill(messages.workspace.tip.about, { topic: label })} auto={info.auto} className="-ml-1.5 size-6">
+              {typeof info.body === "string" ? <p>{info.body}</p> : info.body}
+            </InfoTip>
+          ) : null}
           {typeof count === "number" ? <span className="num bg-accent/70 text-muted-foreground rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium">{count}</span> : null}
           {action ? <div className="ml-auto">{action}</div> : null}
         </div>

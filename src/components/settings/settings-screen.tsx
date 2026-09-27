@@ -46,7 +46,6 @@ export function SettingsScreen({ email, signOut }: { email?: string; signOut?: R
       <PageHeader
         title={t.title}
         subtitle={t.blurb}
-        example
         actions={
           <Button size="sm" disabled={!dirty} onClick={() => { updateProfile({ name: name.trim() }); toast.success(t.saved); }}>
             {t.save}

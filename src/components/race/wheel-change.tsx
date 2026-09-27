@@ -35,9 +35,8 @@ export function WheelChangeSection() {
   const name = (id: string) => memberById(season, id)?.name ?? "";
 
   return (
-    <Section label={t.title} count={changes.length}>
+    <Section info={{ id: "race-wheel", body: t.note }} label={t.title} count={changes.length}>
       <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
-        <p className="text-muted-foreground text-xs text-pretty">{t.note}</p>
         {startedAt !== null ? (
           <div className="bg-accent/40 flex items-center justify-between gap-3 rounded-xl px-3 py-3" aria-live="polite">
             <span className="flex flex-col">

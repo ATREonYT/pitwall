@@ -31,6 +31,7 @@ export function FrictionSection({ summary }: { summary: RaceSummary }) {
   return (
     <Section
       label={f.title}
+      info={{ id: "race-friction", body: f.note }}
       count={season.frictionTests.length || undefined}
       action={
         <QuickDialog
@@ -71,7 +72,6 @@ export function FrictionSection({ summary }: { summary: RaceSummary }) {
     >
       <div className="flex flex-col gap-2 px-2 py-2">
         <p className="text-sm text-pretty">{summary.friction ? fill(f.measured, { value: summary.friction.value.toFixed(3), count: summary.friction.count }) : fill(f.assumed, { version: version?.name ?? "", value: TYPICAL_FRICTION.toFixed(3) })}</p>
-        <p className="text-muted-foreground text-xs text-pretty">{f.note}</p>
       </div>
       {wheels.map((wheel) => (
         <Callout key={wheel.wheel} tone="warn" icon={<TriangleAlert className="text-warn size-4" />}>

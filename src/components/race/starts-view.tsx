@@ -32,9 +32,8 @@ export function StartsView() {
   return (
     <SplitScreen
       main={
-        <Section label={t.lights.title}>
+        <Section info={{ id: "race-lights", body: t.lights.body, auto: true }} label={t.lights.title}>
           <div className="flex flex-col gap-5 px-2 py-2">
-            <p className="text-muted-foreground max-w-xl text-[0.8125rem] leading-relaxed text-pretty">{t.lights.body}</p>
             <StartLights who={me.name} onGo={recordStart} />
             <StatStrip className="justify-center">
               <Stat label={t.lights.yourBest} value={clean.length ? Math.min(...clean) : "–"} unit={clean.length ? "ms" : undefined} />
@@ -46,7 +45,7 @@ export function StartsView() {
       }
       rail={
         <>
-        <Section label={t.starters.title} count={summary.starters.length}>
+        <Section info={{ id: "race-starters", body: t.starters.note }} label={t.starters.title} count={summary.starters.length}>
           <ul className="flex flex-col">
             {summary.starters.map((starter) => {
               const recommended = summary.bestStarter?.memberId === starter.memberId;
@@ -74,7 +73,6 @@ export function StartsView() {
               );
             })}
           </ul>
-          <p className="text-muted-foreground px-2 pt-2 pb-1 text-xs text-pretty">{t.starters.note}</p>
         </Section>
         <WheelChangeSection />
         </>

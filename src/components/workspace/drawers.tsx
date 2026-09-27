@@ -13,7 +13,8 @@ import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
 import { Segmented } from "@/components/charts/segmented";
 import { fill, messages } from "@/lib/messages";
-import { isOpen, milestoneById, milestoneProgress, taskById, tasksForMilestone, workload } from "@/lib/season/derive";
+import { dayKey, daysBetween } from "@/lib/season/calendar";
+import { addDays, isOpen, milestoneById, milestoneProgress, taskById, tasksForMilestone, todayDate, workload } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Id, TaskStatus } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
@@ -396,9 +397,11 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
   const [title, setTitle] = useState("");
   // A team with no milestones yet gets one made for the task (see addTask), so the choice is hidden.
   const [milestone, setMilestone] = useState<Id>(milestoneId ?? season.milestones.find((entry) => entry.end >= season.team.week)?.id ?? season.milestones[0]?.id ?? "");
-  const [assignee, setAssignee] = useState<Id | null>(season.me);
+  // Nobody by default: a task is handed to someone on purpose, not because they happened to write it.
+  const [assignee, setAssignee] = useState<Id | null>(null);
   const [estimate, setEstimate] = useState(30);
   const [due, setDue] = useState(dueInDays ?? 7);
+  const today = todayDate(season);
   return (
     <Frame open title={t.newTask.title} kicker={t.newTask.hint} description={t.newTask.title}>
       <form
@@ -436,7 +439,7 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
               .filter((member) => member.role !== "teacher")
               .map((member) => (
                 <option key={member.id} value={member.id} className="bg-popover">
-                  {member.name}
+                  {member.id === season.me ? fill(t.newTask.you, { name: member.name }) : member.name}
                 </option>
               ))}
           </select>
@@ -446,8 +449,23 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
           <span className="text-muted-foreground text-xs">min</span>
         </Line>
         <Line label={t.task.due}>
-          <input type="number" min={0} value={due} onChange={(event) => setDue(Number(event.target.value))} className="num focus-visible:border-brand h-8 w-20 rounded-sm border bg-transparent px-2 text-right text-[0.8125rem] outline-none" />
-          <span className="text-muted-foreground text-xs">{t.newTask.dueUnit}</span>
+          <span className="flex flex-col gap-1 py-1">
+            <input
+              type="date"
+              aria-label={t.task.due}
+              aria-describedby="new-task-due-hint"
+              value={dayKey(addDays(today, due))}
+              min={dayKey(today)}
+              onChange={(event) => {
+                const picked = new Date(`${event.target.value}T00:00:00Z`);
+                if (!Number.isNaN(picked.getTime())) setDue(Math.max(0, daysBetween(today, picked)));
+              }}
+              className="num focus-visible:border-brand h-8 w-40 rounded-sm border bg-transparent px-2 text-[0.8125rem] outline-none"
+            />
+            <span id="new-task-due-hint" className="text-muted-foreground text-xs">
+              {due === 0 ? t.newTask.fromNow.today : due === 1 ? t.newTask.fromNow.tomorrow : fill(t.newTask.fromNow.days, { count: due })}
+            </span>
+          </span>
         </Line>
         <div className="mt-auto flex justify-end border-t px-5 py-3">
           <Button type="submit" size="sm" disabled={!title.trim()}>

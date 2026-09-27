@@ -17,6 +17,7 @@ const t = messages.screens.pitch;
 export function PitchScreen() {
   return (
     <ViewTabs
+      area="enterprise"
       title={t.title}
       subtitle={t.blurb}
       tabs={[

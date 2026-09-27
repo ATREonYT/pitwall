@@ -1,18 +1,21 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Bot, Search } from "lucide-react";
 import { useRouter } from "@/lib/workspace-navigation";
 import { useEffect, useMemo, useState } from "react";
-import { NAV_ICONS } from "@/components/shell/nav-icons";
+import { NAV_ICONS, SECTION_ICONS } from "@/components/shell/nav-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { messages } from "@/lib/messages";
-import { RAIL_ITEMS } from "@/lib/nav";
+import { askHref, engineerSuggestions, useCanAsk } from "@/components/workspace/race-engineer";
+import { fill, messages } from "@/lib/messages";
+import { AREA_SECTIONS, RAIL_ITEMS } from "@/lib/nav";
+import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { lettersOn } from "@/lib/season/prefs";
 import { cn } from "@/lib/utils";
 import { ClipboardPen, Plus } from "lucide-react";
 
 const t = messages.workspace.command;
+const a = messages.screens.today.ask;
 
 interface Command {
   id: string;
@@ -25,11 +28,18 @@ interface Command {
 /**
  * The command menu, opened with ⌘K or Ctrl+K, and "g" then a letter to jump to a section,
  * the way Linear does it. Every section is reachable from here; actions arrive with their tickets.
+ *
+ * It is also where the race engineer is asked. Anything typed can be sent to it as a question, and
+ * the Ask button opens the menu ready for one, with two questions about the team's own car. A
+ * question opens the rules check with it typed in, so nothing is spent until it is sent there.
  */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const asking = useUi((state) => state.ask);
+  const canAsk = useCanAsk();
+  const season = useSeason((state) => state.season);
 
   const openDrawer = useUi((state) => state.open);
   const commands = useMemo<Command[]>(
@@ -43,13 +53,28 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         icon: NAV_ICONS[item.key],
         run: () => router.push(item.href),
       })),
+      // Engineering's places inside the car's page, so the aero or the rules check can be found by name.
+      ...AREA_SECTIONS.engineering
+        .filter((section) => section.tab !== null)
+        .map((section) => ({
+          id: `section-${section.key}`,
+          label: `${t.goTo} ${messages.nav.sections[section.key]}`,
+          icon: SECTION_ICONS[section.key],
+          run: () => router.push(section.href),
+        })),
     ],
     [router, openDrawer],
   );
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? commands.filter((command) => command.label.toLowerCase().includes(q)) : commands;
-  }, [commands, query]);
+    const question = query.trim();
+    const ask: Command[] = canAsk && question.length >= 3 ? [{ id: "ask", label: fill(a.askThis, { question }), icon: Bot, run: () => router.push(askHref(question)) }] : [];
+    if (asking) {
+      const suggested: Command[] = question ? [] : engineerSuggestions(season).map((text, index) => ({ id: `suggested-${index}`, label: text, icon: Bot, run: () => router.push(askHref(text)) }));
+      return [...ask, ...suggested];
+    }
+    return [...(q ? commands.filter((command) => command.label.toLowerCase().includes(q)) : commands), ...ask];
+  }, [commands, query, asking, canAsk, season, router]);
 
   useEffect(() => {
     if (!open) {
@@ -88,14 +113,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 choose(matches[active]);
               }
             }}
-            placeholder={t.placeholder}
-            aria-label={t.title}
+            placeholder={asking ? a.placeholder : canAsk ? t.placeholderAsk : t.placeholder}
+            aria-label={asking ? a.button : t.title}
             className="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
           />
           <kbd className="label-mono text-muted-foreground rounded border px-1.5 py-0.5 text-[0.625rem]">esc</kbd>
         </div>
-        <ul role="listbox" aria-label={t.title} className="max-h-72 overflow-y-auto py-1">
-          {matches.length === 0 ? <li className="text-muted-foreground px-4 py-3 text-sm">{t.empty}</li> : null}
+        <ul role="listbox" aria-label={asking ? a.button : t.title} className="max-h-72 overflow-y-auto py-1">
+          {matches.length === 0 ? <li className="text-muted-foreground px-4 py-3 text-sm">{asking ? a.placeholder : t.empty}</li> : null}
           {matches.map((command, index) => {
             const Icon = command.icon;
             return (
@@ -114,6 +139,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             );
           })}
         </ul>
+        {asking ? <p className="text-muted-foreground border-t px-4 py-2.5 text-xs text-pretty">{a.note}</p> : null}
       </DialogContent>
     </Dialog>
   );

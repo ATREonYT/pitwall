@@ -5,6 +5,7 @@ import { BookCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { InfoTip } from "@/components/workspace/info-tip";
 import { Section } from "@/components/workspace/row";
 import { Pill } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
@@ -87,8 +88,10 @@ export function RulesPanel() {
           </select>
           {/* A new set is a new form: nothing typed against the last one carries over. */}
           <RulesDialog key={chosen.id} ruleset={ruleset} editable={editable} />
+          <InfoTip id="ruleset-basis" title={chosen.name} label={fill(messages.workspace.tip.about, { topic: chosen.name })}>
+            <p>{chosen.basis}</p>
+          </InfoTip>
         </div>
-        <p className="text-muted-foreground text-xs text-pretty">{chosen.basis}</p>
         {confirmed ? (
           <p className="text-ok text-xs text-pretty">{fill(t.confirmedBy, { name: who, date: dayLabel(new Date(confirmed.at)), document: confirmed.document })}</p>
         ) : (

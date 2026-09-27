@@ -180,12 +180,7 @@ export function TimeView() {
             </Callout>
           ) : null}
 
-          <Section label={t.leversTitle} count={rows.length}>
-            <div className="flex flex-col gap-1 px-2 pt-1 pb-2">
-              <p className="text-muted-foreground text-xs text-pretty">
-                {fill(t.leversNote, { version: current.version.name })} {gap > 0 ? fill(t.leversScale, { gap: secs(gap) }) : null}
-              </p>
-            </div>
+          <Section label={t.leversTitle} count={rows.length} info={{ id: "race-levers", auto: true, body: <p>{fill(t.leversNote, { version: current.version.name })} {gap > 0 ? fill(t.leversScale, { gap: secs(gap) }) : null}</p> }}>
             <ol className="flex flex-col">
               {rows.map((row, index) =>
                 index >= shown ? (

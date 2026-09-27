@@ -51,6 +51,7 @@ export function AeroView() {
         <>
           <Section
             label={t.title}
+            info={{ id: "aero", body: t.note, auto: true }}
             count={season.aero.length}
             action={
               <QuickDialog
@@ -87,7 +88,6 @@ export function AeroView() {
               />
             }
           >
-            <p className="text-muted-foreground px-2 pt-1 pb-2 text-xs text-pretty">{t.note}</p>
             <div className="text-muted-foreground hidden grid-cols-[minmax(0,1fr)_7rem_5rem_4.5rem_8rem] gap-3 px-3 py-1.5 md:grid">
               <span className="col-head">{t.columns.version}</span>
               <span className="col-head text-right">{t.columns.drag}</span>

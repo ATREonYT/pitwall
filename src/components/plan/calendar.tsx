@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, Bell, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Flag, Hammer, Info, ListChecks, Megaphone, Plus, Trophy } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, Bell, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Flag, Hammer, ListChecks, Megaphone, Plus, Trophy } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import Link from "@/lib/workspace-navigation";
 import { HeadStart } from "@/components/plan/head-start";
 import { Button } from "@/components/ui/button";
+import { InfoTip } from "@/components/workspace/info-tip";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Section } from "@/components/workspace/row";
 import { Pill, Who } from "@/components/workspace/status";
@@ -19,8 +20,6 @@ import { cn } from "@/lib/utils";
 
 const t = messages.screens.plan.calendar;
 const off = messages.screens.settings.blackoutDialog;
-/** Where the "how it works" note remembers it was read, per browser. */
-const HOW_KEY = "pitwall.calendar.how";
 /** Entries written out in a day on a wide screen before "+ more"; a phone shows marks instead. */
 const IN_CELL = 3;
 
@@ -56,40 +55,13 @@ function longDate(date: Date): string {
 }
 
 /**
- * Whether the short note on how the calendar works is out of the way. "Got it" is remembered in
- * this browser; opening it again from the month's header lasts for the visit.
- */
-function useHowRead(): [boolean, (read: boolean) => void] {
-  const [read, setRead] = useState(true);
-  useEffect(() => {
-    try {
-      setRead(window.localStorage.getItem(HOW_KEY) === "read");
-    } catch {
-      setRead(false);
-    }
-  }, []);
-  return [
-    read,
-    (value) => {
-      setRead(value);
-      if (!value) return;
-      try {
-        window.localStorage.setItem(HOW_KEY, "read");
-      } catch {
-        // Read for this visit only.
-      }
-    },
-  ];
-}
-
-/**
  * The season as a calendar rather than a chart: a month you can page through with the season's
  * week numbers down the side, a fortnight of what is actually coming, and the day-before reminder
  * that is the only one worth having. The month takes the full width until a screen is wide enough
  * for the day beside it, so what is on each day can be read in the grid itself; the key sits above
  * the grid, exam weeks are shaded across every day they cover, and the day you pick is where you
- * add to it. A team at the start of its season sees how to get ahead, and how the calendar works
- * until it says it has read it.
+ * add to it. A team at the start of its season sees how to get ahead; how the calendar works waits
+ * behind the month's information mark, which opens by itself the first time.
  */
 export function CalendarTab() {
   const season = useSeason((state) => state.season);
@@ -98,7 +70,6 @@ export function CalendarTab() {
   const [month, setMonth] = useState(() => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)));
   const [picked, setPicked] = useState<Date>(today);
   const [who, setWho] = useState<"all" | "me">("all");
-  const [howRead, setHowRead] = useHowRead();
   const dayPanel = useRef<HTMLDivElement>(null);
   const teacher = season.members.find((member) => member.id === season.me)?.role === "teacher";
   const unplanned = isUnplanned(season);
@@ -169,29 +140,15 @@ export function CalendarTab() {
       {/* Only when there is something to act on: an empty reminder is one more box between you and the month. */}
       {tomorrow.length > 0 || late.length > 0 ? <Reminder count={tomorrow.length} late={late.length} items={tomorrow} onOpen={open} /> : null}
 
-      {howRead ? null : (
-        <div id="calendar-how" className="bg-panel border-border/50 flex items-start gap-3 rounded-xl border px-4 py-3.5">
-          <Info className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h2 className="text-sm font-semibold">{t.how.title}</h2>
-            <p className="text-muted-foreground max-w-[80ch] text-sm text-pretty">{t.how.body}</p>
-          </div>
-          <Button size="xs" variant="outline" onClick={() => setHowRead(true)}>
-            {t.how.hide}
-          </Button>
-        </div>
-      )}
-
       <div className="grid items-start gap-(--screen-gap) 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Section
           flush
           label={`${t.months[month.getUTCMonth()]} ${month.getUTCFullYear()}`}
           action={
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="xs" onClick={() => setHowRead(!howRead)} aria-expanded={!howRead} aria-controls={howRead ? undefined : "calendar-how"} className="text-muted-foreground">
-                <Info />
-                <span className="sr-only sm:not-sr-only">{t.how.open}</span>
-              </Button>
+              <InfoTip id="calendar" title={t.how.title} align="end" auto>
+                <p>{t.how.body}</p>
+              </InfoTip>
               <Button variant="ghost" size="xs" onClick={() => setMonth(addMonths(month, -1))} aria-label={t.prev}>
                 <ChevronLeft />
               </Button>

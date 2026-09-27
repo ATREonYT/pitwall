@@ -1,16 +1,21 @@
 /**
  * Product navigation (SPEC §3). Pure data so the shell and its tests share one source.
+ *
+ * Five places at the top: Today, Plan, Engineering, Team and More. Engineering is the car and the
+ * track, from the build to the race; Team is everything the judges see besides the car, from the
+ * money to the portfolio; More keeps the chat, the people and the settings. Every page keeps the
+ * address it always had, so a link made before still lands where it did.
  */
 export type NavKey = "today" | "plan" | "car" | "race" | "money" | "marketing" | "pitch" | "portfolio" | "chat" | "team" | "settings";
 
 export interface NavItem {
   key: NavKey;
   href: `/app/${NavKey}`;
-  /** The letter after "g" that jumps here. Unique per section. */
+  /** The letter after "g" that jumps here. Unique per page. */
   shortcut: string;
 }
 
-/** Every section in IA order. The desktop rail shows all of them. */
+/** Every page, in the order the navigation reads. Search, the shortcuts and the breadcrumb use it. */
 export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "today", href: "/app/today", shortcut: "t" },
   { key: "plan", href: "/app/plan", shortcut: "p" },
@@ -25,34 +30,95 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "settings", href: "/app/settings", shortcut: "s" },
 ];
 
-export type NavGroupKey = "build" | "enterprise" | "people";
+export type AreaKey = "today" | "plan" | "engineering" | "enterprise" | "more";
+/** The areas made of several places, each with a row that moves between them. */
+export type SectionArea = "engineering" | "enterprise";
 
-/** The rail in three groups: the car and its season, the enterprise side, the people. */
-export const RAIL_GROUPS: readonly { key: NavGroupKey; keys: readonly NavKey[]; items: readonly NavItem[] }[] = (
-  [
-    { key: "build", keys: ["today", "plan", "car", "race"] },
-    { key: "enterprise", keys: ["money", "marketing", "pitch", "portfolio"] },
-    { key: "people", keys: ["chat", "team", "settings"] },
-  ] as const
-).map((group) => ({ ...group, items: group.keys.map((key) => RAIL_ITEMS.find((item) => item.key === key)!) }));
+export interface Area {
+  key: AreaKey;
+  pages: readonly NavKey[];
+  /** Where the area opens. More has no page of its own: it only holds the others. */
+  href: string | null;
+}
 
-/** Phone bottom bar: four direct slots; the fifth is "More" (SPEC §3). */
-export const BAR_KEYS = ["today", "plan", "car", "chat"] as const satisfies readonly NavKey[];
+/** The five places at the top of the navigation, in order. */
+export const AREAS: readonly Area[] = [
+  { key: "today", pages: ["today"], href: "/app/today" },
+  { key: "plan", pages: ["plan"], href: "/app/plan" },
+  { key: "engineering", pages: ["car", "race"], href: "/app/car" },
+  { key: "enterprise", pages: ["money", "marketing", "pitch", "portfolio"], href: "/app/money" },
+  { key: "more", pages: ["chat", "team", "settings"], href: null },
+];
 
-/** Sections behind "More" on phones. */
-export const MORE_KEYS = ["race", "money", "marketing", "pitch", "portfolio", "team", "settings"] as const satisfies readonly NavKey[];
+export type SectionKey = "build" | "versions" | "aero" | "viewer" | "spec" | "workshop" | "race" | "money" | "marketing" | "pitch" | "portfolio";
+
+/** One place inside an area: a page, or one view of a page that holds several. */
+export interface Section {
+  key: SectionKey;
+  page: NavKey;
+  /** The page's `?tab=` for this place; null for the view the page opens on. */
+  tab: string | null;
+  href: string;
+}
+
+export const AREA_SECTIONS: Record<SectionArea, readonly Section[]> = {
+  engineering: [
+    { key: "build", page: "car", tab: null, href: "/app/car" },
+    { key: "versions", page: "car", tab: "versions", href: "/app/car?tab=versions" },
+    { key: "aero", page: "car", tab: "aero", href: "/app/car?tab=aero" },
+    { key: "viewer", page: "car", tab: "viewer", href: "/app/car?tab=viewer" },
+    { key: "spec", page: "car", tab: "spec", href: "/app/car?tab=spec" },
+    { key: "workshop", page: "car", tab: "workshop", href: "/app/car?tab=workshop" },
+    { key: "race", page: "race", tab: null, href: "/app/race" },
+  ],
+  enterprise: [
+    { key: "money", page: "money", tab: null, href: "/app/money" },
+    { key: "marketing", page: "marketing", tab: null, href: "/app/marketing" },
+    { key: "pitch", page: "pitch", tab: null, href: "/app/pitch" },
+    { key: "portfolio", page: "portfolio", tab: null, href: "/app/portfolio" },
+  ],
+};
+
+/** Phone bottom bar: the four places with pages of their own, then More (SPEC §3). */
+export const BAR_AREAS = ["today", "plan", "engineering", "enterprise"] as const satisfies readonly AreaKey[];
+
+/** What More holds, on every screen size. */
+export const MORE_KEYS = ["chat", "team", "settings"] as const satisfies readonly NavKey[];
 
 const BY_KEY = Object.fromEntries(RAIL_ITEMS.map((item) => [item.key, item])) as Record<NavKey, NavItem>;
 
-export const BAR_ITEMS: readonly NavItem[] = BAR_KEYS.map((key) => BY_KEY[key]);
 export const MORE_ITEMS: readonly NavItem[] = MORE_KEYS.map((key) => BY_KEY[key]);
 
-/** True when `pathname` is the section itself or anything under it. */
+/** True when `pathname` is the page itself or anything under it. */
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The section that owns `pathname`, or null outside the product. */
+/** The page that owns `pathname`, or null outside the product. */
 export function activeKey(pathname: string): NavKey | null {
   return RAIL_ITEMS.find((item) => isActive(pathname, item.href))?.key ?? null;
+}
+
+/** The area a page belongs to. */
+export function areaOf(key: NavKey): AreaKey {
+  return AREAS.find((area) => area.pages.includes(key))!.key;
+}
+
+/** The area that owns `pathname`, or null outside the product. */
+export function activeArea(pathname: string): AreaKey | null {
+  const key = activeKey(pathname);
+  return key ? areaOf(key) : null;
+}
+
+/**
+ * The place in an area that `pathname` and its `?tab=` point at. A page's own sub-pages belong to
+ * the view they open from: a car version's page is part of Versions.
+ */
+export function activeSection(area: SectionArea, pathname: string, tab: string | null): Section | null {
+  const page = activeKey(pathname);
+  const sections = AREA_SECTIONS[area].filter((section) => section.page === page);
+  if (sections.length === 0) return null;
+  if (sections.length === 1) return sections[0]!;
+  if (page === "car" && pathname !== "/app/car") return sections.find((section) => section.tab === "versions") ?? sections[0]!;
+  return sections.find((section) => section.tab === tab) ?? sections.find((section) => section.tab === null) ?? sections[0]!;
 }
