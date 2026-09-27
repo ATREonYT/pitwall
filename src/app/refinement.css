@@ -320,3 +320,5 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.session-live{animation:none}}
 /* Who else is here sits just before the sample notice, both at the bar's right. */
 @media(min-width:768px){.workspace-bar>ul+.preview-notice{margin-left:12px}}
+/* Printing one piece of the page (a weekly update, a sponsor report): only it goes to paper. */
+@media print{body.printing-one *{visibility:hidden!important}body.printing-one [data-printing=true],body.printing-one [data-printing=true] *{visibility:visible!important}body.printing-one [data-printing=true]{position:absolute;inset:0 auto auto 0;width:100%;max-width:none;border:0;box-shadow:none}}

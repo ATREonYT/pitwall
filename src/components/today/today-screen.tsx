@@ -8,6 +8,7 @@ import { NeedsYou } from "@/components/today/needs-you";
 import { NextMove } from "@/components/today/next-move";
 import { RacePulse } from "@/components/today/race-pulse";
 import { SeasonLine } from "@/components/today/season-card";
+import { ShareApprovals } from "@/components/share/approvals";
 import { WeekCard } from "@/components/today/week-card";
 import { GettingStarted, useSetupOpen } from "@/components/tour/getting-started";
 import { HeadStart } from "@/components/plan/head-start";
@@ -67,7 +68,10 @@ export function TodayScreen({ className }: { className?: string }) {
             <RacePulse />
           </div>
           {teacher ? (
-            <WeekCard />
+            <>
+              <ShareApprovals />
+              <WeekCard />
+            </>
           ) : (
             <>
               {/* A stint under way is the "now"; the next move waits under it. */}

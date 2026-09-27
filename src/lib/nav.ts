@@ -3,10 +3,11 @@
  *
  * Five places at the top: Today, Plan, Engineering, Team and More. Engineering is the car and the
  * track, from the build to the race; Team is everything the judges see besides the car, from the
- * money to the portfolio; More keeps the chat, the people and the settings. Every page keeps the
+ * money to the portfolio, and what the team shares outside itself; More keeps the chat, the people
+ * and the settings. Every page keeps the
  * address it always had, so a link made before still lands where it did.
  */
-export type NavKey = "today" | "plan" | "car" | "race" | "money" | "marketing" | "pitch" | "portfolio" | "chat" | "team" | "settings";
+export type NavKey = "today" | "plan" | "car" | "race" | "money" | "marketing" | "pitch" | "portfolio" | "share" | "chat" | "team" | "settings";
 
 export interface NavItem {
   key: NavKey;
@@ -25,6 +26,7 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: "marketing", href: "/app/marketing", shortcut: "k" },
   { key: "pitch", href: "/app/pitch", shortcut: "i" },
   { key: "portfolio", href: "/app/portfolio", shortcut: "f" },
+  { key: "share", href: "/app/share", shortcut: "o" },
   { key: "chat", href: "/app/chat", shortcut: "h" },
   { key: "team", href: "/app/team", shortcut: "e" },
   { key: "settings", href: "/app/settings", shortcut: "s" },
@@ -46,11 +48,11 @@ export const AREAS: readonly Area[] = [
   { key: "today", pages: ["today"], href: "/app/today" },
   { key: "plan", pages: ["plan"], href: "/app/plan" },
   { key: "engineering", pages: ["car", "race"], href: "/app/car" },
-  { key: "enterprise", pages: ["money", "marketing", "pitch", "portfolio"], href: "/app/money" },
+  { key: "enterprise", pages: ["money", "marketing", "pitch", "portfolio", "share"], href: "/app/money" },
   { key: "more", pages: ["chat", "team", "settings"], href: null },
 ];
 
-export type SectionKey = "build" | "versions" | "aero" | "viewer" | "spec" | "workshop" | "race" | "money" | "marketing" | "pitch" | "portfolio";
+export type SectionKey = "build" | "versions" | "aero" | "viewer" | "spec" | "workshop" | "race" | "money" | "marketing" | "pitch" | "portfolio" | "share";
 
 /** One place inside an area: a page, or one view of a page that holds several. */
 export interface Section {
@@ -76,6 +78,7 @@ export const AREA_SECTIONS: Record<SectionArea, readonly Section[]> = {
     { key: "marketing", page: "marketing", tab: null, href: "/app/marketing" },
     { key: "pitch", page: "pitch", tab: null, href: "/app/pitch" },
     { key: "portfolio", page: "portfolio", tab: null, href: "/app/portfolio" },
+    { key: "share", page: "share", tab: null, href: "/app/share" },
   ],
 };
 

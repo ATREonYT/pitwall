@@ -13,6 +13,7 @@ import {
   MoreHorizontal,
   Presentation,
   Settings2,
+  Share2,
   Timer,
   Users,
   Wallet,
@@ -31,6 +32,7 @@ export const NAV_ICONS: Record<NavKey, LucideIcon> = {
   marketing: Megaphone,
   pitch: Presentation,
   portfolio: FolderOpen,
+  share: Share2,
   chat: MessageSquare,
   team: Users,
   settings: Settings2,
@@ -56,4 +58,5 @@ export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   marketing: Megaphone,
   pitch: Presentation,
   portfolio: FolderOpen,
+  share: Share2,
 };

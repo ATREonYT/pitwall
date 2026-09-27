@@ -13,6 +13,7 @@
     "marketing": "Marketing",
     "pitch": "Presentation",
     "portfolio": "Portfolio",
+    "share": "Share",
     "chat": "Chat",
     "team": "People",
     "settings": "Settings",
@@ -29,7 +30,8 @@
       "money": "Money",
       "marketing": "Marketing",
       "pitch": "Presentation",
-      "portfolio": "Portfolio"
+      "portfolio": "Portfolio",
+      "share": "Share"
     },
     "moreSheet": "More",
     "closeMore": "Close",
@@ -380,6 +382,10 @@
           "finished": "Set up in {minutes} min"
         }
       }
+    },
+    "share": {
+      "title": "Share",
+      "blurb": "What the team shows outside itself: a public page, a private link for a judge or a teacher, and updates to send."
     },
     "plan": {
       "title": "Plan",
@@ -2737,6 +2743,7 @@
         "marketing": "What the team has done to be known: the plan by phase, the channel's figures week by week, the posts, and what each sponsor is owed.",
         "pitch": "The presentation timed part by part, the judges' questions, the stand and the team's look.",
         "portfolio": "The evidence you are collecting and the gaps still open.",
+        "share": "A public page for the team, a private link for a judge or a teacher, the weekly update, sponsor reports and the race card.",
         "chat": "Talk to the team, and run a command to change the plan without leaving the thread.",
         "team": "The people on the team, what they carry, and the code that lets someone in.",
         "settings": "Your name, when you cannot work, and when we may interrupt you."
@@ -4956,6 +4963,147 @@
         "Tools: screwdrivers, tape, cable ties",
         "Team clothing"
       ]
+    }
+  },
+  "share": {
+    "title": "Share",
+    "blurb": "What the team shows outside itself: a public page, a private link for a judge or a teacher, and updates to send.",
+    "powered": "Powered by SubOne",
+    "safety": "Nothing shared from here shows anyone's name, a photo, the chat, money or contact details. A link works once a teacher or mentor on the team has approved it.",
+    "common": {
+      "eventWeeks": "{event} in {weeks} weeks",
+      "eventDays": "{event} in {days} days",
+      "eventPast": "{event} is behind the team"
+    },
+    "links": {
+      "profileTitle": "Public page",
+      "profileBody": "The car, the sponsors and how the season is going, for anyone with the link: parents, the school, sponsors, other teams.",
+      "reviewTitle": "Link for a judge or a teacher",
+      "reviewBody": "A private look at the portfolio, the plan and the car's figures, as the judges will see them. It ends after 14 days.",
+      "make": "Make a link",
+      "makeAgain": "Make another",
+      "waiting": "Waiting for a teacher or mentor to approve it",
+      "approve": "Approve",
+      "approved": "Approved. The link works now.",
+      "live": "Live",
+      "ends": "Ends {date}",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "open": "Open",
+      "stop": "Stop sharing",
+      "stopped": "Link stopped. It shows nothing now.",
+      "none": "Not shared",
+      "noAdult": "A teacher or mentor needs to be on the team before anything is shared outside it. Invite one from People.",
+      "notYours": "The team manager or a teacher can make a link.",
+      "sample": "In the sample, the links open the sample team's pages.",
+      "failed": "That did not work. Try again in a moment.",
+      "waitingFor": "{count} links wait for your approval",
+      "waitingForOne": "A link waits for your approval"
+    },
+    "weekly": {
+      "title": "{team}: week {week}",
+      "subtitle": "Week {week} of {total} · {event}",
+      "heading": "Weekly update",
+      "body": "The week in a few lines, for parents, the school newsletter or the team's own channel. No names: read it through before it goes.",
+      "thisWeek": "This week",
+      "car": "The car",
+      "next": "Next",
+      "thanks": "With thanks",
+      "done": "{count} things finished: {titles}",
+      "doneOne": "One thing finished: {titles}",
+      "andMore": ", and {count} more",
+      "parts": "In the workshop: {parts}",
+      "part": "{part} {stage}",
+      "runs": "{count} runs on the track, the quickest {best} s",
+      "runsOne": "One run on the track, {best} s",
+      "quiet": "A quieter week, spent on the work in hand.",
+      "best": "Best time so far {time} s, on {version}",
+      "gained": "{time} s quicker than the first version",
+      "coming": "Due in the week ahead: {titles}",
+      "milestone": "Next milestone: {title}, week {week}",
+      "thanksLine": "Thank you to {names} for their support.",
+      "copy": "Copy the text",
+      "copied": "Copied",
+      "print": "Print or save as PDF"
+    },
+    "sponsor": {
+      "heading": "Sponsor report",
+      "body": "How the season is going, for one sponsor: what their support went to and what the team promised them.",
+      "pick": "Sponsor",
+      "none": "Sponsors show here once they have pledged.",
+      "title": "{sponsor} and {team}",
+      "subtitle": "Season report, week {week}",
+      "yours": "Your support",
+      "support": "{what}, for this season's car",
+      "promised": "What we promised",
+      "promiseDone": "{label}: done",
+      "promiseOpen": "{label}: still to come",
+      "car": "The car",
+      "versions": "{count} versions of the car so far",
+      "versionsOne": "The first version of the car",
+      "best": "Best time on the track {time} s",
+      "gained": ", {time} s quicker than the first version",
+      "season": "The season",
+      "week": "Week {week} of {total}",
+      "milestone": "Next milestone: {title}, week {week}",
+      "thanks": "Thank you from everyone at {team}."
+    },
+    "race": {
+      "heading": "Race card",
+      "body": "The best time on one card, to post after a race day or a test day.",
+      "save": "Save as a picture",
+      "saved": "Picture saved",
+      "copy": "Copy the caption",
+      "best": "Best time",
+      "runs": "{count} runs",
+      "runsOne": "1 run",
+      "target": "Target {time} s",
+      "toFind": "{gap} s to find",
+      "under": "{gap} s under target",
+      "noRuns": "The card fills in once the team has a run on the track.",
+      "textTitle": "{team} at the {event}",
+      "textBest": "Best time {time} s, from {runs} runs",
+      "textToFind": "{gap} s still to find",
+      "textUnder": "{gap} s under our target",
+      "label": "Race card for {team}"
+    },
+    "page": {
+      "season": "Week {week} of {total}",
+      "best": "Best time",
+      "target": "Target",
+      "mass": "Mass",
+      "drag": "Drag",
+      "versions": "Versions",
+      "car": "The car",
+      "carNow": "On the car now: {version}",
+      "history": "How the car got here",
+      "plan": "The season",
+      "sponsors": "With thanks to",
+      "inKind": "{what}",
+      "portfolio": "Portfolio",
+      "pages": "{drafted} of {limit} pages drafted",
+      "pagesNoLimit": "{drafted} pages drafted",
+      "criteria": "{covered} of {total} criteria with evidence",
+      "evidence": "Evidence",
+      "spec": "Rules check",
+      "specLine": "{version}: {passed} of {total} rules pass, {penalty} penalty points",
+      "aero": "Aerodynamics",
+      "aeroFigure": "{drag} N at {speed} m/s",
+      "review": "A private page for a judge or a teacher, until {date}.",
+      "profile": "The team's own page.",
+      "ended": "This link has ended",
+      "endedBody": "The team stopped sharing this page, it ran out, or it was never shared. Ask the team for a new link.",
+      "sampleNote": "A sample team's page.",
+      "classes": {
+        "entry": "Entry class",
+        "development": "Development class",
+        "professional": "Professional class"
+      },
+      "methods": {
+        "cfd": "CFD",
+        "tunnel": "wind tunnel",
+        "other": "measured"
+      }
     }
   }
 }

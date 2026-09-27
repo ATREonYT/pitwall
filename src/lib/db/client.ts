@@ -42,6 +42,15 @@ export async function withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>): P
   });
 }
 
+/** Runs `fn` as nobody signed in (the `anon` role), for pages anyone with a link may open. */
+export async function withAnon<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return getAdminDb().transaction(async (tx) => {
+    await tx.execute(sql`select set_config('request.jwt.claims', '{"role":"anon"}', true)`);
+    await tx.execute(sql`set local role anon`);
+    return fn(tx);
+  });
+}
+
 /** Closes the pooled connection. For tests and one-off scripts, never in request handling. */
 export async function closeDb(): Promise<void> {
   await globalThis.__pitwallSql?.end();
