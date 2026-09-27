@@ -2,11 +2,14 @@
 
 import { create } from "zustand";
 import { exampleSeason } from "@/lib/season/example";
+import { mentionsIn } from "@/lib/season/comments";
+import { linkShort } from "@/lib/season/links";
+import { isObserver } from "@/lib/season/roles";
 import { fill, messages } from "@/lib/messages";
 import { parseCommand, parseWhen, type CommandResult } from "@/lib/season/commands";
 import { buildSetup, gettingStarted, playCopy, schedule, withScheduled, type FitReport, type SetupInput } from "@/lib/season/plan";
 import { nextStage } from "@/lib/build/model";
-import type { ActivityEntry, AeroResult, Booking, Identity, JobCover, JudgeQuestion, TeamJob, WheelChange, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
+import type { ActivityEntry, AeroResult, Booking, Comment, Identity, JobCover, JudgeQuestion, TeamJob, WheelChange, PitchMeta, Rehearsal, StandItem, TalkPart, BuildLogEntry, BuildPart, BuildProcess, BuildStage, ChannelWeek, Checkin, Deliverable, Evidence, FrictionTest, HandbookPage, Id, LinkRef, MachiningRun, Measurement, Member, Message, PartKind, Post, PostStatus, RaceCar, RuleOverride, Season, SpecRecord, Sponsor, Task, TaskStatus, TrackDay, TrackRun, Version } from "@/lib/season/types";
 import { aeroByVersion, frictionFromRolldown } from "@/lib/car/engineering";
 import { carName } from "@/lib/car/names";
 import { clockLabel, dayLabel } from "@/lib/season/labels";
@@ -33,7 +36,8 @@ interface SeasonState {
   /** Shows or hides the steps winning teams add. */
   setStretch: (on: boolean) => void;
   completeTask: (id: Id) => void;
-  setTaskStatus: (id: Id, status: TaskStatus) => void;
+  /** `why` is the reason given with the change, kept in the task's history ("waiting for Northgate"). */
+  setTaskStatus: (id: Id, status: TaskStatus, why?: string) => void;
   assignTask: (id: Id, memberId: Id | null) => void;
   /** Title and description, from the drawer. */
   editTask: (id: Id, patch: { title?: string; description?: string }) => void;
@@ -77,6 +81,16 @@ interface SeasonState {
   endSession: () => void;
   /** Says what a part is stuck on, so a teammate sees it and can help; an empty note clears it. */
   flagStuck: (partId: Id, note: string) => void;
+
+  // ---- comments on the work ----
+  /** A comment on a task, a part, a version or a run, or a reply in one of its threads; null for an empty one. */
+  addComment: (input: { on: LinkRef; body: string; replyTo?: Id | null; pin?: Comment["pin"] }) => Comment | null;
+  /** Marks a thread done, or opens it again. */
+  resolveThread: (id: Id, resolved: boolean) => void;
+  /** Takes a comment away; the first comment of a thread takes its replies with it. */
+  deleteComment: (id: Id) => void;
+  /** Turns a comment into a task, and says so in the thread. */
+  commentToTask: (id: Id, input: { title: string; assigneeId: Id | null; dueInDays: number }) => Task | null;
   addSponsor: (input: { name: string; contact: string; stage: Sponsor["stage"]; amount: number; inKind?: string; inKindValue?: number | null }) => void;
   updateSponsor: (id: Id, patch: Partial<Pick<Sponsor, "name" | "contact" | "amount" | "inKind" | "inKindValue">>) => void;
   inviteTeacher: (email: string) => void;
@@ -178,13 +192,16 @@ function withMilestone(season: Season, wanted: Id): { season: Season; milestoneI
   return { season: { ...season, milestones: [start] }, milestoneId: start.id };
 }
 
-function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null): Season {
-  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: clockLabel(), at: Date.now(), kind, text, link };
+function logged(season: Season, kind: ActivityEntry["kind"], text: string, link: LinkRef | null = null, why?: string): Season {
+  const reason = why?.trim();
+  const entry: ActivityEntry = { id: nextId("a"), byId: season.me, when: clockLabel(), at: Date.now(), kind, text, link, ...(reason ? { why: reason.length > 280 ? `${reason.slice(0, 279)}…` : reason } : {}) };
   // Enough for every object's own history to reach back through a season's busy weeks.
   return { ...season, activity: [entry, ...season.activity].slice(0, 400) };
 }
 
 const nameOf = (season: Season, id: Id | null) => season.members.find((member) => member.id === id)?.name ?? "";
+/** What a version's history names when it changes, in the order the form shows them. */
+const VERSION_FIELDS = ["name", "massG", "dragN", "decision", "why", "changelog"] as const;
 
 function nextKey(season: Season): string {
   const max = season.tasks.reduce((best, task) => Math.max(best, Number(task.key.split("-")[1] ?? 0)), 0);
@@ -241,14 +258,14 @@ export const useSeason = create<SeasonState>((set, get) => ({
 
   completeTask: (id) => get().setTaskStatus(id, "done"),
 
-  setTaskStatus: (id, status) =>
+  setTaskStatus: (id, status, why) =>
     set((state) => {
       const task = state.season.tasks.find((entry) => entry.id === id);
       if (!task || task.status === status) return state;
       let season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, status, idleDays: 0, doneWeek: status === "done" ? state.season.team.week : undefined } : entry)) };
       const who = nameOf(season, season.me);
       const text = status === "done" ? fill(a.done, { who, key: task.key }) : fill(a.status, { who, key: task.key, status: messages.workspace.status[status] });
-      season = logged(season, "status", text, { type: "task", id });
+      season = logged(season, "status", text, { type: "task", id }, why);
       if (status === "done") {
         // Work that was blocked only by this one can start now, and says so.
         const finished = new Set(season.tasks.filter((entry) => entry.status === "done").map((entry) => entry.id));
@@ -267,12 +284,20 @@ export const useSeason = create<SeasonState>((set, get) => ({
       if (!task || task.assigneeId === memberId) return state;
       const season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, assigneeId: memberId, idleDays: 0 } : entry)) };
       const who = nameOf(season, season.me);
-      const text = memberId ? fill(a.assigned, { who, key: task.key, name: nameOf(season, memberId) }) : fill(a.unassigned, { who, key: task.key });
+      const text = !memberId ? fill(a.unassigned, { who, key: task.key }) : memberId === season.me ? fill(a.took, { who, key: task.key }) : fill(a.assigned, { who, key: task.key, name: nameOf(season, memberId) });
       return { season: logged(season, "assigned", text, { type: "task", id }) };
     }),
 
   editTask: (id, patch) =>
-    set((state) => ({ season: { ...state.season, tasks: state.season.tasks.map((task) => (task.id === id ? { ...task, ...patch, idleDays: 0 } : task)) } })),
+    set((state) => {
+      const task = state.season.tasks.find((entry) => entry.id === id);
+      if (!task) return state;
+      let season: Season = { ...state.season, tasks: state.season.tasks.map((entry) => (entry.id === id ? { ...entry, ...patch, idleDays: 0 } : entry)) };
+      const who = nameOf(season, season.me);
+      if (patch.title !== undefined && patch.title !== task.title) season = logged(season, "status", fill(a.renamed, { who, key: task.key, title: patch.title }), { type: "task", id });
+      if (patch.description !== undefined && patch.description !== task.description) season = logged(season, "status", fill(a.described, { who, key: task.key }), { type: "task", id });
+      return { season };
+    }),
 
   setTaskDue: (id, dueInDays) =>
     set((state) => {
@@ -418,7 +443,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
       // A team's first version is the car it builds until it picks another.
       const build = state.season.build.versionId ? state.season.build : { ...state.season.build, versionId: version.id };
       const season = { ...state.season, versions: [version, ...state.season.versions], build };
-      return { season: logged(season, "created", fill(a.version, { who: nameOf(season, season.me), name: version.name }), { type: "version", id: version.id }) };
+      return { season: logged(season, "created", fill(a.version, { who: nameOf(season, season.me), name: version.name }), { type: "version", id: version.id }, version.why) };
     });
     return version;
   },
@@ -429,7 +454,7 @@ export const useSeason = create<SeasonState>((set, get) => ({
     const version = season.versions.find((entry) => entry.id === input.versionId);
     const versions = season.versions.map((entry) => (entry.id === input.versionId && (!(entry.bestS > 0) || input.timeS < entry.bestS) ? { ...entry, bestS: input.timeS } : entry));
     const text = fill(a.run, { who: nameOf(season, season.me), time: input.timeS.toFixed(3), version: version?.name ?? input.versionId });
-    set({ season: logged({ ...season, trackRuns: [run, ...season.trackRuns], versions }, "run", text, { type: "version", id: input.versionId }) });
+    set({ season: logged({ ...season, trackRuns: [run, ...season.trackRuns], versions }, "run", text, { type: "version", id: input.versionId }, input.note) });
     return run;
   },
 
@@ -512,6 +537,45 @@ export const useSeason = create<SeasonState>((set, get) => ({
       if (!note.trim()) return { season: next };
       return { season: logged(next, "build", fill(a.stuck, { who: nameOf(season, season.me), part: part.name, note: note.trim() }), { type: "part", id: partId }) };
     }),
+
+  addComment: (input) => {
+    const season = get().season;
+    const body = input.body.trim();
+    if (!body) return null;
+    const comment: Comment = { id: nextId("cm"), on: input.on, pin: input.pin ?? null, replyTo: input.replyTo ?? null, authorId: season.me, body, mentions: mentionsIn(body, season.members).filter((id) => id !== season.me), at: Date.now() };
+    let next: Season = { ...season, comments: [...season.comments, comment] };
+    // A teacher or mentor writes comments and nothing else, so their comment has no line in the trail.
+    const me = season.members.find((member) => member.id === season.me);
+    if (!isObserver(me?.role)) next = logged(next, "comment", fill(a.comment, { who: nameOf(season, season.me), what: linkShort(season, input.on), text: body.length > 80 ? `${body.slice(0, 79)}…` : body }), input.on);
+    set({ season: next });
+    return comment;
+  },
+
+  resolveThread: (id, resolved) =>
+    set((state) => ({
+      season: { ...state.season, comments: state.season.comments.map((comment) => (comment.id === id ? { ...comment, resolved: resolved ? { byId: state.season.me, at: Date.now() } : null } : comment)) },
+    })),
+
+  deleteComment: (id) =>
+    set((state) => ({ season: { ...state.season, comments: state.season.comments.filter((comment) => comment.id !== id && comment.replyTo !== id) } })),
+
+  commentToTask: (id, input) => {
+    const season = get().season;
+    const comment = season.comments.find((entry) => entry.id === id);
+    if (!comment || !input.title.trim()) return null;
+    // The milestone the work is in now: the first open one, which is where a new task belongs.
+    const milestone = season.milestones.find((entry) => entry.end >= season.team.week && !entry.point) ?? season.milestones[0];
+    const task = get().addTask({ title: input.title.trim(), milestoneId: milestone?.id ?? "", assigneeId: input.assigneeId, estimateMin: 30, dueInDays: input.dueInDays });
+    set((state) => {
+      const tasks = state.season.tasks.map((entry) => (entry.id === task.id ? { ...entry, description: comment.body } : entry));
+      const comments = state.season.comments.map((entry) => (entry.id === id ? { ...entry, taskId: task.id } : entry));
+      // One line for it in the history, the one that says where it came from, in place of "added".
+      const activity = state.season.activity.filter((entry) => !(entry.kind === "created" && entry.link?.type === "task" && entry.link.id === task.id));
+      const next = logged({ ...state.season, tasks, comments, activity }, "created", fill(a.commentTask, { who: nameOf(state.season, state.season.me), key: task.key, what: linkShort(state.season, comment.on) }), { type: "task", id: task.id }, comment.body);
+      return { season: next };
+    });
+    return get().season.tasks.find((entry) => entry.id === task.id) ?? task;
+  },
 
   addSponsor: (input) =>
     set((state) => {
@@ -747,8 +811,13 @@ export const useSeason = create<SeasonState>((set, get) => ({
     set((state) => {
       const version = state.season.versions.find((entry) => entry.id === id);
       if (!version) return state;
+      const changed = VERSION_FIELDS.filter((key) => key in patch && patch[key] !== version[key]);
+      if (changed.length === 0) return state;
       const season = { ...state.season, versions: state.season.versions.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) };
-      return { season: logged(season, "status", fill(a.versionEdited, { who: nameOf(season, season.me), version: version.name }), { type: "version", id }) };
+      const fields = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(changed.map((key) => a.fields[key]));
+      // The reason, when it is what changed or when the decision it explains did.
+      const why = changed.includes("why") || changed.includes("decision") ? (patch.why ?? version.why) : undefined;
+      return { season: logged(season, "status", fill(a.versionChanged, { who: nameOf(season, season.me), fields, version: patch.name ?? version.name }), { type: "version", id }, why) };
     }),
 
   logAero: (input, evidence) => {

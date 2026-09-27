@@ -4,7 +4,7 @@ import { create } from "zustand";
 import type { Id } from "@/lib/season/types";
 
 /** Which drawer is open. One at a time; the shell renders it. */
-export type Drawer = { kind: "task"; id: Id } | { kind: "milestone"; id: Id } | { kind: "sponsor"; id: Id } | { kind: "checkin" } | { kind: "new-task"; milestoneId?: Id; /** From the calendar: the day that was picked. */ dueInDays?: number } | { kind: "assign"; memberId?: Id } | { kind: "identity" } | { kind: "part"; id: Id } | { kind: "log"; partId?: Id; /** Parking a running session: the time and the goal come from it. */ park?: boolean } | null;
+export type Drawer = { kind: "task"; id: Id } | { kind: "milestone"; id: Id } | { kind: "sponsor"; id: Id } | { kind: "checkin" } | { kind: "new-task"; milestoneId?: Id; /** From the calendar: the day that was picked. */ dueInDays?: number } | { kind: "assign"; memberId?: Id } | { kind: "identity" } | { kind: "part"; id: Id } | { kind: "log"; partId?: Id; /** Parking a running session: the time and the goal come from it. */ park?: boolean } | { kind: "run"; id: Id } | null;
 
 interface UiState {
   drawer: Drawer;

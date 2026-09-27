@@ -8,7 +8,10 @@ import { TipList } from "@/components/build/tip-list";
 import { formatMinutes } from "@/components/build/time";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Comments } from "@/components/workspace/comments";
+import { History, type HistoryItem } from "@/components/workspace/history";
 import { Frame, Line } from "@/components/workspace/drawer-frame";
+import { HereNow } from "@/components/workspace/presence";
 import { Who } from "@/components/workspace/status";
 import { nextStage, stagesFor } from "@/lib/build/model";
 import { tipsForPart } from "@/lib/build/tips";
@@ -19,12 +22,14 @@ import { useSeason } from "@/lib/season/store";
 import type { BuildPart, Id, WaitKey } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const b = messages.build;
 const w = messages.workspace;
 const WAITS: WaitKey[] = ["machine", "print", "paint", "glue", "delivery", "teacher"];
 const MINUTES = [15, 30, 45, 60, 90, 120];
 
+const DAY_MS = 86_400_000;
 const whenLabel = (daysAgo: number) => (daysAgo <= 0 ? messages.screens.race.runs.today : daysAgo === 1 ? messages.screens.race.runs.yesterday : fill(messages.screens.race.runs.daysAgo, { days: daysAgo }));
 
 /**
@@ -44,9 +49,19 @@ export function PartDrawer({ id }: { id: Id }) {
   const [mass, setMass] = useState(part?.massG === null || part?.massG === undefined ? "" : String(part.massG));
   if (!part) return null;
   const path = stagesFor(part.process);
-  const history = season.buildLog.filter((entry) => entry.partId === part.id);
-  const people = season.members.filter((member) => member.role !== "teacher");
   const nameOf = (memberId: Id) => season.members.find((member) => member.id === memberId)?.name ?? "";
+  // The stints logged on it, for its history beside the changes made to it.
+  const stints: HistoryItem[] = season.buildLog
+    .filter((entry) => entry.partId === part.id)
+    .map((entry) => ({
+      id: entry.id,
+      byId: entry.memberId,
+      text: entry.text,
+      meta: [nameOf(entry.memberId), formatMinutes(entry.minutes), entry.moved ? fill(b.moveOn, { stage: b.stages[entry.moved].name }) : null].filter(Boolean).join(" · "),
+      at: Date.now() - entry.daysAgo * DAY_MS,
+      when: whenLabel(entry.daysAgo),
+    }));
+  const people = season.members.filter((member) => !isObserver(member.role));
   const tips = tipsForPart(part);
   const kicker = `${b.processes[part.process]}${part.count > 1 ? ` · ${fill(b.count, { count: part.count })}` : ""}`;
 
@@ -65,6 +80,9 @@ export function PartDrawer({ id }: { id: Id }) {
 
   return (
     <Frame open title={part.name} kicker={kicker} description={b.part.stage}>
+      <div className="flex px-5 pt-3 empty:hidden">
+        <HereNow place={`part:${part.id}`} />
+      </div>
       {handover ? (
         <div className="bg-accent/50 flex flex-col gap-1 border-b px-5 py-3">
           <span className="col-head">{b.session.handover.title}</span>
@@ -192,23 +210,14 @@ export function PartDrawer({ id }: { id: Id }) {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2 border-t px-5 py-4">
+      <div className="flex flex-col gap-3 border-t px-5 py-4">
+        <span className="col-head">{messages.workspace.comments.title}</span>
+        <Comments on={{ type: "part", id: part.id }} />
+      </div>
+
+      <div className="flex flex-col gap-3 border-t px-5 py-4">
         <span className="col-head">{b.part.history}</span>
-        {history.length === 0 ? <p className="text-muted-foreground text-xs">{b.part.noHistory}</p> : null}
-        <ol className="flex flex-col gap-3">
-          {history.map((entry) => (
-            <li key={entry.id} className="flex items-start gap-2.5">
-              <Who name={nameOf(entry.memberId)} className="mt-0.5" />
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[0.875rem] text-pretty">{entry.text}</span>
-                <span className="text-muted-foreground text-[0.75rem]">
-                  {nameOf(entry.memberId)} · {whenLabel(entry.daysAgo)} · {formatMinutes(entry.minutes)}
-                  {entry.moved ? ` · ${fill(b.moveOn, { stage: b.stages[entry.moved].name })}` : ""}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <History on={{ type: "part", id: part.id }} extra={stints} empty={b.part.noHistory} />
       </div>
 
       <div className="mt-auto flex items-center gap-2 border-t px-5 py-3">

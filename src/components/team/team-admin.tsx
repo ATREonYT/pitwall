@@ -186,7 +186,9 @@ export function MemberMenu({ member }: { member: Member }) {
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
   const m = t.manage;
-  const nextRole: Member["role"] = member.role === "manager" ? "member" : "manager";
+  // A student moves between manager and member; an adult between teacher and mentor, never into the team's work.
+  const nextRole: Member["role"] = member.role === "manager" ? "member" : member.role === "member" ? "manager" : member.role === "teacher" ? "mentor" : "teacher";
+  const label = { manager: m.makeManager, member: m.makeMember, teacher: m.makeTeacher, mentor: m.makeMentor }[nextRole];
 
   function changeRole() {
     const done = () => {
@@ -226,7 +228,7 @@ export function MemberMenu({ member }: { member: Member }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {member.role !== "teacher" ? <DropdownMenuItem onSelect={changeRole}>{nextRole === "manager" ? m.makeManager : m.makeMember}</DropdownMenuItem> : null}
+          <DropdownMenuItem onSelect={changeRole}>{label}</DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onSelect={() => setConfirm(true)}>
             {m.remove}
           </DropdownMenuItem>

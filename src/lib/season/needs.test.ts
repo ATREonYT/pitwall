@@ -10,12 +10,13 @@ const as = (season: Season, me: string, role?: "manager" | "member" | "teacher")
 });
 
 describe("what needs you on Today", () => {
-  it("puts a teammate waiting first, then someone stuck, the check-in and a manager's loose ends", () => {
+  it("puts a teammate waiting first, then a question put to you, someone stuck, the check-in and a manager's loose ends", () => {
     const list = needsYou(exampleSeason(), "u-alex");
     const kinds = list.map((need) => need.kind);
-    expect(kinds.slice(0, 4)).toEqual(["waiting", "stuck", "checkin", "unowned"]);
+    expect(kinds.slice(0, 5)).toEqual(["waiting", "mention", "stuck", "checkin", "unowned"]);
     expect(list[0]).toMatchObject({ kind: "waiting", key: "FR-12", name: "Noa", title: "Machine the body" });
-    expect(list[1]).toMatchObject({ kind: "stuck", name: "Maya", part: "Wheels" });
+    expect(list[1]).toMatchObject({ kind: "mention", name: "Noa", on: { type: "version", id: "v4" }, pinned: true });
+    expect(list[2]).toMatchObject({ kind: "stuck", name: "Maya", part: "Wheels" });
     expect(list.find((need) => need.kind === "unowned")).toMatchObject({ count: 4 });
     // The team's warnings follow, without repeating the unowned count.
     expect(kinds.filter((kind) => kind === "warning").length).toBeGreaterThan(0);

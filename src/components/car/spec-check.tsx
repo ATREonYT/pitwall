@@ -26,6 +26,7 @@ import type { Evaluation, RuleResult, Ruleset } from "@/lib/spec/types";
 import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
 import { usePreviewMode } from "@/lib/workspace-navigation";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.car.spec;
 const me = messages.car.measure;
@@ -395,7 +396,7 @@ function DeliverablesSection({ version }: { version: Version }) {
   const season = useSeason((state) => state.season);
   const addDeliverable = useSeason((state) => state.addDeliverable);
   const setDeliverable = useSeason((state) => state.setDeliverable);
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const name = (id: Id | null) => (id ? (memberById(season, id)?.name ?? "?") : "");
 
   function advance(item: Deliverable) {

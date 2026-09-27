@@ -84,6 +84,7 @@ export const COLLECTIONS: Collection[] = [
   top("risks", false),
   top("checkins", true),
   top("activity", true),
+  top("comments", false),
   top("specRecords", true),
   top("portfolios", false, { key: (portfolio) => String(portfolio.key) }),
   top("exports", true),

@@ -8,6 +8,7 @@ import { fill, messages } from "@/lib/messages";
 import { CARTRIDGE_RANGE, parseSeconds, RACE_TIME_RANGE, REACTION_RANGE, secs, within } from "@/lib/race/format";
 import { useSeason } from "@/lib/season/store";
 import { carName } from "@/lib/car/names";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.race.log;
 
@@ -19,7 +20,7 @@ const t = messages.screens.race.log;
 export function LogRun() {
   const season = useSeason((state) => state.season);
   const logRun = useSeason((state) => state.logRun);
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   // Whoever started last usually starts again, so they come up first.
   const lastStarter = season.trackRuns.find((run) => run.starterId !== null)?.starterId ?? "";
   const versionName = (id: string) => season.versions.find((version) => version.id === id)?.name ?? id;

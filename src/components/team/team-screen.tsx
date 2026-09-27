@@ -23,6 +23,7 @@ import { AiLogSection } from "@/components/team/ai-log";
 import { PlanSection } from "@/components/billing/plan-section";
 import { cn } from "@/lib/utils";
 import { TeamFeed } from "@/components/today/catch-up";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.team;
 const w = messages.workspace;
@@ -131,7 +132,7 @@ export function TeamScreen() {
                         <Pill tone={member.role === "manager" ? "brand" : "muted"}>{roles[member.role]}</Pill>
                         {isManager && member.id !== season.me ? (
                           <span className="-mr-1.5 flex items-center gap-0.5">
-                            {member.role !== "teacher" ? (
+                            {!isObserver(member.role) ? (
                               <Button variant="ghost" size="xs" className="text-brand-foreground" onClick={() => open({ kind: "assign", memberId: member.id })}>
                                 {t.giveWork}
                               </Button>

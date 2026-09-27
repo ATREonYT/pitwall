@@ -1,4 +1,5 @@
 import type { BudgetLine, Identity, JudgeQuestion, Member, PitchMeta, Rehearsal, StandItem, TalkArea, TalkPart } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 /**
  * The judged work that is not the car: the talk, the interviews, the stand and the team's look.
@@ -90,7 +91,7 @@ export function talkPlan(parts: readonly TalkPart[], limitS: number, members: re
   const covered = new Set(parts.map((part) => part.area));
   const shares = new Map<string, number>();
   for (const part of parts) if (part.speakerId) shares.set(part.speakerId, (shares.get(part.speakerId) ?? 0) + part.seconds);
-  const team = members.filter((member) => member.role !== "teacher");
+  const team = members.filter((member) => !isObserver(member.role));
   return {
     plannedS,
     spareS: limitS - plannedS,

@@ -103,6 +103,11 @@ export class CarScene {
   onHover: (node: string | null) => void = () => {};
   /** Set by the component when a click lands on the car in sponsor mode. */
   onPlace: (point: [number, number, number], normal: [number, number, number]) => void = () => {};
+  /** Set by the component: a point on the car picked for a comment, in the car's own space. */
+  onPin: (point: [number, number, number], normal: [number, number, number]) => void = () => {};
+  /** Called after every frame is drawn, for whatever is laid over the car and has to follow it. */
+  onFrame: () => void = () => {};
+  private pinning = false;
 
   constructor(host: HTMLElement) {
     this.host = host;
@@ -604,7 +609,7 @@ export class CarScene {
     const node = hit ? (this.partOf.get(hit.object) ?? hit.object.name) : null;
     if (node !== this.hovered) {
       this.hovered = node;
-      this.renderer.domElement.style.cursor = node ? "pointer" : "grab";
+      this.renderer.domElement.style.cursor = this.pinning ? "crosshair" : node ? "pointer" : "grab";
       this.applyLook();
       this.onHover(node);
     }
@@ -613,6 +618,15 @@ export class CarScene {
   private handleUp = (event: PointerEvent) => {
     if (this.downAt.moved) return;
     const hit = this.pick(event);
+    if (this.pinning && hit?.face) {
+      // In the car's own space, so the pin stays on the car however it turns or the camera moves.
+      const point = this.root.worldToLocal(hit.point.clone());
+      const toLocal = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(toLocal);
+      const round = (value: number) => Math.round(value * 10_000) / 10_000;
+      this.onPin([round(point.x), round(point.y), round(point.z)], [round(normal.x), round(normal.y), round(normal.z)]);
+      return;
+    }
     if (this.mode === "sponsors") {
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const onDecal = this.raycaster.intersectObjects(this.decalGroup.children, false)[0];
@@ -664,7 +678,26 @@ export class CarScene {
     if (this.spinning) this.root.rotation.y += 0.004;
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
+    this.onFrame();
   };
+
+  /** A click on the car picks a point for a comment rather than a part, until this is turned off. */
+  setPinning(on: boolean) {
+    this.pinning = on;
+    this.renderer.domElement.style.cursor = on ? "crosshair" : "grab";
+  }
+
+  /**
+   * Where a point on the car, in its own space, is on the screen: pixels from the viewer's top
+   * left, whether its face points at the camera, and whether it is in the picture at all.
+   */
+  project(point: [number, number, number], normal: [number, number, number]): { x: number; y: number; facing: boolean; inside: boolean } {
+    const world = this.root.localToWorld(new THREE.Vector3(...point));
+    const facing = new THREE.Vector3(...normal).transformDirection(this.root.matrixWorld).dot(this.camera.position.clone().sub(world)) > 0;
+    const ndc = world.clone().project(this.camera);
+    const { clientWidth: width, clientHeight: height } = this.host;
+    return { x: ((ndc.x + 1) / 2) * width, y: ((1 - ndc.y) / 2) * height, facing, inside: ndc.z < 1 && Math.abs(ndc.x) <= 1.02 && Math.abs(ndc.y) <= 1.02 };
+  }
 
   /** A still of whatever is on screen, for the portfolio and the version card, and the one shown while it loads again. */
   snapshot(type = "image/png", quality?: number): string {

@@ -3,6 +3,7 @@ import { teamRuleset } from "@/lib/spec/team";
 import { calibrate, levers, median, simulate, spread, TYPICAL_FRICTION, type Calibration, type Lever } from "@/lib/race/model";
 import { compareRuns, type RunComparison } from "@/lib/race/noise";
 import type { Id, Season, TrackRun, Version } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 /** Trainer goes needed before a starter's average means much. */
 export const STARTS_NEEDED = 5;
@@ -103,7 +104,7 @@ export function changes(versions: readonly VersionRuns[]): Map<Id, { older: Vers
 /** Each member's starts: the trainer's recent clean goes, jump starts, and what the gate saw. */
 export function starters(season: Season): Starter[] {
   return season.members
-    .filter((member) => member.role !== "teacher")
+    .filter((member) => !isObserver(member.role))
     .map((member) => {
       const recent = season.starts.filter((start) => start.memberId === member.id).slice(0, RECENT);
       const clean = recent.filter((start) => start.ms !== null).map((start) => (start.ms as number) / 1000);

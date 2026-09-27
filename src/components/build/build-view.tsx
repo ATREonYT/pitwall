@@ -21,6 +21,7 @@ import { useSeason } from "@/lib/season/store";
 import type { BuildPart, BuildProcess, BuildStage, PartKind } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const b = messages.build;
 const PROCESSES: BuildProcess[] = ["cnc", "print", "laser", "hand", "bought"];
@@ -105,7 +106,7 @@ export function BuildView() {
   const days = useMemo(() => momentum(season.buildLog, 14), [season.buildLog]);
   const week = thisWeek(season.buildLog);
   const version = season.versions.find((entry) => entry.id === season.build.versionId);
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const nameOf = (id: string | null) => season.members.find((member) => member.id === id)?.name ?? "";
   const order = (part: BuildPart) => (part.done ? 99 : BUILD_STAGES.indexOf(part.stage));
   const sorted = [...parts].sort((x, y) => order(x) - order(y));

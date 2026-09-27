@@ -14,6 +14,7 @@ import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { Interview, JudgeQuestion } from "@/lib/season/types";
 import { whenText } from "@/lib/season/when";
+import { isObserver } from "@/lib/season/roles";
 
 const q = messages.screens.pitch.questions;
 const INTERVIEWS: Interview[] = ["engineering", "enterprise", "management", "stand"];
@@ -138,7 +139,7 @@ function QuestionDialog({ question, interview }: { question?: JudgeQuestion; int
   const updateQuestion = useSeason((state) => state.updateQuestion);
   const removeQuestion = useSeason((state) => state.removeQuestion);
   const d = q.dialog;
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   return (
     <QuickDialog
       trigger={

@@ -32,6 +32,8 @@ const ahead = (days: number) => label(new Date(ANCHOR.today.getTime() + days * D
 const at = (days: number) => ANCHOR.today.getTime() - days * DAY + 15.5 * 3_600_000;
 /** A time of day `days` ago, in epoch milliseconds, never later than now. */
 const clock = (days: number, hour: number, minute: number) => Math.min(Date.now() - 60_000 * (days + 1), ANCHOR.today.getTime() - days * DAY + (hour * 60 + minute) * 60_000);
+/** Where Noa pinned the comment: the outer face of the front wing's endplate, in the viewer's own space for car-v4. */
+const FRONT_WING_PIN = { point: [-0.4403, -0.1079, 0.1462] as [number, number, number], normal: [0, 0, 1] as [number, number, number] };
 /** The regional final is on the Saturday of week 14, the last week of the season. */
 const EVENT_DAYS = 8 * 7 + 5 - ANCHOR.mondayOffset;
 /** Portfolios are uploaded by the Friday of week 12, a fortnight before it. */
@@ -101,7 +103,7 @@ export function exampleSeason(): Season {
     trackRuns: [
       { id: "tr-18", versionId: "v4", daysAgo: 2, timeS: 1.201, reactionS: 0.188, starterId: "u-alex", note: "", sessionId: "td-4", lane: "1", carId: "car-a" },
       { id: "tr-17", versionId: "v4", daysAgo: 2, timeS: 1.224, reactionS: 0.194, starterId: "u-alex", note: "Rear guide rubbing; reseated after this run", sessionId: "td-4", lane: "2", carId: "car-a" },
-      { id: "tr-16", versionId: "v4", daysAgo: 2, timeS: 1.198, reactionS: 0.186, starterId: "u-alex", note: "", sessionId: "td-4", lane: "1", carId: "car-a" },
+      { id: "tr-16", versionId: "v4", daysAgo: 2, timeS: 1.198, reactionS: 0.186, starterId: "u-alex", note: "Fresh cartridge from the new box", sessionId: "td-4", lane: "1", carId: "car-a" },
       { id: "tr-15", versionId: "v4", daysAgo: 3, timeS: 1.205, reactionS: 0.168, starterId: "u-maya", note: "", sessionId: "td-3", lane: "2", carId: "car-a" },
       { id: "tr-14", versionId: "v4", daysAgo: 3, timeS: 1.211, reactionS: 0.171, starterId: "u-maya", note: "New box of cartridges", sessionId: "td-3", lane: "1", carId: "car-a" },
       { id: "tr-13", versionId: "v4", daysAgo: 3, timeS: 1.203, reactionS: 0.165, starterId: "u-maya", note: "", sessionId: "td-3", lane: "2", carId: "car-a" },
@@ -258,9 +260,13 @@ export function exampleSeason(): Season {
       { id: "a-8", byId: "u-noa", when: ago(1), at: clock(1, 17, 20), kind: "build", text: "Noa moved Body to Checked", link: { type: "part", id: "bp-body" } },
       { id: "a-3", byId: "u-maya", when: ago(1), at: clock(1, 16, 45), kind: "evidence", text: "Maya added evidence: Test rig, run 14", link: null },
       { id: "a-4", byId: "u-alex", when: ago(1), at: clock(1, 12, 30), kind: "assigned", text: "Alex gave FR-15 to Noa", link: { type: "task", id: "t-3" } },
-      { id: "a-10", byId: "u-alex", when: ago(2), at: clock(2, 16, 50), kind: "run", text: "Alex logged a 1.198 s run on v4-front-wing", link: { type: "version", id: "v4" } },
+      { id: "a-11", byId: "u-alex", when: ago(2), at: clock(2, 17, 30), kind: "status", text: "Alex changed the decision on v4-front-wing", link: { type: "version", id: "v4" }, why: "Keep it for CNC: the best run yet and 0.009 N less drag than v3, for 0.7 g." },
+      { id: "a-10", byId: "u-alex", when: ago(2), at: clock(2, 16, 50), kind: "run", text: "Alex logged a 1.198 s run on v4-front-wing", link: { type: "version", id: "v4" }, why: "Fresh cartridge from the new box" },
       { id: "a-5", byId: "u-dan", when: ago(2), at: clock(2, 15, 10), kind: "status", text: "Dan moved FR-13 to Doing", link: { type: "task", id: "t-7" } },
       { id: "a-6", byId: "u-maya", when: ago(3), at: clock(3, 16, 0), kind: "checkin", text: "Maya checked in for week 5", link: null },
+      { id: "a-12", byId: "u-alex", when: ago(4), at: clock(4, 13, 5), kind: "status", text: "Alex moved FR-9 to Blocked", link: { type: "task", id: "t-5" }, why: "No CNC slot until FR-12 is booked with Northgate." },
+      { id: "a-13", byId: "u-alex", when: ago(5), at: clock(5, 12, 40), kind: "assigned", text: "Alex took FR-12", link: { type: "task", id: "t-1" } },
+      { id: "a-14", byId: "u-noa", when: ago(6), at: clock(6, 16, 30), kind: "created", text: "Noa added v4-front-wing", link: { type: "version", id: "v4" }, why: "Front wing at +2 degrees gained 0.009 N over v3 with 0.7 g added. Rear unchanged." },
     ],
     portfolios: [
       { key: "pm", section: "project_management", pages: 7, draftPages: 5, criteria: [{ title: "Project charter", tag: "charter" }, { title: "Stakeholder register", tag: "stakeholders" }, { title: "Scope and WBS", tag: "scope" }, { title: "Gantt with critical path", tag: "gantt" }, { title: "Resource plan", tag: "resources" }, { title: "Budget planned vs actual", tag: "budget" }, { title: "RACI", tag: "raci" }, { title: "Communication plan", tag: "comms" }, { title: "Risk register", tag: "risks" }, { title: "Status reports", tag: "status" }, { title: "Change log", tag: "changes" }, { title: "Lessons learned", tag: "lessons" }, { title: "Peer assessment", tag: "peer" }] },
@@ -440,6 +446,14 @@ export function exampleSeason(): Season {
       { id: "wc-3", memberId: "u-maya", seconds: 52.4, at: at(2) },
       { id: "wc-2", memberId: "u-noa", seconds: 71.8, at: at(2) },
       { id: "wc-1", memberId: "u-maya", seconds: 64.1, at: at(3) },
+    ],
+    // The team talking about its work where the work is: on the car, a run, a part and a task.
+    comments: [
+      { id: "cm-1", on: { type: "version", id: "v4" }, pin: FRONT_WING_PIN, replyTo: null, authorId: "u-noa", body: "The front wing's endplate flexed on the rig at 20 m/s. @Alex can we go 0.4 mm thicker here before the freeze?", mentions: ["u-alex"], at: clock(0, 9, 12) },
+      { id: "cm-2", on: { type: "version", id: "v4" }, replyTo: "cm-1", authorId: "u-maya", body: "0.4 mm puts about 0.3 g on. We still have 0.9 g to lose, so it is worth it.", mentions: [], at: clock(0, 9, 40) },
+      { id: "cm-3", on: { type: "run", id: "tr-17" }, replyTo: null, authorId: "u-maya", body: "This one was the rear guide rubbing, not the car. I reseated it straight after.", mentions: [], at: clock(2, 16, 5) },
+      { id: "cm-4", on: { type: "part", id: "bp-wheels" }, replyTo: null, authorId: "u-dan", body: "@Maya the 6 mm reamer in the D&T cupboard fits these seats.", mentions: ["u-maya"], at: clock(0, 11, 30) },
+      { id: "cm-5", on: { type: "task", id: "t-1" }, replyTo: null, authorId: "u-noa", body: "Northgate said Tuesday 13:00 is still free if we confirm by tomorrow.", mentions: [], at: clock(1, 15, 20) },
     ],
   };
 }

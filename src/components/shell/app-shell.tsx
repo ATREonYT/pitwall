@@ -17,6 +17,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 import { CommandKeys, SearchButton } from "@/components/workspace/command-palette";
 import { AskButton } from "@/components/workspace/race-engineer";
 import { Drawers } from "@/components/workspace/drawers";
+import { PresenceTracker } from "@/components/workspace/presence";
 import { HelpButton, Shortcuts } from "@/components/workspace/shortcuts";
 import { Tour } from "@/components/tour/tour";
 import { ProDialog } from "@/components/billing/pro-dialog";
@@ -65,6 +66,7 @@ export function AppShell({ team, teams, user, children }: AppShellProps) {
       <TeamTheme />
       <Shortcuts />
       <SeasonSignals />
+      <PresenceTracker />
       <Tour />
       <ProDialog />
     </SidebarProvider>

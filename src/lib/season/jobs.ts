@@ -1,4 +1,5 @@
 import type { Id, JobCover, Member, TeamJob } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 /**
  * The five jobs every team has and who covers them. One person often holds two or three, and the
@@ -28,7 +29,7 @@ export interface CoverGaps {
 
 /** What the team's cover leaves open. Someone who has left the team covers nothing. */
 export function coverGaps(cover: readonly JobCover[], members: readonly Member[]): CoverGaps {
-  const onTeam = (id: Id | null) => id !== null && members.some((member) => member.id === id && member.role !== "teacher");
+  const onTeam = (id: Id | null) => id !== null && members.some((member) => member.id === id && !isObserver(member.role));
   const unheld = cover.filter((entry) => !onTeam(entry.holderId)).map((entry) => entry.job);
   return {
     unheld,

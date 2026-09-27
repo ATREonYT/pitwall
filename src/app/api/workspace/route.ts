@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withUser } from "@/lib/db/client";
 import { PG_INSUFFICIENT_PRIVILEGE, pgErrorCode } from "@/lib/db/errors";
-import { loadMembers, loadRows, loadTeam, MAX_CHANGES, saveChanges } from "@/lib/db/queries/workspace";
+import { loadMembers, loadPresence, loadRows, loadTeam, MAX_CHANGES, PLACE, saveChanges, touchPresence } from "@/lib/db/queries/workspace";
 import { KINDS } from "@/lib/season/persist";
 import { getUser } from "@/lib/supabase/server";
 
@@ -24,7 +24,8 @@ const noStore = { "cache-control": "no-store" };
 /**
  * The team's workspace: everything on first load, then only what changed since the number the
  * caller last saw. Every read runs as the signed-in person under row-level security, so a
- * teacher's copy never holds chat and nobody reads a team they are not on.
+ * teacher's copy never holds chat and nobody reads a team they are not on. A poll that says where
+ * the caller is (`place`) marks them as here, and comes back with who else is, and where.
  */
 export async function GET(request: Request) {
   const user = await getUser();
@@ -32,13 +33,15 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const team = Team.safeParse(url.searchParams.get("team"));
   const since = Math.max(0, Math.floor(Number(url.searchParams.get("since") ?? 0)) || 0);
-  if (!team.success) return NextResponse.json({ error: "bad request" }, { status: 400, headers: noStore });
+  const place = url.searchParams.get("place");
+  if (!team.success || (place !== null && !PLACE.test(place))) return NextResponse.json({ error: "bad request" }, { status: 400, headers: noStore });
 
   const result = await withUser(user.id, async (tx) => {
     const row = await loadTeam(tx, team.data);
     if (!row) return null;
-    const [members, records] = await Promise.all([loadMembers(tx, team.data), loadRows(tx, team.data, since)]);
-    return { team: row, members, ...records };
+    if (place !== null) await touchPresence(tx, team.data, user.id, place);
+    const [members, records, presence] = await Promise.all([loadMembers(tx, team.data), loadRows(tx, team.data, since), loadPresence(tx, team.data, user.id)]);
+    return { team: row, members, ...records, presence };
   });
   if (!result) return NextResponse.json({ error: "not found" }, { status: 404, headers: noStore });
   const role = result.members.find((member) => member.userId === user.id)?.role ?? "member";

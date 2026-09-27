@@ -56,7 +56,8 @@
     "roles": {
       "manager": "Manager",
       "member": "Member",
-      "teacher": "Teacher"
+      "teacher": "Teacher",
+      "mentor": "Mentor"
     }
   },
   "user": {
@@ -254,7 +255,9 @@
         "show": "Show",
         "handover": "{name} worked on your {part}",
         "handoverMeta": "Next: {next}",
-        "pickUp": "Pick it up"
+        "pickUp": "Pick it up",
+        "mention": "{name} named you on {what}",
+        "answer": "Answer"
       },
       "season": {
         "title": "Season",
@@ -996,7 +999,14 @@
           "addToBuild": "Add it to the build",
           "added": "{name} added to the build"
         },
-        "compareWith": "What changed against"
+        "compareWith": "What changed against",
+        "pins": {
+          "title": "Comments on the car",
+          "add": "Comment on a point",
+          "picking": "Click the car where your comment belongs. Esc to stop.",
+          "layer": "Comments pinned to the car",
+          "open": "Point {n}: {text}"
+        }
       },
       "spec": {
         "ruleset": "These values have not been checked against your copy of the rules yet. Check each one, then confirm.",
@@ -1512,6 +1522,15 @@
         "under": "under a minute",
         "over": "over a minute",
         "running": "Changing a wheel"
+      },
+      "run": {
+        "title": "Run {n} · {time} s",
+        "description": "One run off the gate, and what the team said about it.",
+        "where": "Where",
+        "lane": "lane {lane}",
+        "car": "car {car}",
+        "cartridge": "Cartridge",
+        "open": "Comments on run {n}"
       }
     },
     "money": {
@@ -1940,6 +1959,8 @@
         "menu": "Manage {name}",
         "makeManager": "Make manager",
         "makeMember": "Make member",
+        "makeTeacher": "Make teacher",
+        "makeMentor": "Make mentor",
         "remove": "Remove from the team",
         "removeTitle": "Remove {name} from the team",
         "removeBody": "They lose access at once. What they did stays in the team's record.",
@@ -2543,7 +2564,10 @@
       "editTitle": "Rename",
       "editDescription": "Write what needs doing, and how you will know it is done.",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "blockWhy": "What is in the way?",
+      "blockPlaceholder": "Waiting for Northgate to confirm the slot",
+      "block": "Mark blocked"
     },
     "newTask": {
       "title": "New task",
@@ -2650,6 +2674,7 @@
       "status": "{who} moved {key} to {status}",
       "done": "{who} finished {key}",
       "assigned": "{who} gave {key} to {name}",
+      "took": "{who} took {key}",
       "unassigned": "{who} took the owner off {key}",
       "commented": "{who} commented on {key}",
       "due": "{who} changed when {key} is due",
@@ -2688,7 +2713,15 @@
       "deliverable": "{who} moved {title} to {status}",
       "receipt": "{who} added a receipt: {what}, {amount}",
       "carAdded": "{who} added {car}",
-      "versionEdited": "{who} updated the figures for {version}",
+      "versionChanged": "{who} changed {fields} on {version}",
+      "fields": {
+        "name": "the name",
+        "massG": "the mass",
+        "dragN": "the drag",
+        "decision": "the decision",
+        "why": "the reason",
+        "changelog": "the change list"
+      },
       "rulesChosen": "{who} set the rules to {set}",
       "rulesFigure": "{who} changed {rule} in {set} to match the team's copy",
       "rulesConfirmed": "{who} checked the {set} rules against {document}",
@@ -2700,7 +2733,11 @@
       "jobBackup": "{who} made {name} the backup {job}",
       "wheelChange": "{who} changed a wheel in {time}",
       "parked": "{who} parked {part} after {minutes} min: {text}. Next: {next}",
-      "stuck": "{who} is stuck on {part}: {note}"
+      "stuck": "{who} is stuck on {part}: {note}",
+      "comment": "{who} commented on {what}: {text}",
+      "commentTask": "{who} made {key} from a comment on {what}",
+      "renamed": "{who} renamed {key} to {title}",
+      "described": "{who} rewrote the description of {key}"
     },
     "comment": {
       "title": "Comments",
@@ -2816,6 +2853,66 @@
       "hour": "an hour ago",
       "yesterday": "yesterday",
       "days": "{count} days ago"
+    },
+    "links": {
+      "gone": "Something since removed",
+      "run": "Run {n} on {version}, {time} s",
+      "runShort": "run {n}",
+      "checkin": "A check-in"
+    },
+    "presence": {
+      "viewing": "viewing {what}",
+      "on": "on {screen}",
+      "here": "in the workspace",
+      "label": "Here now",
+      "person": "{name}, {doing}",
+      "more": "{count} more",
+      "isViewing": "{name} is viewing this",
+      "areViewing": "{names} are viewing this"
+    },
+    "comments": {
+      "title": "Comments",
+      "none": "No comments yet. Say what you think, or name someone with @ to ask them.",
+      "label": "Add a comment",
+      "placeholder": "Write a comment. Type @ to name someone.",
+      "pinLabel": "Comment on this point of the car",
+      "pinPlaceholder": "What about this point? Type @ to name someone.",
+      "pinWaiting": "A point on the car is picked. Say what about it.",
+      "send": "Comment",
+      "reply": "Reply",
+      "replyLabel": "Reply to this thread",
+      "replyPlaceholder": "Reply. Type @ to name someone.",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolvedLine": "Resolved by {name}: {text}",
+      "show": "Show",
+      "makeTask": "Make it a task",
+      "taskTitle": "The task",
+      "taskFor": "For",
+      "taskDue": "Due",
+      "inDays": "In {count} days",
+      "taskMade": "{key} made from the comment",
+      "openTask": "Open",
+      "became": "Became {key}",
+      "delete": "Delete comment",
+      "deleted": "Comment deleted",
+      "cancel": "Cancel",
+      "people": "People on the team",
+      "someone": "Someone",
+      "pinned": "Point {n}",
+      "pinOpen": "Point {n}: see it on the car",
+      "everyone": "Everyone on the team reads comments, teachers and mentors included.",
+      "observerNote": "You can comment on the team's work. Everyone on the team reads what you write.",
+      "count": "{count} comments",
+      "countOne": "1 comment"
+    },
+    "history": {
+      "title": "History",
+      "note": "What changed, who changed it and why.",
+      "none": "Nothing has changed since it was made.",
+      "why": "Why:",
+      "all": "Show all {count}",
+      "fewer": "Show fewer"
     }
   },
   "charts": {

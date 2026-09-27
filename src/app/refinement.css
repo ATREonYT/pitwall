@@ -318,3 +318,5 @@ html{scroll-behavior:smooth}
 .session-live{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 45%,transparent);animation:session-live 2.4s ease-out infinite}
 @keyframes session-live{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 45%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.session-live{animation:none}}
+/* Who else is here sits just before the sample notice, both at the bar's right. */
+@media(min-width:768px){.workspace-bar>ul+.preview-notice{margin-left:12px}}

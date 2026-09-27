@@ -23,7 +23,8 @@ export function Frame({ open, title, kicker, description, children }: { open: bo
           <SheetTitle className="text-[0.9375rem] leading-snug font-semibold">{title}</SheetTitle>
           <SheetDescription className="sr-only">{description}</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-1 flex-col overflow-y-auto">{children}</div>
+        {/* Rows keep their height and the drawer scrolls, rather than squeezing rows together when it is full. */}
+        <div className="flex flex-1 flex-col overflow-y-auto [&>*]:shrink-0">{children}</div>
       </SheetContent>
     </Sheet>
   );

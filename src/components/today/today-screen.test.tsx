@@ -74,8 +74,9 @@ describe("TodayScreen", () => {
     render(<TodayScreen />);
     const needs = screen.getByRole("heading", { name: "Needs you" }).closest("section")!;
     expect(within(needs).getByText("Noa is waiting on your FR-12")).toBeInTheDocument();
+    expect(within(needs).getByText("Noa named you on v4")).toBeInTheDocument();
     expect(within(needs).getByText("Maya is stuck on Wheels")).toBeInTheDocument();
-    expect(within(needs).getAllByRole("button", { name: /^(Open|Help|Start|Hand out|Show)$/ }).length).toBe(3);
+    expect(within(needs).getAllByRole("button", { name: /^(Open|Answer|Help|Start|Hand out|Show|Pick it up)$/ }).length).toBe(3);
     expect(screen.queryByText(/CNC slot is in week 12/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Show \d+ more$/ }));
     expect(screen.getByText(/CNC slot is in week 12/)).toBeInTheDocument();

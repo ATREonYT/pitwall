@@ -2,6 +2,7 @@ import { messages } from "@/lib/messages";
 import { criticalPath, isOpen, milestoneProgress, parseShortDate, todayDate } from "@/lib/season/derive";
 import { AREAS, AREA_POINTS, HEAD_START, PHASE_AFTER, PHASE_LEAD, PLAYS, TEMPLATE_WEEKS, playById, type AreaKey, type PhaseKey, type Play, type RoleKey } from "@/lib/season/playbook";
 import type { Id, Member, Milestone, Season, Task } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 /**
  * The season engine: it turns the playbook into dated, owned tasks, tells a team what it has
@@ -153,7 +154,7 @@ function holdsRole(member: Member, role: RoleKey, strength: "main" | "near" = "n
  * out, and is not changed.
  */
 export function memberForRole(season: Season, role: RoleKey, load: Map<Id, number> = new Map()): Member | undefined {
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const lightest = (list: Member[]) => [...list].sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0))[0];
   for (const candidate of ROLE_FALLBACK[role]) {
     for (const strength of ["main", "near"] as const) {
@@ -251,7 +252,7 @@ export function schedule(season: Season, ids: string[], early: Readonly<Record<s
   const factor = compression(season);
   const cover = coverageById(season);
   const hoursPerWeek = season.playbook.hoursPerWeek;
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const capacity = Math.max(1, people.length) * hoursPerWeek;
   const ranges = blackoutRanges(season);
 

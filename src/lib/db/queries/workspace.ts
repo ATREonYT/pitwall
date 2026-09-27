@@ -20,7 +20,7 @@ export interface TeamRow {
 
 export interface MemberRow {
   userId: string;
-  role: "manager" | "member" | "teacher";
+  role: "manager" | "member" | "teacher" | "mentor";
   name: string;
   email: string;
   joinedAt: string;
@@ -88,4 +88,35 @@ export async function saveChanges(tx: Tx, teamId: string, userId: string, change
       returning seq`),
   );
   return rows.reduce((max, row) => Math.max(max, Number(row.seq)), 0);
+}
+
+export interface PresenceRow {
+  userId: string;
+  place: string;
+  seenAt: string;
+}
+
+/** How long someone counts as here after their page last said so: a little over two polls. */
+const HERE_FOR = sql`interval '45 seconds'`;
+/** A place in the workspace, the way the client names it: "car:v4", "part:bp-halo", "race". */
+export const PLACE = /^[a-z0-9:_-]{0,64}$/;
+
+/** Marks the caller as here now, looking at `place`. */
+export async function touchPresence(tx: Tx, teamId: string, userId: string, place: string): Promise<void> {
+  await tx.execute(sql`
+    insert into public.presence (team_id, user_id, place, seen_at)
+    values (${teamId}::uuid, ${userId}::uuid, ${place}, now())
+    on conflict (team_id, user_id) do update set place = excluded.place, seen_at = now()`);
+}
+
+/** Everyone else on the team whose page said it was open in the last minute or so, and where. */
+export async function loadPresence(tx: Tx, teamId: string, userId: string): Promise<PresenceRow[]> {
+  const rows = list(
+    await tx.execute(sql`
+      select user_id, place, seen_at
+      from public.presence
+      where team_id = ${teamId}::uuid and user_id <> ${userId}::uuid and seen_at > now() - ${HERE_FOR}
+      order by seen_at desc`),
+  );
+  return rows.map((row) => ({ userId: String(row.user_id), place: String(row.place), seenAt: new Date(String(row.seen_at)).toISOString() }));
 }

@@ -4,6 +4,8 @@ import { create } from "zustand";
 import { blankSeason, localToday } from "@/lib/season/blank";
 import { applyRows, diffSeasons, seasonWeek, type Change, type StoredRow } from "@/lib/season/persist";
 import { useSeason } from "@/lib/season/store";
+import { usePresence } from "@/lib/season/presence";
+import { isObserver } from "@/lib/season/roles";
 import type { Member, Season } from "@/lib/season/types";
 
 /**
@@ -32,6 +34,19 @@ interface Payload {
   role: Member["role"];
   rows: StoredRow[];
   seq: number;
+  /** Who else had the workspace open in the last minute, and where. */
+  presence?: { userId: string; place: string; seenAt: string }[];
+}
+
+/** This person's place for the next poll, when it is one the server keeps. */
+function placeQuery(): string {
+  const place = usePresence.getState().place;
+  return /^[a-z0-9:_-]{0,64}$/.test(place) ? `&place=${encodeURIComponent(place)}` : "";
+}
+
+function applyPresence(payload: Payload) {
+  if (!payload.presence) return;
+  usePresence.getState().setOthers(payload.presence.map((row) => ({ memberId: row.userId, place: row.place, at: Date.parse(row.seenAt) })));
 }
 
 const SAVE_AFTER_MS = 700;
@@ -114,7 +129,7 @@ export async function startSync(id: string): Promise<void> {
   useSync.setState({ status: "loading", teamId: id, role: null, savedAt: null });
   let payload: Payload;
   try {
-    const response = await request(`/api/workspace?team=${encodeURIComponent(id)}&since=0`);
+    const response = await request(`/api/workspace?team=${encodeURIComponent(id)}&since=0${placeQuery()}`);
     if (!response.ok) throw new Error(String(response.status));
     payload = (await response.json()) as Payload;
   } catch {
@@ -122,6 +137,7 @@ export async function startSync(id: string): Promise<void> {
     return;
   }
   if (mine !== generation) return;
+  applyPresence(payload);
 
   const today = localToday();
   const blank = blankSeason({ team: payload.team, members: [], me: payload.me, today });
@@ -131,16 +147,17 @@ export async function startSync(id: string): Promise<void> {
   season = applyRows(season, payload.rows.filter((row) => row.kind === "jobs"));
   season = withUnread(season);
   // A team that has never saved writes its blank season first, so every device starts the same.
-  synced = payload.rows.length === 0 ? null : season;
+  // A teacher or mentor never writes it: what they see is the team's, even when it is empty.
+  synced = payload.rows.length === 0 && !isObserver(payload.role) ? null : season;
   useSeason.setState({ season, later: [] });
-  useSync.setState({ status: payload.role === "teacher" ? "readonly" : "saved", role: payload.role, savedAt: payload.rows.length ? Date.now() : null });
+  useSync.setState({ status: isObserver(payload.role) ? "readonly" : "saved", role: payload.role, savedAt: payload.rows.length ? Date.now() : null });
 
   unsubscribe = useSeason.subscribe((state, previous) => {
     if (state.season === previous.season) return;
     noteReads(previous.season, state.season);
     scheduleSave();
   });
-  if (payload.rows.length === 0 && payload.role !== "teacher") scheduleSave(0);
+  if (payload.rows.length === 0 && !isObserver(payload.role)) scheduleSave(0);
   schedulePoll();
   window.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("online", onOnline);
@@ -156,6 +173,7 @@ export function stopSync() {
   unsubscribe?.();
   unsubscribe = null;
   synced = null;
+  usePresence.getState().setOthers([]);
   lastSeq = 0;
   applied.clear();
   teamId = null;
@@ -177,12 +195,19 @@ function noteReads(before: Season, after: Season) {
   saveReads(reads);
 }
 
+/**
+ * What this person may send. A teacher's or a mentor's copy is for reading, but their own comments
+ * on the work go to the team like anyone's; the server holds them to exactly that.
+ */
+function sendable(changes: Change[]): Change[] {
+  return useSync.getState().status === "readonly" ? changes.filter((change) => change.kind === "comments") : changes;
+}
+
 function pendingChanges(): Change[] {
-  return diffSeasons(synced, useSeason.getState().season);
+  return sendable(diffSeasons(synced, useSeason.getState().season));
 }
 
 function scheduleSave(delay = SAVE_AFTER_MS) {
-  if (useSync.getState().status === "readonly") return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void run(save), delay);
 }
@@ -202,12 +227,13 @@ async function run(step: () => Promise<void>) {
 }
 
 async function save() {
-  if (!teamId || useSync.getState().status === "readonly") return;
+  if (!teamId) return;
+  const readonly = useSync.getState().status === "readonly";
   const snapshot = useSeason.getState().season;
-  const changes = diffSeasons(synced, snapshot);
+  const changes = sendable(diffSeasons(synced, snapshot));
   if (changes.length === 0) return;
   const mine = generation;
-  useSync.setState({ status: "saving" });
+  if (!readonly) useSync.setState({ status: "saving" });
   try {
     const response = await request("/api/workspace", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ team: teamId, changes }) });
     if (mine !== generation) return;
@@ -218,14 +244,15 @@ async function save() {
       return;
     }
     if (!response.ok) throw new Error(String(response.status));
-    synced = snapshot;
+    // A reader's save carried only their comments: the rest of their copy is not the team's.
+    synced = readonly ? withRows(synced, snapshot, changes) : snapshot;
     retryMs = 2_000;
-    useSync.setState({ status: "saved", savedAt: Date.now() });
+    useSync.setState(readonly ? { savedAt: Date.now() } : { status: "saved", savedAt: Date.now() });
     // Anything changed while the save was on its way goes next.
     if (pendingChanges().length > 0) scheduleSave(0);
   } catch {
     if (mine !== generation) return;
-    useSync.setState({ status: "offline" });
+    if (!readonly) useSync.setState({ status: "offline" });
     scheduleSave(retryMs);
     retryMs = Math.min(RETRY_MAX_MS, retryMs * 2);
   }
@@ -236,10 +263,11 @@ async function poll() {
   const mine = generation;
   if (document.visibilityState === "hidden") return;
   try {
-    const response = await request(`/api/workspace?team=${encodeURIComponent(teamId)}&since=${lastSeq}`);
+    const response = await request(`/api/workspace?team=${encodeURIComponent(teamId)}&since=${lastSeq}${placeQuery()}`);
     if (mine !== generation) return;
     if (!response.ok) throw new Error(String(response.status));
     const payload = (await response.json()) as Payload;
+    applyPresence(payload);
     const fresh = applyPayloadRows(payload.rows);
     const current = useSeason.getState().season;
     let next = current;
@@ -265,6 +293,15 @@ async function poll() {
   }
 }
 
+/** The synced copy with just the comments a reader sent taken from what is on their screen. */
+function withRows(base: Season | null, current: Season, changes: Change[]): Season | null {
+  if (!base) return base;
+  const sent = new Set(changes.map((change) => change.id));
+  const kept = base.comments.filter((comment) => !sent.has(comment.id));
+  const added = current.comments.filter((comment) => sent.has(comment.id));
+  return { ...base, comments: [...kept, ...added] };
+}
+
 /** Fetches what changed now rather than at the next poll, after something changed the team itself. */
 export function pollNow() {
   if (teamId) schedulePoll(0);
@@ -286,7 +323,7 @@ function onPageHide() {
 }
 
 function onBeforeUnload(event: BeforeUnloadEvent) {
-  if (useSync.getState().status === "readonly" || pendingChanges().length === 0) return;
+  if (pendingChanges().length === 0) return;
   // Only asks to stay when what is unsaved could not be sent on the way out.
   if (!beacon()) event.preventDefault();
 }
@@ -295,10 +332,12 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 function beacon(): boolean {
   if (!teamId || typeof navigator.sendBeacon !== "function") return false;
   const snapshot = useSeason.getState().season;
-  const body = JSON.stringify({ team: teamId, changes: diffSeasons(synced, snapshot) });
+  const changes = sendable(diffSeasons(synced, snapshot));
+  if (changes.length === 0) return true;
+  const body = JSON.stringify({ team: teamId, changes });
   // Beacons are small; a larger backlog keeps the page open to finish the save instead.
   if (body.length > 60_000) return false;
   const sent = navigator.sendBeacon("/api/workspace", new Blob([body], { type: "application/json" }));
-  if (sent) synced = snapshot;
+  if (sent) synced = useSync.getState().status === "readonly" ? withRows(synced, snapshot, changes) : snapshot;
   return sent;
 }

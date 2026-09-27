@@ -6,7 +6,7 @@ import type { PhaseKey } from "@/lib/season/playbook";
  * with database rows without changing these shapes.
  */
 export type Id = string;
-export type Role = "manager" | "member" | "teacher";
+export type Role = "manager" | "member" | "teacher" | "mentor";
 export type TaskStatus = "todo" | "doing" | "blocked" | "done";
 export type Priority = 0 | 1 | 2 | 3;
 
@@ -392,10 +392,13 @@ export interface ActivityEntry {
   when: string;
   /** When it happened, in milliseconds since 1970, for "since you were last here". */
   at?: number;
-  kind: "created" | "status" | "assigned" | "commented" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build" | "test";
+  /** "commented" is a chat message, which teachers never read; "comment" is a comment on the work, which they do. */
+  kind: "created" | "status" | "assigned" | "commented" | "comment" | "due" | "checkin" | "evidence" | "sponsor" | "nudge" | "spec" | "run" | "build" | "test";
   /** Already composed from `messages`, because the store owns no copy of its own. */
   text: string;
   link: LinkRef | null;
+  /** The reason given with the change, in the words of whoever made it, when there was one. */
+  why?: string;
 }
 
 export interface Risk {
@@ -602,6 +605,33 @@ export interface Season {
   cover: JobCover[];
   /** Timed wheel changes, newest first. */
   wheelChanges: WheelChange[];
+  /** What the team says about its work, beside the work: on a task, a part, a car version or a run. */
+  comments: Comment[];
+}
+
+/**
+ * A comment on a piece of work, read by everyone on the team, teachers and mentors included, which
+ * is why the team's discussion of the work lives here and not in chat. The first comment on
+ * something starts a thread; replies point back at it.
+ */
+export interface Comment {
+  id: Id;
+  /** What it is about. */
+  on: LinkRef;
+  /** A point on the 3D car, in the model's own space, when the comment is pinned to one. */
+  pin?: { point: [number, number, number]; normal: [number, number, number] } | null;
+  /** The thread's first comment, when this is a reply. */
+  replyTo?: Id | null;
+  authorId: Id;
+  body: string;
+  /** People named with @, who are asked to read it. */
+  mentions: Id[];
+  /** When it was written, in milliseconds since 1970. */
+  at: number;
+  /** A thread someone marked done, on its first comment. */
+  resolved?: { byId: Id; at: number } | null;
+  /** The task made from it, when it was turned into work. */
+  taskId?: Id | null;
 }
 
 /** One wheel off and back on, timed: practice for the pit-stop challenge. */

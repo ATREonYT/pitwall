@@ -5,9 +5,13 @@ import Link from "@/lib/workspace-navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Comments } from "@/components/workspace/comments";
+import { History } from "@/components/workspace/history";
 import { Due } from "@/components/workspace/due";
+import { HereNow } from "@/components/workspace/presence";
 import { Frame, Line } from "@/components/workspace/drawer-frame";
 import { LogDrawer, PartDrawer } from "@/components/build/drawers";
+import { RunDrawer } from "@/components/race/run-drawer";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { Row } from "@/components/workspace/row";
 import { Pill, StatusIcon, Who } from "@/components/workspace/status";
@@ -22,6 +26,7 @@ import { ACCENTS } from "@/lib/team/accents";
 import { useIdentity } from "@/lib/team/identity";
 import { TeamMark } from "@/components/workspace/team-mark";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.workspace;
 const STATUSES: TaskStatus[] = ["todo", "doing", "blocked", "done"];
@@ -32,22 +37,25 @@ function TaskDrawer({ id }: { id: Id }) {
   const assignTask = useSeason((state) => state.assignTask);
   const setTaskDue = useSeason((state) => state.setTaskDue);
   const editTask = useSeason((state) => state.editTask);
-  const comment = useSeason((state) => state.commentOnTask);
   const nudge = useSeason((state) => state.nudgeTask);
   const open = useUi((state) => state.open);
   const close = useUi((state) => state.close);
   const [editing, setEditing] = useState<"none" | "title" | "description">("none");
   const [draft, setDraft] = useState("");
-  const [reply, setReply] = useState("");
+  // Marking a task blocked asks what is in the way, so the next person knows without asking.
+  const [blocking, setBlocking] = useState(false);
+  const [reason, setReason] = useState("");
   const task = taskById(season, id);
   if (!task) return null;
   const milestone = milestoneById(season, task.milestoneId);
   const thread = task.threadId ? season.channels.find((channel) => channel.id === task.threadId) : undefined;
-  const replies = thread ? season.messages.filter((message) => message.channelId === thread.id) : [];
   const owner = season.members.find((member) => member.id === task.assigneeId);
 
   return (
     <Frame open title={task.title} kicker={task.key} description={t.task.title}>
+      <div className="flex px-5 pt-3 empty:hidden">
+        <HereNow place={`task:${task.id}`} />
+      </div>
       {editing === "title" ? (
         <div className="row-item flex items-center gap-2 px-5 py-3">
           <input
@@ -77,13 +85,46 @@ function TaskDrawer({ id }: { id: Id }) {
       <Line label={t.task.status}>
         <div className="flex flex-wrap gap-1">
           {STATUSES.map((status) => (
-            <button key={status} type="button" onClick={() => setTaskStatus(task.id, status)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
+            <button
+              key={status}
+              type="button"
+              aria-pressed={task.status === status}
+              onClick={() => {
+                if (status === "blocked" && task.status !== "blocked") return setBlocking(true);
+                setBlocking(false);
+                setTaskStatus(task.id, status);
+              }}
+              className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", task.status === status ? "border-brand/60 bg-brand/10 text-foreground" : "text-muted-foreground hover:text-foreground hover:border-border")}>
               <StatusIcon status={status} label={t.status[status]} className="size-3.5" />
               {t.status[status]}
             </button>
           ))}
         </div>
       </Line>
+      {blocking ? (
+        <form
+          className="bg-accent/40 mx-5 my-2 flex flex-col gap-2 rounded-lg p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setTaskStatus(task.id, "blocked", reason);
+            setBlocking(false);
+            setReason("");
+          }}
+        >
+          <label htmlFor="block-reason" className="text-xs font-medium">
+            {t.task.blockWhy}
+          </label>
+          <input id="block-reason" autoFocus value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t.task.blockPlaceholder} className="focus-visible:border-foreground/40 bg-background h-9 rounded-md border px-2.5 text-sm outline-none" />
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm">
+              {t.task.block}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setBlocking(false)}>
+              {t.task.cancel}
+            </Button>
+          </div>
+        </form>
+      ) : null}
 
       <Line label={t.task.assignee}>
         <div className="flex flex-wrap gap-1">
@@ -91,7 +132,7 @@ function TaskDrawer({ id }: { id: Id }) {
             {t.unassigned}
           </button>
           {season.members
-            .filter((member) => member.role !== "teacher")
+            .filter((member) => !isObserver(member.role))
             .map((member) => (
               <button key={member.id} type="button" onClick={() => assignTask(task.id, member.id)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors", task.assigneeId === member.id ? "border-brand/60 bg-brand/10" : "text-muted-foreground hover:text-foreground hover:border-border")}>
                 <Who name={member.name} className="size-4 text-[0.5625rem]" />
@@ -165,10 +206,9 @@ function TaskDrawer({ id }: { id: Id }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2 px-5 py-3">
+      <div className="flex flex-col gap-3 px-5 py-4">
         <div className="flex items-center gap-2">
-          <span className="col-head">{t.comment.title}</span>
-          {replies.length > 0 ? <span className="num text-muted-foreground text-[0.75rem]">{fill(t.comment.count, { count: replies.length })}</span> : null}
+          <span className="col-head">{messages.workspace.comments.title}</span>
           {thread ? (
             <Button variant="ghost" size="xs" className="text-brand-foreground ml-auto" asChild>
               <Link href={`/app/chat?channel=${thread.id}`} onClick={close}>
@@ -178,40 +218,12 @@ function TaskDrawer({ id }: { id: Id }) {
             </Button>
           ) : null}
         </div>
-        {replies.length === 0 ? <p className="text-muted-foreground text-xs">{t.comment.none}</p> : null}
-        <ul className="flex flex-col gap-2.5">
-          {replies.slice(-4).map((message) => (
-            <li key={message.id} className="flex gap-2.5">
-              <Who name={season.members.find((member) => member.id === message.authorId)?.name ?? "?"} className="mt-0.5 size-6 shrink-0 text-[0.5625rem]" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-xs font-semibold">{season.members.find((member) => member.id === message.authorId)?.name}</span>
-                  <span className="num text-muted-foreground text-[0.6875rem]">{message.when}</span>
-                </div>
-                <p className="text-[0.875rem] leading-relaxed">{message.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <form
-          className="border-border/50 focus-within:border-brand/60 mt-1 flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors"
-          onSubmit={(event) => {
-            event.preventDefault();
-            comment(task.id, reply);
-            setReply("");
-          }}
-        >
-          <input
-            value={reply}
-            onChange={(event) => setReply(event.target.value)}
-            placeholder={fill(t.comment.placeholder, { key: task.key })}
-            aria-label={fill(t.comment.placeholder, { key: task.key })}
-            className="placeholder:text-muted-foreground/80 h-8 flex-1 bg-transparent text-[0.875rem] outline-none"
-          />
-          <Button type="submit" size="xs" disabled={!reply.trim()}>
-            {t.comment.send}
-          </Button>
-        </form>
+        <Comments on={{ type: "task", id: task.id }} />
+      </div>
+
+      <div className="flex flex-col gap-3 border-t px-5 py-4">
+        <span className="col-head">{messages.workspace.history.title}</span>
+        <History on={{ type: "task", id: task.id }} />
       </div>
 
       <div className="mt-auto flex items-center gap-2 border-t px-5 py-3">
@@ -436,7 +448,7 @@ function NewTaskDrawer({ milestoneId, dueInDays }: { milestoneId?: Id; dueInDays
               {t.unassigned}
             </option>
             {season.members
-              .filter((member) => member.role !== "teacher")
+              .filter((member) => !isObserver(member.role))
               .map((member) => (
                 <option key={member.id} value={member.id} className="bg-popover">
                   {member.id === season.me ? fill(t.newTask.you, { name: member.name }) : member.name}
@@ -500,6 +512,8 @@ export function Drawers() {
       return <PartDrawer key={drawer.id} id={drawer.id} />;
     case "log":
       return <LogDrawer key={drawer.partId ?? "car"} partId={drawer.partId} park={drawer.park} />;
+    case "run":
+      return <RunDrawer key={drawer.id} id={drawer.id} />;
   }
 }
 
@@ -541,7 +555,7 @@ function AssignDrawer({ memberId }: { memberId?: Id }) {
         <span className="col-head">{t.assign.to}</span>
         <div className="flex flex-wrap gap-1.5">
           {season.members
-            .filter((member) => member.role !== "teacher")
+            .filter((member) => !isObserver(member.role))
             .map((member) => {
               const hours = load.rows.find((row) => row.member.id === member.id)?.hours ?? 0;
               return (

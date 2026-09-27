@@ -17,6 +17,7 @@ import { useSeason } from "@/lib/season/store";
 import type { Id, TalkArea, TalkPart } from "@/lib/season/types";
 import { whenText } from "@/lib/season/when";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const p = messages.screens.pitch;
 const t = p.talk;
@@ -139,7 +140,7 @@ function PartDialog({ part }: { part?: TalkPart }) {
   const updateTalkPart = useSeason((state) => state.updateTalkPart);
   const removeTalkPart = useSeason((state) => state.removeTalkPart);
   const d = t.partDialog;
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   return (
     <QuickDialog
       trigger={

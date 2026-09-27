@@ -12,7 +12,7 @@ import { createSupabaseServerClient, getUser } from "@/lib/supabase/server";
 import { clearActiveTeamCookie } from "@/lib/team";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ROLES = new Set(["manager", "member", "teacher"]);
+const ROLES = new Set(["manager", "member", "teacher", "mentor"]);
 
 export type ActionError = "signed-out" | "not-allowed" | "last-manager" | "invalid" | "not-configured" | "failed";
 export type ActionResult<T = null> = { ok: true; value: T } | { ok: false; error: ActionError; detail?: string };

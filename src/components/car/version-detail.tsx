@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { QuickDialog } from "@/components/workspace/quick-dialog";
 import { EmptyRow, Row, Screen, Section } from "@/components/workspace/row";
 import { Stat, StatStrip } from "@/components/workspace/stat";
-import { Pill, Who } from "@/components/workspace/status";
+import { Pill } from "@/components/workspace/status";
 import { fill, messages } from "@/lib/messages";
 import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
@@ -16,6 +16,10 @@ import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
 import { ruleLabel } from "@/lib/spec/rulesets";
 import { AreaRow } from "@/components/workspace/view-tabs";
+import { Comments } from "@/components/workspace/comments";
+import { History } from "@/components/workspace/history";
+import { HereNow } from "@/components/workspace/presence";
+import { commentCount } from "@/lib/season/comments";
 
 const t = messages.screens.car;
 
@@ -28,7 +32,6 @@ export function VersionDetail({ id }: { id: string }) {
   const records = season.specRecords.filter((record) => record.versionId === version.id);
   const evidence = season.evidence.filter((entry) => entry.linked?.type === "version" && entry.linked.id === version.id);
   const thread = version.threadId ? season.channels.find((channel) => channel.id === version.threadId) : undefined;
-  const threadMessages = thread ? season.messages.filter((message) => message.channelId === thread.id) : [];
   return (
     <div className="flex flex-col" data-area="engineering">
       <PageHeader
@@ -53,6 +56,7 @@ export function VersionDetail({ id }: { id: string }) {
         }
       />
       <Screen>
+      <HereNow place={`car:${version.id}`} className="self-start" />
       <StatStrip>
         <Stat label={t.versions.columns.best} value={version.bestS > 0 ? version.bestS.toFixed(3) : "–"} unit={version.bestS > 0 ? "s" : undefined} tone="brand" />
         <Stat label={t.versions.columns.mass} value={version.massG.toFixed(1)} unit="g" />
@@ -68,7 +72,7 @@ export function VersionDetail({ id }: { id: string }) {
         <div className="px-3 py-3">
           <p className="row-title">{version.decision}</p>
           <p className="text-muted-foreground mt-1 text-[0.875rem]">
-            <span className="label-mono mr-2">{t.detail.why}</span>
+            <span className="label-quiet mr-2">{t.detail.why}</span>
             {version.why}
           </p>
         </div>
@@ -90,10 +94,15 @@ export function VersionDetail({ id }: { id: string }) {
           <Row key={entry.id} title={entry.title} meta={`${memberById(season, entry.byId)?.name ?? ""} · ${entry.when}`} trailing={<Pill>{messages.screens.portfolio.evidence.types[entry.type]}</Pill>} href="/app/portfolio" />
         ))}
       </Section>
-      <Section label={t.detail.thread} count={threadMessages.length} action={thread ? <Button variant="ghost" size="xs" className="text-brand-foreground" asChild><Link href={`/app/chat?channel=${thread.id}`}>{messages.workspace.openThread}</Link></Button> : undefined}>
-        {threadMessages.slice(-3).map((message) => (
-          <Row key={message.id} leading={<Who name={memberById(season, message.authorId)?.name ?? "?"} className="size-4 text-[0.5625rem]" />} title={<span className="font-normal">{message.body}</span>} trailing={<span className="num text-muted-foreground text-xs">{message.when}</span>} />
-        ))}
+      <Section label={messages.workspace.comments.title} count={commentCount(season, { type: "version", id: version.id }).total || undefined} action={thread ? <Button variant="ghost" size="xs" className="text-brand-foreground" asChild><Link href={`/app/chat?channel=${thread.id}`}>{messages.workspace.openThread}</Link></Button> : undefined}>
+        <div className="px-2 py-2">
+          <Comments on={{ type: "version", id: version.id }} />
+        </div>
+      </Section>
+      <Section label={messages.workspace.history.title}>
+        <div className="px-3 py-3">
+          <History on={{ type: "version", id: version.id }} />
+        </div>
       </Section>
       </Screen>
     </div>

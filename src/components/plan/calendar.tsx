@@ -17,6 +17,7 @@ import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { fill, messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.plan.calendar;
 const off = messages.screens.settings.blackoutDialog;
@@ -71,7 +72,7 @@ export function CalendarTab() {
   const [picked, setPicked] = useState<Date>(today);
   const [who, setWho] = useState<"all" | "me">("all");
   const dayPanel = useRef<HTMLDivElement>(null);
-  const teacher = season.members.find((member) => member.id === season.me)?.role === "teacher";
+  const teacher = isObserver(season.members.find((member) => member.id === season.me)?.role);
   const unplanned = isUnplanned(season);
   // The head start stays while a step is missing, and through the first weeks so a team sees it done.
   const early = useMemo(() => !teacher && (season.team.week <= 4 || headStart(season).some((item) => item.status === "missing")), [season, teacher]);
@@ -319,7 +320,7 @@ function AddToDay({ date, dueInDays, onTask }: { date: Date; dueInDays: number; 
   const addBlackout = useSeason((state) => state.addBlackout);
   const s = t.session;
   const iso = date.toISOString().slice(0, 10);
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const first = weekStart(season, 1);
   return (
     <div className="border-hairline flex flex-wrap items-center gap-1.5 border-b px-2 pt-1 pb-2.5">

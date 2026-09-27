@@ -17,6 +17,7 @@ import { headStart } from "@/lib/season/plan";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.today;
 const w = messages.workspace;
@@ -35,7 +36,7 @@ export function TodayScreen({ className }: { className?: string }) {
   const open = useUi((state) => state.open);
   const setup = useSetupOpen();
   const role = season.members.find((member) => member.id === season.me)?.role ?? "member";
-  const teacher = role === "teacher";
+  const teacher = isObserver(role);
   const inSession = season.sessions.some((session) => session.memberId === season.me);
   // A team in its first weeks with long-lead steps still to plan sees how to get ahead of them. Once
   // shown it stays for the visit, so planning them from here shows where they landed.

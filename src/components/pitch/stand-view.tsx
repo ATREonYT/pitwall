@@ -15,6 +15,7 @@ import { memberById } from "@/lib/season/derive";
 import { useSeason } from "@/lib/season/store";
 import type { StandItem } from "@/lib/season/types";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const st = messages.screens.pitch.stand;
 const KINDS: StandItem["kind"][] = ["panel", "screen", "model", "interactive", "structure", "other"];
@@ -161,7 +162,7 @@ function ItemDialog({ item }: { item?: StandItem }) {
   const updateStandItem = useSeason((state) => state.updateStandItem);
   const removeStandItem = useSeason((state) => state.removeStandItem);
   const d = st.dialog;
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   return (
     <QuickDialog
       trigger={

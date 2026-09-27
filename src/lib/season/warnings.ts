@@ -1,5 +1,6 @@
 import { OVERLOAD_HOURS_PER_WEEK, daysUntilWeek, isOpen, memberById, milestoneById, milestoneProgress, tasksForMilestone, workload } from "@/lib/season/derive";
 import type { Id, Season } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 export type WarningKind = "overdue_task" | "unowned_milestone_task" | "stale_task" | "overloaded_member" | "cnc_after_buffer" | "deadline_inside_buffer" | "no_checkin";
 
@@ -51,7 +52,7 @@ export function warnings(season: Season): Warning[] {
   }
 
   for (const member of season.members) {
-    if (member.role === "teacher") continue;
+    if (isObserver(member.role)) continue;
     // Someone two weeks into the team has had two check-ins to miss; before that, nothing is late.
     if (week - member.joinedWeek < 2) continue;
     const recent = season.checkins.some((checkin) => checkin.memberId === member.id && checkin.week >= week - 2);

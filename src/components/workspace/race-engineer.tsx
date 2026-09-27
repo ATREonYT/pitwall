@@ -7,6 +7,7 @@ import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 import { teamRuleset } from "@/lib/spec/team";
+import { isObserver } from "@/lib/season/roles";
 
 const a = messages.screens.today.ask;
 
@@ -26,9 +27,9 @@ export function askHref(question: string): string {
   return `/app/car?tab=spec&ask=${encodeURIComponent(question.trim().slice(0, 500))}`;
 }
 
-/** Whether this person may ask. A teacher writes nothing and asks nothing. */
+/** Whether this person may ask. A teacher or mentor writes nothing and asks nothing. */
 export function useCanAsk(): boolean {
-  return useSeason((state) => state.season.members.find((member) => member.id === state.season.me)?.role !== "teacher");
+  return useSeason((state) => !isObserver(state.season.members.find((member) => member.id === state.season.me)?.role));
 }
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { Box, Camera, ChevronDown, Eye, EyeOff, FlipHorizontal2, Focus, Layers, MessageSquarePlus, RotateCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { toast } from "sonner";
@@ -17,11 +17,16 @@ import { Who } from "@/components/workspace/status";
 import { useDeleteKey } from "@/lib/use-delete-key";
 import { formatBytes, formatCount, formatMm, toMm, UNITS, type Unit } from "@/lib/car/units";
 import { useSeason } from "@/lib/season/store";
-import type { BuildPart, Version } from "@/lib/season/types";
+import type { BuildPart, Comment, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
 import { LoadingBar } from "@/components/car/viewer/loading-bar";
+import { PinLayer, type PinMark } from "@/components/car/viewer/pin-layer";
+import { Comments, pinNumbers } from "@/components/workspace/comments";
+import { HereNow } from "@/components/workspace/presence";
+import { threadsOn } from "@/lib/season/comments";
 import { ProNote } from "@/components/billing/pro-note";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.car.viewer;
 const MAX_BYTES = 60_000_000;
@@ -85,6 +90,10 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const [decalId, setDecalId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [webgl, setWebgl] = useState(true);
+  // A comment on a point of the car: picking the point, the point picked, and the thread in view.
+  const [pinning, setPinning] = useState(false);
+  const [pendingPin, setPendingPin] = useState<Comment["pin"]>(null);
+  const [focusComment, setFocusComment] = useState<string | null>(() => params.get("comment"));
 
   useEffect(() => {
     try {
@@ -148,6 +157,11 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
     instance.onPlace = (point, normal) => {
       if (!live) return;
       placeRef.current?.(point, normal);
+    };
+    instance.onPin = (point, normal) => {
+      if (!live) return;
+      setPendingPin({ point, normal });
+      setPinning(false);
     };
 
     setStatus("loading");
@@ -306,6 +320,21 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   }, [version.name]);
 
   useEffect(() => scene.current?.setMode(mode), [mode]);
+  useEffect(() => scene.current?.setPinning(pinning), [pinning, status]);
+  // Arriving from "Noa named you on v4", the thread is brought into view.
+  const askedComment = params.get("comment");
+  useEffect(() => {
+    if (!askedComment) return;
+    setFocusComment(askedComment);
+    const frame = requestAnimationFrame(() => document.getElementById(`comment-${askedComment}`)?.scrollIntoView({ block: "center" }));
+    return () => cancelAnimationFrame(frame);
+  }, [askedComment]);
+  useEffect(() => {
+    if (!pinning) return;
+    const stop = (event: KeyboardEvent) => event.key === "Escape" && setPinning(false);
+    window.addEventListener("keydown", stop);
+    return () => window.removeEventListener("keydown", stop);
+  }, [pinning]);
   useEffect(() => scene.current?.setLayer(layer), [layer]);
   useEffect(() => scene.current?.setInternal(parts.filter((part) => describePart(part.node).internal).map((part) => part.node)), [parts]);
   useEffect(() => scene.current?.setSelectedDecal(decalId), [decalId, decals]);
@@ -398,6 +427,13 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const selectedInfo = selected ? describePart(selected) : null;
   const render = renders[version.id];
   const poster = record ? (record.poster ?? posters[version.id]) : undefined;
+  const threads = threadsOn(season, { type: "version", id: version.id });
+  const pinNumber = pinNumbers(threads);
+  const pins: PinMark[] = threads.flatMap(({ root }) => (root.pin && !root.resolved ? [{ id: root.id, n: pinNumber.get(root.id)!, pin: root.pin, text: root.body.slice(0, 60) }] : []));
+  const focusThread = (id: string) => {
+    setFocusComment(id);
+    requestAnimationFrame(() => document.getElementById(`comment-${id}`)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,21rem)] [&>*]:min-w-0">
@@ -423,6 +459,11 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
             scene.current?.reset();
           }}
           onSave={saveImage}
+          pinning={pinning}
+          onPin={() => {
+            setPendingPin(null);
+            setPinning((current) => !current);
+          }}
           layer={layer}
           onLayer={setLayer}
           disabled={status !== "ready" || !webgl}
@@ -444,6 +485,8 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
             </div>
           ) : null}
           {!record ? <DropZone dragging={dragging} onFile={accept} /> : null}
+          {webgl ? <PinLayer scene={scene} ready={status === "ready"} pins={pins} pending={pendingPin} focus={focusComment} onPick={focusThread} /> : null}
+          {pinning ? <div className="bg-background/90 pointer-events-none absolute inset-x-0 top-2 mx-auto w-fit rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm">{t.pins.picking}</div> : null}
           {(status === "loading" || status === "idle") && record && webgl ? <LoadingBar label={fill(t.loading, { name: record.fileName })} bytes={record.sizeBytes} progress={progress} /> : null}
           {status === "failed" ? <div className="text-danger absolute inset-0 flex items-center justify-center text-sm">{error ?? t.failed}</div> : null}
           {dragging && record ? (
@@ -511,6 +554,26 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
           />
         ) : null}
 
+        <section className="bg-panel border-border/50 flex flex-col gap-3 rounded-2xl border px-3.5 py-3" aria-labelledby="car-comments">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 id="car-comments" className="section-title">
+              {t.pins.title}
+            </h3>
+            <HereNow place={`car:${version.id}`} className="ml-auto" />
+          </div>
+          <Comments
+            on={{ type: "version", id: version.id }}
+            onCar
+            pin={pendingPin}
+            focus={focusComment}
+            onPinCancel={() => setPendingPin(null)}
+            onPinned={(comment) => {
+              setPendingPin(null);
+              focusThread(comment.id);
+            }}
+          />
+        </section>
+
         {status === "ready" && mode === "solid" ? (
           <BuildPanel
             parts={parts}
@@ -560,7 +623,7 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
             onSaveNote={() => setNote(version.id, selectedPart.node, noteDraft)}
             state={changed.added.includes(selectedPart.node) ? "new" : changed.changed.includes(selectedPart.node) ? "changed" : previousNodes.size > 0 ? "same" : null}
             build={buildPartFor(selectedPart.node, season.build.parts)}
-            members={season.members.filter((member) => member.role !== "teacher")}
+            members={season.members.filter((member) => !isObserver(member.role))}
             onOpenBuild={(id) => openDrawer({ kind: "part", id })}
             onAddToBuild={() => {
               const added = addPart({ name: selectedInfo.name, kind: buildKindFor(selectedPart.node), process: "print", count: 1, ownerId: null });
@@ -587,6 +650,8 @@ function Toolbar({
   onView,
   onReset,
   onSave,
+  pinning,
+  onPin,
   disabled,
   versionId,
 }: {
@@ -599,6 +664,8 @@ function Toolbar({
   onView: (preset: ViewPreset) => void;
   onReset: () => void;
   onSave: () => void;
+  pinning: boolean;
+  onPin: () => void;
   disabled: boolean;
   versionId: string;
 }) {
@@ -653,11 +720,18 @@ function Toolbar({
         ))}
       </div>
 
-      <button type="button" disabled={disabled} onClick={onSave} className="text-muted-foreground hover:text-foreground hover:bg-accent/60 ml-auto flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40">
-        <Camera className="size-3.5" aria-hidden="true" />
-        <span className="hidden lg:inline">{t.saveImage}</span>
-      </button>
-      <span className="label-mono text-muted-foreground hidden sm:inline">{versionId}</span>
+      {/* What to do with the view, kept together at the end of the row whichever line it lands on. */}
+      <div className="ml-auto flex items-center gap-0.5">
+        <button type="button" disabled={disabled} onClick={onPin} aria-pressed={pinning} aria-label={t.pins.add} className={cn("flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40", pinning ? "bg-cobalt text-white" : "text-muted-foreground hover:text-foreground hover:bg-accent/60")}>
+          <MessageSquarePlus className="size-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">{t.pins.add}</span>
+        </button>
+        <button type="button" disabled={disabled} onClick={onSave} aria-label={t.saveImage} className="text-muted-foreground hover:text-foreground hover:bg-accent/60 flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-40">
+          <Camera className="size-3.5" aria-hidden="true" />
+          <span className="hidden lg:inline">{t.saveImage}</span>
+        </button>
+        <span className="label-mono text-muted-foreground ml-1.5 hidden sm:inline">{versionId}</span>
+      </div>
     </div>
   );
 }

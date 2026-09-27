@@ -21,7 +21,7 @@ import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
  * hand-written custom migrations in the same folder.
  */
 
-export const memberRole = pgEnum("member_role", ["manager", "member", "teacher"]);
+export const memberRole = pgEnum("member_role", ["manager", "member", "teacher", "mentor"]);
 export const teamClass = pgEnum("team_class", ["entry", "development", "professional"]);
 
 export const users = pgTable(

@@ -1,19 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Change, StoredRow } from "@/lib/season/persist";
+import { usePresence } from "@/lib/season/presence";
 import { useSeason } from "@/lib/season/store";
-import { startSync, stopSync, useSync } from "@/lib/season/sync";
+import { pollNow, startSync, stopSync, useSync } from "@/lib/season/sync";
 
 const TEAM = "00000000-0000-4000-8000-0000000000aa";
 const ME = "00000000-0000-4000-8000-000000000001";
 const MAYA = "00000000-0000-4000-8000-000000000002";
 
-/** The API's behaviour in memory: numbered writes, reads since a number, a teacher refused. */
+/** The API's behaviour in memory: numbered writes, reads since a number, a teacher kept to comments. */
 class FakeServer {
   rows = new Map<string, StoredRow>();
   seq = 0;
   role: "manager" | "teacher" = "manager";
   down = false;
   posts: Change[][] = [];
+  /** Where each poll said this person was. */
+  places: (string | null)[] = [];
+  presence: { userId: string; place: string; seenAt: string }[] = [];
 
   write(changes: Change[]) {
     for (const change of changes) {
@@ -28,13 +32,14 @@ class FakeServer {
     if (this.down) throw new TypeError("offline");
     const url = new URL(input, "http://localhost");
     if (init?.method === "POST") {
-      if (this.role === "teacher") return new Response("{}", { status: 403 });
+      if (this.role === "teacher" && (JSON.parse(String(init.body)) as { changes: Change[] }).changes.some((change) => change.kind !== "comments")) return new Response("{}", { status: 403 });
       const body = JSON.parse(String(init.body)) as { changes: Change[] };
       this.posts.push(body.changes);
       this.write(body.changes);
       return Response.json({ seq: this.seq });
     }
     const since = Number(url.searchParams.get("since") ?? 0);
+    this.places.push(url.searchParams.get("place"));
     return Response.json({
       team: { id: TEAM, name: "North Star Racing", className: "entry", inviteCode: "ABCDEF", fundraisingTarget: null },
       members: [
@@ -45,6 +50,7 @@ class FakeServer {
       role: this.role,
       rows: [...this.rows.values()].filter((row) => (row.seq ?? 0) > since),
       seq: this.seq,
+      presence: this.presence,
     });
   };
 }
@@ -128,6 +134,37 @@ describe("keeping the team's workspace in step", () => {
     useSeason.getState().setRaceTarget(1.0);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(server.posts.length).toBe(0);
+  });
+
+  it("sends a teacher's own comments on the work, and nothing else they change", async () => {
+    server.role = "teacher";
+    await startSync(TEAM);
+    useSeason.getState().setRaceTarget(1.0);
+    const comment = useSeason.getState().addComment({ on: { type: "version", id: "v1" }, body: "@Maya what changed on the rig?" })!;
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(server.posts.length).toBe(1);
+    expect(server.posts[0]!.map((change) => `${change.kind}:${change.id}`)).toEqual([`comments:${comment.id}`]);
+    expect(useSync.getState().status).toBe("readonly");
+    // Sent once: the next save has nothing of theirs left to send.
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(server.posts.length).toBe(1);
+  });
+
+  it("says where this person is with each poll, and who else is here", async () => {
+    server.presence = [{ userId: MAYA, place: "car:v1", seenAt: new Date().toISOString() }];
+    await startSync(TEAM);
+    expect(usePresence.getState().others).toEqual([{ memberId: MAYA, place: "car:v1", at: expect.any(Number) }]);
+    usePresence.getState().setPlace("race");
+    pollNow();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(server.places.at(-1)).toBe("race");
+    // A place the server would not keep is not sent at all.
+    usePresence.getState().setPlace("Car V1!");
+    pollNow();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(server.places.at(-1)).toBeNull();
+    stopSync();
+    expect(usePresence.getState().others).toEqual([]);
   });
 
   it("counts unread messages from others since this person last read the channel", async () => {

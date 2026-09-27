@@ -14,6 +14,7 @@ import { loadTeamPlan, logAi, questionsThisMonth } from "@/lib/db/queries/billin
 import { loadSingle } from "@/lib/db/queries/workspace";
 import { getUser } from "@/lib/supabase/server";
 import { getActiveTeam } from "@/lib/team";
+import { isObserver } from "@/lib/season/roles";
 
 export const runtime = "nodejs";
 
@@ -65,8 +66,8 @@ export async function POST(request: Request) {
   const active = asker ? await getActiveTeam(asker.id).catch(() => null) : null;
   let ruleset: Ruleset;
   if (asker && active) {
-    // The teacher reads the log; asking is the team's own work.
-    if (active.role === "teacher") return NextResponse.json({ configured: true, readOnly: true }, { status: 403 });
+    // The teacher or mentor reads the log; asking is the team's own work.
+    if (isObserver(active.role)) return NextResponse.json({ configured: true, readOnly: true }, { status: 403 });
     const [plan, used, stored] = await withUser(asker.id, async (tx) => [await loadTeamPlan(tx, active.team.id), await questionsThisMonth(tx, active.team.id), await loadSingle(tx, active.team.id, "rules")] as const);
     const limit = isPro(plan) ? PRO_LIMITS.questions : FREE_LIMITS.questions;
     if (used >= limit) return NextResponse.json({ configured: true, budget: true, used, limit }, { status: 429 });

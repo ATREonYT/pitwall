@@ -5,6 +5,7 @@ import { fill, messages } from "@/lib/messages";
 import { coverGaps, JOBS } from "@/lib/season/jobs";
 import { useSeason } from "@/lib/season/store";
 import type { Id, TeamJob } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.team.jobs;
 
@@ -15,7 +16,7 @@ const t = messages.screens.team.jobs;
 export function JobsSection() {
   const season = useSeason((state) => state.season);
   const setJobCover = useSeason((state) => state.setJobCover);
-  const people = season.members.filter((member) => member.role !== "teacher");
+  const people = season.members.filter((member) => !isObserver(member.role));
   const editable = season.members.find((member) => member.id === season.me)?.role === "manager";
   const gaps = coverGaps(season.cover, season.members);
   const held = JOBS.length - gaps.unheld.length;

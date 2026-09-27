@@ -7,6 +7,7 @@ import { nextUp } from "@/lib/season/plan";
 import type { Id, Season } from "@/lib/season/types";
 import { warningText } from "@/lib/season/warning-text";
 import { warnings } from "@/lib/season/warnings";
+import { isObserver } from "@/lib/season/roles";
 
 const d = messages.digest;
 
@@ -38,7 +39,7 @@ function due(days: number): string {
  */
 export function composeDigest(season: Season, memberId: Id): Digest {
   const member = season.members.find((entry) => entry.id === memberId);
-  const teacher = member?.role === "teacher";
+  const teacher = isObserver(member?.role);
   const week = season.team.week;
   const summary = raceSummary(season);
   const headline = Number.isFinite(summary.gapS)
@@ -67,7 +68,7 @@ export function composeDigest(season: Season, memberId: Id): Digest {
   const runs = season.trackRuns.filter((run) => run.daysAgo <= 6);
   const progress = carProgress(season.build.parts);
   const teamFinished = season.tasks.filter((task) => task.status === "done" && task.doneWeek === week).length;
-  const people = season.members.filter((entry) => entry.role !== "teacher");
+  const people = season.members.filter((entry) => !isObserver(entry.role));
   const checkedIn = new Set(season.checkins.filter((checkin) => checkin.week === week).map((checkin) => checkin.memberId)).size;
   sections.push({
     title: d.team,

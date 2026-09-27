@@ -13,6 +13,7 @@ import { useSeason } from "@/lib/season/store";
 import type { TrackRun } from "@/lib/season/types";
 import { cn } from "@/lib/utils";
 import { carName } from "@/lib/car/names";
+import { RunCommentsButton } from "@/components/race/run-drawer";
 
 const t = messages.screens.race.runs;
 
@@ -132,7 +133,7 @@ export function RunsView() {
               <TableHead className="col-head text-right">{t.reaction}</TableHead>
               <TableHead className="col-head hidden md:table-cell">{t.starter}</TableHead>
               <TableHead className="col-head hidden md:table-cell">{t.note}</TableHead>
-              <TableHead className="w-9">
+              <TableHead className="w-20">
                 <span className="sr-only">{t.edit}</span>
               </TableHead>
             </TableRow>
@@ -150,7 +151,8 @@ export function RunsView() {
                 <TableCell className="num text-muted-foreground text-right">{run.reactionS === null ? "–" : secs(run.reactionS)}</TableCell>
                 <TableCell className="text-muted-foreground hidden md:table-cell">{starter(run) || "–"}</TableCell>
                 <TableCell className="text-muted-foreground hidden max-w-80 whitespace-normal text-pretty md:table-cell">{run.note || "–"}</TableCell>
-                <TableCell className="px-1 text-right">
+                <TableCell className="px-1 text-right whitespace-nowrap">
+                  <RunCommentsButton run={run} />
                   <EditRun run={run} />
                 </TableCell>
               </TableRow>

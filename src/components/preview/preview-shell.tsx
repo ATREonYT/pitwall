@@ -4,6 +4,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { usePlan } from "@/lib/billing/store";
 import { useSearchParams } from "@/lib/workspace-navigation";
 import { blankSeason } from "@/lib/season/blank";
+import { usePresence } from "@/lib/season/presence";
 import { useSeason } from "@/lib/season/store";
 import { messages } from "@/lib/messages";
 
@@ -22,6 +23,15 @@ export function PreviewShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (plan === "pro") load({ plan: { key: "pro", status: "active", renews: null, via: "grant" } });
   }, [plan, load]);
+  // The sample team is about while you look round: Noa has the car open, Maya the wheels.
+  useEffect(() => {
+    if (blank) return usePresence.getState().setOthers([]);
+    const now = Date.now();
+    usePresence.getState().setOthers([
+      { memberId: "u-noa", place: "car:v4", at: now },
+      { memberId: "u-maya", place: "part:bp-wheels", at: now },
+    ]);
+  }, [blank]);
   // `?blank=1` opens the workspace a brand-new team starts with, which is how empty states are checked.
   useEffect(() => {
     if (!blank) return;

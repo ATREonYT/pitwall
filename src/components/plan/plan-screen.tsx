@@ -29,6 +29,7 @@ import { replaceQuery } from "@/lib/season/url";
 import { warningText } from "@/lib/season/warning-text";
 import { warnings, type Warning } from "@/lib/season/warnings";
 import { cn } from "@/lib/utils";
+import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.plan;
 const w = messages.workspace;
@@ -100,7 +101,7 @@ export function PlanScreen() {
   const load = workload(season);
   const settings = exampleSettings();
   const burn = burnUp(season);
-  const capacity = OVERLOAD_HOURS_PER_WEEK * season.members.filter((member) => member.role !== "teacher").length;
+  const capacity = OVERLOAD_HOURS_PER_WEEK * season.members.filter((member) => !isObserver(member.role)).length;
   const thisWeekHours = hoursByWeek(season)[season.team.week - 1] ?? 0;
   const nowBurn = burn.find((point) => point.week === season.team.week) ?? burn[burn.length - 1]!;
   const tabs = [

@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { Button } from "@/components/ui/button";
+import { useOpenLink } from "@/components/workspace/open-link";
 import { EmptyRow, Row, Section } from "@/components/workspace/row";
 import { fill, messages } from "@/lib/messages";
 import { needsYou, type Need } from "@/lib/season/needs";
 import { useSeason } from "@/lib/season/store";
 import { useUi } from "@/lib/season/ui-store";
+import { linkShort } from "@/lib/season/links";
 import { warningText } from "@/lib/season/warning-text";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +19,9 @@ const n = messages.screens.today.needsYou;
 const SHOWN = 3;
 
 /** Red for what is late or holding someone up, amber for what is at risk, grey for the routine. */
-function tone(need: Need): "danger" | "warn" | "muted" {
+function tone(need: Need): "danger" | "warn" | "muted" | "brand" {
   if (need.kind === "waiting") return "danger";
+  if (need.kind === "mention") return "brand";
   if (need.kind === "warning") return need.warning.kind === "overdue_task" || need.warning.kind === "cnc_after_buffer" ? "danger" : "warn";
   if (need.kind === "checkin" || need.kind === "handover") return "muted";
   return "warn";
@@ -33,12 +36,13 @@ export function NeedsYou() {
   const season = useSeason((state) => state.season);
   const open = useUi((state) => state.open);
   const startSession = useSeason((state) => state.startSession);
+  const openLink = useOpenLink();
   const [all, setAll] = useState(false);
   const list = useMemo(() => needsYou(season, season.me), [season]);
   const shown = all ? list : list.slice(0, SHOWN);
 
   const row = (need: Need) => {
-    const dot = <span className={cn("size-1.5 rounded-full", { danger: "bg-danger", warn: "bg-warn", muted: "bg-muted-foreground/40" }[tone(need)])} aria-hidden="true" />;
+    const dot = <span className={cn("size-1.5 rounded-full", { danger: "bg-danger", warn: "bg-warn", muted: "bg-muted-foreground/40", brand: "bg-cobalt" }[tone(need)])} aria-hidden="true" />;
     const action = (label: string, run: () => void) => (
       <Button size="xs" variant="outline" onClick={run}>
         {label}
@@ -49,6 +53,8 @@ export function NeedsYou() {
         return <Row key={need.id} wrap leading={dot} title={fill(n.waiting, { name: need.name, key: need.key })} meta={need.title} trailing={action(n.open, () => open({ kind: "task", id: need.taskId }))} />;
       case "stuck":
         return <Row key={need.id} wrap leading={dot} title={need.name ? fill(n.stuck, { name: need.name, part: need.part }) : fill(n.stuckNobody, { part: need.part })} meta={need.note} trailing={action(n.help, () => open({ kind: "part", id: need.partId }))} />;
+      case "mention":
+        return <Row key={need.id} wrap leading={dot} title={fill(n.mention, { name: need.name, what: linkShort(season, need.on) })} meta={need.text} trailing={action(n.answer, () => openLink(need.on, { pinned: need.pinned, commentId: need.commentId }))} />;
       case "handover":
         return <Row key={need.id} wrap leading={dot} title={fill(n.handover, { name: need.name, part: need.part })} meta={need.next ? fill(n.handoverMeta, { next: need.next }) : undefined} trailing={action(n.pickUp, () => startSession({ partId: need.partId, goal: need.next }))} />;
       case "checkin":

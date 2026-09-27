@@ -6,6 +6,7 @@ import { messages } from "@/lib/messages";
 import { AREAS, activeKey, activeSection, areaOf, RAIL_ITEMS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { SyncStatus } from "@/components/shell/workspace-gate";
+import { PresenceStack } from "@/components/workspace/presence";
 
 /**
  * The slim bar above every screen, the way a page in a shared workspace shows where it sits:
@@ -47,7 +48,8 @@ export function WorkspaceBar({ teamName, pathname, preview, className }: { teamN
           })}
         </ol>
       </nav>
-      {preview ? null : <SyncStatus className="ml-auto" />}
+      <PresenceStack className="ml-auto hidden md:flex" />
+      {preview ? null : <SyncStatus className="ml-3" />}
       {preview ? (
         <div className="preview-notice">
           <span><i />{messages.refinement.previewNotice}</span>

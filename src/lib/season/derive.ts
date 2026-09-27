@@ -1,4 +1,5 @@
 import type { Id, Member, Milestone, Season, Task } from "@/lib/season/types";
+import { isObserver } from "@/lib/season/roles";
 
 /** Pure selectors over the season. Everything the screens compute lives here, not in components. */
 export const OVERLOAD_HOURS_PER_WEEK = 6;
@@ -101,7 +102,7 @@ export interface WorkloadRow {
 export function workload(season: Season): { rows: WorkloadRow[]; unassignedHours: number } {
   const inWindow = (task: Task) => isOpen(task) && task.dueInDays <= WORKLOAD_WINDOW_DAYS;
   const rows = season.members
-    .filter((member) => member.role !== "teacher")
+    .filter((member) => !isObserver(member.role))
     .map((member) => {
       const tasks = season.tasks.filter((task) => task.assigneeId === member.id && inWindow(task));
       return { member, hours: Math.round((tasks.reduce((sum, task) => sum + task.estimateMin, 0) / 60) * 10) / 10, tasks };

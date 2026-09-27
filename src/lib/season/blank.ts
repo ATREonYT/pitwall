@@ -80,6 +80,7 @@ export function blankSeason({ team, members, me, today = localToday() }: BlankIn
     risks: [],
     checkins: [],
     activity: [],
+    comments: [],
     specRecords: [],
     // The checklists are the judges' criteria; the page limits come from the team's rules, not the sample's.
     portfolios: sample.portfolios.map((portfolio) => ({ ...portfolio, pages: 0, draftPages: 0 })),
