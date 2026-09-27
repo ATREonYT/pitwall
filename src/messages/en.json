@@ -183,9 +183,9 @@
         "hours": "about {n} h",
         "part": "Part of {milestone}",
         "critical": "on the critical path",
-        "setupTitle": "Plan the season first",
-        "setupBody": "Give the date of your first event and the hours each of you has in a week. The season plans itself backwards from it, and every step of the playbook gets an owner and a date.",
-        "setup": "Set up the season"
+        "setupTitle": "Your first five minutes",
+        "setupBody": "Your event and class, a teammate, your car and a plan drawn back from the event, one after the other. The plan's first step is waiting at the end.",
+        "setup": "Start"
       },
       "week": {
         "title": "This week",
@@ -306,6 +306,79 @@
         "askThis": "Ask the race engineer: {question}",
         "button": "Ask the race engineer",
         "short": "Ask"
+      }
+    },
+    "start": {
+      "title": "Your first five minutes",
+      "blurb": "Your event, a teammate, your car and a plan, one after the other.",
+      "progress": "{done} of {total} done",
+      "stepsLabel": "Steps",
+      "doneLabel": "Done",
+      "currentLabel": "Now",
+      "laterLabel": "Still to come",
+      "change": "Change",
+      "next": "Next",
+      "underway": "Part-way through a season already?",
+      "underwayLink": "Set up from where you are",
+      "steps": {
+        "event": {
+          "title": "Your event and class",
+          "body": "The plan is drawn back from this date, so everything else in the season lands in time for it.",
+          "name": "Event",
+          "namePlaceholder": "Regional final",
+          "date": "Date",
+          "class": "Class",
+          "classHint": "Entry for primary schools, Development for a first season, Professional once the team has machined a car before.",
+          "tooSoon": "Pick a date at least a week away.",
+          "result": "{event} on {date} · {class} · {weeks} weeks away"
+        },
+        "invite": {
+          "title": "One teammate",
+          "body": "Share the code with one person from the team. Everything you set up from here is theirs as well.",
+          "waiting": "Nobody has joined yet. This page shows them as soon as they do.",
+          "joined": "{name} joined",
+          "joinedMany": "{names} joined",
+          "skip": "Carry on, they can join later",
+          "result": "{names} joined",
+          "resultNone": "Code shared, nobody in yet",
+          "sample": "In the sample, Noa joins a moment after the code is shared."
+        },
+        "car": {
+          "title": "Your car",
+          "body": "Your car's model, exported from Fusion, Onshape, SolidWorks or Inventor. No model yet? Start with the sample car and swap it for yours later.",
+          "upload": "Upload your car",
+          "uploadNote": "GLB, OBJ or STL, up to 60 MB. It opens in this browser; nothing is sent anywhere.",
+          "sample": "Use the sample car",
+          "sampleNote": "A finished school car to find your way round the viewer with.",
+          "result": "{version} · {file}",
+          "resultSample": "{version} · the sample car, for now",
+          "resultVersion": "{version} · {name}"
+        },
+        "plan": {
+          "title": "The season plan",
+          "body": "Every step of the playbook, drawn back from {event}, each with an owner and a date, and fitted to about {hours} hours a week each.",
+          "make": "Make the plan",
+          "result": "{count} steps over {weeks} weeks"
+        },
+        "first": {
+          "title": "The first move",
+          "body": "The plan's first step for you. Mark it done if it is, or hand it to a teammate.",
+          "done": "Done",
+          "give": "Give it to {name}",
+          "result": "{key} {title}: done",
+          "resultGiven": "{key} is with {name}",
+          "resultAny": "The first step is done",
+          "none": "Nothing is waiting on you yet: the first steps are with your teammates."
+        },
+        "today": {
+          "title": "Today, for the whole team",
+          "body": "This is what everyone on the team sees when they open the workspace: where the season stands, each person's next move and the latest change.",
+          "latest": "Latest",
+          "together": "{names} sees the same",
+          "togetherMany": "{names} see the same",
+          "open": "Open Today",
+          "finished": "Set up in {minutes} min"
+        }
       }
     },
     "plan": {

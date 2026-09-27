@@ -21,7 +21,7 @@ test.describe("with a local Supabase (pnpm supabase:start)", () => {
     await signIn(page, `manager+${stamp}@example.com`, "/app/plan");
     const code = await createTeam(page, "Team Playwright");
     expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
-    await page.getByRole("link", { name: "Go to Today" }).click();
+    await page.goto("/app/today");
     await expect(page).toHaveURL(/\/app\/today$/);
     await expect(page.getByTestId(page.viewportSize()!.width < 768 ? "active-team-mobile" : "active-team")).toHaveText(/team playwright/i);
 

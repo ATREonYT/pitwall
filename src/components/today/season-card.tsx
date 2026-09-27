@@ -25,7 +25,7 @@ export function SeasonLine() {
 
   if (isUnplanned(season)) {
     return (
-      <Link href="/app/plan?tab=playbook&setup=1" data-tour="season-strip" className={box}>
+      <Link href="/app/start" data-tour="season-strip" className={box}>
         <span className="text-muted-foreground">{t.unplanned.event}:</span>
         <span>{t.unplanned.notSet}</span>
         <span className="ml-auto inline-flex items-center gap-1 font-medium">

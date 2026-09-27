@@ -56,10 +56,14 @@ interface Stored {
   decals: Record<string, DecalSpec[]>;
   renders: Record<string, string>;
   units: Record<string, Unit>;
+  /** Versions a new team gave the sample car to, and which one, so it is still there after a reload. */
+  samples: Record<string, string>;
 }
 
 const KEY = "pitwall.car-models";
-const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {} };
+const EMPTY: Stored = { notes: {}, decals: {}, renders: {}, units: {}, samples: {} };
+/** The example a new team starts from when it has no model of its own yet. */
+export const SAMPLE_CAR = "v4";
 
 /** The two example cars, so the viewer has something real in it before anyone uploads. */
 // Written by scripts/make-demo-car.mjs alongside the files themselves.
@@ -75,6 +79,7 @@ function read(): Stored {
       decals: parsed.decals ?? {},
       renders: parsed.renders ?? {},
       units: parsed.units ?? {},
+      samples: parsed.samples ?? {},
     };
   } catch {
     return EMPTY;
@@ -94,6 +99,8 @@ interface ModelState extends Stored {
   setLoaded: (versionId: string, loaded: { parts: LoadedPart[]; triangles: number; size: [number, number, number] }) => void;
   setUnit: (versionId: string, unit: Unit) => void;
   showShowcase: (versionId: string) => void;
+  /** Gives a version the sample car until the team has a model of its own. */
+  pickSample: (versionId: string) => void;
   setNote: (versionId: string, node: string, note: string) => void;
   setRender: (versionId: string, dataUri: string | null) => void;
   setDecals: (versionId: string, decals: DecalSpec[]) => void;
@@ -109,9 +116,9 @@ interface ModelState extends Stored {
  */
 export const useModels = create<ModelState>((set, get) => {
   const persist = () => {
-    const { notes, decals, renders, units } = get();
+    const { notes, decals, renders, units, samples } = get();
     try {
-      window.localStorage.setItem(KEY, JSON.stringify({ notes, decals, renders, units }));
+      window.localStorage.setItem(KEY, JSON.stringify({ notes, decals, renders, units, samples }));
     } catch {
       // Out of room is not worth losing the model over.
     }
@@ -128,7 +135,7 @@ export const useModels = create<ModelState>((set, get) => {
     modelFor: (versionId) => {
       const loaded = get().models[versionId];
       if (loaded) return loaded;
-      const example = EXAMPLES[versionId];
+      const example = EXAMPLES[versionId] ?? EXAMPLES[get().samples[versionId] ?? ""];
       if (!example) return null;
       return {
         versionId,
@@ -158,7 +165,7 @@ export const useModels = create<ModelState>((set, get) => {
         return { models: { ...state.models, [record.versionId]: record }, units, posters };
       }),
 
-    clearModel: (versionId) =>
+    clearModel: (versionId) => {
       set((state) => {
         const models = { ...state.models };
         const existing = models[versionId];
@@ -166,8 +173,12 @@ export const useModels = create<ModelState>((set, get) => {
         delete models[versionId];
         const posters = { ...state.posters };
         delete posters[versionId];
-        return { models, posters };
-      }),
+        const samples = { ...state.samples };
+        delete samples[versionId];
+        return { models, posters, samples };
+      });
+      persist();
+    },
 
     setLoaded: (versionId, loaded) =>
       set((state) => {
@@ -183,6 +194,15 @@ export const useModels = create<ModelState>((set, get) => {
 
     // A finished model somebody else published, so a team can see what a real render looks like
     // long before their own car is done. It replaces what is on screen until they close it.
+    pickSample: (versionId) => {
+      set((state) => {
+        const models = { ...state.models };
+        delete models[versionId];
+        return { models, samples: { ...state.samples, [versionId]: SAMPLE_CAR } };
+      });
+      persist();
+    },
+
     showShowcase: (versionId) =>
       set((state) => {
         const units = { ...state.units };

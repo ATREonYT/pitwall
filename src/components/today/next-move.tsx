@@ -147,7 +147,7 @@ export function NextMove() {
               <p className="text-muted-foreground text-sm leading-relaxed">{unplanned ? f.setupBody : f.clearBody}</p>
               <div className="next-move-actions">
                 <Button size="sm" asChild>
-                  <Link href={unplanned ? "/app/plan?tab=playbook&setup=1" : "/app/plan?tab=playbook"}>
+                  <Link href={unplanned ? "/app/start" : "/app/plan?tab=playbook"}>
                     {unplanned ? f.setup : f.openPlaybook}
                     <ArrowRight />
                   </Link>

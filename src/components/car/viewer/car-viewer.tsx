@@ -6,7 +6,7 @@ import { useSearchParams } from "@/lib/workspace-navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/workspace/status";
-import { CarScene, inspectModel, type DecalSpec, type Layer, type LoadedPart, type ModelFormat, type SceneMode, type Sidecars, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
+import { CarScene, inspectModel, type DecalSpec, type Layer, type LoadedPart, type ModelFormat, type SceneMode, type SponsorSpot, type ViewPreset } from "@/components/car/viewer/scene";
 import { fill, messages } from "@/lib/messages";
 import { buildKindFor, buildPartFor, describePart, GROUP_ORDER, type PartGroup } from "@/lib/car/parts";
 import { useModels, type Credit } from "@/lib/car/models";
@@ -20,6 +20,7 @@ import { useSeason } from "@/lib/season/store";
 import type { BuildPart, Comment, Version } from "@/lib/season/types";
 import { Drawing } from "@/components/car/drawing";
 import { LoadingBar } from "@/components/car/viewer/loading-bar";
+import { MODEL_ACCEPT, readDropped } from "@/lib/car/intake";
 import { PinLayer, type PinMark } from "@/components/car/viewer/pin-layer";
 import { Comments, pinNumbers } from "@/components/workspace/comments";
 import { HereNow } from "@/components/workspace/presence";
@@ -29,10 +30,6 @@ import { cn } from "@/lib/utils";
 import { isObserver } from "@/lib/season/roles";
 
 const t = messages.screens.car.viewer;
-const MAX_BYTES = 60_000_000;
-const FORMATS: Record<string, ModelFormat> = { glb: "glb", gltf: "gltf", obj: "obj", stl: "stl" };
-/** Which file in a dropped set is the model, when more than one could be. */
-const ORDER: Record<string, number> = { glb: 0, gltf: 1, obj: 2, stl: 3 };
 /** The categorical four, spelled out: a canvas texture cannot resolve a CSS variable. */
 const SPONSOR_COLOURS = ["#5B8DEF", "#D65C9B", "#1F9AB8", "#8E7CF3"];
 /** The panels a sponsor actually goes on, in the order somebody would reach for them. */
@@ -355,51 +352,18 @@ export function CarViewer({ version, previous, compareLocked = false }: { versio
   const accept = useCallback(
     (incoming: File[]) => {
       setError(null);
-      const files = incoming.filter(Boolean);
-      if (files.length === 0) return;
-
-      // A picture of a finished render is a first-class thing to push, and arrives on its own.
-      const picture = files.find((file) => file.type.startsWith("image/"));
-      if (picture && files.length === 1) {
-        if (picture.size > 4_000_000) return setError(fill(t.tooBig, { size: formatBytes(picture.size) }));
+      const intake = readDropped(incoming);
+      if (intake.kind === "none") return;
+      if (intake.kind === "error") return setError(intake.message);
+      if (intake.kind === "picture") {
         const reader = new FileReader();
         reader.onload = () => setRender(version.id, String(reader.result));
-        reader.readAsDataURL(picture);
+        reader.readAsDataURL(intake.file);
         return;
       }
-
-      const extOf = (file: File) => file.name.split(".").pop()?.toLowerCase() ?? "";
-      // glb and gltf first, then obj, then stl: the rest of the set is support for whichever wins.
-      const main = [...files].sort((a, b) => (ORDER[extOf(a)] ?? 9) - (ORDER[extOf(b)] ?? 9))[0]!;
-      const format = FORMATS[extOf(main)];
-      if (!format) return setError(fill(t.unsupported, { ext: `.${extOf(main)}` }));
-      const total = files.reduce((sum, file) => sum + file.size, 0);
-      if (total > MAX_BYTES) return setError(fill(t.tooBig, { size: formatBytes(total) }));
-
-      const sidecars: Sidecars = new Map();
-      for (const file of files) {
-        if (file === main) continue;
-        const url = URL.createObjectURL(file);
-        sidecars.set(file.name, url);
-        sidecars.set(file.name.toLowerCase(), url);
-      }
-
       setSelected(null);
       setParts([]);
-      setModel({
-        versionId: version.id,
-        fileName: main.name,
-        format,
-        url: URL.createObjectURL(main),
-        sizeBytes: total,
-        unit: "mm",
-        parts: [],
-        triangles: 0,
-        size: [0, 0, 0],
-        when: messages.workspace.now,
-        example: false,
-        sidecars,
-      });
+      setModel({ versionId: version.id, ...intake.model });
     },
     [setError, setModel, setRender, version.id],
   );
@@ -750,7 +714,7 @@ function DropZone({ dragging, onFile }: { dragging: boolean; onFile: (files: Fil
         <input
           type="file"
           multiple
-          accept=".glb,.gltf,.obj,.stl,.bin,.mtl,model/gltf-binary,model/gltf+json"
+          accept={MODEL_ACCEPT}
           className="sr-only"
           onChange={(event) => onFile([...(event.target.files ?? [])])}
         />

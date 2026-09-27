@@ -76,6 +76,7 @@ export async function createTeamAction(_previous: FormState, formData: FormData)
     return { error: t.errors.generic, fields };
   }
   await setActiveTeamCookie(teamId);
-  // TODO(T4): season setup comes between create and invite (SPEC §3 onboarding order).
-  redirect("/onboarding/invite");
+  // The team's first five minutes: the event, a teammate (the invite is its second step), the car
+  // and the plan, then Today (docs/DECISIONS.md, 27 Sep 2026).
+  redirect("/app/start");
 }

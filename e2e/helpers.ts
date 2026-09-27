@@ -47,13 +47,17 @@ export async function signIn(page: Page, email: string, next: string): Promise<v
   await page.goto(await waitForSignInLink(email));
 }
 
-/** Fills the create-team form on /onboarding and returns the invite code shown afterwards. */
+/**
+ * Fills the create-team form on /onboarding, takes the first run's first step (the event, left at
+ * its suggested date) and returns the invite code its second step shows.
+ */
 export async function createTeam(page: Page, name: string): Promise<string> {
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel("Team name").fill(name);
   await page.getByLabel("Country").selectOption("IL");
   await page.getByLabel("Class").selectOption("professional");
   await page.getByRole("button", { name: "Create team" }).click();
-  await expect(page).toHaveURL(/\/onboarding\/invite$/);
+  await expect(page).toHaveURL(/\/app\/start$/);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   return (await page.getByTestId("invite-code").innerText()).trim();
 }
