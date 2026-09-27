@@ -76,6 +76,9 @@ try {
 } catch {
   showcase = "could not be opened";
 }
+// Done with the viewer: its borrowed car holds a great deal of graphics memory, which the pages
+// after it need for their own cars.
+await page.close();
 
 // A workspace screen must hydrate against the file it is served from: React throws when the
 // server markup and the client render disagree, and then the preview notice and the lit nav item
@@ -172,6 +175,23 @@ await landing.waitForTimeout(1500);
 front.topDrawing = await loaded("#eng-view-top img");
 await landing.close();
 
+// The offline copy is opened straight off a disk, where a page may not fetch the files beside it:
+// its cars come in as scripts instead. The live car must still take over, painted, and the 3D
+// viewer must still get its car.
+const disk = await context.newPage();
+const diskErrors = [];
+disk.on("pageerror", (error) => diskErrors.push(String(error).slice(0, 160)));
+await disk.goto(`file://${path.resolve(dir)}/landing.html`, { waitUntil: "load" });
+const offline = { live: await disk.waitForSelector(".stage[data-live=true]", { timeout: 30000 }).then(() => true, () => false), paint: null, parts: 0 };
+if (offline.live) {
+  await disk.waitForTimeout(2000);
+  offline.paint = await paintOf(await disk.screenshot({ clip: await disk.locator(".stage-car").boundingBox() }));
+}
+await disk.goto(`file://${path.resolve(dir)}/workspace-car-viewer.html`, { waitUntil: "load" });
+await disk.waitForTimeout(12000);
+offline.parts = await disk.evaluate(() => Number((/Parts\s+(\d+)/.exec(document.body.innerText) ?? [])[1] ?? 0));
+await disk.close();
+
 // The season guide: a page of its own, with its chart drawn and its picture loaded.
 const guide = await context.newPage();
 const guideErrors = [];
@@ -215,6 +235,10 @@ if (!front.live) faults.push("the live car on the landing never took over from i
 for (const [index, share] of front.paint.entries()) if (!painted(share)) faults.push(`the live car on the landing is drawn without its livery ${index === 0 ? "at rest" : "after a move and a scroll"} (${share.blue} blue, ${share.white} white)`);
 if (!front.drawing) faults.push("the side drawing did not load");
 if (!front.topDrawing) faults.push("the top drawing did not load after switching to it");
+for (const error of [...new Set(diskErrors)].slice(0, 3)) faults.push(`opened from a disk, a page threw: ${error}`);
+if (!offline.live) faults.push("opened from a disk, the live car on the landing never took over from its poster");
+if (offline.paint && !painted(offline.paint)) faults.push(`opened from a disk, the live car is drawn without its livery (${offline.paint.blue} blue, ${offline.paint.white} white)`);
+if (offline.parts < 2) faults.push(`opened from a disk, the 3D viewer shows ${offline.parts} parts, so its car never arrived`);
 for (const error of [...new Set(guideErrors)].slice(0, 3)) faults.push(`the guide threw: ${error}`);
 if (!guidePage.headline) faults.push("the guide's headline is not visible");
 if (guidePage.chart < 9) faults.push(`the guide's season chart drew ${guidePage.chart} bars`);
@@ -230,6 +254,6 @@ if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never ar
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.drawing && front.topDrawing && landingErrors.length === 0 ? "shows" : "faulty"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · from a disk the car is ${offline.live && offline.paint && painted(offline.paint) ? "live and painted" : "not live and painted"} and the viewer has ${offline.parts} parts · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

@@ -516,3 +516,10 @@ Alex reported that the landing car still turned white when the page was scrolled
 - **The fix.** Every car in the app is now opened with one loader (`src/lib/car/gltf.ts`), which decodes those pictures straight from the file's bytes. That needs no address, so no policy can refuse it. Browsers the loader keeps off bitmaps (Safari before 17, Firefox before 98) keep its own path through an image element, which the preview allows.
 - **Why it was missed.** The snapshot check served the preview under a policy that still allowed blob: fetches. It now allows only the page's own files, and it fails if the landing car is drawn without its livery, at rest or after a move and a scroll. Run against the old snapshot it fails; against the new one it passes. A unit test opens a model under a policy that refuses every fetch and expects the livery on its material.
 - **Still open, in the preview only.** Opening your own model in the 3D viewer goes through a blob: address too, and the preview refuses it ("Could not read that file"). On the site itself it works, since the site sets no such policy.
+
+## 2026-09-27 · The offline copy opens from a disk, cars included
+
+Alex asked for the files of this version. The offline copy (unzip, open index.html) showed every screen but no live 3D: a page opened from a disk may not fetch the files beside it, and the cars travelled as text files the page fetched. The copy had said otherwise since the cars moved out of the pages.
+
+- **Each car is also written as a script** that hands over the same text, and a page falls back to it when the fetch is refused. A page opened from a disk may load scripts beside it, so the landing's live car and the 3D viewer work there. A hosted copy still fetches the text, as before.
+- **The snapshot check opens the pages from a disk too**, and fails if the live car does not take over painted there or the viewer gets no car. It also closes the viewer once its checks are done, since the borrowed car's graphics memory starved the pages after it.
