@@ -20,7 +20,7 @@ import { useSeason } from "@/lib/season/store";
 import { pollNow } from "@/lib/season/sync";
 import type { Id, Member, Season } from "@/lib/season/types";
 import { cn } from "@/lib/utils";
-import Link, { usePreviewMode, useRouter } from "@/lib/workspace-navigation";
+import Link, { usePreviewMode } from "@/lib/workspace-navigation";
 
 const t = messages.screens.start;
 const STEPS = ["event", "invite", "car", "plan", "first", "today"] as const;
@@ -113,7 +113,6 @@ function FirstRun() {
   const samples = useModels((state) => state.samples);
   const models = useModels((state) => state.models);
   const preview = usePreviewMode();
-  const router = useRouter();
   const reduced = useReducedMotion();
   const [local, update] = useLocal(season);
   const [error, setError] = useState<string | null>(null);
@@ -259,7 +258,7 @@ function FirstRun() {
                           ) : step === "first" ? (
                             <FirstStep season={season} taskId={local.firstTaskId} teammates={teammates} onDone={(id) => setTaskStatus(id, "done")} onGive={(id, memberId) => assignTask(id, memberId)} onPick={(id) => update({ firstTaskId: id })} />
                           ) : (
-                            <TodayStep season={season} teammates={teammates} startedAt={local.startedAt} onOpen={() => router.push("/app/today")} />
+                            <TodayStep season={season} teammates={teammates} startedAt={local.startedAt} />
                           )}
                         </motion.div>
                       ) : null}
@@ -446,7 +445,7 @@ function FirstStep({ season, taskId, teammates, onDone, onGive, onPick }: { seas
   );
 }
 
-function TodayStep({ season, teammates, startedAt, onOpen }: { season: Season; teammates: Member[]; startedAt: number; onOpen: () => void }) {
+function TodayStep({ season, teammates, startedAt }: { season: Season; teammates: Member[]; startedAt: number }) {
   const s = t.steps.today;
   const next = nextUp(season, season.me).focus;
   const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60_000));
@@ -482,9 +481,11 @@ function TodayStep({ season, teammates, startedAt, onOpen }: { season: Season; t
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={onOpen}>
-          {s.open}
-          <ArrowRight />
+        <Button asChild>
+          <Link href="/app/today">
+            {s.open}
+            <ArrowRight />
+          </Link>
         </Button>
         <span className="text-muted-foreground text-xs">{fill(s.finished, { minutes })}</span>
       </div>

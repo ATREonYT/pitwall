@@ -1,6 +1,6 @@
 # SubOne: launch audit and roadmap
 
-24 September 2026, updated 25 September with the research round (section 7). What is done, what it still needs before a public launch, what can come after, how the product brings a team back every day, and how it makes money. Written for Alex; the competition is not named here, as elsewhere in the product.
+24 September 2026, updated 25 September with the research round and 27 September with two review rounds (section 7). What is done, what it still needs before a public launch, what can come after, how the product brings a team back every day, and how it makes money. Written for Alex; the competition is not named here, as elsewhere in the product.
 
 ## The short answer
 
@@ -32,7 +32,7 @@ Cosmetic polish is held back for these updates on purpose. Section 6.
 |---|---|---|
 | Accounts and teams | Magic link sign-in, create or join a team with a six-character code, several teams per person, the active team in the top bar. A new invite code on request. Teacher invites by link (once, for that address, for thirty days). Roles changed, members removed, leaving a team. A team never loses its last manager. Account deletion. | Done; needs the live Supabase project |
 | The team's data | Every task, run, part and message is its own record in the database. It is saved under a second after a change and brought in from teammates every ten seconds. Day counts stay true across days. Teachers never receive chat or check-ins, and direct messages stay between the two people in them. A dropped connection keeps changes and sends them later. | Done |
-| A new team | Starts blank with its people, channels, budget lines and portfolio checklists. Today leads with "Plan the season first", and the playbook plans the season backwards from the event date. | Done |
+| A new team | Starts blank with its people, channels, budget lines and portfolio checklists, and goes straight into its first five minutes: the event and class, one teammate in, the car (its own or the sample), the season plan drawn back from the event, the plan's first step, and Today as the team sees it. | Done |
 | Today | Next move with why it matters, Since you were last here, The team today, due tomorrow, the week's milestones, who is waiting on you, the car card, race time, the week, getting started, the check-in, warnings, the trail. | Done |
 | Plan | Calendar, playbook with setup, Gantt timeline, board, workload, risks with warnings that become tasks. | Done |
 | Car | Build (parts, stages, owners, sessions, mass budget, weighings, cars), versions with editable figures and targets, aero (drag figures per version, priced in race seconds), 3D viewer (compare, explode, sponsors, length/width/height), workshop (bookings that refuse clashes, machining runs that file failures in the handbook). The rules check runs against the team's class and season: five rule sets, each value editable to match the team's own copy and confirmed against it, a scrutineer's sheet for cars A and B with a predicted score, near-limit warnings and a ballast calculator, saved rule by rule with who checked. | Done; every rule value is unverified until a team confirms it (O3); 3D uploads are per browser (section 4) |
@@ -45,7 +45,10 @@ Cosmetic polish is held back for these updates on purpose. Section 6.
 | Race engineer (AI) | Rules questions answered with the clause, labelled as AI, logged as the person who asked, counted per team per month against the plan. | Done for rules questions; the other AI features are later updates |
 | The site | Front page with the live car, pricing, guide, privacy and terms (drafts), the sample workspace at /preview, early-access form, a self-contained snapshot for sharing. | Done |
 | Team | The roster with each person's load and check-ins, the five jobs every team has with a holder and a backup for each and the gaps named, invite code, teacher invites, the handbook, the AI log. | Done |
-| Tests | 328 unit and component tests. 27 database tests of every access rule, run against Postgres. The sync engine is tested against a fake server. | Green |
+| Working together | Comments on tasks, parts, versions and runs, in threads; comments pinned to a point on the 3D car; @ names that ask the person on Today until they answer; a comment made into a task. Who else is in the workspace and what they have open. A history on each thing: what changed, who changed it and why. Mentors, like teachers, read everything but the chat and write only comments. | Done, at ten-second freshness |
+| Connected work | Each task, part, run and version links to what it touches: the version that changed a part, its best run and the time it gained, then the tasks, comments, evidence and handbook pages about it. | Done |
+| Sharing | Team → Share: a public page and a private review link for a judge or a teacher, each working only once a teacher or mentor approves it, and cut by the server to the work (no names, photos, chat, money or contacts); the weekly update, a report for each pledged sponsor, and the race card as a picture. | Done; needs the live database |
+| Tests | 464 unit, component and database tests. 36 of them test every access rule against Postgres. The sync engine is tested against a fake server. The offline copy is checked end to end, the first run and a shared page included. | Green |
 
 ## 2. The daily process
 
@@ -157,7 +160,7 @@ Worth measuring on twenty real questions before deciding. The engineer stays on 
   - error pages (`error.tsx`, `global-error.tsx`).
 
   Still to do:
-  - a rate limit on the routes that write (`/api/workspace`, the team actions, invoice requests);
+  - a rate limit on the routes that write (`/api/workspace`, `/api/shares`, the team actions, invoice requests);
   - the database test suite run once against a staging copy of the real project.
 - **Legal.** Privacy and terms are marked as drafts on the site; have them reviewed. The minimum age of 13 is stated at sign-up. Data processing agreements are needed with Supabase, Stripe, Resend and Anthropic, and the ICO registration fee paid.
 - **Open questions.**
@@ -221,7 +224,7 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 |---|---|---|
 | 1 · The weekly email | Digest sending (composer and preview are done): server-kept notification choices, opt-in for students, a Sunday cron, quiet hours respected, the teacher's version | Email template in the product's type; Settings spacing |
 | 2 · Judge-ready packs | PDF exports (T23): Gantt, RACI, risks, budget, status history, lessons, AI log. The export firewall test, and Pro after the first pack | Portfolio screen: covers, page previews |
-| 3 · Live chat | Realtime messages and presence; push notifications with quiet hours; mentions | Chat: grouping by day, reactions |
+| 3 · Live chat | Realtime messages, comments and presence (both in, at poll freshness); push notifications with quiet hours, mentions among them | Chat: grouping by day, reactions |
 | 4 · CAD in | STEP conversion and Onshape pull; shared 3D storage if not done before launch | Viewer: materials, lighting presets |
 | 5 · The engineer, wider | A4 test-data summary, A5 portfolio gaps | Race screen charts |
 | 6 · Race day | Pit display mode; offline logging at the track | Start lights and timing screens |
@@ -239,6 +242,19 @@ An update every two weeks. Each pairs one engineering feature with one cosmetic 
 - The marketing page's later sections.
 
 ## 7. This round
+
+The second review round, 27 September. An outside review said the design had done its job and the next gains were in working together, in this order: talk beside the work, a five-minute first run with a teammate in it, the race in a line and focused sessions, real-world testing, pages to share, a teacher's view of several teams, and race-day mode. Details in DECISIONS.md.
+
+| Commit | What |
+|---|---|
+| `6c0c09e` | Polish (secondary text, labels in the text face, a cobalt bar where you are, one automatic tip a visit, quicker drawers); the race in one line on Today; sessions kept in sight with photo, Stuck and Park it, and a handover the next person picks up |
+| `086b657` | Comments on tasks, parts, versions and runs; pins on the 3D car; mentions on Today; mentors; who is here; each thing's history with its reasons |
+| `1c7a98a` | Each thing links to what it touches, from the part to the time it gained |
+| `16b3153` | A new team's first five minutes, from the event date to Today with a teammate in it |
+| `179620e` | The sample cars packed to a quarter of their size; the live car fetched when wanted; the still kept on data saver and slow connections |
+| `597d447` | Share: the public page and the review link, adult-approved and cut by the server to the work; the weekly update, sponsor reports and the race card |
+
+To run before launch, from this round: the two new migrations (`20260927120000_comments_mentors_presence.sql`, `20260927140000_share_links.sql`), and on the live services, a manager asking for a public link, a teacher approving it on Today, and the page opened signed out. Still to come from the review: real-world testing of accounts, permissions, offline recovery and invitations (next); a teacher's view of several teams; race-day mode and the race engineer explaining its figures.
 
 The review round, 27 September, from an outside review of the site and the source (details in DECISIONS.md):
 
@@ -275,7 +291,7 @@ Still to build from the research's first wave, in order:
 
 1. The navigation frame. The five places and one header layout are in (27 September); still to come are a personal block in the sidebar (Today, Inbox, My tasks) and a phone bar each person can rearrange.
 2. Quiet by default for students: school hours added to the quiet hours, push only after opting in, number badges only for what needs action, and a weekly digest for teachers.
-3. Chat a safeguarding lead can approve: no one-to-one adult and student threads, a log nobody can edit, a report button, and adult approval before anything leaves the team.
+3. Chat a safeguarding lead can approve: no one-to-one adult and student threads, a log nobody can edit, and a report button. Adult approval before anything leaves the team is in for share links (27 September).
 4. Every adult way to pay: the school's purchase order number on the invoice, a PDF quote, a VAT receipt, and a link a sponsor can pay; then the Schools pack (DPIA, data processing agreement, sub-processors, retention, AI statement, safeguarding, security, accessibility statement).
 5. Team-level measures counted by SubOne itself: weekly active teams, activation in the first 14 days, and how often each notification is acted on or muted.
 

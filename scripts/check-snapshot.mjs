@@ -224,7 +224,7 @@ await tour.goto(`http://localhost:${PORT}/workspace-today.html?tour=1`, { waitUn
 await tour.waitForTimeout(3000);
 const tourSteps = [];
 for (let i = 0; i < 3; i += 1) {
-  tourSteps.push(await tour.evaluate(() => document.querySelector(".tour-card .label-mono")?.textContent?.trim() ?? ""));
+  tourSteps.push(await tour.evaluate(() => document.querySelector(".tour-card [data-tour-step]")?.textContent?.trim() ?? ""));
   if (i === 2) break;
   const card = tour.locator(".tour-card");
   await card.getByRole("button", { name: "Next", exact: true }).or(card.getByRole("link", { name: "Next", exact: true })).first().click();
@@ -232,6 +232,45 @@ for (let i = 0; i < 3; i += 1) {
 }
 const tourPage = tour.url().split("/").pop();
 await tour.close();
+
+// A new team's first five minutes, with nothing but the files: the event, a teammate who joins,
+// the sample car, the plan and its first step, ending on Today as the team sees it.
+const start = await context.newPage();
+const startErrors = [];
+start.on("pageerror", (error) => startErrors.push(String(error).slice(0, 160)));
+await start.goto(`http://localhost:${PORT}/workspace-start.html`, { waitUntil: "load" });
+await start.waitForTimeout(2500);
+const firstRun = { done: false, error: "" };
+try {
+  await start.getByRole("button", { name: "Next", exact: true }).click();
+  await start.getByText("Noa joined").first().waitFor({ timeout: 10000 });
+  await start.getByRole("button", { name: /Use the sample car/ }).click();
+  await start.getByRole("button", { name: "Make the plan" }).click();
+  await start.getByRole("button", { name: "Done", exact: true }).click();
+  const counted = (await start.getByText("5 of 6 done").count()) > 0;
+  // Drawn once the page runs, the link is followed the way a reader follows it: by a click.
+  await start.getByRole("link", { name: "Open Today" }).click();
+  await start.waitForURL(/workspace-today\.html$/, { timeout: 10000 });
+  firstRun.done = counted;
+} catch (error) {
+  firstRun.error = String(error).split("\n")[0].slice(0, 160);
+}
+await start.close();
+
+// What a team shares: the Share screen, and the sample's own page, which it opens as a file.
+const share = await context.newPage();
+const shareErrors = [];
+share.on("pageerror", (error) => shareErrors.push(String(error).slice(0, 160)));
+await share.goto(`http://localhost:${PORT}/workspace-share.html`, { waitUntil: "load" });
+await share.waitForTimeout(2000);
+const sharing = { opens: "", card: await share.getByRole("figure").count(), page: { team: "", powered: false } };
+// The link is drawn once the page runs, so it is followed the way a reader follows it: by a click.
+await share.getByRole("link", { name: "Open" }).first().click();
+await share.waitForURL(/shared-sample\.html$/, { timeout: 10000 }).catch(() => undefined);
+sharing.opens = share.url().split("/").pop();
+await share.waitForTimeout(1000);
+sharing.page = await share.evaluate(() => ({ team: document.querySelector("h1")?.textContent ?? "", powered: document.body.textContent.includes("Powered by SubOne") }));
+await share.close();
 
 await browser.close();
 server.close();
@@ -267,8 +306,14 @@ if (!seen.canvas) faults.push("no canvas");
 if (seen.failed) faults.push("said it could not read the model");
 if (seen.parts < 2) faults.push(`only ${seen.parts} parts, so the model never arrived`);
 for (const problem of [...new Set(problems)].slice(0, 5)) faults.push(problem);
+for (const error of [...new Set(startErrors)].slice(0, 3)) faults.push(`the first run threw: ${error}`);
+if (!firstRun.done) faults.push(`the first run did not reach Today${firstRun.error ? `: ${firstRun.error}` : ""}`);
+for (const error of [...new Set(shareErrors)].slice(0, 3)) faults.push(`sharing threw: ${error}`);
+if (sharing.opens !== "shared-sample.html") faults.push(`the public page's link opens ${sharing.opens}`);
+if (sharing.card < 1) faults.push("the race card is missing from Share");
+if (sharing.page.team !== "Falcon Racing" || !sharing.page.powered) faults.push(`the sample's shared page shows ${JSON.stringify(sharing.page)}`);
 
 if (showcase !== "opens" && showcase !== "not offered") faults.push(`the borrowed car ${showcase}`);
-console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.levers >= 2 && front.faqLink && landingErrors.length === 0 ? "shows" : "faulty"} · questions ${faqPage.items} · viewer still ${seen.still ? "shown" : "missing"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · from a disk the car is ${offline.live && offline.paint && painted(offline.paint) ? "live and painted" : "not live and painted"} and the viewer has ${offline.parts} parts · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage}`);
+console.log(`canvas ${seen.canvas ? "yes" : "no"} · parts ${seen.parts} · ${seen.triangles || "no"} triangles · borrowed car ${showcase} · Today hydrates ${hydrationErrors.length === 0 && today.notice && today.active ? "clean" : "with faults"} · landing ${front.visible && front.picture && front.secondPicture && front.render && front.live && front.levers >= 2 && front.faqLink && landingErrors.length === 0 ? "shows" : "faulty"} · questions ${faqPage.items} · viewer still ${seen.still ? "shown" : "missing"}, car ${front.live && front.paint.length > 0 && front.paint.every(painted) ? "live and painted" : "not live and painted"} · from a disk the car is ${offline.live && offline.paint && painted(offline.paint) ? "live and painted" : "not live and painted"} and the viewer has ${offline.parts} parts · guide ${guideErrors.length === 0 && guidePage.headline && guidePage.picture ? "shows" : "faulty"} · tour ${tourSteps.join(", ")} on ${tourPage} · first run ${firstRun.done ? "reaches Today" : "stops"} · shared page ${sharing.page.team ? "shows" : "missing"}`);
 console.log(faults.length === 0 ? "the car renders under a content security policy, in an iframe" : `FAILED\n  ${faults.join("\n  ")}`);
 process.exit(faults.length === 0 ? 0 : 1);

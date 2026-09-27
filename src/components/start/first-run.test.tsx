@@ -70,8 +70,7 @@ describe("a new team's first five minutes", () => {
     expect(screen.getByText("5 of 6 done")).toBeInTheDocument();
     // The latest change on the team's Today is the step just finished.
     expect(screen.getByText("Latest").nextSibling).toHaveTextContent(/finished/);
-    fireEvent.click(screen.getByRole("button", { name: "Open Today" }));
-    expect(push.mock.calls[0]?.[0]).toBe("/app/today");
+    expect(screen.getByRole("link", { name: "Open Today" })).toHaveAttribute("href", "/app/today");
   });
 
   it("counts a teammate who has joined, and lets the first step go to them", () => {
