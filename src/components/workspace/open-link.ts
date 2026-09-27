@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/lib/workspace-navigation";
+import { useSeason } from "@/lib/season/store";
 import type { Id, LinkRef } from "@/lib/season/types";
 import { useUi } from "@/lib/season/ui-store";
 
@@ -18,7 +19,8 @@ export function useOpenLink() {
       case "part":
         return open({ kind: "part", id: link.id });
       case "run":
-        return open({ kind: "run", id: link.id });
+        // A run down the track has a drawer; a machining run lives in the workshop.
+        return useSeason.getState().season.trackRuns.some((run) => run.id === link.id) ? open({ kind: "run", id: link.id }) : router.push("/app/car?tab=workshop");
       case "milestone":
         return open({ kind: "milestone", id: link.id });
       case "sponsor":

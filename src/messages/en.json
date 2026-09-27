@@ -2858,6 +2858,7 @@
       "gone": "Something since removed",
       "run": "Run {n} on {version}, {time} s",
       "runShort": "run {n}",
+      "machining": "{toolpath} on the {machine}",
       "checkin": "A check-in"
     },
     "presence": {
@@ -2913,6 +2914,19 @@
       "why": "Why:",
       "all": "Show all {count}",
       "fewer": "Show fewer"
+    },
+    "connected": {
+      "title": "Connected",
+      "label": "Connected to this",
+      "run": "Run {n}",
+      "against": "against {version}",
+      "buildingFor": "being built",
+      "fromComment": "from a comment",
+      "blocking": "in the way",
+      "waiting": "waits on this",
+      "comments": "{count} comments",
+      "commentOne": "1 comment",
+      "more": "{count} more"
     }
   },
   "charts": {

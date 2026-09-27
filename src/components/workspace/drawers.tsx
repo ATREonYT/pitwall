@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Comments } from "@/components/workspace/comments";
+import { Connected } from "@/components/workspace/connected";
 import { History } from "@/components/workspace/history";
 import { Due } from "@/components/workspace/due";
 import { HereNow } from "@/components/workspace/presence";
@@ -55,6 +56,9 @@ function TaskDrawer({ id }: { id: Id }) {
     <Frame open title={task.title} kicker={task.key} description={t.task.title}>
       <div className="flex px-5 pt-3 empty:hidden">
         <HereNow place={`task:${task.id}`} />
+      </div>
+      <div className="px-5 pt-3 pb-1 empty:hidden">
+        <Connected on={{ type: "task", id: task.id }} heading />
       </div>
       {editing === "title" ? (
         <div className="row-item flex items-center gap-2 px-5 py-3">

@@ -280,7 +280,7 @@ export function Comments({ on, pin = null, onPinCancel, onPinned, focus, onCar =
     ) : null;
 
   return (
-    <section className={cn("flex flex-col gap-3", className)} aria-label={t.title}>
+    <section id={`comments-${on.type}-${on.id}`} className={cn("flex scroll-mt-4 flex-col gap-3", className)} aria-label={t.title}>
       {threads.length === 0 && !pin ? <p className="text-muted-foreground text-sm">{t.none}</p> : null}
       <ol className="flex flex-col gap-3">
         {threads.map((thread) => {

@@ -17,6 +17,7 @@ import { carName } from "@/lib/car/names";
 import { ruleLabel } from "@/lib/spec/rulesets";
 import { AreaRow } from "@/components/workspace/view-tabs";
 import { Comments } from "@/components/workspace/comments";
+import { Connected } from "@/components/workspace/connected";
 import { History } from "@/components/workspace/history";
 import { HereNow } from "@/components/workspace/presence";
 import { commentCount } from "@/lib/season/comments";
@@ -40,9 +41,10 @@ export function VersionDetail({ id }: { id: string }) {
         actions={
           <>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/app/car?tab=versions">
+              <Link href="/app/car?tab=versions" aria-label={t.detail.back}>
                 <ArrowLeft />
-                {t.detail.back}
+                {/* On a phone the arrow says it, so the three actions keep to one line. */}
+                <span className="hidden sm:inline">{t.detail.back}</span>
               </Link>
             </Button>
             <EditVersion version={version} />
@@ -63,6 +65,7 @@ export function VersionDetail({ id }: { id: string }) {
         <Stat label={t.versions.columns.drag} value={version.dragN.toFixed(3)} unit="N" />
         <Stat label={t.detail.bbox} value={`${version.bboxMm.length.toFixed(0)}×${version.bboxMm.width.toFixed(0)}×${version.bboxMm.height.toFixed(0)}`} unit="mm" />
       </StatStrip>
+      <Connected on={{ type: "version", id: version.id }} className="px-1" />
       <Section label={t.detail.data}>
         <Row title={t.versions.columns.date} trailing={<span className="num text-muted-foreground text-xs">{version.date}</span>} />
         <Row title={t.versions.columns.source} trailing={<Pill>{t.versions.sources[version.source]}</Pill>} />

@@ -25,8 +25,11 @@ export function linkTitle(season: Season, link: LinkRef): string {
       return version ? `${version.id} · ${version.name}` : t.gone;
     }
     case "run": {
+      // A run is a run down the track, or a machining run in the workshop filed by the portfolio.
       const run = season.trackRuns.find((entry) => entry.id === link.id);
-      return run ? fill(t.run, { n: runNumber(run.id), version: run.versionId, time: run.timeS.toFixed(3) }) : t.gone;
+      if (run) return fill(t.run, { n: runNumber(run.id), version: run.versionId, time: run.timeS.toFixed(3) });
+      const machined = season.runs.find((entry) => entry.id === link.id);
+      return machined ? fill(t.machining, { toolpath: machined.toolpath, machine: machined.machine }) : t.gone;
     }
     case "sponsor":
       return season.sponsors.find((entry) => entry.id === link.id)?.name ?? t.gone;
@@ -44,8 +47,10 @@ export function linkShort(season: Season, link: LinkRef): string {
       return season.tasks.find((entry) => entry.id === link.id)?.key ?? t.gone;
     case "version":
       return link.id;
-    case "run":
-      return fill(t.runShort, { n: runNumber(link.id) });
+    case "run": {
+      const machined = season.trackRuns.some((entry) => entry.id === link.id) ? undefined : season.runs.find((entry) => entry.id === link.id);
+      return machined ? machined.toolpath : fill(t.runShort, { n: runNumber(link.id) });
+    }
     default:
       return linkTitle(season, link);
   }

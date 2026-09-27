@@ -4,6 +4,7 @@ import { ArrowUpRight, MessageSquare } from "lucide-react";
 import Link from "@/lib/workspace-navigation";
 import { Button } from "@/components/ui/button";
 import { Comments } from "@/components/workspace/comments";
+import { Connected } from "@/components/workspace/connected";
 import { Frame, Line } from "@/components/workspace/drawer-frame";
 import { HereNow } from "@/components/workspace/presence";
 import { fill, messages } from "@/lib/messages";
@@ -35,6 +36,9 @@ export function RunDrawer({ id }: { id: Id }) {
     <Frame open title={fill(r.title, { n: runNumber(run.id), time: secs(run.timeS) })} kicker={version ? `${version.id} · ${version.name}` : run.versionId} description={r.description}>
       <div className="flex px-5 pt-3 empty:hidden">
         <HereNow place={`run:${run.id}`} />
+      </div>
+      <div className="px-5 pt-3 pb-1 empty:hidden">
+        <Connected on={{ type: "run", id: run.id }} heading />
       </div>
       <Line label={t.version}>
         {version ? (

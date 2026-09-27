@@ -9,6 +9,7 @@ import { formatMinutes } from "@/components/build/time";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Comments } from "@/components/workspace/comments";
+import { Connected } from "@/components/workspace/connected";
 import { History, type HistoryItem } from "@/components/workspace/history";
 import { Frame, Line } from "@/components/workspace/drawer-frame";
 import { HereNow } from "@/components/workspace/presence";
@@ -82,6 +83,9 @@ export function PartDrawer({ id }: { id: Id }) {
     <Frame open title={part.name} kicker={kicker} description={b.part.stage}>
       <div className="flex px-5 pt-3 empty:hidden">
         <HereNow place={`part:${part.id}`} />
+      </div>
+      <div className="px-5 pt-3 pb-1 empty:hidden">
+        <Connected on={{ type: "part", id: part.id }} heading />
       </div>
       {handover ? (
         <div className="bg-accent/50 flex flex-col gap-1 border-b px-5 py-3">

@@ -58,7 +58,7 @@ export function PortfolioScreen() {
     const link = entry.linked;
     if (!link) return {};
     if (link.type === "version") return { href: `/app/car/v/${link.id}` };
-    if (link.type === "run") return { href: "/app/car?tab=workshop" };
+    if (link.type === "run") return season.trackRuns.some((run) => run.id === link.id) ? { onClick: () => open({ kind: "run", id: link.id }) } : { href: "/app/car?tab=workshop" };
     if (link.type === "task") return { onClick: () => open({ kind: "task", id: link.id }) };
     if (link.type === "milestone") return { onClick: () => open({ kind: "milestone", id: link.id }) };
     if (link.type === "sponsor") return { onClick: () => open({ kind: "sponsor", id: link.id }) };
