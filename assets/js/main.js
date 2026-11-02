@@ -326,6 +326,7 @@ const TEAM = {
 
   // draw-on-scroll for the car outline
   const bpShapes = $$(".bp-car > *:not(.bp-center)");
+  // shapes draw in sequence; hidden lines / dims fade in via CSS
   bpShapes.forEach((s) => {
     let L = 1000;
     try { L = s.getTotalLength(); } catch {}
@@ -409,7 +410,7 @@ const TEAM = {
       const r = blueprint.getBoundingClientRect();
       const p = clamp((vh - r.top) / (vh * 0.75));
       bpShapes.forEach((s, i) => {
-        const local = clamp(p * 1.4 - i * 0.03);
+        const local = clamp(p * 1.5 - (i / bpShapes.length) * 0.5);
         s.style.strokeDashoffset = s.dataset.len * (1 - local);
       });
     }

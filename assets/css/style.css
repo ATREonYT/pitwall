@@ -448,13 +448,22 @@ symbol .m2 { fill: var(--sky); }
   border: 1px solid var(--line-strong);
 }
 .bp-tag { position: absolute; color: var(--sky); font-size: 10px; opacity: 0.8; }
-.bp-tag--tl { top: 14px; left: 16px; } .bp-tag--tr { top: 14px; right: 16px; }
+.bp-tag--tl { top: 14px; left: 16px; } .blueprint__frame { padding-top: clamp(40px, 5vw, 56px); } .bp-tag--tr { top: 14px; right: 16px; }
 .bp-tag--bl { bottom: 14px; left: 16px; } .bp-tag--br { bottom: 14px; right: 16px; }
 .blueprint__svg { width: 100%; height: auto; overflow: visible; }
 .bp-car path, .bp-car rect, .bp-car circle, .bp-car ellipse { fill: none; stroke: #cfe0ff; stroke-width: 1.6; stroke-linejoin: round; }
 .bp-car .bp-center { stroke: var(--sky); stroke-dasharray: 10 6 2 6; stroke-width: 1; opacity: 0.5; }
 .bp-dims path { fill: none; stroke: var(--sky); stroke-width: 1; opacity: 0.6; }
-.bp-dims text { fill: var(--sky); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; }
+.bp-dims text, .bp-callouts text, .bp-titles text { fill: var(--sky); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; }
+.bp-titles text { fill: #fff; font-size: 12px; letter-spacing: 0.18em; }
+.bp-titles .bp-stamp { fill: var(--sky); font-size: 10px; }
+.bp-callouts path { fill: none; stroke: var(--sky); stroke-width: 0.8; opacity: 0.7; }
+.bp-callouts text { font-size: 9.5px; opacity: 0.85; }
+.bp-callouts, .bp-dims { opacity: 0; transition: opacity 1s var(--ease) 0.4s; }
+.blueprint.is-in .bp-callouts, .blueprint.is-in .bp-dims { opacity: 1; }
+.bp-ground path { fill: none; stroke: var(--sky); stroke-width: 1; opacity: 0.5; }
+.bp-ground .bp-hatch { opacity: 0.25; }
+.bp-hidden { fill: none; stroke: var(--sky); stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.6; }
 .bp-car .bp-zone-shape { transition: fill 0.4s, stroke 0.4s; }
 .bp-car .bp-zone-shape.is-active { fill: rgba(30, 107, 255, 0.45); stroke: #fff; stroke-width: 2.2; }
 .hotspot { cursor: pointer; outline: none; }

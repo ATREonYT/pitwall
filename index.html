@@ -362,54 +362,114 @@
 
         <div class="car__head">
           <h2 class="display" data-reveal>ER-01<br /><span class="thin">takes shape.</span></h2>
-          <p class="car__copy" data-reveal>Our first car is being designed in Fusion&nbsp;360 right now. Below is the layout — and the four places where our partners will race with us. Select a zone to see what it offers.</p>
+          <p class="car__copy" data-reveal>Our first car doesn't exist yet — it's being designed in Fusion&nbsp;360 right now. This concept sketch shows the classic STEM Racing layout we're working from, and the four places where our partners will race with us. Select a zone to see what it offers.</p>
         </div>
 
         <div class="blueprint" data-reveal>
           <div class="blueprint__frame">
-            <span class="mono bp-tag bp-tag--tl">ER-01 / TOP VIEW / SCALE 1:1 (CONCEPT)</span>
-            <span class="mono bp-tag bp-tag--tr">REV 0.1</span>
+            <span class="mono bp-tag bp-tag--tl">ER-01 / GA DRAWING / CONCEPT SKETCH</span>
+            <span class="mono bp-tag bp-tag--tr">REV 0.1 · PRELIMINARY</span>
             <span class="mono bp-tag bp-tag--bl">DIRECTION OF TRAVEL →</span>
             <span class="mono bp-tag bp-tag--br">DWG · EMERGENT RACING</span>
-            <svg class="blueprint__svg" viewBox="0 0 820 320" aria-label="Top-view drawing of the ER-01 car with sponsor zones">
-              <g class="bp-dims">
-                <path d="M70 296H770M70 290v12M770 290v12" />
-                <text x="420" y="292" text-anchor="middle">L · TBC mm</text>
+            <svg class="blueprint__svg" viewBox="0 0 900 610" aria-label="Concept sketch of a STEM Racing car in side and plan view, with the four sponsor zones marked">
+              <g class="bp-titles">
+                <text x="40" y="34">SIDE ELEVATION</text>
+                <text x="40" y="318">PLAN VIEW</text>
+                <text class="bp-stamp" x="860" y="34" text-anchor="end">CONCEPT · NOT FINAL DESIGN</text>
+              </g>
+
+              <!-- ===== SIDE ELEVATION ===== -->
+              <g class="bp-ground">
+                <path d="M40 232H870" />
+                <path class="bp-hatch" d="M60 232l-10 12M76 232l-10 12M92 232l-10 12M108 232l-10 12M124 232l-10 12M140 232l-10 12M156 232l-10 12M172 232l-10 12M188 232l-10 12M204 232l-10 12M220 232l-10 12M236 232l-10 12M252 232l-10 12M268 232l-10 12M284 232l-10 12M300 232l-10 12M316 232l-10 12M332 232l-10 12M348 232l-10 12M364 232l-10 12M380 232l-10 12M396 232l-10 12M412 232l-10 12M428 232l-10 12M444 232l-10 12M460 232l-10 12M476 232l-10 12M492 232l-10 12M508 232l-10 12M524 232l-10 12M540 232l-10 12M556 232l-10 12M572 232l-10 12M588 232l-10 12M604 232l-10 12M620 232l-10 12M636 232l-10 12M652 232l-10 12M668 232l-10 12M684 232l-10 12M700 232l-10 12M716 232l-10 12M732 232l-10 12M748 232l-10 12M764 232l-10 12M780 232l-10 12M796 232l-10 12M812 232l-10 12M828 232l-10 12M844 232l-10 12" />
+                <path class="bp-hidden" d="M40 222H870" />
               </g>
               <g class="bp-car">
-                <!-- rear wing -->
-                <path class="bp-zone-shape" data-zone="wing" d="M70 46h40v228H70z" />
-                <path d="M110 140h40M110 180h40" />
-                <!-- rear wheels -->
-                <rect x="140" y="38" width="74" height="40" rx="8" />
-                <rect x="140" y="242" width="74" height="40" rx="8" />
-                <path d="M177 78v32M177 210v32" />
-                <!-- body -->
-                <path d="M110 118 C 200 104, 320 100, 470 116 S 680 140, 760 150 Q 772 160 760 170 C 680 180, 560 196, 470 204 S 200 216, 110 202 Z" />
-                <!-- co2 chamber -->
-                <circle class="bp-zone-shape" data-zone="co2" cx="132" cy="160" r="20" />
-                <circle cx="132" cy="160" r="9" />
-                <!-- sidepods -->
-                <path class="bp-zone-shape" data-zone="sidepod" d="M270 106 C 330 92, 410 94, 470 108 L 452 126 C 400 122, 330 122, 286 128 Z" />
-                <path class="bp-zone-shape" data-zone="sidepod" d="M270 214 C 330 228, 410 226, 470 212 L 452 194 C 400 198, 330 198, 286 192 Z" />
-                <!-- cockpit -->
-                <ellipse cx="430" cy="160" rx="46" ry="17" />
-                <!-- nose top -->
-                <path class="bp-zone-shape" data-zone="nose" d="M492 148 L 640 152 L 640 168 L 492 172 Z" />
-                <!-- front wheels -->
-                <rect x="600" y="44" width="64" height="36" rx="8" />
-                <rect x="600" y="240" width="64" height="36" rx="8" />
-                <path d="M632 80v66M632 174v66" />
+                <!-- body: low rear block, cockpit hump, long tapering nose -->
+                <path d="M110 206 L110 130 C 180 124, 290 120, 360 118 C 380 104, 440 98, 474 114 C 570 128, 700 160, 814 194 Q 828 200 814 206 Z" />
+                <!-- sidepod -->
+                <path class="bp-zone-shape" data-zone="sidepod" d="M296 206 L296 166 C 316 150, 470 144, 566 170 L 572 206 Z" />
+                <path d="M566 170 C 556 182, 556 196, 572 206" />
+                <!-- driver helmet / halo -->
+                <path d="M392 113 C 396 92, 444 90, 452 108" />
+                <path d="M374 118 C 390 82, 470 82, 486 116" />
+                <!-- nose sponsor strip -->
+                <path class="bp-zone-shape" data-zone="nose" d="M488 120 L 598 145 L 596 158 L 486 133 Z" />
+                <!-- rear wing: end plate, main plane, pylon -->
+                <path class="bp-zone-shape" data-zone="wing" d="M78 56 H176 L176 66 L156 116 H96 L78 92 Z" />
+                <path d="M92 78 C 120 66, 150 66, 168 74 C 150 80, 118 82, 92 78 Z" />
+                <path d="M120 116 L 128 130 M144 116 L 140 128" />
+                <!-- exposed CO2 cartridge + nozzle -->
+                <path class="bp-zone-shape" data-zone="co2" d="M110 150 L 82 150 Q 64 150 64 166 Q 64 182 82 182 L 110 182 Z" />
+                <path d="M64 161 H52 V171 H64" />
+                <!-- wheels -->
+                <circle cx="232" cy="184" r="46" /><circle cx="232" cy="184" r="36" /><circle cx="232" cy="184" r="10" />
+                <circle cx="650" cy="188" r="42" /><circle cx="650" cy="188" r="32" /><circle cx="650" cy="188" r="9" />
                 <!-- front wing -->
-                <path d="M700 60 L 782 92 L 782 228 L 700 260 L 712 228 L 712 92 Z" />
-                <!-- centreline -->
-                <path class="bp-center" d="M50 160H800" />
+                <path d="M712 218 H816 L 824 206 L 730 196 Z" />
+                <path d="M740 206 H806" />
+                <!-- tether guides -->
+                <path d="M164 206 v10 a6 6 0 0 0 12 0 v-10 M752 206 v10 a6 6 0 0 0 12 0 v-10" />
+              </g>
+              <g>
+                <path class="bp-hidden" d="M110 152 H 290 Q 300 152 300 166 Q 300 180 290 180 H 110" />
+              </g>
+
+              <!-- ===== PLAN VIEW ===== -->
+              <g class="bp-car">
+                <!-- main body / monocoque -->
+                <path d="M110 394 L 290 396 C 320 400, 360 412, 400 414 C 520 420, 700 430, 818 436 Q 828 440 818 444 C 700 450, 520 460, 400 466 C 360 468, 320 480, 290 484 L 110 486 Z" />
+                <!-- sidepods -->
+                <path class="bp-zone-shape" data-zone="sidepod" d="M296 402 C 310 374, 350 358, 420 356 L 530 360 Q 556 364 552 384 L 548 410 C 480 414, 420 414, 400 414 Z" />
+                <path class="bp-zone-shape" data-zone="sidepod" d="M296 478 C 310 506, 350 522, 420 524 L 530 520 Q 556 516 552 496 L 548 470 C 480 466, 420 466, 400 466 Z" />
+                <!-- nose -->
+                <path class="bp-zone-shape" data-zone="nose" d="M482 424 L 640 430 L 640 450 L 482 456 Z" />
+                <!-- cockpit / helmet / halo -->
+                <ellipse cx="430" cy="440" rx="24" ry="16" />
+                <path d="M398 440 C 404 414, 470 414, 474 440 C 470 466, 404 466, 398 440" />
+                <!-- rear wing -->
+                <path class="bp-zone-shape" data-zone="wing" d="M84 336 H150 V544 H84 Z" />
+                <path d="M84 350 H150 M84 530 H150 M106 336 V544" />
+                <!-- rear wheels + axles -->
+                <rect x="186" y="332" width="92" height="40" rx="7" />
+                <rect x="186" y="508" width="92" height="40" rx="7" />
+                <path d="M232 372 V394 M232 486 V508" />
+                <!-- front wheels + axle fairings -->
+                <rect x="608" y="340" width="84" height="36" rx="7" />
+                <rect x="608" y="504" width="84" height="36" rx="7" />
+                <path d="M640 376 L 644 428 M660 376 L 656 430 M640 504 L 644 452 M660 504 L 656 450" />
+                <!-- front wing with end plates -->
+                <path d="M726 348 L 788 362 L 800 372 L 800 508 L 788 518 L 726 532 L 740 516 L 740 364 Z" />
+                <path d="M740 380 L 800 388 M740 500 L 800 492" />
+                <!-- exposed cartridge -->
+                <path class="bp-zone-shape" data-zone="co2" d="M110 424 L 82 424 Q 64 424 64 440 Q 64 456 82 456 L 110 456 Z" />
+                <path d="M64 435 H52 V445 H64" />
+                <path class="bp-center" d="M30 440H870" />
+              </g>
+              <g>
+                <path class="bp-hidden" d="M110 426 H 290 Q 300 426 300 440 Q 300 454 290 454 H 110" />
+                <circle class="bp-hidden" cx="170" cy="440" r="6" /><circle class="bp-hidden" cx="758" cy="440" r="6" />
+              </g>
+
+              <!-- ===== DIMENSIONS + CALLOUTS ===== -->
+              <g class="bp-dims">
+                <path d="M52 580H828M52 572v16M828 572v16M52 580l10-4v8zM828 580l-10-4v8z" />
+                <text x="440" y="572" text-anchor="middle">OVERALL LENGTH · TBC (WITHIN REGULATION ENVELOPE)</text>
+                <path d="M880 56V232M872 56h16M872 232h16" />
+                <text x="874" y="150" text-anchor="middle" transform="rotate(-90 874 150)">H · TBC</text>
+              </g>
+              <g class="bp-callouts">
+                <path d="M200 166 L 236 270 H 290" /><text x="296" y="274">CO₂ CHAMBER (HIDDEN)</text>
+                <path d="M170 218 L 150 270 H 60" /><text x="60" y="264">TETHER GUIDE</text>
+                <path d="M790 216 L 770 270 H 716" /><text x="710" y="274" text-anchor="end">FRONT WING</text>
+                <path d="M640 228 L 616 270 H 560" /><text x="554" y="274" text-anchor="end">ø WHEEL TBC</text>
+                <path d="M430 92 L 470 60 H 560" /><text x="566" y="64">DRIVER / HALO</text>
               </g>
               <g class="bp-hotspots">
-                <g class="hotspot" data-zone="sidepod" transform="translate(370 104)" tabindex="0" role="button" aria-label="Sidepod sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">A</text></g>
-                <g class="hotspot" data-zone="nose" transform="translate(568 160)" tabindex="0" role="button" aria-label="Nose sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">B</text></g>
-                <g class="hotspot" data-zone="wing" transform="translate(90 40)" tabindex="0" role="button" aria-label="Rear wing sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">C</text></g>
-                <g class="hotspot" data-zone="co2" transform="translate(132 160)" tabindex="0" role="button" aria-label="CO2 cartridge sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">D</text></g>
+                <g class="hotspot" data-zone="sidepod" transform="translate(430 178)" tabindex="0" role="button" aria-label="Sidepod sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">A</text></g>
+                <g class="hotspot" data-zone="nose" transform="translate(560 440)" tabindex="0" role="button" aria-label="Nose sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">B</text></g>
+                <g class="hotspot" data-zone="wing" transform="translate(196 74)" tabindex="0" role="button" aria-label="Rear wing sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">C</text></g>
+                <g class="hotspot" data-zone="co2" transform="translate(86 166)" tabindex="0" role="button" aria-label="CO2 cartridge sponsor zone"><circle r="14"/><circle class="pulse" r="14"/><text y="4">D</text></g>
               </g>
             </svg>
           </div>
