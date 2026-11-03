@@ -491,7 +491,11 @@ const TEAM = {
   $$("[data-year]").forEach((y) => (y.textContent = new Date().getFullYear()));
 
   /* ---------- Boot ---------- */
-  const first = showPage(routeFromHash());
+  // Every fresh visit starts at the top of the home page with the intro.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  const first = showPage("home");
+  addEventListener("load", () => window.scrollTo(0, 0));
   const onResize = () => { sizeCanvas(); sizeOps(); movePill(activeLink()); };
   addEventListener("resize", onResize);
   if (document.fonts) document.fonts.ready.then(onResize);
@@ -505,9 +509,7 @@ const TEAM = {
     revealPage(first);
     onResize();
   };
-  const seen = (() => { try { return sessionStorage.getItem("er-intro"); } catch { return null; } })();
-  if (reduced || seen) { start(); return; }
-  try { sessionStorage.setItem("er-intro", "1"); } catch {}
+  if (reduced) { start(); return; }
   const lights = $$(".loader__lights span");
   const t0 = performance.now();
   const tick = (t) => {
