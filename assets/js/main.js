@@ -492,45 +492,70 @@ const TEAM = {
 
   /* ---------- Boot ---------- */
   // Every fresh visit starts at the top of the home page with the intro.
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  const first = showPage("home");
-  addEventListener("load", () => window.scrollTo(0, 0));
+  const toTop = () => { try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { window.scrollTo(0, 0); } };
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch {}
+  try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
+  showPage("home");
+  toTop();
+  addEventListener("load", toTop);
   const onResize = () => { sizeCanvas(); sizeOps(); movePill(activeLink()); };
   addEventListener("resize", onResize);
   if (document.fonts) document.fonts.ready.then(onResize);
   requestAnimationFrame(frame);
   if (!reduced) drawCanvas();
 
-  const loader = $(".loader");
-  const start = () => {
-    document.body.classList.remove("is-loading");
-    revealPage(first);
-    onResize();
-  };
-  if (reduced) { loader.classList.add("is-gone"); start(); return; }
-
   // Launch sequence: bars streak in, name reveals, bars fire off, screen splits open.
-  const pct = $("[data-pct]");
-  const track = $(".loader__track i");
-  const t0 = performance.now();
-  const DUR = 2300;
-  const tick = (t) => {
-    const p = clamp((t - t0) / DUR);
-    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    pct.textContent = String(Math.round(e * 100)).padStart(3, "0");
-    track.style.transform = `scaleX(${e})`;
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  (async () => {
+  let introRunning = false;
+  const playIntro = async () => {
+    if (introRunning) return;
+    introRunning = true;
+    const old = $(".loader");
+    const loader = old.cloneNode(true); // a fresh copy restarts every CSS animation
+    old.replaceWith(loader);
+    loader.classList.remove("is-launch", "is-split", "is-gone");
+    document.body.classList.add("is-loading");
+    const page = pages.find((p) => p.dataset.page === "home");
+    page.classList.remove("is-shown");
+    $$("[data-reveal]", page).forEach((el) => { el.classList.remove("is-in"); io.unobserve(el); });
+    toTop();
+    const finish = () => {
+      document.body.classList.remove("is-loading");
+      toTop();
+      revealPage(page);
+      onResize();
+    };
+    if (reduced) { loader.classList.add("is-gone"); finish(); introRunning = false; return; }
+    const pct = $("[data-pct]", loader);
+    const track = $(".loader__track i", loader);
+    const t0 = performance.now();
+    const DUR = 2300;
+    const tick = (t) => {
+      const p = clamp((t - t0) / DUR);
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      pct.textContent = String(Math.round(e * 100)).padStart(3, "0");
+      track.style.transform = "scaleX(" + e + ")";
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
     await wait(DUR + 80);
     loader.classList.add("is-launch");
     await wait(480);
     loader.classList.add("is-split");
     await wait(120);
-    start();
+    finish();
     await wait(1100);
     loader.classList.add("is-gone");
-  })();
+    introRunning = false;
+  };
+  playIntro();
+
+  // Clicking the logo while already on the home page replays the intro.
+  $(".nav__brand").addEventListener("click", (e) => {
+    if (current !== "home" || busy) return;
+    e.preventDefault();
+    e.stopPropagation();
+    playIntro();
+  }, true);
+  // Returning to the tab from the browser's back/forward cache starts over too.
+  addEventListener("pageshow", (e) => { if (e.persisted) { if (current !== "home") showPage("home"); playIntro(); } });
 })();
