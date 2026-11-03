@@ -505,18 +505,32 @@ const TEAM = {
   const loader = $(".loader");
   const start = () => {
     document.body.classList.remove("is-loading");
-    loader.classList.add("is-done");
     revealPage(first);
     onResize();
   };
-  if (reduced) { start(); return; }
-  const lights = $$(".loader__lights span");
+  if (reduced) { loader.classList.add("is-gone"); start(); return; }
+
+  // Launch sequence: bars streak in, name reveals, bars fire off, screen splits open.
+  const pct = $("[data-pct]");
+  const track = $(".loader__track i");
   const t0 = performance.now();
+  const DUR = 2300;
   const tick = (t) => {
-    const p = clamp((t - t0) / 1400);
-    lights.forEach((l, i) => l.classList.toggle("on", p >= (i + 1) / 5.4));
-    if (p < 1) return requestAnimationFrame(tick);
-    setTimeout(() => { $(".loader__lights").classList.add("out"); setTimeout(start, 220); }, 320);
+    const p = clamp((t - t0) / DUR);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    pct.textContent = String(Math.round(e * 100)).padStart(3, "0");
+    track.style.transform = `scaleX(${e})`;
+    if (p < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+  (async () => {
+    await wait(DUR + 80);
+    loader.classList.add("is-launch");
+    await wait(480);
+    loader.classList.add("is-split");
+    await wait(120);
+    start();
+    await wait(1100);
+    loader.classList.add("is-gone");
+  })();
 })();
