@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Emergent Racing — Design / Engineer / Race</title>
-  <meta name="description" content="Emergent Racing is a student STEM Racing team from Limassol, Cyprus, designing a 50-gram Formula 1-style car to win the Cyprus National Championship. Meet the team, follow the build and partner with us." />
-  <meta name="theme-color" content="#0B2A5B" />
-  <meta property="og:title" content="Emergent Racing — Design / Engineer / Race" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Emergent Racing</title>
+  <meta name="description" content="Emergent Racing is a student STEM Racing team from Limassol, Cyprus, designing a 50-gram Formula 1-style car to win the Cyprus National Championship." />
+  <meta name="theme-color" content="#061a3d" />
+  <meta property="og:title" content="Emergent Racing" />
   <meta property="og:description" content="A student STEM Racing team from Limassol, Cyprus, chasing the National Championship and beyond." />
   <meta property="og:image" content="assets/img/banner.png" />
   <meta property="og:type" content="website" />
@@ -29,158 +29,222 @@
     </symbol>
   </svg>
 
+
   <!-- ============ LOADER: lights out ============ -->
   <div class="loader" aria-hidden="true">
     <div class="loader__inner">
       <svg class="loader__mark"><use href="#mark" /></svg>
-      <div class="loader__lights">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <div class="loader__meta">
-        <span class="mono">ER-01 / SYSTEMS CHECK</span>
-        <span class="mono loader__count">000</span>
-      </div>
+      <div class="loader__lights"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
-    <div class="loader__wipe"></div>
   </div>
 
-  <!-- ============ CURSOR ============ -->
+  <!-- ============ PAGE TRANSITION ============ -->
+  <div class="wipe" aria-hidden="true">
+    <i class="wipe__p wipe__p--1"></i><i class="wipe__p wipe__p--2"></i><i class="wipe__p wipe__p--3"></i><i class="wipe__p wipe__p--4"></i>
+    <div class="wipe__label"><svg class="wipe__mark"><use href="#mark" /></svg><span class="wipe__title"></span></div>
+  </div>
+
   <div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a href="#top" class="nav__brand" aria-label="Emergent Racing — home">
+    <a href="#home" class="nav__brand" aria-label="Emergent Racing home">
       <svg class="nav__mark"><use href="#mark" /></svg>
       <span class="nav__word"><b>EMERGENT</b> RACING</span>
     </a>
     <nav class="nav__links" aria-label="Primary">
-      <a href="#about" data-link>Team</a>
-      <a href="#challenge" data-link>STEM Racing</a>
-      <a href="#operations" data-link>Operations</a>
-      <a href="#car" data-link>The Car</a>
-      <a href="#road" data-link>Roadmap</a>
+      <span class="nav__pill" aria-hidden="true"></span>
+      <a href="#team">Team</a>
+      <a href="#stem">STEM Racing</a>
+      <a href="#car">The Car</a>
+      <a href="#journey">Journey</a>
+      <a href="#partners">Partners</a>
     </nav>
     <div class="nav__right">
-      <span class="nav__clock mono" title="Local time in Limassol"><i class="live-dot"></i> LIM <time data-clock>--:--:--</time></span>
-      <a href="#partners" class="btn btn--sm btn--blue" data-magnetic><span>Become a partner</span></a>
-      <button class="nav__burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      <a href="#contact" class="btn btn--sm btn--white nav__cta" data-magnetic><span>Contact</span></a>
+      <button class="nav__burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     </div>
   </header>
 
+  <!-- ============ MENU ============ -->
   <div class="menu" id="menu" aria-hidden="true">
-    <div class="menu__stripes"><i></i><i></i><i></i></div>
-    <nav class="menu__links" aria-label="Menu">
-      <a href="#about"><small class="mono">01</small>The Team</a>
-      <a href="#challenge"><small class="mono">02</small>STEM Racing</a>
-      <a href="#operations"><small class="mono">03</small>Operations</a>
-      <a href="#crew"><small class="mono">04</small>The Crew</a>
-      <a href="#car"><small class="mono">05</small>The Car</a>
-      <a href="#road"><small class="mono">06</small>Roadmap</a>
-      <a href="#partners"><small class="mono">07</small>Partners</a>
-      <a href="#contact"><small class="mono">08</small>Contact</a>
-    </nav>
-    <div class="menu__foot mono">LIMASSOL, CYPRUS · 34.6786° N 33.0413° E</div>
+    <div class="menu__panels" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="menu__inner">
+      <nav class="menu__links" aria-label="Menu">
+        <a href="#home"><span class="menu__idx mono">00</span><span class="menu__txt" data-text="Home">Home</span></a>
+        <a href="#team"><span class="menu__idx mono">01</span><span class="menu__txt" data-text="The Crew">The Crew</span></a>
+        <a href="#stem"><span class="menu__idx mono">02</span><span class="menu__txt" data-text="STEM Racing">STEM Racing</span></a>
+        <a href="#car"><span class="menu__idx mono">03</span><span class="menu__txt" data-text="The Car">The Car</span></a>
+        <a href="#journey"><span class="menu__idx mono">04</span><span class="menu__txt" data-text="Journey">Journey</span></a>
+        <a href="#partners"><span class="menu__idx mono">05</span><span class="menu__txt" data-text="Partners">Partners</span></a>
+        <a href="#contact"><span class="menu__idx mono">06</span><span class="menu__txt" data-text="Contact">Contact</span></a>
+      </nav>
+      <aside class="menu__aside">
+        <svg class="menu__mark"><use href="#mark" /></svg>
+        <div class="menu__block">
+          <span class="mono">Follow the build</span>
+          <!-- TODO: replace # with your real profile URLs -->
+          <a href="#" class="menu__social">Instagram</a>
+          <a href="#" class="menu__social">TikTok</a>
+          <a href="#" class="menu__social">LinkedIn</a>
+        </div>
+        <div class="menu__block">
+          <span class="mono">Based in</span>
+          <p>Limassol, Cyprus</p>
+        </div>
+      </aside>
+    </div>
   </div>
 
-  <main id="top">
+  <main id="app">
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="hero">
-      <canvas class="hero__canvas" aria-hidden="true"></canvas>
-      <div class="hero__grid" aria-hidden="true"></div>
-      <div class="hero__stripes" aria-hidden="true">
-        <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>
-      </div>
-
-      <div class="hero__top container">
-        <span class="mono chip"><i class="live-dot"></i> Season 01 · In development</span>
-        <span class="mono hero__coords">34.6786° N / 33.0413° E</span>
-      </div>
-
-      <div class="hero__content container">
-        <p class="hero__kicker mono" data-hero-fade>STEM Racing Team · Limassol, Cyprus</p>
-        <h1 class="hero__title" aria-label="Emergent Racing">
-          <span class="hero__line hero__line--bold" data-split>EMERGENT</span>
-          <span class="hero__line hero__line--thin" data-split>RACING</span>
-        </h1>
-        <p class="hero__tag mono" data-hero-fade>Design <em>/</em> Engineer <em>/</em> Race</p>
-      </div>
-
-      <div class="hero__bottom container">
-        <p class="hero__lede" data-hero-fade>Five students. One 50-gram Formula&nbsp;1-style car. A shared target: the Cyprus National Championship — and, one day, the World Finals.</p>
-        <div class="hero__ctas" data-hero-fade>
-          <a href="#about" class="btn btn--white" data-magnetic><span>Meet the team</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-          <a href="#partners" class="btn btn--ghost" data-magnetic><span>Sponsor the car</span></a>
+    <!-- ================= HOME ================= -->
+    <section class="page" data-page="home" data-title="Home">
+      <section class="hero">
+        <canvas class="hero__canvas" aria-hidden="true"></canvas>
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__stripes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>
+        <div class="hero__content container">
+          <h1 class="hero__title" aria-label="Emergent Racing">
+            <span class="hero__line hero__line--bold" data-split>EMERGENT</span>
+            <span class="hero__line hero__line--thin" data-split>RACING</span>
+          </h1>
+          <div class="hero__ctas" data-fade>
+            <a href="#team" class="btn btn--white" data-magnetic><span>Meet the team</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a href="#partners" class="btn btn--ghost" data-magnetic><span>Become a partner</span></a>
+          </div>
         </div>
-        <div class="hero__hud mono" data-hero-fade>
-          <div><small>Target</small><b>National Champions</b></div>
-          <div><small>Crew</small><b>05</b></div>
-          <div><small>Car</small><b>ER-01</b></div>
-        </div>
-      </div>
+      </section>
 
+      <section class="marquee" aria-hidden="true">
+        <div class="marquee__row" data-marquee>
+          <div class="marquee__track">
+            <span>Emergent</span><svg><use href="#mark"/></svg><span class="o">Racing</span><svg><use href="#mark"/></svg>
+            <span>Emergent</span><svg><use href="#mark"/></svg><span class="o">Racing</span><svg><use href="#mark"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="about section">
+        <div class="container">
+          <p class="about__statement" data-scrub>We are Emergent Racing, a new STEM Racing team from Limassol, Cyprus. Five students with a deep passion for racing and engineering, building our first car and documenting every step on the road to the Cyprus National Championship.</p>
+          <div class="about__grid">
+            <div class="fact" data-reveal><span class="mono fact__k">Base</span><span class="fact__v">Limassol, Cyprus</span></div>
+            <div class="fact" data-reveal><span class="mono fact__k">Crew</span><span class="fact__v"><span data-count="5" data-pad="2">00</span> members</span></div>
+            <div class="fact" data-reveal><span class="mono fact__k">Goal</span><span class="fact__v">Cyprus Nationals</span></div>
+            <div class="fact" data-reveal><span class="mono fact__k">Then</span><span class="fact__v">World Finals</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="explore">
+        <div class="container">
+          <a href="#team" class="explore__row" data-reveal><span class="mono">01</span><b>The Crew</b><em>Five students, one car</em><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="#stem" class="explore__row" data-reveal><span class="mono">02</span><b>STEM Racing</b><em>The competition and how we work</em><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="#car" class="explore__row" data-reveal><span class="mono">03</span><b>The Car</b><em>ER-01 concept</em><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="#journey" class="explore__row" data-reveal><span class="mono">04</span><b>Journey</b><em>Roadmap and updates</em><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="#partners" class="explore__row" data-reveal><span class="mono">05</span><b>Partners</b><em>Sponsor the team</em><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+      </section>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
-    <section class="marquee" aria-hidden="true">
-      <div class="marquee__row" data-marquee="1">
-        <div class="marquee__track">
-          <span>Design</span><svg><use href="#mark"/></svg><span class="o">Engineer</span><svg><use href="#mark"/></svg><span>Race</span><svg><use href="#mark"/></svg>
-          <span>Design</span><svg><use href="#mark"/></svg><span class="o">Engineer</span><svg><use href="#mark"/></svg><span>Race</span><svg><use href="#mark"/></svg>
+    <!-- ================= TEAM ================= -->
+    <section class="page" data-page="team" data-title="The Crew" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">01</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>THE</span>
+          <span class="phero__line phero__line--thin" data-split>CREW</span>
+          </h1>
+          <p class="phero__lede" data-fade>Five students from Limassol who share a passion for racing and engineering.</p>
         </div>
-      </div>
+      </header>
+      <section class="crew section section--light">
+        <div class="container">
+          <div class="crew__grid">
+          <button class="member" data-member="alex" data-reveal data-cursor="Profile">
+            <span class="member__no">01</span>
+            <span class="member__badge"><svg><use href="#mark"/></svg><b>AL</b></span>
+            <span class="member__role mono">Marketing &amp; Business Relations · Lead</span>
+            <span class="member__name">Alex</span>
+            <span class="member__line">Media, sponsors and putting our name on the map.</span>
+            <span class="member__more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+          <button class="member" data-member="andrei" data-reveal data-cursor="Profile">
+            <span class="member__no">02</span>
+            <span class="member__badge"><svg><use href="#mark"/></svg><b>AN</b></span>
+            <span class="member__role mono">Head of Engineering &amp; Research</span>
+            <span class="member__name">Andrei</span>
+            <span class="member__line">Sets the technical direction of the car.</span>
+            <span class="member__more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+          <button class="member" data-member="adam" data-reveal data-cursor="Profile">
+            <span class="member__no">03</span>
+            <span class="member__badge"><svg><use href="#mark"/></svg><b>AA</b></span>
+            <span class="member__role mono">Car Designer &amp; Engineer</span>
+            <span class="member__name">Adam Assia</span>
+            <span class="member__line">Models the car and runs it through simulation.</span>
+            <span class="member__more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+          <button class="member" data-member="alon" data-reveal data-cursor="Profile">
+            <span class="member__no">04</span>
+            <span class="member__badge"><svg><use href="#mark"/></svg><b>AO</b></span>
+            <span class="member__role mono">Marketing &amp; Business Relations</span>
+            <span class="member__name">Alon</span>
+            <span class="member__line">Partnerships, outreach and team presence.</span>
+            <span class="member__more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+          <button class="member" data-member="valeriya" data-reveal data-cursor="Profile">
+            <span class="member__no">05</span>
+            <span class="member__badge"><svg><use href="#mark"/></svg><b>VA</b></span>
+            <span class="member__role mono">Design &amp; Research</span>
+            <span class="member__name">Valeriya</span>
+            <span class="member__line">Turning creative ideas into a real car.</span>
+            <span class="member__more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+          </div>
+        </div>
+      </section>
+      <a href="#stem" class="next" data-cursor="Next">
+        <span class="container next__inner"><span class="mono next__k">Next page</span><span class="next__t">STEM Racing</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
     </section>
 
-    <!-- ============ ABOUT ============ -->
-    <section class="about section" id="about">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label"><b>01</b> — Who we are</span>
-          <span class="mono label label--right">Emergent /ɪˈmɜːdʒənt/ — in the process of coming into being</span>
+    <!-- Member dialog -->
+    <dialog class="profile" id="profile" aria-labelledby="profile-name">
+      <div class="profile__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="profile__close" aria-label="Close profile">✕</button>
+      <span class="profile__no" data-p="no"></span>
+      <span class="mono profile__role" data-p="role"></span>
+      <h3 class="profile__name" id="profile-name" data-p="name"></h3>
+      <div class="profile__bio" data-p="bio"></div>
+      <div class="profile__tags mono" data-p="tags"></div>
+    </dialog>
+
+
+    <!-- ================= STEM ================= -->
+    <section class="page" data-page="stem" data-title="STEM Racing" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">02</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>STEM</span>
+          <span class="phero__line phero__line--thin" data-split>RACING</span>
+          </h1>
+          <p class="phero__lede" data-fade>A worldwide school challenge with around 1.8 million participants.</p>
         </div>
-
-        <p class="about__statement" data-scrub>
-          We are Emergent Racing — a new STEM Racing team from Limassol, Cyprus. Five students who share a deep passion for racing and engineering, and who all aspire to build careers close to this sport. We are at the very start of our journey, progress is appearing step by step, and we are documenting every lap of it.
-        </p>
-
-        <div class="about__grid">
-          <div class="fact" data-reveal>
-            <span class="mono fact__k">Base</span>
-            <span class="fact__v">Limassol, Cyprus</span>
-          </div>
-          <div class="fact" data-reveal>
-            <span class="mono fact__k">Crew</span>
-            <span class="fact__v"><span data-count="5" data-pad="2">00</span> members</span>
-          </div>
-          <div class="fact" data-reveal>
-            <span class="mono fact__k">Mission</span>
-            <span class="fact__v">Win the Cyprus Nationals</span>
-          </div>
-          <div class="fact" data-reveal>
-            <span class="mono fact__k">Next horizon</span>
-            <span class="fact__v">STEM Racing World Finals</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CHALLENGE ============ -->
-    <section class="challenge section" id="challenge">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label"><b>02</b> — The challenge</span>
-          <span class="mono label label--right">STEM Racing · formerly F1 in Schools</span>
-        </div>
-
-        <div class="challenge__intro">
-          <h2 class="display" data-reveal>Formula&nbsp;1,<br /><span class="thin">shrunk&nbsp;to</span><br /><span class="blue">50&nbsp;grams.</span></h2>
+      </header>
+      <section class="challenge section">
+        <div class="container">
+          <div class="challenge__intro">
+            <h2 class="display" data-reveal>Formula&nbsp;1,<br /><span class="thin">shrunk&nbsp;to</span><br /><span class="blue">50&nbsp;grams.</span></h2>
           <div class="challenge__copy" data-reveal>
             <p>STEM Racing is a worldwide school challenge where teams design, build and race miniature F1 cars made from lightweight, precision-machined and 3D-printed materials. Powered by a CO₂ cartridge, the cars go head to head in a drag-race format.</p>
             <p>With close ties to Formula 1, the competition earns real media coverage and opens real career paths — students who build brilliantly engineered cars go on to roles at racing teams and engineering companies. It isn't only about speed: it is engineering, marketing, business and presenting ideas professionally, as a team, for around three years.</p>
           </div>
-        </div>
-
+                  </div>
         <div class="stats">
           <div class="stat" data-reveal>
             <div class="stat__num"><span data-count="1.8" data-decimals="1">0</span><small>M</small></div>
@@ -213,18 +277,15 @@
             <li><b>Presentation</b> Verbal pitch &amp; portfolio</li>
           </ul>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ OPERATIONS (horizontal) ============ -->
-    <section class="ops" id="operations">
-      <div class="ops__pin">
-        <div class="ops__head container">
-          <span class="mono label"><b>03</b> — How we operate</span>
-          <h2 class="display display--sm">From idea<br /><span class="thin">to the start line.</span></h2>
-          <p class="ops__hint mono">Scroll →</p>
         </div>
-        <div class="ops__track">
+      </section>
+
+      <section class="ops">
+        <div class="ops__pin">
+          <div class="ops__head container">
+            <h2 class="display display--sm">How we<br /><span class="thin">operate.</span></h2>
+          </div>
+          <div class="ops__track">
           <article class="op">
             <span class="op__num">01</span>
             <div class="op__icon"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="12"/><path d="m30 30 10 10M15 21h12M21 15v12"/></svg></div>
@@ -276,101 +337,30 @@
           </article>
         </div>
         <div class="ops__progress container"><span class="mono" data-ops-count>01 / 07</span><div class="ops__bar"><i></i></div></div>
-      </div>
+        </div>
+      </section>
+      <a href="#car" class="next" data-cursor="Next">
+        <span class="container next__inner"><span class="mono next__k">Next page</span><span class="next__t">The Car</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
     </section>
 
-    <!-- ============ CREW ============ -->
-    <section class="crew section section--light" id="crew">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label"><b>04</b> — The crew</span>
-          <span class="mono label label--right">Tap a card for the full profile</span>
+    <!-- ================= CAR ================= -->
+    <section class="page" data-page="car" data-title="The Car" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">03</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>ER-01</span>
+          </h1>
+          <p class="phero__lede" data-fade>Our first car is being designed in Fusion&nbsp;360. This is the concept layout and the four places our partners race with us.</p>
         </div>
-        <h2 class="display display--dark" data-reveal>Five minds.<br /><span class="thin">One car.</span></h2>
-
-        <div class="crew__grid">
-          <button class="member" data-member="alex" data-reveal data-cursor="Profile">
-            <span class="member__no">01</span>
-            <span class="member__badge"><svg><use href="#mark"/></svg><b>AL</b></span>
-            <span class="member__role mono">Marketing &amp; Business Relations · Lead</span>
-            <span class="member__name">Alex</span>
-            <span class="member__line">Media, sponsors and putting our name on the map.</span>
-            <span class="member__more mono">View profile +</span>
-          </button>
-          <button class="member" data-member="andrei" data-reveal data-cursor="Profile">
-            <span class="member__no">02</span>
-            <span class="member__badge"><svg><use href="#mark"/></svg><b>AN</b></span>
-            <span class="member__role mono">Head of Engineering &amp; Research</span>
-            <span class="member__name">Andrei</span>
-            <span class="member__line">Sets the technical direction of the car.</span>
-            <span class="member__more mono">View profile +</span>
-          </button>
-          <button class="member" data-member="adam" data-reveal data-cursor="Profile">
-            <span class="member__no">03</span>
-            <span class="member__badge"><svg><use href="#mark"/></svg><b>AA</b></span>
-            <span class="member__role mono">Car Designer &amp; Engineer</span>
-            <span class="member__name">Adam Assia</span>
-            <span class="member__line">Models the car and runs it through simulation.</span>
-            <span class="member__more mono">View profile +</span>
-          </button>
-          <button class="member" data-member="alon" data-reveal data-cursor="Profile">
-            <span class="member__no">04</span>
-            <span class="member__badge"><svg><use href="#mark"/></svg><b>AO</b></span>
-            <span class="member__role mono">Marketing &amp; Business Relations</span>
-            <span class="member__name">Alon</span>
-            <span class="member__line">Partnerships, outreach and team presence.</span>
-            <span class="member__more mono">View profile +</span>
-          </button>
-          <button class="member" data-member="valeriya" data-reveal data-cursor="Profile">
-            <span class="member__no">05</span>
-            <span class="member__badge"><svg><use href="#mark"/></svg><b>VA</b></span>
-            <span class="member__role mono">Design &amp; Research</span>
-            <span class="member__name">Valeriya</span>
-            <span class="member__line">Turning creative ideas into a real car.</span>
-            <span class="member__more mono">View profile +</span>
-          </button>
-          <a href="#contact" class="member member--join" data-reveal data-cursor="Contact">
-            <span class="member__no">06</span>
-            <span class="member__badge member__badge--empty"><b>+</b></span>
-            <span class="member__role mono">Open seat</span>
-            <span class="member__name">Your name here?</span>
-            <span class="member__line">Mentors, advisors and partners welcome in the garage.</span>
-            <span class="member__more mono">Get in touch →</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Member dialog -->
-    <dialog class="profile" id="profile" aria-labelledby="profile-name">
-      <div class="profile__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button class="profile__close" aria-label="Close profile">✕</button>
-      <span class="profile__no" data-p="no"></span>
-      <span class="mono profile__role" data-p="role"></span>
-      <h3 class="profile__name" id="profile-name" data-p="name"></h3>
-      <div class="profile__bio" data-p="bio"></div>
-      <div class="profile__tags mono" data-p="tags"></div>
-    </dialog>
-
-    <!-- ============ CAR ============ -->
-    <section class="car section" id="car">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label"><b>05</b> — The car</span>
-          <span class="mono label label--right">Chassis ER-01 · Concept phase</span>
-        </div>
-
-        <div class="car__head">
-          <h2 class="display" data-reveal>ER-01<br /><span class="thin">takes shape.</span></h2>
-          <p class="car__copy" data-reveal>Our first car doesn't exist yet — it's being designed in Fusion&nbsp;360 right now. This concept sketch shows the classic STEM Racing layout we're working from, and the four places where our partners will race with us. Select a zone to see what it offers.</p>
-        </div>
-
+      </header>
+      <section class="car section">
+        <div class="container">
         <div class="blueprint" data-reveal>
           <div class="blueprint__frame">
             <span class="mono bp-tag bp-tag--tl">ER-01 / GA DRAWING / CONCEPT SKETCH</span>
-            <span class="mono bp-tag bp-tag--tr">REV 0.1 · PRELIMINARY</span>
             <span class="mono bp-tag bp-tag--bl">DIRECTION OF TRAVEL →</span>
-            <span class="mono bp-tag bp-tag--br">DWG · EMERGENT RACING</span>
             <svg class="blueprint__svg" viewBox="0 0 900 610" aria-label="Concept sketch of a STEM Racing car in side and plan view, with the four sponsor zones marked">
               <g class="bp-titles">
                 <text x="40" y="34">SIDE ELEVATION</text>
@@ -490,23 +480,36 @@
           <div class="spec"><span class="mono">Build</span><b>Machined + 3D printed</b></div>
           <div class="spec"><span class="mono">Livery</span><b class="tba">Reveal TBA</b></div>
         </div>
-      </div>
+        </div>
+      </section>
+      <a href="#journey" class="next" data-cursor="Next">
+        <span class="container next__inner"><span class="mono next__k">Next page</span><span class="next__t">Journey</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
     </section>
 
-    <!-- ============ ROADMAP ============ -->
-    <section class="road section" id="road">
-      <div class="container road__wrap">
-        <div class="road__side">
-          <span class="mono label"><b>06</b> — The road</span>
-          <h2 class="display display--sm" data-reveal>Step by step,<br /><span class="thin">lap by lap.</span></h2>
-          <p class="road__copy" data-reveal>Where we are and where we are going. This timeline updates as we hit each milestone — follow along here and on our socials.</p>
+    <!-- ================= JOURNEY ================= -->
+    <section class="page" data-page="journey" data-title="Journey" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">04</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>THE</span>
+          <span class="phero__line phero__line--thin" data-split>JOURNEY</span>
+          </h1>
+          <p class="phero__lede" data-fade>Where we are, and where we are going.</p>
+        </div>
+      </header>
+      <section class="road section">
+        <div class="container road__wrap">
+          <div class="road__side">
+            <h2 class="display display--sm" data-reveal>Step by step,<br /><span class="thin">lap by lap.</span></h2>
           <div class="road__legend mono" data-reveal>
             <span><i class="dot dot--done"></i>Done</span>
             <span><i class="dot dot--live"></i>In progress</span>
             <span><i class="dot"></i>Ahead</span>
           </div>
-        </div>
-        <ol class="timeline">
+          </div>
+                  <ol class="timeline">
           <li class="tl tl--done" data-reveal><span class="mono tl__k">Stage 01</span><h3>Team formed</h3><p>Five students, one shared passion. Emergent Racing is on the grid.</p></li>
           <li class="tl tl--done" data-reveal><span class="mono tl__k">Stage 02</span><h3>Brand identity</h3><p>Name, logo and colours locked in. Website and socials launched.</p></li>
           <li class="tl tl--live" data-reveal><span class="mono tl__k">Stage 03</span><h3>Regulations &amp; concept</h3><p>Mastering the rulebook and learning Fusion 360 to build the first concept.</p></li>
@@ -517,53 +520,86 @@
           <li class="tl tl--goal" data-reveal><span class="mono tl__k">The target</span><h3>Cyprus National Championship</h3><p>Win nationals — the proof we are ready for the next level.</p></li>
           <li class="tl tl--dream" data-reveal><span class="mono tl__k">The dream</span><h3>STEM Racing World Finals</h3><p>Represent Cyprus against the best teams on the planet.</p></li>
         </ol>
-      </div>
+        </div>
+      </section>
+      <section class="journal section">
+        <div class="container">
+          <h2 class="display display--sm" data-reveal>Paddock<br /><span class="thin">notes.</span></h2>
+        <div class="journal__grid">
+          <!-- To add a post: copy an <article class="post"> block, change the text and swap the .post__media for an <img>. -->
+          <article class="post post--feature" data-reveal>
+            <div class="post__media"><img src="assets/img/banner.png" alt="Emergent Racing banner" loading="lazy" /></div>
+            <div class="post__body">
+              <span class="mono post__meta">Team news · Season 01</span>
+              <h3>Emergent Racing is on the grid</h3>
+              <p>Five students from Limassol have formed a new STEM Racing team with one clear objective: the Cyprus National Championship. Here's who we are and why we're doing it.</p>
+            </div>
+          </article>
+          <article class="post post--soon" data-reveal>
+            <div class="post__media"><span class="mono">Coming soon</span></div>
+            <div class="post__body">
+              <span class="mono post__meta">Engineering</span>
+              <h3>First CAD concept of ER-01</h3>
+              <p>A first look inside Fusion 360.</p>
+            </div>
+          </article>
+          <article class="post post--soon" data-reveal>
+            <div class="post__media"><span class="mono">Coming soon</span></div>
+            <div class="post__body">
+              <span class="mono post__meta">Partners</span>
+              <h3>Announcing our first partner</h3>
+              <p>Could this be you?</p>
+            </div>
+          </article>
+        </div>
+        </div>
+      </section>
+      <a href="#partners" class="next" data-cursor="Next">
+        <span class="container next__inner"><span class="mono next__k">Next page</span><span class="next__t">Partners</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
     </section>
 
-    <!-- ============ PARTNERS ============ -->
-    <section class="partners section section--blue" id="partners">
-      <div class="partners__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label label--light"><b>07</b> — Partner with us</span>
-          <span class="mono label label--light label--right">Sponsorship · Season 01</span>
+    <!-- ================= PARTNERS ================= -->
+    <section class="page" data-page="partners" data-title="Partners" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">05</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>PARTNER</span>
+          <span class="phero__line phero__line--thin" data-split>WITH US</span>
+          </h1>
+          <p class="phero__lede" data-fade>Put your name on the grid and on our car.</p>
         </div>
-        <h2 class="display display--xl" data-reveal>Put your name<br /><span class="thin">on the grid.</span></h2>
-
+      </header>
+      <section class="partners section section--blue">
+        <div class="partners__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container">
         <div class="why">
           <div class="why__item" data-reveal>
-            <span class="mono">01</span>
             <h3>Back young engineers</h3>
             <p>Fund students working hard to build their cars — and be seen promoting engineering in schools for the young people choosing this path.</p>
           </div>
           <div class="why__item" data-reveal>
-            <span class="mono">02</span>
             <h3>Reach a new audience</h3>
             <p>We document our whole journey online. Our partners appear wherever possible in our videos and posts, building presence in the STEM and motorsport space.</p>
           </div>
           <div class="why__item" data-reveal>
-            <span class="mono">03</span>
             <h3>Real race-weekend exposure</h3>
             <p>At nationals and international events your brand is on the car, across our pit booth and on the merch the team wears all weekend.</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="benefits section section--light" id="benefits">
-      <div class="container">
-        <div class="benefits__top">
-          <div>
-            <span class="mono label"><b>07.1</b> — What partners receive</span>
+        </div>
+      </section>
+      <section class="benefits section section--light">
+        <div class="container">
+          <div class="benefits__top">
             <h2 class="display display--dark display--sm" data-reveal>Every partner<br /><span class="thin">races with us.</span></h2>
-          </div>
           <div class="budget" data-reveal>
             <span class="mono budget__k">Estimated national campaign budget</span>
             <div class="budget__v">€<span data-count="3000" data-sep>0</span> <i>–</i> €<span data-count="7000" data-sep>0</span></div>
             <div class="budget__range"><i></i></div>
-            <span class="mono budget__note">Detailed cost breakdown coming soon</span>
           </div>
-        </div>
+          </div>
 
         <ul class="benefit-list">
           <li data-reveal><span class="mono">01</span><b>A spot on the car</b><em>Every sponsor gets a livery placement: sidepod, nose, rear wing or CO₂ cartridge area.</em></li>
@@ -608,7 +644,7 @@
         </div>
 
         <div class="slots">
-          <span class="mono label"><b>07.2</b> — Our partners</span>
+          <span class="mono label">Our partners</span>
           <div class="slots__grid">
             <!-- Replace a slot with: <div class="slot slot--filled"><img src="assets/img/partners/name.svg" alt="Partner name"></div> -->
             <a href="#contact" class="slot slot--title" data-reveal data-interest="Title Partner"><span class="mono">Title partner</span><b>Your logo here</b></a>
@@ -619,60 +655,38 @@
           </div>
         </div>
       </div>
+      </section>
+      <a href="#contact" class="next" data-cursor="Next">
+        <span class="container next__inner"><span class="mono next__k">Next page</span><span class="next__t">Contact</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+      </a>
     </section>
 
-    <!-- ============ JOURNAL ============ -->
-    <section class="journal section" id="journal">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="mono label"><b>08</b> — Paddock notes</span>
-          <span class="mono label label--right">Updates from the garage</span>
+    <!-- ================= CONTACT ================= -->
+    <section class="page" data-page="contact" data-title="Contact" hidden>
+      <header class="phero">
+        <div class="phero__stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="container phero__inner">
+          <span class="phero__no mono">06</span>
+          <h1 class="phero__title"><span class="phero__line" data-split>LET'S RACE</span>
+          <span class="phero__line phero__line--thin" data-split>TOGETHER</span>
+          </h1>
+          <p class="phero__lede" data-fade>Sponsoring, mentoring or following the build. Our business relations team replies personally.</p>
         </div>
-        <div class="journal__grid">
-          <!-- To add a post: copy an <article class="post"> block, change the text and swap the .post__media for an <img>. -->
-          <article class="post post--feature" data-reveal>
-            <div class="post__media"><img src="assets/img/banner.png" alt="Emergent Racing banner" loading="lazy" /></div>
-            <div class="post__body">
-              <span class="mono post__meta">Team news · Season 01</span>
-              <h3>Emergent Racing is on the grid</h3>
-              <p>Five students from Limassol have formed a new STEM Racing team with one clear objective: the Cyprus National Championship. Here's who we are and why we're doing it.</p>
+      </header>
+      <section class="contact section">
+        <div class="container contact__wrap">
+          <div class="contact__side">
+            <div class="contact__direct" data-reveal>
+              <span class="mono">Email us</span>
+              <a data-email href="#"></a>
             </div>
-          </article>
-          <article class="post post--soon" data-reveal>
-            <div class="post__media"><span class="mono">Coming soon</span></div>
-            <div class="post__body">
-              <span class="mono post__meta">Engineering</span>
-              <h3>First CAD concept of ER-01</h3>
-              <p>A first look inside Fusion 360.</p>
-            </div>
-          </article>
-          <article class="post post--soon" data-reveal>
-            <div class="post__media"><span class="mono">Coming soon</span></div>
-            <div class="post__body">
-              <span class="mono post__meta">Partners</span>
-              <h3>Announcing our first partner</h3>
-              <p>Could this be you?</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section class="contact section" id="contact">
-      <div class="container contact__wrap">
-        <div class="contact__side">
-          <span class="mono label"><b>09</b> — Contact</span>
-          <h2 class="display display--xl" data-reveal>Let's race<br /><span class="thin">together.</span></h2>
-          <p class="contact__copy" data-reveal>Interested in sponsoring, mentoring, or just following the build? Drop us a message — our business relations team replies personally.</p>
           <ul class="socials" data-reveal>
             <!-- TODO: replace # with your real profile URLs -->
             <li><a href="#" data-cursor="Follow" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg><span>Instagram</span></a></li>
             <li><a href="#" data-cursor="Follow" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 5.5 5"/></svg><span>TikTok</span></a></li>
             <li><a href="#" data-cursor="Follow" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13c0-2 1.5-3 3-3s2 1 2 3v4"/></svg><span>LinkedIn</span></a></li>
           </ul>
-        </div>
-
+          </div>
         <form class="form" id="contact-form" data-reveal novalidate>
           <div class="form__row">
             <label class="field"><input type="text" name="name" required placeholder=" " autocomplete="name" /><span>Your name</span></label>
@@ -692,7 +706,8 @@
             <p class="form__status mono" role="status" aria-live="polite"></p>
           </div>
         </form>
-      </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -701,20 +716,15 @@
     <div class="footer__stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="container">
       <div class="footer__top">
-        <div class="footer__brand">
-          <svg class="footer__mark"><use href="#mark" /></svg>
-          <p class="mono">Design <em>/</em> Engineer <em>/</em> Race</p>
-        </div>
+        <svg class="footer__mark"><use href="#mark" /></svg>
         <nav class="footer__nav mono" aria-label="Footer">
-          <a href="#about">Team</a><a href="#challenge">STEM Racing</a><a href="#operations">Operations</a><a href="#car">The Car</a><a href="#road">Roadmap</a><a href="#partners">Partners</a><a href="#contact">Contact</a>
+          <a href="#team">Team</a><a href="#stem">STEM Racing</a><a href="#car">The Car</a><a href="#journey">Journey</a><a href="#partners">Partners</a><a href="#contact">Contact</a>
         </nav>
-        <a href="#top" class="footer__top-btn mono" data-magnetic aria-label="Back to top">↑ Back to top</a>
       </div>
       <div class="footer__word" aria-hidden="true"><b>EMERGENT</b><span>RACING</span></div>
       <div class="footer__bottom mono">
-        <span>© <span data-year></span> Emergent Racing · Limassol, Cyprus</span>
-        <span>A STEM Racing team</span>
-        <span><i class="live-dot"></i> LIM <time data-clock>--:--:--</time></span>
+        <span>© <span data-year></span> Emergent Racing</span>
+        <span>Limassol, Cyprus</span>
       </div>
     </div>
   </footer>

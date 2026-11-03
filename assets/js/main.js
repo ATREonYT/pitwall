@@ -70,62 +70,33 @@ const TEAM = {
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* ---------- Hero letter split ---------- */
-  $$("[data-split]").forEach((el, li) => {
+  const pages = $$(".page");
+  const routes = pages.map((p) => p.dataset.page);
+  let current = null;
+
+  /* ---------- Split letters ---------- */
+  $$("[data-split]").forEach((el) => {
     const text = el.textContent;
     el.textContent = "";
+    const lineIndex = [...el.parentElement.children].indexOf(el);
     [...text].forEach((c, i) => {
       const w = document.createElement("span");
       w.className = "ch";
       const s = document.createElement("span");
-      s.textContent = c;
-      s.style.transitionDelay = `${0.05 + li * 0.18 + i * 0.045}s`;
+      s.textContent = c === " " ? " " : c;
+      s.style.transitionDelay = `${0.05 + lineIndex * 0.16 + i * 0.04}s`;
       w.appendChild(s);
       el.appendChild(w);
     });
   });
-  $$("[data-hero-fade]").forEach((el, i) => (el.style.transitionDelay = `${0.6 + i * 0.1}s`));
-
-  /* ---------- Loader: lights out ---------- */
-  const loader = $(".loader");
-  const start = () => {
-    document.body.classList.remove("is-loading");
-    requestAnimationFrame(() => document.documentElement.classList.add("is-ready"));
-    document.body.classList.add("is-ready");
-  };
-  const seen = (() => { try { return sessionStorage.getItem("er-intro"); } catch { return null; } })();
-  if (reduced || seen) {
-    loader.classList.add("is-gone");
-    start();
-  } else {
-    const lights = $$(".loader__lights span");
-    const count = $(".loader__count");
-    const t0 = performance.now();
-    const total = 1500;
-    const tick = (t) => {
-      const p = clamp((t - t0) / total);
-      count.textContent = String(Math.round(p * 100)).padStart(3, "0");
-      lights.forEach((l, i) => l.classList.toggle("on", p >= (i + 1) / 5.4));
-      if (p < 1) return requestAnimationFrame(tick);
-      setTimeout(() => {
-        $(".loader__lights").classList.add("out"); // lights out — and away we go
-        setTimeout(() => {
-          loader.classList.add("is-done");
-          setTimeout(start, 380);
-          setTimeout(() => loader.classList.add("is-gone"), 1200);
-        }, 260);
-      }, 350);
-    };
-    requestAnimationFrame(tick);
-    try { sessionStorage.setItem("er-intro", "1"); } catch {}
-  }
 
   /* ---------- Cursor ---------- */
   const cursor = $(".cursor");
   const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
-  const ring = { x: mouse.x, y: mouse.y };
   if (finePointer && cursor) {
+    const ring = { x: mouse.x, y: mouse.y };
     const dot = $(".cursor__dot"), r = $(".cursor__ring"), label = $(".cursor__label");
     addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; cursor.classList.remove("is-hidden"); }, { passive: true });
     document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
@@ -152,9 +123,7 @@ const TEAM = {
     $$("[data-magnetic]").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const b = el.getBoundingClientRect();
-        const x = e.clientX - b.left - b.width / 2;
-        const y = e.clientY - b.top - b.height / 2;
-        el.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+        el.style.transform = `translate(${(e.clientX - b.left - b.width / 2) * 0.25}px, ${(e.clientY - b.top - b.height / 2) * 0.35}px)`;
       });
       el.addEventListener("pointerleave", () => {
         el.style.transition = "transform .6s cubic-bezier(.19,1,.22,1), color .5s";
@@ -179,46 +148,55 @@ const TEAM = {
     const t0 = performance.now(), dur = 1800;
     const step = (t) => {
       const p = clamp((t - t0) / dur);
-      const e = 1 - Math.pow(1 - p, 4);
-      el.textContent = fmt(end * e);
+      el.textContent = fmt(end * (1 - Math.pow(1 - p, 4)));
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   };
 
-  // stagger siblings
   const groups = new Map();
   $$("[data-reveal]").forEach((el) => {
     const p = el.parentElement;
     const i = groups.get(p) || 0;
     groups.set(p, i + 1);
-    if (!el.style.getPropertyValue("--d")) el.style.setProperty("--d", `${Math.min(i, 6) * 0.08}s`);
+    el.style.setProperty("--d", `${Math.min(i, 6) * 0.08}s`);
   });
-
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
       const el = en.target;
       el.classList.add("is-in");
-      $$("[data-count]", el).forEach((c) => !c.dataset.done && (c.dataset.done = 1, countUp(c)));
+      $$("[data-count]", el).forEach((c) => countUp(c));
       io.unobserve(el);
     });
-  }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-  $$("[data-reveal]").forEach((el) => io.observe(el));
+  }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
 
-  /* ---------- Scrub text (word-by-word reveal) ---------- */
+  /* ---------- Scrub text ---------- */
   const scrub = $("[data-scrub]");
   let scrubWords = [];
   if (scrub) {
-    const highlight = new Set(["emergent", "racing", "limassol,", "cyprus.", "racing", "engineering,", "journey,"]);
-    const words = scrub.textContent.trim().split(/\s+/);
-    scrub.innerHTML = words.map((w) => `<span class="w${highlight.has(w.toLowerCase()) ? " hl" : ""}">${w}</span>`).join(" ");
+    const hl = new Set(["emergent", "racing,", "limassol,", "cyprus.", "racing", "engineering,", "cyprus", "national", "championship."]);
+    scrub.innerHTML = scrub.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w.toLowerCase()) ? " hl" : ""}">${w}</span>`).join(" ");
     scrubWords = $$(".w", scrub);
     if (reduced) scrubWords.forEach((w) => w.classList.add("on"));
   }
 
-  /* ---------- Nav ---------- */
+  /* ---------- Nav: sliding indicator ---------- */
   const nav = $("#nav");
+  const navBar = $(".nav__links");
+  const pill = $(".nav__pill");
+  const navLinks = $$("a", navBar);
+  const movePill = (a) => {
+    if (!a || !navBar.offsetParent) { pill.classList.remove("is-visible"); return; }
+    pill.style.left = `${a.offsetLeft}px`;
+    pill.style.width = `${a.offsetWidth}px`;
+    pill.classList.add("is-visible");
+  };
+  const activeLink = () => navLinks.find((a) => a.classList.contains("is-active"));
+  navLinks.forEach((a) => a.addEventListener("pointerenter", () => movePill(a)));
+  navBar.addEventListener("pointerleave", () => movePill(activeLink()));
+
+  /* ---------- Menu ---------- */
   const burger = $(".nav__burger");
   const menu = $("#menu");
   const setMenu = (open) => {
@@ -229,34 +207,13 @@ const TEAM = {
     document.body.style.overflow = open ? "hidden" : "";
   };
   burger.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
-  $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
 
-  const navLinks = $$("[data-link]");
-  const sections = navLinks.map((a) => $(a.getAttribute("href"))).filter(Boolean);
-  const lightSections = $$(".section--light");
-
-  /* ---------- Clock ---------- */
-  const clocks = $$("[data-clock]");
-  const fmtTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: CONFIG.timezone });
-  const tickClock = () => { const t = fmtTime.format(new Date()); clocks.forEach((c) => (c.textContent = t)); };
-  tickClock();
-  setInterval(tickClock, 1000);
-  $$("[data-year]").forEach((y) => (y.textContent = new Date().getFullYear()));
-
-  /* ---------- Hero speed-lines canvas ---------- */
+  /* ---------- Hero canvas ---------- */
   const canvas = $(".hero__canvas");
   const ctx = canvas.getContext("2d");
-  let cw = 0, ch = 0, dpr = 1, streaks = [];
-  const heroEl = $("#hero");
-  const sizeCanvas = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    cw = heroEl.clientWidth; ch = heroEl.clientHeight;
-    canvas.width = cw * dpr; canvas.height = ch * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(clamp(cw / 18, 30, 90, ));
-    streaks = Array.from({ length: n }, () => newStreak(true));
-  };
+  const heroEl = $(".hero");
+  let cw = 0, ch = 0, streaks = [], speedBoost = 0;
   const newStreak = (anywhere) => ({
     x: anywhere ? Math.random() * cw : -200 - Math.random() * cw * 0.5,
     y: Math.random() * ch,
@@ -265,10 +222,16 @@ const TEAM = {
     a: 0.05 + Math.random() * 0.35,
     c: Math.random() < 0.7 ? "127,180,255" : Math.random() < 0.5 ? "30,107,255" : "255,255,255",
   });
-  let heroVisible = true, speedBoost = 0;
-  new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(heroEl);
+  const sizeCanvas = () => {
+    if (!heroEl.offsetParent) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cw = heroEl.clientWidth; ch = heroEl.clientHeight;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    streaks = Array.from({ length: Math.round(clamp(cw / 18, 30, 90)) }, () => newStreak(true));
+  };
   const drawCanvas = () => {
-    if (heroVisible) {
+    if (current === "home" && scrollY < innerHeight * 1.2 && cw) {
       ctx.clearRect(0, 0, cw, ch);
       const my = (mouse.y / innerHeight - 0.5) * 30;
       for (const s of streaks) {
@@ -285,9 +248,12 @@ const TEAM = {
     }
     requestAnimationFrame(drawCanvas);
   };
-  sizeCanvas();
-  if (!reduced) drawCanvas();
-  else { streaks.forEach((s) => { ctx.strokeStyle = `rgba(${s.c},${s.a * 0.6})`; ctx.beginPath(); ctx.moveTo(s.x - s.len, s.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }); }
+
+  /* ---------- Marquee ---------- */
+  const mq = $("[data-marquee]");
+  const mqTrack = $(".marquee__track", mq);
+  mq.appendChild(mqTrack.cloneNode(true));
+  let mqX = 0;
 
   /* ---------- Horizontal operations ---------- */
   const ops = $(".ops");
@@ -298,19 +264,12 @@ const TEAM = {
   const isMobile = () => innerWidth <= 860;
   let opsDistance = 0;
   const sizeOps = () => {
-    if (isMobile()) { ops.style.height = ""; opsTrack.style.transform = ""; return; }
+    if (isMobile() || !ops.offsetParent) { ops.style.height = ""; opsTrack.style.transform = ""; opsDistance = 0; return; }
     opsDistance = Math.max(0, opsTrack.scrollWidth - innerWidth);
     ops.style.height = `${innerHeight + opsDistance}px`;
   };
 
-  /* ---------- Marquee ---------- */
-  const mq = $("[data-marquee]");
-  const mqTrack = $(".marquee__track", mq);
-  mq.appendChild(mqTrack.cloneNode(true));
-  let mqX = 0, mqW = 0;
-  const sizeMq = () => (mqW = mqTrack.offsetWidth);
-
-  /* ---------- Blueprint: zones ---------- */
+  /* ---------- Blueprint ---------- */
   const zoneBtns = $$(".zone");
   const setZone = (z) => {
     zoneBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.zone === z));
@@ -323,80 +282,67 @@ const TEAM = {
     h.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setZone(h.dataset.zone)));
   });
   setZone("sidepod");
-
-  // draw-on-scroll for the car outline
-  const bpShapes = $$(".bp-car > *:not(.bp-center)");
-  // shapes draw in sequence; hidden lines / dims fade in via CSS
-  bpShapes.forEach((s) => {
-    let L = 1000;
-    try { L = s.getTotalLength(); } catch {}
-    s.style.strokeDasharray = L;
-    s.style.strokeDashoffset = reduced ? 0 : L;
-    s.dataset.len = L;
-  });
   const blueprint = $(".blueprint__frame");
+  const bpShapes = $$(".bp-car > *:not(.bp-center)");
+  const prepBlueprint = () => {
+    bpShapes.forEach((s) => {
+      let L = 1000;
+      try { L = s.getTotalLength() || 1000; } catch {}
+      s.dataset.len = L;
+      s.style.strokeDasharray = L;
+      s.style.strokeDashoffset = reduced ? 0 : L;
+    });
+  };
 
-  /* ---------- Timeline ---------- */
   const timeline = $(".timeline");
-
-  /* ---------- Hero stripes parallax ---------- */
   const stripes = $(".hero__stripes");
   const heroContent = $(".hero__content");
-
-  /* ---------- Main scroll / frame loop ---------- */
   const progress = $(".scroll-progress span");
-  let lastY = scrollY, vel = 0, navHidden = false;
+  const lightSections = $$(".section--light");
 
+  /* ---------- Frame loop ---------- */
+  let lastY = scrollY, vel = 0, navHidden = false;
   const frame = () => {
-    const y = scrollY;
-    const vh = innerHeight;
-    const dy = y - lastY;
+    const y = scrollY, vh = innerHeight, dy = y - lastY;
     lastY = y;
     vel = lerp(vel, dy, 0.1);
 
-    // progress bar
     const max = document.documentElement.scrollHeight - vh;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
-    // nav state
     nav.classList.toggle("is-scrolled", y > 40);
     if (!document.body.classList.contains("menu-open")) {
       if (dy > 4 && y > vh * 0.6 && !navHidden) { nav.classList.add("is-hidden"); navHidden = true; }
       else if (dy < -4 && navHidden) { nav.classList.remove("is-hidden"); navHidden = false; }
     }
-    const onLight = lightSections.some((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom >= 40; });
-    nav.classList.toggle("on-light", onLight);
-
-    // active link
-    let active = null;
-    sections.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= vh * 0.4 && r.bottom > vh * 0.4) active = navLinks[i]; });
-    navLinks.forEach((a) => a.classList.toggle("is-active", a === active));
+    nav.classList.toggle("on-light", lightSections.some((s) => { if (!s.offsetParent) return false; const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom >= 40; }));
 
     if (!reduced) {
-      // hero parallax
-      if (y < vh * 1.2) {
-        stripes.style.transform = `translate3d(${y * 0.15}px, ${y * -0.25}px, 0)`;
-        heroContent.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
-        heroContent.style.opacity = String(1 - clamp(y / (vh * 0.85)));
+      if (current === "home") {
+        if (y < vh * 1.2) {
+          stripes.style.transform = `translate3d(${y * 0.15}px, ${y * -0.25}px, 0)`;
+          heroContent.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+          heroContent.style.opacity = String(1 - clamp(y / (vh * 0.85)));
+        }
+        speedBoost = lerp(speedBoost, Math.min(Math.abs(vel) * 0.25, 6), 0.1);
+        const w = mqTrack.offsetWidth;
+        mqX -= 1.1 + Math.abs(vel) * 0.35;
+        if (w && -mqX >= w) mqX += w;
+        mq.style.transform = `translate3d(${mqX}px,0,0) skewX(${clamp(-vel * 0.25, -12, 12)}deg)`;
+        if (scrubWords.length) {
+          const r = scrub.getBoundingClientRect();
+          const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.3));
+          const n = Math.floor(p * scrubWords.length * 1.05);
+          scrubWords.forEach((wd, i) => wd.classList.toggle("on", i < n));
+        }
       }
-      speedBoost = lerp(speedBoost, Math.min(Math.abs(vel) * 0.25, 6), 0.1);
-
-      // marquee
-      mqX -= 1.1 + Math.abs(vel) * 0.35;
-      if (mqW && -mqX >= mqW) mqX += mqW;
-      mq.style.transform = `translate3d(${mqX}px,0,0) skewX(${clamp(-vel * 0.25, -12, 12)}deg)`;
+      if (current === "car" && blueprint) {
+        const r = blueprint.getBoundingClientRect();
+        const p = clamp((vh - r.top) / (vh * 0.7));
+        bpShapes.forEach((s, i) => { s.style.strokeDashoffset = s.dataset.len * (1 - clamp(p * 1.5 - (i / bpShapes.length) * 0.5)); });
+      }
     }
-
-    // scrub words
-    if (scrubWords.length && !reduced) {
-      const r = scrub.getBoundingClientRect();
-      const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
-      const n = Math.floor(p * scrubWords.length * 1.05);
-      scrubWords.forEach((w, i) => w.classList.toggle("on", i < n));
-    }
-
-    // horizontal ops
-    if (!isMobile() && opsDistance > 0) {
+    if (current === "stem" && opsDistance > 0) {
       const r = ops.getBoundingClientRect();
       const p = clamp(-r.top / (r.height - vh));
       opsTrack.style.transform = `translate3d(${-p * opsDistance}px,0,0)`;
@@ -404,34 +350,86 @@ const TEAM = {
       const idx = Math.min(opsCards.length, Math.floor(p * (opsCards.length - 0.001)) + 1);
       opsCount.textContent = `${String(idx).padStart(2, "0")} / ${String(opsCards.length).padStart(2, "0")}`;
     }
-
-    // blueprint draw
-    if (!reduced && blueprint) {
-      const r = blueprint.getBoundingClientRect();
-      const p = clamp((vh - r.top) / (vh * 0.75));
-      bpShapes.forEach((s, i) => {
-        const local = clamp(p * 1.5 - (i / bpShapes.length) * 0.5);
-        s.style.strokeDashoffset = s.dataset.len * (1 - local);
-      });
-    }
-
-    // timeline fill
-    if (timeline) {
+    if (current === "journey" && timeline) {
       const r = timeline.getBoundingClientRect();
       timeline.style.setProperty("--p", clamp((vh * 0.6 - r.top) / r.height).toFixed(4));
     }
-
     requestAnimationFrame(frame);
   };
 
-  const onResize = () => { sizeCanvas(); sizeOps(); sizeMq(); };
-  addEventListener("resize", onResize);
-  addEventListener("load", onResize);
-  if (document.fonts) document.fonts.ready.then(onResize);
-  onResize();
-  requestAnimationFrame(frame);
+  /* ---------- Router ---------- */
+  const wipe = $(".wipe");
+  const wipeTitle = $(".wipe__title");
+  const routeFromHash = () => { const h = location.hash.slice(1); return routes.includes(h) ? h : "home"; };
 
-  /* ---------- Crew tilt + profile dialog ---------- */
+  const showPage = (name) => {
+    current = name;
+    pages.forEach((p) => {
+      const on = p.dataset.page === name;
+      p.hidden = !on;
+      p.classList.remove("is-shown");
+      if (!on) $$("[data-reveal]", p).forEach((el) => { el.classList.remove("is-in"); io.unobserve(el); });
+    });
+    const page = pages.find((p) => p.dataset.page === name);
+    document.title = name === "home" ? "Emergent Racing" : `${page.dataset.title} · Emergent Racing`;
+    navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${name}`));
+    $$(".menu__links a").forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${name}`));
+    window.scrollTo({ top: 0, behavior: "instant" });
+    nav.classList.remove("is-hidden"); navHidden = false;
+    if (name === "home") sizeCanvas();
+    if (name === "stem") sizeOps();
+    if (name === "car") prepBlueprint();
+    requestAnimationFrame(() => movePill(activeLink()));
+    return page;
+  };
+  const revealPage = (page) => {
+    void page.offsetWidth;
+    page.classList.add("is-shown");
+    $$("[data-reveal]", page).forEach((el) => io.observe(el));
+  };
+
+  let busy = false;
+  const go = async (name, push = true) => {
+    if (busy || name === current) { setMenu(false); return; }
+    busy = true;
+    const menuWasOpen = document.body.classList.contains("menu-open");
+    if (push) history.pushState(null, "", `#${name}`);
+    if (reduced) {
+      setMenu(false);
+      revealPage(showPage(name));
+      busy = false;
+      return;
+    }
+    const page = pages.find((p) => p.dataset.page === name);
+    wipeTitle.textContent = page.dataset.title;
+    wipe.classList.remove("is-out");
+    wipe.classList.add("is-active", "is-in");
+    await wait(menuWasOpen ? 650 : 900);
+    setMenu(false);
+    const shown = showPage(name);
+    await wait(120);
+    wipe.classList.remove("is-in");
+    wipe.classList.add("is-out");
+    setTimeout(() => revealPage(shown), 260);
+    await wait(900);
+    wipe.classList.remove("is-out", "is-active");
+    busy = false;
+  };
+
+  // intercept internal links
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const name = a.getAttribute("href").slice(1);
+    if (!routes.includes(name)) { if (name === "") e.preventDefault(); return; }
+    e.preventDefault();
+    if (a.dataset.interest) pendingInterest = a.dataset.interest;
+    go(name);
+  });
+  addEventListener("popstate", () => go(routeFromHash(), false));
+  addEventListener("hashchange", () => { const n = routeFromHash(); if (n !== current) go(n, false); });
+
+  /* ---------- Crew: tilt + profile ---------- */
   const dialog = $("#profile");
   const fill = (k, v) => { const el = $(`[data-p="${k}"]`, dialog); if (typeof v === "string") el.textContent = v; else { el.innerHTML = ""; v.forEach((n) => el.appendChild(n)); } };
   const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
@@ -455,15 +453,23 @@ const TEAM = {
     }
   });
   $(".profile__close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) { const b = dialog.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close(); } });
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const b = dialog.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
+  });
 
   /* ---------- Contact form ---------- */
+  let pendingInterest = null;
   const form = $("#contact-form");
   const status = $(".form__status");
-  $$("[data-interest]").forEach((a) => a.addEventListener("click", () => {
-    const r = $(`input[name="interest"][value="${a.dataset.interest}"]`, form);
+  const applyInterest = () => {
+    if (!pendingInterest) return;
+    const r = $(`input[name="interest"][value="${pendingInterest}"]`, form);
     if (r) r.checked = true;
-  }));
+    pendingInterest = null;
+  };
+  new MutationObserver(applyInterest).observe($('[data-page="contact"]'), { attributes: true, attributeFilter: ["hidden"] });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     let ok = true;
@@ -478,6 +484,37 @@ const TEAM = {
     const subject = `[${d.get("interest")}] Enquiry from ${d.get("name")}${d.get("company") ? " — " + d.get("company") : ""}`;
     const body = `${d.get("message")}\n\n—\n${d.get("name")}\n${d.get("company") || ""}\n${d.get("email")}`;
     location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = "Opening your email app… thank you!";
+    status.textContent = `Opening your email app. You can also write to ${CONFIG.email}`;
   });
+
+  $$("[data-email]").forEach((a) => { a.textContent = CONFIG.email; a.href = "mailto:" + CONFIG.email; });
+  $$("[data-year]").forEach((y) => (y.textContent = new Date().getFullYear()));
+
+  /* ---------- Boot ---------- */
+  const first = showPage(routeFromHash());
+  const onResize = () => { sizeCanvas(); sizeOps(); movePill(activeLink()); };
+  addEventListener("resize", onResize);
+  if (document.fonts) document.fonts.ready.then(onResize);
+  requestAnimationFrame(frame);
+  if (!reduced) drawCanvas();
+
+  const loader = $(".loader");
+  const start = () => {
+    document.body.classList.remove("is-loading");
+    loader.classList.add("is-done");
+    revealPage(first);
+    onResize();
+  };
+  const seen = (() => { try { return sessionStorage.getItem("er-intro"); } catch { return null; } })();
+  if (reduced || seen) { start(); return; }
+  try { sessionStorage.setItem("er-intro", "1"); } catch {}
+  const lights = $$(".loader__lights span");
+  const t0 = performance.now();
+  const tick = (t) => {
+    const p = clamp((t - t0) / 1400);
+    lights.forEach((l, i) => l.classList.toggle("on", p >= (i + 1) / 5.4));
+    if (p < 1) return requestAnimationFrame(tick);
+    setTimeout(() => { $(".loader__lights").classList.add("out"); setTimeout(start, 220); }, 320);
+  };
+  requestAnimationFrame(tick);
 })();

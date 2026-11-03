@@ -4,7 +4,7 @@ Official site of **Emergent Racing**, a STEM Racing team from Limassol, Cyprus.
 Static site, no build step: open `index.html` or host the folder anywhere (GitHub Pages, Netlify, Vercel).
 
 ## Structure
-- `index.html` – all page sections
+- `index.html` – all pages (Home, Team, STEM Racing, The Car, Journey, Partners, Contact); each is a `<section class="page" data-page="...">` switched by the URL hash
 - `assets/css/style.css` – design system (colours/fonts at the top in `:root`)
 - `assets/js/main.js` – animations & interactions; **`CONFIG`** (contact email) and **`TEAM`** (profile bios) are at the top
 - `assets/img/` – logo, favicon, banner
