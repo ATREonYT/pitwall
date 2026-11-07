@@ -547,7 +547,27 @@ const TEAM = {
     loader.classList.add("is-gone");
     introRunning = false;
   };
-  playIntro();
+  const restart = () => {
+    if (document.body.classList.contains("menu-open")) setMenu(false);
+    if (dialog.open) dialog.close();
+    if (current !== "home") showPage("home");
+    playIntro();
+  };
+
+  // In a host that hot-swaps the page after an update (the shared preview), start fresh, keep no state.
+  const hot = window.claude && window.claude.hot;
+  try { if (hot && hot.snapshot) hot.snapshot(() => ({})); } catch {}
+  if (hot && hot.ready) { try { hot.ready(() => restart()); } catch { playIntro(); } }
+  else playIntro();
+
+  // Coming back to the page after it was hidden starts over: right away in the preview,
+  // after 30 minutes away on the live site.
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (away > (window.ER_PREVIEW ? 1500 : 30 * 60 * 1000)) restart();
+  });
 
   // Clicking the logo while already on the home page replays the intro.
   $(".nav__brand").addEventListener("click", (e) => {
@@ -557,5 +577,5 @@ const TEAM = {
     playIntro();
   }, true);
   // Returning to the tab from the browser's back/forward cache starts over too.
-  addEventListener("pageshow", (e) => { if (e.persisted) { if (current !== "home") showPage("home"); playIntro(); } });
+  addEventListener("pageshow", (e) => { if (e.persisted) restart(); });
 })();
