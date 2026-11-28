@@ -5,7 +5,8 @@
 /* ---- Site config: edit these ---- */
 const CONFIG = {
   // Where the contact form sends enquiries (opens the visitor's email app).
-  email: "emergentracing@example.com",
+  email: "ak@emergentracing.com",
+  phone: "+357 96737009",
   timezone: "Asia/Nicosia",
 };
 
@@ -27,7 +28,6 @@ const TEAM = {
     role: "Head of Engineering & Research",
     bio: [
       "Andrei leads engineering and research at Emergent Racing — setting the technical direction of the car and making sure every design decision is backed by data and the regulations.",
-      "Full profile coming soon.",
     ],
     tags: ["Engineering", "Research", "Regulations"],
   },
@@ -47,7 +47,6 @@ const TEAM = {
     role: "Marketing & Business Relations",
     bio: [
       "Alon works alongside Alex on marketing and business relations — reaching out to partners, building our presence and telling the story of the team.",
-      "Full profile coming soon.",
     ],
     tags: ["Partnerships", "Outreach", "Media"],
   },
@@ -270,18 +269,6 @@ const TEAM = {
   };
 
   /* ---------- Blueprint ---------- */
-  const zoneBtns = $$(".zone");
-  const setZone = (z) => {
-    zoneBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.zone === z));
-    $$(".bp-zone-shape").forEach((s) => s.classList.toggle("is-active", s.dataset.zone === z));
-    $$(".hotspot").forEach((h) => h.classList.toggle("is-active", h.dataset.zone === z));
-  };
-  zoneBtns.forEach((b) => b.addEventListener("click", () => setZone(b.dataset.zone)));
-  $$(".hotspot").forEach((h) => {
-    h.addEventListener("click", () => setZone(h.dataset.zone));
-    h.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setZone(h.dataset.zone)));
-  });
-  setZone("sidepod");
   const blueprint = $(".blueprint__frame");
   const bpShapes = $$(".bp-car > *:not(.bp-center)");
   const prepBlueprint = () => {
@@ -348,7 +335,7 @@ const TEAM = {
       opsTrack.style.transform = `translate3d(${-p * opsDistance}px,0,0)`;
       opsBar.style.transform = `scaleX(${p})`;
       const idx = Math.min(opsCards.length, Math.floor(p * (opsCards.length - 0.001)) + 1);
-      opsCount.textContent = `${String(idx).padStart(2, "0")} / ${String(opsCards.length).padStart(2, "0")}`;
+      if (opsCount) opsCount.textContent = `${String(idx).padStart(2, "0")} / ${String(opsCards.length).padStart(2, "0")}`;
     }
     if (current === "journey" && timeline) {
       const r = timeline.getBoundingClientRect();
@@ -431,7 +418,7 @@ const TEAM = {
 
   /* ---------- Crew: tilt + profile ---------- */
   const dialog = $("#profile");
-  const fill = (k, v) => { const el = $(`[data-p="${k}"]`, dialog); if (typeof v === "string") el.textContent = v; else { el.innerHTML = ""; v.forEach((n) => el.appendChild(n)); } };
+  const fill = (k, v) => { const el = $(`[data-p="${k}"]`, dialog); if (!el) return; if (typeof v === "string") el.textContent = v; else { el.innerHTML = ""; v.forEach((n) => el.appendChild(n)); } };
   const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
   $$(".member[data-member]").forEach((card) => {
     card.addEventListener("click", () => {
