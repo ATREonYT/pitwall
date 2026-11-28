@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Emergent Racing — Sponsor Leaflet</title>
+<!--
+  A4 tri-fold sponsor leaflet. Two pages: outside, then inside.
+  Photos: drop files into ./photos/ with these names and re-export the PDF:
+    cover.jpg  (car render or team action shot)
+    group.jpg  (team photo)
+    alex.jpg   (contact photo)
+  Every photo gets the same blue duotone treatment so mixed photos still look like one set.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap" rel="stylesheet" />
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  :root {
+    --navy: #0b2a5b; --deep: #061a3d; --blue: #1e6bff; --sky: #7fb4ff;
+    --ink: #0b2a5b; --muted: #50638a; --rule: #d5e2f7; --paper: #ffffff;
+    --pad: 9mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #888; }
+  body { font-family: "Archivo", Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(3, 99mm); background: var(--paper); overflow: hidden; page-break-after: always; position: relative; }
+  .panel { position: relative; padding: var(--pad); overflow: hidden; display: flex; flex-direction: column; }
+  .dark { background: var(--deep); color: #fff; }
+  .navy { background: var(--navy); color: #fff; }
+
+  /* type: one family, contrast through width, weight and size */
+  .display { font-stretch: 118%; font-weight: 850; letter-spacing: -0.02em; line-height: 0.92; text-transform: uppercase; }
+  h2 { font-stretch: 112%; font-weight: 800; font-size: 19pt; letter-spacing: -0.015em; line-height: 1; margin-bottom: 4mm; }
+  .eyebrow { font-stretch: 100%; font-weight: 700; font-size: 6.6pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
+  .dark .eyebrow, .navy .eyebrow { color: var(--sky); }
+  p, li { font-size: 8.6pt; line-height: 1.42; font-stretch: 100%; }
+  .muted { color: var(--muted); }
+  .dark .muted, .navy .muted { color: #a9c6f5; }
+  .rule { border-top: 0.3mm solid var(--rule); }
+
+  /* photo slots with a shared duotone */
+  .photo { position: relative; background: var(--navy) center/cover no-repeat; overflow: hidden; }
+  .photo::before { content: ""; position: absolute; inset: 0; background-image: inherit; background-size: cover; background-position: center; filter: grayscale(1) contrast(1.1); mix-blend-mode: luminosity; }
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,107,255,0.18), rgba(6,26,61,0.55)); mix-blend-mode: multiply; }
+  .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: rgba(127,180,255,0.75); font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+    background-image: linear-gradient(rgba(127,180,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(127,180,255,0.08) 1px, transparent 1px); background-size: 5mm 5mm; }
+  .photo.has-img .ph { display: none; }
+
+  /* ===== OUTSIDE ===== */
+  /* flap */
+  .goal { padding: 5mm 0 5mm; }
+  .goal .big { font-size: 25pt; margin-top: 1.4mm; }
+  .goal + .goal { border-top: 0.3mm solid var(--rule); }
+  .reach { display: grid; grid-template-columns: 22mm 1fr; column-gap: 3mm; align-items: baseline; padding: 2.4mm 0; border-top: 0.3mm solid var(--rule); }
+  .reach b { font-stretch: 118%; font-weight: 850; font-size: 17pt; color: var(--blue); letter-spacing: -0.02em; }
+
+  /* back */
+  .steps { list-style: none; counter-reset: s; margin: 1mm 0 6mm; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 9mm 1fr; padding: 4mm 0; border-top: 0.3mm solid var(--rule); }
+  .steps li::before { content: counter(s); font-stretch: 118%; font-weight: 850; font-size: 15pt; line-height: 1; color: var(--blue); }
+  .steps strong { display: block; font-size: 9.4pt; font-stretch: 105%; }
+  .contact { display: grid; grid-template-columns: 22mm 1fr; gap: 4mm; align-items: start; margin-top: auto; }
+  .contact .photo { height: 26mm; }
+  .contact .name { font-stretch: 112%; font-weight: 800; font-size: 13pt; line-height: 1; }
+  .fields { margin-top: 3mm; display: grid; gap: 2.2mm; }
+  .fields div { display: grid; grid-template-columns: 17mm 1fr; align-items: end; font-size: 7.4pt; font-weight: 700; color: var(--blue); letter-spacing: 0.04em; }
+  .fields span { border-bottom: 0.3mm solid var(--rule); height: 4mm; }
+  .qr { display: grid; grid-template-columns: 20mm 1fr; gap: 4mm; align-items: center; margin-top: 5mm; }
+  .qr .box { width: 20mm; height: 20mm; border: 0.35mm dashed var(--sky); display: grid; place-items: center; font-size: 6.5pt; color: var(--muted); }
+
+  /* cover */
+  .cover { padding: 0; }
+  .cover .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(127,180,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,180,255,0.07) 1px, transparent 1px); background-size: 6mm 6mm; }
+  .cover .photo { position: absolute; inset: 0; background-color: transparent; }
+  .cover .photo:not(.has-img)::after, .cover .photo:not(.has-img)::before { display: none; }
+  .cover .car { position: absolute; width: 190mm; left: -14mm; top: 34mm; transform: rotate(-16.75deg); opacity: 0.95; }
+  .cover .stripes { position: absolute; right: -14mm; bottom: -6mm; width: 70mm; height: 120mm; }
+  .cover .stripes i { position: absolute; bottom: 0; top: 0; transform: skewX(-16.75deg); transform-origin: bottom; }
+  .cover .top { position: absolute; left: var(--pad); top: var(--pad); display: flex; align-items: center; gap: 3mm; }
+  .cover .top svg { width: 13mm; height: 10mm; }
+  .cover .wm { font-stretch: 112%; font-weight: 800; font-style: italic; font-size: 10.5pt; letter-spacing: 0.02em; }
+  .cover .wm em { color: var(--sky); font-style: italic; }
+  .cover .head { position: absolute; left: var(--pad); right: var(--pad); bottom: 14mm; }
+  .cover .head .display { font-size: 31pt; }
+  .cover .head .display span { color: var(--sky); }
+  .cover .head p { margin-top: 3.5mm; max-width: 66mm; color: #c9dcff; font-size: 8.4pt; }
+
+  /* ===== INSIDE ===== */
+  .team-photo { height: 92mm; margin: 2mm 0 5mm; }
+  .people { list-style: none; }
+  .people li { display: grid; grid-template-columns: 1fr auto; gap: 3mm; align-items: baseline; padding: 2.1mm 0; border-top: 0.3mm solid var(--rule); }
+  .people b { font-stretch: 108%; font-weight: 800; font-size: 9.6pt; }
+  .people span { font-size: 7.4pt; color: var(--muted); text-align: right; }
+
+  .livery { position: relative; margin: 3mm -4mm 6mm; }
+  .livery svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.8pt; }
+  th { font-size: 6.6pt; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; text-align: center; padding: 0 0 1.8mm; color: var(--blue); }
+  th:first-child { text-align: left; color: var(--muted); }
+  td { padding: 2.6mm 0; border-top: 0.3mm solid var(--rule); }
+  td + td { text-align: center; width: 19mm; }
+  td.yes::after { content: ""; display: inline-block; width: 3.2mm; height: 1.8mm; border-left: 0.6mm solid var(--blue); border-bottom: 0.6mm solid var(--blue); transform: rotate(-45deg) translate(0.3mm, -0.5mm); }
+  td.no { color: var(--rule); }
+  td.word { font-weight: 800; color: var(--blue); font-stretch: 105%; }
+  .pull { margin-top: 9mm; padding-top: 3mm; border-top: 0.6mm solid var(--blue); }
+  .pull p { font-size: 9pt; }
+  .pull b { font-stretch: 108%; }
+
+  .money .display { font-size: 38pt; margin: 1mm 0 2mm; }
+  .money .display small { font-size: 0.42em; letter-spacing: 0; color: var(--sky); }
+  .costs { list-style: none; margin: 5mm 0 0; }
+  .costs li { display: grid; grid-template-columns: auto 1fr 16mm; align-items: baseline; gap: 2mm; padding: 3.2mm 0; font-size: 9pt; }
+  .costs li::after { content: none; }
+  .costs .lead { border-bottom: 0.35mm dotted rgba(127,180,255,0.45); transform: translateY(-1mm); }
+  .costs .amt { color: var(--sky); font-weight: 700; }
+  .raised { margin-top: auto; }
+  .raised .row { display: flex; justify-content: space-between; font-size: 8pt; font-weight: 700; }
+  .bar { height: 2.2mm; background: rgba(127,180,255,0.18); margin: 2mm 0 3mm; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 6%; background: var(--blue); }
+  .mark-sm { position: absolute; right: var(--pad); bottom: var(--pad); width: 11mm; height: 8.5mm; }
+
+  @media screen { body { padding: 10mm; display: grid; gap: 10mm; justify-content: center; } .sheet { box-shadow: 0 6px 30px rgba(0,0,0,.35); } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="mark" viewBox="0 0 560 430"><path fill="#fff" d="M129 0h431l-31 103H98z"/><path fill="#7fb4ff" d="M80 163h353l-31 103H49z"/><path fill="#fff" d="M31 327h430l-31 103H0z"/></symbol>
+  <symbol id="car" viewBox="40 320 800 240">
+    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M110 394 L 290 396 C 320 400, 360 412, 400 414 C 520 420, 700 430, 818 436 Q 828 440 818 444 C 700 450, 520 460, 400 466 C 360 468, 320 480, 290 484 L 110 486 Z"/>
+      <path class="zone" d="M296 402 C 310 374, 350 358, 420 356 L 530 360 Q 556 364 552 384 L 548 410 C 480 414, 420 414, 400 414 Z"/>
+      <path class="zone" d="M296 478 C 310 506, 350 522, 420 524 L 530 520 Q 556 516 552 496 L 548 470 C 480 466, 420 466, 400 466 Z"/>
+      <path class="zone" d="M482 424 L 640 430 L 640 450 L 482 456 Z"/>
+      <ellipse cx="430" cy="440" rx="24" ry="16"/>
+      <path d="M398 440 C 404 414, 470 414, 474 440 C 470 466, 404 466, 398 440"/>
+      <path class="zone" d="M84 336 H150 V544 H84 Z"/>
+      <path d="M84 350 H150 M84 530 H150 M106 336 V544"/>
+      <rect x="186" y="332" width="92" height="40" rx="7"/><rect x="186" y="508" width="92" height="40" rx="7"/>
+      <path d="M232 372 V394 M232 486 V508"/>
+      <rect x="608" y="340" width="84" height="36" rx="7"/><rect x="608" y="504" width="84" height="36" rx="7"/>
+      <path d="M640 376 L 644 428 M660 376 L 656 430 M640 504 L 644 452 M660 504 L 656 450"/>
+      <path d="M726 348 L 788 362 L 800 372 L 800 508 L 788 518 L 726 532 L 740 516 L 740 364 Z"/>
+      <path class="zone" d="M110 424 L 82 424 Q 64 424 64 440 Q 64 456 82 456 L 110 456 Z"/>
+      <path d="M64 435 H52 V445 H64"/>
+      <path stroke-dasharray="10 6 2 6" stroke-width="1.2" d="M30 440H860" opacity="0.5"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- ================= OUTSIDE: flap | back | cover ================= -->
+<section class="sheet">
+  <!-- flap -->
+  <div class="panel">
+    <h2>Where we're heading</h2>
+    <p class="muted">We're designing and building our first car this season, in Fusion 360, tested with CFD.</p>
+    <div style="margin-top:5mm">
+      <div class="goal"><div class="eyebrow">This season</div><div class="display big">National<br>champions</div><p class="muted" style="margin-top:1.5mm">Win the STEM Racing Cyprus National Championship.</p></div>
+      <div class="goal"><div class="eyebrow">Then</div><div class="display big">World Finals</div><p class="muted" style="margin-top:1.5mm">Use that result to race the best teams in the world.</p></div>
+    </div>
+    <div style="margin-top:auto">
+      <h2 style="font-size:13pt;margin-bottom:2mm">Who sees your brand</h2>
+      <div class="reach"><b>1.8M</b><p>students take part in STEM Racing worldwide. It has close ties to Formula&nbsp;1.</p></div>
+      <div class="reach"><b>Finals</b><p>schools, families, judges and local industry at the national championship.</p></div>
+      <div class="reach"><b>Online</b><p>everyone following our build on Instagram, TikTok and LinkedIn.</p></div>
+    </div>
+  </div>
+
+  <!-- back -->
+  <div class="panel">
+    <h2>Talk to us</h2>
+    <ol class="steps">
+      <li><div><strong>Get in touch</strong><p class="muted">Email or call. We're happy to meet in person.</p></div></li>
+      <li><div><strong>Agree a package</strong><p class="muted">We'll send the details and shape it around you.</p></div></li>
+      <li><div><strong>Your logo goes on</strong><p class="muted">On the car, in our posts and at our pit booth.</p></div></li>
+    </ol>
+    <div class="contact">
+      <div class="photo" style="background-image:url('photos/alex.jpg')"><div class="ph">Photo</div></div>
+      <div>
+        <div class="name">Alex</div>
+        <p class="muted" style="font-size:7.6pt">Marketing &amp; business relations lead</p>
+        <div class="fields">
+          <div>Email<span></span></div><div>Phone<span></span></div><div>Instagram<span></span></div><div>TikTok<span></span></div><div>LinkedIn<span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="qr"><div class="box">QR code</div><p class="muted" style="font-size:7.6pt">Scan to visit our website and follow the build.</p></div>
+  </div>
+
+  <!-- cover -->
+  <div class="panel cover dark">
+    <div class="grid-bg"></div>
+    <div class="photo" style="background-image:url('photos/cover.jpg')"></div>
+    <svg class="car" style="color:#7fb4ff"><use href="#car"/></svg>
+    <div class="stripes">
+      <i style="left:14mm;width:13mm;background:#1e6bff"></i>
+      <i style="left:31mm;width:5mm;background:#7fb4ff"></i>
+      <i style="left:39mm;width:1.8mm;background:#fff"></i>
+      <i style="left:43mm;width:0.8mm;background:#fff"></i>
+    </div>
+    <div class="top"><svg><use href="#mark"/></svg><div class="wm">EMERGENT <em>RACING</em></div></div>
+    <div class="head">
+      <div class="eyebrow">Sponsorship</div>
+      <div class="display" style="margin-top:2mm">Put your<br>logo on<br><span>our car.</span></div>
+      <p>We're a student STEM Racing team from Limassol, building a car for the Cyprus National Championship.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSIDE: team | benefits | money ================= -->
+<section class="sheet">
+  <!-- team -->
+  <div class="panel">
+    <h2>The team</h2>
+    <p class="muted">Five students from Limassol. We all want careers in engineering and motorsport, and this is where we start.</p>
+    <div class="photo team-photo" style="background-image:url('photos/group.jpg')"><div class="ph">Team photo</div></div>
+    <ul class="people">
+      <li><b>Alex</b><span>Marketing &amp; business relations, lead</span></li>
+      <li><b>Andrei</b><span>Head of engineering &amp; research</span></li>
+      <li><b>Adam Assia</b><span>Car design &amp; engineering</span></li>
+      <li><b>Alon</b><span>Marketing &amp; business relations</span></li>
+      <li><b>Valeriya</b><span>Design &amp; research</span></li>
+    </ul>
+  </div>
+
+  <!-- benefits -->
+  <div class="panel">
+    <h2>What you get</h2>
+    <p class="muted">Every sponsor gets a place on the car.</p>
+    <div class="livery">
+      <svg viewBox="0 250 880 380" style="color:#0b2a5b">
+        <style>.zone{fill:rgba(30,107,255,.35)} .lab{font:700 17px Archivo, Arial; fill:#1e6bff; letter-spacing:.5px}</style>
+        <use href="#car" x="40" y="320" width="800" height="240"/>
+        <g stroke="#1e6bff" stroke-width="2" fill="#1e6bff">
+          <line x1="440" y1="362" x2="440" y2="290"/><circle cx="440" cy="362" r="5"/>
+          <line x1="117" y1="338" x2="117" y2="290"/><circle cx="117" cy="338" r="5"/>
+          <line x1="600" y1="452" x2="650" y2="585"/><circle cx="600" cy="452" r="5"/>
+          <line x1="72" y1="456" x2="130" y2="585"/><circle cx="72" cy="456" r="5"/>
+        </g>
+        <text class="lab" x="440" y="278" text-anchor="middle">SIDEPODS</text>
+        <text class="lab" x="117" y="278" text-anchor="middle">REAR WING</text>
+        <text class="lab" x="650" y="608" text-anchor="middle">NOSE</text>
+        <text class="lab" x="130" y="608" text-anchor="middle">CO₂ CARTRIDGE</text>
+      </svg>
+    </div>
+    <table>
+      <tr><th></th><th>Main sponsor</th><th>Sponsor</th></tr>
+      <tr><td>Place on the car</td><td class="word">Largest</td><td class="yes"></td></tr>
+      <tr><td>Featured in our videos and posts</td><td class="yes"></td><td class="yes"></td></tr>
+      <tr><td>Branding on our pit booth</td><td class="yes"></td><td class="yes"></td></tr>
+      <tr><td>On our team kit at events</td><td class="yes"></td><td class="yes"></td></tr>
+      <tr><td>Name in our social handles</td><td class="yes"></td><td class="no">–</td></tr>
+    </table>
+    <div class="pull">
+      <p><b>More than a logo.</b> We'll tag you in build videos, thank you at the event, and you're welcome to come and see the car being made.</p>
+    </div>
+  </div>
+
+  <!-- money -->
+  <div class="panel navy money">
+    <h2>Where the money goes</h2>
+    <div class="display">€3–7k <small>total</small></div>
+    <p class="muted">is roughly what a team spends to compete at a national championship. We're still pricing ours and will fill in the figures as they're confirmed.</p>
+    <ul class="costs">
+      <li><span>Car materials &amp; manufacturing</span><span class="lead"></span><span class="amt">€</span></li>
+      <li><span>Design software &amp; testing</span><span class="lead"></span><span class="amt">€</span></li>
+      <li><span>Competition entry &amp; travel</span><span class="lead"></span><span class="amt">€</span></li>
+      <li><span>Pit booth &amp; display</span><span class="lead"></span><span class="amt">€</span></li>
+      <li><span>Team kit</span><span class="lead"></span><span class="amt">€</span></li>
+      <li><span>Marketing &amp; media</span><span class="lead"></span><span class="amt">€</span></li>
+    </ul>
+    <div class="raised">
+      <div class="row"><span>Raised so far</span><span style="color:#7fb4ff">€</span></div>
+      <div class="bar"><i></i></div>
+      <p class="muted" style="font-size:7.8pt">Sponsors get a full cost breakdown and updates on how the money is spent.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show photos that exist; leave the designed placeholder where they don't.
+  document.querySelectorAll('.photo').forEach((el) => {
+    const m = /url\(['"]?([^'")]+)/.exec(el.style.backgroundImage || '');
+    if (!m) return;
+    const img = new Image();
+    img.onload = () => el.classList.add('has-img');
+    img.onerror = () => { el.style.backgroundImage = 'none'; };
+    img.src = m[1];
+  });
+</script>
+</body>
+</html>
