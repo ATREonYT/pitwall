@@ -5,59 +5,50 @@
 /* ---- Site config: edit these ---- */
 const CONFIG = {
   // Where the contact form sends enquiries (opens the visitor's email app).
-  email: "emergentracing@example.com",
+  email: "ak@emergentracing.com",
+  phone: "+357 96737009",
   timezone: "Asia/Nicosia",
 };
 
 /* ---- Team profiles (edit / extend freely) ---- */
 const TEAM = {
   alex: {
-    no: "01",
     name: "Alex",
     role: "Lead · Marketing & Business Relations",
     bio: [
-      "I create the media posts about our team, connect with possible sponsors to fund the team, and help get our name on the market.",
-      "I joined and formed this team because of my passion for motorsport and my hope to one day work in — or race — cars. In the coming months I'm focused on growing the team's public recognition, so people can follow our progress as we prepare for the national STEM Racing Cyprus competition.",
+      "I create our media posts, connect with sponsors and help get our name out there. I joined because of my passion for motorsport.",
     ],
     tags: ["Media", "Sponsorship", "Brand", "Social"],
   },
   andrei: {
-    no: "02",
     name: "Andrei",
     role: "Head of Engineering & Research",
     bio: [
-      "Andrei leads engineering and research at Emergent Racing — setting the technical direction of the car and making sure every design decision is backed by data and the regulations.",
-      "Full profile coming soon.",
+      "Andrei leads engineering and research, setting the technical direction of the car.",
     ],
     tags: ["Engineering", "Research", "Regulations"],
   },
   adam: {
-    no: "03",
     name: "Adam Assia",
     role: "Car Designer & Engineer",
     bio: [
-      "My job is to model the car and run it through simulations to make sure it is the fastest and most efficient it can be.",
-      "Over the next few months I'll be mastering Fusion 360 and getting deeply familiar with the STEM Racing regulations — all in the hope of winning the race we compete in.",
+      "I design the car and work to make it as fast and efficient as it can be.",
     ],
-    tags: ["Fusion 360", "CAD", "CFD", "Simulation"],
+    tags: ["Design", "Engineering"],
   },
   alon: {
-    no: "04",
     name: "Alon",
     role: "Marketing & Business Relations",
     bio: [
-      "Alon works alongside Alex on marketing and business relations — reaching out to partners, building our presence and telling the story of the team.",
-      "Full profile coming soon.",
+      "Alon works with Alex on marketing and partners, building the team's presence.",
     ],
     tags: ["Partnerships", "Outreach", "Media"],
   },
   valeriya: {
-    no: "05",
     name: "Valeriya",
     role: "Design & Research",
     bio: [
-      "I'm a student at Heritage Private School and part of the team designing our miniature Formula 1-style car. I'm here to develop my engineering, teamwork, communication and project-management skills while turning creative ideas into a real car.",
-      "STEM Racing isn't only about engineering and speed — it's also creativity, marketing, business and presenting ideas professionally. I'm learning how to work toward a shared goal, communicate with different audiences and apply technical knowledge to a practical project.",
+      "I'm part of the team designing our car, and I'm here to grow my engineering, teamwork and communication skills.",
     ],
     tags: ["Design", "Research", "Project management"],
   },
@@ -260,28 +251,17 @@ const TEAM = {
   const opsTrack = $(".ops__track");
   const opsBar = $(".ops__bar i");
   const opsCount = $("[data-ops-count]");
-  const opsCards = $$(".op", opsTrack);
+  const opsCards = opsTrack ? $$(".op", opsTrack) : [];
   const isMobile = () => innerWidth <= 860;
   let opsDistance = 0;
   const sizeOps = () => {
+    if (!ops) return;
     if (isMobile() || !ops.offsetParent) { ops.style.height = ""; opsTrack.style.transform = ""; opsDistance = 0; return; }
     opsDistance = Math.max(0, opsTrack.scrollWidth - innerWidth);
     ops.style.height = `${innerHeight + opsDistance}px`;
   };
 
   /* ---------- Blueprint ---------- */
-  const zoneBtns = $$(".zone");
-  const setZone = (z) => {
-    zoneBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.zone === z));
-    $$(".bp-zone-shape").forEach((s) => s.classList.toggle("is-active", s.dataset.zone === z));
-    $$(".hotspot").forEach((h) => h.classList.toggle("is-active", h.dataset.zone === z));
-  };
-  zoneBtns.forEach((b) => b.addEventListener("click", () => setZone(b.dataset.zone)));
-  $$(".hotspot").forEach((h) => {
-    h.addEventListener("click", () => setZone(h.dataset.zone));
-    h.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setZone(h.dataset.zone)));
-  });
-  setZone("sidepod");
   const blueprint = $(".blueprint__frame");
   const bpShapes = $$(".bp-car > *:not(.bp-center)");
   const prepBlueprint = () => {
@@ -348,7 +328,7 @@ const TEAM = {
       opsTrack.style.transform = `translate3d(${-p * opsDistance}px,0,0)`;
       opsBar.style.transform = `scaleX(${p})`;
       const idx = Math.min(opsCards.length, Math.floor(p * (opsCards.length - 0.001)) + 1);
-      opsCount.textContent = `${String(idx).padStart(2, "0")} / ${String(opsCards.length).padStart(2, "0")}`;
+      if (opsCount) opsCount.textContent = `${String(idx).padStart(2, "0")} / ${String(opsCards.length).padStart(2, "0")}`;
     }
     if (current === "journey" && timeline) {
       const r = timeline.getBoundingClientRect();
@@ -378,7 +358,6 @@ const TEAM = {
     nav.classList.remove("is-hidden"); navHidden = false;
     if (name === "home") sizeCanvas();
     if (name === "stem") sizeOps();
-    if (name === "car") prepBlueprint();
     requestAnimationFrame(() => movePill(activeLink()));
     return page;
   };
@@ -431,7 +410,7 @@ const TEAM = {
 
   /* ---------- Crew: tilt + profile ---------- */
   const dialog = $("#profile");
-  const fill = (k, v) => { const el = $(`[data-p="${k}"]`, dialog); if (typeof v === "string") el.textContent = v; else { el.innerHTML = ""; v.forEach((n) => el.appendChild(n)); } };
+  const fill = (k, v) => { const el = $(`[data-p="${k}"]`, dialog); if (!el) return; if (typeof v === "string") el.textContent = v; else { el.innerHTML = ""; v.forEach((n) => el.appendChild(n)); } };
   const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
   $$(".member[data-member]").forEach((card) => {
     card.addEventListener("click", () => {
@@ -494,8 +473,10 @@ const TEAM = {
   // Every fresh visit starts at the top of the home page with the intro.
   const toTop = () => { try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { window.scrollTo(0, 0); } };
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch {}
-  try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
-  showPage("home");
+  // A link straight to a page (emergentracing.com/#partners) opens that page; anything else starts at home.
+  const startPage = routeFromHash();
+  try { if (location.hash && startPage === "home") history.replaceState(null, "", location.pathname + location.search); } catch {}
+  showPage(startPage);
   toTop();
   addEventListener("load", toTop);
   const onResize = () => { sizeCanvas(); sizeOps(); movePill(activeLink()); };
@@ -557,7 +538,14 @@ const TEAM = {
   // In a host that hot-swaps the page after an update (the shared preview), start fresh, keep no state.
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({})); } catch {}
+  const skipIntro = () => {
+    $(".loader").classList.add("is-gone");
+    document.body.classList.remove("is-loading");
+    revealPage(pages.find((p) => p.dataset.page === current));
+    onResize();
+  };
   if (hot && hot.ready) { try { hot.ready(() => restart()); } catch { playIntro(); } }
+  else if (startPage !== "home") skipIntro();
   else playIntro();
 
   // Coming back to the page after it was hidden starts over: right away in the preview,
