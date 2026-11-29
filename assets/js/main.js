@@ -481,8 +481,10 @@ const TEAM = {
   // Every fresh visit starts at the top of the home page with the intro.
   const toTop = () => { try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { window.scrollTo(0, 0); } };
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch {}
-  try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
-  showPage("home");
+  // A link straight to a page (emergentracing.com/#partners) opens that page; anything else starts at home.
+  const startPage = routeFromHash();
+  try { if (location.hash && startPage === "home") history.replaceState(null, "", location.pathname + location.search); } catch {}
+  showPage(startPage);
   toTop();
   addEventListener("load", toTop);
   const onResize = () => { sizeCanvas(); sizeOps(); movePill(activeLink()); };
@@ -544,7 +546,14 @@ const TEAM = {
   // In a host that hot-swaps the page after an update (the shared preview), start fresh, keep no state.
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({})); } catch {}
+  const skipIntro = () => {
+    $(".loader").classList.add("is-gone");
+    document.body.classList.remove("is-loading");
+    revealPage(pages.find((p) => p.dataset.page === current));
+    onResize();
+  };
   if (hot && hot.ready) { try { hot.ready(() => restart()); } catch { playIntro(); } }
+  else if (startPage !== "home") skipIntro();
   else playIntro();
 
   // Coming back to the page after it was hidden starts over: right away in the preview,

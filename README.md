@@ -9,10 +9,10 @@ Static site, no build step: open `index.html` or host the folder anywhere (GitHu
 - `assets/js/main.js` – animations & interactions; **`CONFIG`** (contact email) and **`TEAM`** (profile bios) are at the top
 - `assets/img/` – logo, favicon, banner
 
-## Things to fill in
-- `CONFIG.email` in `assets/js/main.js` → the team's real email (contact form opens a pre-filled email to it)
-- Social links in the Contact section of `index.html` (search for `TODO`)
-- Partner logos: replace an `.slot` in the *Our partners* grid (example in the HTML comment)
+## Updating the site
+- Contact details: `CONFIG` in `assets/js/main.js`, plus the contact page, menu and footer in `index.html` (ak@emergentracing.com, +357 96737009)
+- Social links: none are shown yet; add them to the menu and contact page once the profiles are ready
 - Journal posts: copy an `<article class="post">` block in *Paddock notes*
 - Roadmap: move the `tl--done` / `tl--live` classes as milestones are reached
-- Andrei's and Alon's full bios in `TEAM` in `main.js`
+- Packages and budget: *Partners* section in `index.html` (keep in line with the sponsor leaflet)
+- STEM Racing photos are from Wikimedia Commons; keep the credit line under them in `index.html`
