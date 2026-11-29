@@ -13,50 +13,42 @@ const CONFIG = {
 /* ---- Team profiles (edit / extend freely) ---- */
 const TEAM = {
   alex: {
-    no: "01",
     name: "Alex",
     role: "Lead · Marketing & Business Relations",
     bio: [
-      "I create the media posts about our team, connect with possible sponsors to fund the team, and help get our name on the market.",
-      "I joined and formed this team because of my passion for motorsport and my hope to one day work in — or race — cars. In the coming months I'm focused on growing the team's public recognition, so people can follow our progress as we prepare for the national STEM Racing Cyprus competition.",
+      "I create our media posts, connect with sponsors and help get our name out there. I joined because of my passion for motorsport.",
     ],
     tags: ["Media", "Sponsorship", "Brand", "Social"],
   },
   andrei: {
-    no: "02",
     name: "Andrei",
     role: "Head of Engineering & Research",
     bio: [
-      "Andrei leads engineering and research at Emergent Racing — setting the technical direction of the car and making sure every design decision is backed by data and the regulations.",
+      "Andrei leads engineering and research, setting the technical direction of the car.",
     ],
     tags: ["Engineering", "Research", "Regulations"],
   },
   adam: {
-    no: "03",
     name: "Adam Assia",
     role: "Car Designer & Engineer",
     bio: [
-      "My job is to model the car and run it through simulations to make sure it is the fastest and most efficient it can be.",
-      "Over the next few months I'll be mastering Fusion 360 and getting deeply familiar with the STEM Racing regulations — all in the hope of winning the race we compete in.",
+      "I design the car and work to make it as fast and efficient as it can be.",
     ],
-    tags: ["Fusion 360", "CAD", "CFD", "Simulation"],
+    tags: ["Design", "Engineering"],
   },
   alon: {
-    no: "04",
     name: "Alon",
     role: "Marketing & Business Relations",
     bio: [
-      "Alon works alongside Alex on marketing and business relations — reaching out to partners, building our presence and telling the story of the team.",
+      "Alon works with Alex on marketing and partners, building the team's presence.",
     ],
     tags: ["Partnerships", "Outreach", "Media"],
   },
   valeriya: {
-    no: "05",
     name: "Valeriya",
     role: "Design & Research",
     bio: [
-      "I'm a student at Heritage Private School and part of the team designing our miniature Formula 1-style car. I'm here to develop my engineering, teamwork, communication and project-management skills while turning creative ideas into a real car.",
-      "STEM Racing isn't only about engineering and speed — it's also creativity, marketing, business and presenting ideas professionally. I'm learning how to work toward a shared goal, communicate with different audiences and apply technical knowledge to a practical project.",
+      "I'm part of the team designing our car, and I'm here to grow my engineering, teamwork and communication skills.",
     ],
     tags: ["Design", "Research", "Project management"],
   },
@@ -259,10 +251,11 @@ const TEAM = {
   const opsTrack = $(".ops__track");
   const opsBar = $(".ops__bar i");
   const opsCount = $("[data-ops-count]");
-  const opsCards = $$(".op", opsTrack);
+  const opsCards = opsTrack ? $$(".op", opsTrack) : [];
   const isMobile = () => innerWidth <= 860;
   let opsDistance = 0;
   const sizeOps = () => {
+    if (!ops) return;
     if (isMobile() || !ops.offsetParent) { ops.style.height = ""; opsTrack.style.transform = ""; opsDistance = 0; return; }
     opsDistance = Math.max(0, opsTrack.scrollWidth - innerWidth);
     ops.style.height = `${innerHeight + opsDistance}px`;
@@ -365,7 +358,6 @@ const TEAM = {
     nav.classList.remove("is-hidden"); navHidden = false;
     if (name === "home") sizeCanvas();
     if (name === "stem") sizeOps();
-    if (name === "car") prepBlueprint();
     requestAnimationFrame(() => movePill(activeLink()));
     return page;
   };
