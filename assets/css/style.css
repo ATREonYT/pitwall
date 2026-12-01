@@ -1099,3 +1099,16 @@ p, .op p, .tl p, .why__item p, .post p, .tier li, .benefit-list em, .member__lin
   .member__name, .member__line { align-self: start; }
   .member__more { align-self: end; }
 }
+
+/* Bullet-point copy */
+.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pts li, .member__line .pt { display: block; position: relative; padding-left: 24px; }
+.pts li::before, .member__line .pt::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 12px; height: 5px; background: var(--blue); transform: skewX(var(--skew)); }
+.member__line { display: grid; gap: 4px; }
+.member:hover .member__line .pt::before { background: var(--sky); }
+.about__what .pts li { font-size: clamp(17px, 1.5vw, 21px); color: rgba(255, 255, 255, 0.82); }
+.challenge__copy .pts li { font-size: 18px; color: #fff; }
+.why__item .pts li { color: rgba(255, 255, 255, 0.9); }
+.why__item .pts li::before { background: #fff; }
+.profile__bio .pts li { color: #fff; font-size: 18px; }
+.profile__bio .pts li::before { background: var(--sky); }

@@ -16,7 +16,9 @@ const TEAM = {
     name: "Andrei",
     role: "Head of Engineering and Research · Team Leader",
     bio: [
-      "Leads the engineering, from CFD testing to manufacture, and makes sure the car is fast and legal.",
+      "Leads the engineering",
+      "CFD testing to manufacture",
+      "Keeps the car fast and legal",
     ],
     tags: ["Team Leader", "Engineering", "Research"],
   },
@@ -24,7 +26,9 @@ const TEAM = {
     name: "Alex",
     role: "Marketing and Business Relations Lead",
     bio: [
-      "Runs our sponsor partnerships and social media, and is your first point of contact.",
+      "Sponsor partnerships",
+      "Social media",
+      "Your first point of contact",
     ],
     tags: ["Sponsors", "Social media", "First contact"],
   },
@@ -32,7 +36,8 @@ const TEAM = {
     name: "Adam",
     role: "Car Designer and Engineer",
     bio: [
-      "Designs the car in CAD and turns it into parts we can machine and 3D print.",
+      "Designs the car in CAD",
+      "Turns it into machined and 3D-printed parts",
     ],
     tags: ["CAD", "Design", "Manufacture"],
   },
@@ -40,7 +45,8 @@ const TEAM = {
     name: "Valeriya",
     role: "Research Engineer",
     bio: [
-      "Creates our graphics and livery and researches what goes into our portfolio.",
+      "Graphics and livery",
+      "Portfolio research",
     ],
     tags: ["Graphics", "Livery", "Research", "Portfolio"],
   },
@@ -48,7 +54,8 @@ const TEAM = {
     name: "Alon",
     role: "Marketing and Business Relations",
     bio: [
-      "Works with sponsors and builds our brand, pit display and team kit.",
+      "Sponsor relations",
+      "Brand, pit display and team kit",
     ],
     tags: ["Sponsors", "Brand", "Pit display", "Team kit"],
   },
@@ -56,7 +63,9 @@ const TEAM = {
     name: "Ilya",
     role: "Social Media Manager",
     bio: [
-      "Helps run our social media and sponsor outreach, and tells the team's story.",
+      "Social media",
+      "Sponsor outreach",
+      "Telling the team's story",
     ],
     tags: ["Social media", "Outreach", "Storytelling"],
   },
@@ -174,7 +183,7 @@ const TEAM = {
   const scrub = $("[data-scrub]");
   let scrubWords = [];
   if (scrub) {
-    const hl = new Set(["emergent", "racing", "six", "limassol,", "cyprus.", "cyprus", "nationals", "world", "finals."]);
+    const hl = new Set(["emergent", "racing", "six", "limassol,", "cyprus", "nationals,", "world", "finals"]);
     scrub.innerHTML = scrub.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w.toLowerCase()) ? " hl" : ""}">${w}</span>`).join(" ");
     scrubWords = $$(".w", scrub);
     if (reduced) scrubWords.forEach((w) => w.classList.add("on"));
@@ -425,7 +434,7 @@ const TEAM = {
       const m = TEAM[card.dataset.member];
       if (!m) return;
       fill("no", m.no); fill("name", m.name); fill("role", m.role);
-      fill("bio", m.bio.map((p) => make("p", p)));
+      const list = document.createElement("ul"); list.className = "pts"; m.bio.forEach((p) => list.appendChild(make("li", p))); fill("bio", [list]);
       fill("tags", m.tags.map((t) => make("span", t)));
       if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
     });
