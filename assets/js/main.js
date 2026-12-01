@@ -12,45 +12,53 @@ const CONFIG = {
 
 /* ---- Team profiles (edit / extend freely) ---- */
 const TEAM = {
-  alex: {
-    name: "Alex",
-    role: "Lead · Marketing & Business Relations",
-    bio: [
-      "I create our media posts, connect with sponsors and help get our name out there. I joined because of my passion for motorsport.",
-    ],
-    tags: ["Media", "Sponsorship", "Brand", "Social"],
-  },
   andrei: {
     name: "Andrei",
-    role: "Head of Engineering & Research",
+    role: "Head of Engineering and Research · Team Leader",
     bio: [
-      "Andrei leads engineering and research, setting the technical direction of the car.",
+      "Leads the engineering, from CFD testing to manufacture, and makes sure the car is fast and legal.",
     ],
-    tags: ["Engineering", "Research", "Regulations"],
+    tags: ["Team Leader", "Engineering", "Research"],
+  },
+  alex: {
+    name: "Alex",
+    role: "Marketing and Business Relations Lead",
+    bio: [
+      "Runs our sponsor partnerships and social media, and is your first point of contact.",
+    ],
+    tags: ["Sponsors", "Social media", "First contact"],
   },
   adam: {
-    name: "Adam Assia",
-    role: "Car Designer & Engineer",
+    name: "Adam",
+    role: "Car Designer and Engineer",
     bio: [
-      "I design the car and work to make it as fast and efficient as it can be.",
+      "Designs the car in CAD and turns it into parts we can machine and 3D print.",
     ],
-    tags: ["Design", "Engineering"],
-  },
-  alon: {
-    name: "Alon",
-    role: "Marketing & Business Relations",
-    bio: [
-      "Alon works with Alex on marketing and partners, building the team's presence.",
-    ],
-    tags: ["Partnerships", "Outreach", "Media"],
+    tags: ["CAD", "Design", "Manufacture"],
   },
   valeriya: {
     name: "Valeriya",
-    role: "Design & Research",
+    role: "Research Engineer",
     bio: [
-      "I'm part of the team designing our car, and I'm here to grow my engineering, teamwork and communication skills.",
+      "Creates our graphics and livery and researches what goes into our portfolio.",
     ],
-    tags: ["Design", "Research", "Project management"],
+    tags: ["Graphics", "Livery", "Research", "Portfolio"],
+  },
+  alon: {
+    name: "Alon",
+    role: "Marketing and Business Relations",
+    bio: [
+      "Works with sponsors and builds our brand, pit display and team kit.",
+    ],
+    tags: ["Sponsors", "Brand", "Pit display", "Team kit"],
+  },
+  ilya: {
+    name: "Ilya",
+    role: "Social Media Manager",
+    bio: [
+      "Helps run our social media and sponsor outreach, and tells the team's story.",
+    ],
+    tags: ["Social media", "Outreach", "Storytelling"],
   },
 };
 
@@ -166,7 +174,7 @@ const TEAM = {
   const scrub = $("[data-scrub]");
   let scrubWords = [];
   if (scrub) {
-    const hl = new Set(["emergent", "racing,", "limassol,", "cyprus.", "racing", "engineering,", "cyprus", "national", "championship."]);
+    const hl = new Set(["emergent", "racing", "six", "limassol,", "cyprus.", "cyprus", "nationals", "world", "finals."]);
     scrub.innerHTML = scrub.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w.toLowerCase()) ? " hl" : ""}">${w}</span>`).join(" ");
     scrubWords = $$(".w", scrub);
     if (reduced) scrubWords.forEach((w) => w.classList.add("on"));
