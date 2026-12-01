@@ -1090,3 +1090,12 @@ p, .op p, .tl p, .why__item p, .post p, .tier li, .benefit-list em, .member__lin
 .crew__grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 960px) { .crew__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .crew__grid { grid-template-columns: 1fr; } }
+
+/* Crew cards share rows, so every name sits on the same line across a row */
+@supports (grid-template-rows: subgrid) {
+  .member { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 10px; align-content: start; min-height: 0; }
+  .member__badge { margin-bottom: clamp(40px, 6vw, 90px); }
+  .member__role { min-height: 0; margin-top: 0; align-self: end; }
+  .member__name, .member__line { align-self: start; }
+  .member__more { align-self: end; }
+}
