@@ -1112,3 +1112,18 @@ p, .op p, .tl p, .why__item p, .post p, .tier li, .benefit-list em, .member__lin
 .why__item .pts li::before { background: #fff; }
 .profile__bio .pts li { color: #fff; font-size: 18px; }
 .profile__bio .pts li::before { background: var(--sky); }
+
+/* Crew photo boxes: a photo goes in as <img> inside .member__badge; initials show until then */
+.member__badge, .crew .member__badge {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: 18px; overflow: hidden;
+  background: linear-gradient(160deg, var(--paper), #dfe8f7);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+}
+.member__badge b { font-size: clamp(48px, 6vw, 84px); opacity: 0.35; }
+.member__badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.member:hover .member__badge img { transform: scale(1.04); }
+@supports (grid-template-rows: subgrid) { .member__badge { margin-bottom: 18px; } }
+.crew__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 960px) { .crew__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .crew__grid { grid-template-columns: minmax(0, 1fr); } .member__badge { aspect-ratio: 1 / 1; } }
+.member::after { transform: skewX(var(--skew)) translateX(340px); }
